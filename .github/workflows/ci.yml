@@ -57,7 +57,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-review
           filter_mode: file
-          fail_on_error: true
+          fail_level: errors
 
   # 3. PNG asset checks (중복/과대용량 감지)
   asset-checks:
