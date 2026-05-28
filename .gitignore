@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Temp downloads
+.temp_downloads/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Assets - generated/import files
+*.import
+*.godot
+*.remap
+
+# Asset metadata
+assets/manifest.json
+assets/assets-list.txt
+assets/ASSET-SUMMARY.md
+assets/ASSET-LICENSES.md
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.local
