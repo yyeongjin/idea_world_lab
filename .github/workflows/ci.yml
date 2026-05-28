@@ -6,6 +6,23 @@ on:
   push:
     branches: [main]
 
+# ─────────────────────────────────────────────────
+# 📌 GitHub Settings → Secrets and variables → Actions
+# 에서 아래 시크릿을 설정하세요:
+#
+#   QWEN_API_KEY        (필수) Qwen API 키
+#   QWEN_API_ENDPOINT   (선택) Qwen API 엔드포인트
+#                         예: https://api.runpod.ai/v2/YOUR_ENDPOINT/openai
+#                         DashScope 공식:
+#                         https://dashscope-intl.aliyuncs.com/compatible-mode/v1
+#
+#   GITHUB_TOKEN        (자동) GitHub Actions 내장
+# ─────────────────────────────────────────────────
+
+env:
+  QWEN_API_KEY: ${{ secrets.QWEN_API_KEY }}
+  QWEN_API_ENDPOINT: ${{ secrets.QWEN_API_ENDPOINT }}
+
 jobs:
   # 1. Workflow linting (GitHub Actions YAML 자체 체크)
   actionlint:
@@ -16,7 +33,7 @@ jobs:
       - name: Run actionlint with reviewdog
         uses: reviewdog/action-actionlint@v1
         with:
-          github_token: ${{ secrets.github_token }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           level: info
 
   # 2. ESLint (JS/TS 코드 linting + PR 댓글 리뷰)
@@ -37,7 +54,7 @@ jobs:
         uses: reviewdog/action-eslint@v1
         if: github.event_name == 'pull_request'
         with:
-          github_token: ${{ secrets.github_token }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-review
           filter_mode: file
           fail_on_error: true
