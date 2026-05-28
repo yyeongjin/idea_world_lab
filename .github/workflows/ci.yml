@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  # 1. Workflow linting (GitHub Actions YAML 자체 체크)
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run actionlint with reviewdog
+        uses: reviewdog/action-actionlint@v1
+        with:
+          github_token: ${{ secrets.github_token }}
+          level: info
+
+  # 2. ESLint (JS/TS 코드 linting + PR 댓글 리뷰)
+  eslint:
+    name: eslint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci || npm install
+      - name: Run ESLint with reviewdog
+        run: npx eslint . --format compact 2>&1 | true
+        continue-on-error: true
+      - name: Run ESLint on PR
+        uses: reviewdog/action-eslint@v1
+        if: github.event_name == 'pull_request'
+        with:
+          github_token: ${{ secrets.github_token }}
+          reporter: github-pr-review
+          filter_mode: file
+          fail_on_error: true
+
+  # 3. PNG asset checks (중복/과대용량 감지)
+  asset-checks:
+    name: asset checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for oversized assets (>5MB)
+        run: |
+          find assets -name "*.png" -size +5M -exec echo "Large: {}" \; || echo "No oversized assets"
+      - name: Check for empty files
+        run: |
+          EMPTY=$(find assets -name "*.png" -empty 2>/dev/null | head -5)
+          if [ -n "$EMPTY" ]; then
+            echo "Empty files found:"
+            echo "$EMPTY"
+            exit 1
+          fi
+          echo "All PNG assets OK"
