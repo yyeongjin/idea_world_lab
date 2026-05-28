@@ -6,9 +6,18 @@
 귀농 시뮬레이션 게임 — 스타듀밸리에서 느꼈던 평온함, 농장에서 차분하게 생활하는 것. 현실에서는 못 했지만 여기선 가능합니다.
 
 ## 개발 스택
-- **LLM**: Qwen 3.6 35B (개발 보조)
-- **CI/CD**: GitHub Actions + reviewdog + ESLint + CodeFactor
+- **LLM**: Qwen 3.6 35B (RunPod self-hosted, 개발 보조)
+- **AI PR 리뷰**: CodeRabbit (GitHub App)
+- **Static CI**: GitHub Actions + reviewdog + ESLint + actionlint
+- **코드 점수**: CodeFactor (A~F 자동 평가)
 - **에셋**: Sprout Lands, FarmLands, SpriteCook, Kenney (CC0/Free)
+
+## AI 도구 연동
+| 도구 | 연동 방식 | 상태 |
+|------|----------|------|
+| CodeRabbit | GitHub App 설치 | ✅ 연동 완료 (무료 OSS) |
+| CodeFactor | GitHub 연동 | ✅ 연동 완료 (무료 OSS) |
+| Qwen Code | RunPod self-hosted (`modelProviders`) | 📌 `QWEN_API_KEY` + `baseUrl` 필요 |
 
 ## 개발 일지
 
@@ -22,7 +31,9 @@
   - 모두 상업적 이용 가능
 - CI/CD 파이프라인 세팅: GitHub Actions + reviewdog + ESLint + actionlint
 - CodeFactor 연동 완료 — 코드 점수(A~F) 자동 평가
-- LLM: Qwen 3.6 35B로 개발 진행
+- AI PR 리뷰: CodeRabbit GitHub App 연동 (2026년 최신 AI 리뷰 도구)
+- Qwen Code 설정: RunPod self-hosted `modelProviders` 구성
+- LLM: Qwen 3.6 35B (RunPod)로 개발 진행
 
 ## 에셋 구조
 ```
