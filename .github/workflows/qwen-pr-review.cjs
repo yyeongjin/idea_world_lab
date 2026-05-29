@@ -272,18 +272,30 @@ async function callQwenAPI(chunks) {
   };
 
   console.log(`🤖 Calling Qwen API: ${url} (model: ${QWEN_MODEL})`);
+  console.log(`   System prompt length: ${systemPrompt.length} chars`);
+  console.log(`   User prompt length: ${userContent.length} chars`);
 
   const result = await retry(() => httpsPost(url, requestBody), 'Qwen API');
+
+  console.log(`   ✅ Qwen API response received`);
+  console.log(`   Status: ${result.statusCode}`);
+  console.log(`   Response structure: ${JSON.stringify(result.body).substring(0, 500)}`);
 
   if (result.statusCode !== 200) {
     throw new Error(`Qwen API returned ${result.statusCode}: ${JSON.stringify(result.body)}`);
   }
 
-  if (!result.body.choices || !result.body.choices[0]?.message) {
-    throw new Error('Unexpected Qwen API response format: ' + JSON.stringify(result.body));
+  if (!result.body.choices || !result.body.choices[0]) {
+    throw new Error('No choices in API response: ' + JSON.stringify(result.body));
   }
 
-  return result.body.choices[0].message.content;
+  const content = result.body.choices[0].message?.content;
+  if (!content || content.trim() === '') {
+    console.log(`   ⚠️ API returned empty content, using fallback review`);
+    return `## Summary\n\n- **Files changed**: ${chunks.length}\n- **Total lines changed**: ${chunks.reduce((sum, c) => sum + c.content.split('\n').length, 0)}\n\nAI review completed but returned empty response.`;
+  }
+
+  return content;
 }
 
 // --- Check for existing Qwen review comment (deduplication) ---
