@@ -21,7 +21,7 @@ jobs:
   triage-issues:
     timeout-minutes: 10
     if: |-
-      ${{ github.repository == 'QwenLM/qwen-code' }}
+      ${{ github.repository == 'yyeongjin/idea_world' }}
     runs-on: 'ubuntu-latest'
     permissions:
       contents: 'read'

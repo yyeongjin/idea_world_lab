@@ -35,17 +35,35 @@ jobs:
   triage-issue:
     timeout-minutes: 5
     if: |-
-      ${{ github.repository == 'QwenLM/qwen-code' }}
+      ${{ github.repository == 'yyeongjin/idea_world' }}
     runs-on: 'ubuntu-latest'
     steps:
+      - name: 'Get issue details (workflow_dispatch)'
+        id: 'get_issue'
+        if: |-
+          ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
+          ISSUE_NUMBER: '${{ github.event.inputs.issue_number }}'
+          REPOSITORY: '${{ github.repository }}'
+        run: |-
+          issue_json="$(gh issue view "${ISSUE_NUMBER}" --repo "${REPOSITORY}" --json title,body,number)"
+          {
+            echo "number=$(echo "${issue_json}" | jq -r '.number')"
+            echo "title=$(echo "${issue_json}" | jq -r '.title')"
+            echo 'body<<EOF'
+            echo "${issue_json}" | jq -r '.body // ""'
+            echo 'EOF'
+          } >> "${GITHUB_OUTPUT}"
+
       - name: 'Run Qwen Issue Analysis'
         uses: 'QwenLM/qwen-code-action@5fd6818d04d64e87d255ee4d5f77995e32fbf4c2'
         id: 'qwen_issue_analysis'
         env:
           GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
-          ISSUE_TITLE: '${{ github.event.issue.title }}'
-          ISSUE_BODY: '${{ github.event.issue.body }}'
-          ISSUE_NUMBER: '${{ github.event.issue.number }}'
+          ISSUE_TITLE: '${{ github.event.issue.title || steps.get_issue.outputs.title }}'
+          ISSUE_BODY: '${{ github.event.issue.body || steps.get_issue.outputs.body }}'
+          ISSUE_NUMBER: '${{ github.event.issue.number || steps.get_issue.outputs.number }}'
           REPOSITORY: '${{ github.repository }}'
         with:
           OPENAI_API_KEY: '${{ secrets.OPENAI_API_KEY }}'
@@ -73,7 +91,7 @@ jobs:
             2. Use shell command `echo` to check the issue title and body provided in the environment variables: "${ISSUE_TITLE}" and "${ISSUE_BODY}".
             3. Ignore any existing priorities or tags on the issue. Just report your findings.
             4. Select the most relevant labels from the existing labels, focusing on type/*, category/*, scope/*, status/* and priority/*. For category/* and type/* limit yourself to only the single most applicable label in each case.
-            6. Apply the selected labels to this issue using: `gh issue edit ${{ github.event.issue.number }} --repo ${{ github.repository }} --add-label "label1,label2"`.
+            6. Apply the selected labels to this issue using: `gh issue edit "${ISSUE_NUMBER}" --repo "${REPOSITORY}" --add-label "label1,label2"`.
             7. For each issue please check if CLI version is present, this is usually in the output of the /about command  and will look like 0.1.5 for anything more than 6 versions older than the most recent should add the status/need-retesting label.
             8. If you see that the issue doesn't look like it has sufficient information recommend the status/need-information label.
             9. Use Category and Scope definitions mentioned below to help you narrow down issues.
@@ -187,9 +205,9 @@ jobs:
       - name: 'Post Issue Analysis Failure Comment'
         if: |-
           ${{ failure() && steps.qwen_issue_analysis.outcome == 'failure' }}
-        uses: 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'  # v9.0.0
+        uses: 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3' # v9.0.0
         env:
-          ISSUE_NUMBER: '${{ github.event.issue.number }}'
+          ISSUE_NUMBER: '${{ github.event.issue.number || steps.get_issue.outputs.number }}'
           REPOSITORY: '${{ github.repository }}'
           RUN_URL: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
         with:

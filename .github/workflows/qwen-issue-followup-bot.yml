@@ -53,7 +53,7 @@ jobs:
     timeout-minutes: 15
     if: |-
       ${{
-        github.repository == 'QwenLM/qwen-code' &&
+        github.repository == 'yyeongjin/idea_world' &&
         (github.event_name == 'workflow_dispatch' || vars.QWEN_ISSUE_FOLLOWUP_BOT_ENABLED == 'true') &&
         (github.event_name != 'issues' || github.event.issue.pull_request == null)
       }}
