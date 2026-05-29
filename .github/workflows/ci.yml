@@ -98,28 +98,30 @@ jobs:
           echo "All PNG assets OK"
 
   # ─────────────────────────────────────────────────
-  # 4. LLM AI PR Review (Qwen API)
+  # 4. Qwen Code PR Review (Official Action)
   # ─────────────────────────────────────────────────
   llm-review:
-    name: 🤖 LLM PR Review
+    name: 🤖 Qwen Code Review
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
     needs: [actionlint, eslint, asset-checks]
     timeout-minutes: 15
-    env:
-      QWEN_API_KEY: ${{ secrets.QWEN_API_KEY }}
-      QWEN_API_ENDPOINT: ${{ secrets.QWEN_API_ENDPOINT || 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1' }}
-      # Default 'qwen-plus' is set in qwen-pr-review.cjs if secret is not provided
-      QWEN_MODEL: ${{ secrets.QWEN_MODEL }}
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      PR_NUMBER: ${{ github.event.pull_request.number }}
-      REPOSITORY: ${{ github.repository }}
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Run Qwen Code PR Review
+        uses: QwenLM/qwen-code-action@v1
+        id: qwen_review
         with:
-          node-version: 22
-
-      - name: Run Qwen AI PR Review
-        run: node .github/workflows/qwen-pr-review.cjs
+          qwen_api_key: ${{ secrets.QWEN_API_KEY }}
+          openai_model: ${{ secrets.QWEN_MODEL || 'qwen-plus' }}
+          qwen_cli_version: latest
+          prompt: '/qwen-review'
+          qwen_debug: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
