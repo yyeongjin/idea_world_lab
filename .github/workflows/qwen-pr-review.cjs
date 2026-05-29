@@ -268,7 +268,7 @@ async function callQwenAPI(chunks) {
       { role: 'user', content: userContent },
     ],
     temperature: 0.2,
-    max_tokens: 4096,
+    max_tokens: 8192,
   };
 
   console.log(`🤖 Calling Qwen API: ${url} (model: ${QWEN_MODEL})`);
