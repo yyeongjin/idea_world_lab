@@ -8,26 +8,32 @@ on:
 
 # ─────────────────────────────────────────────────
 # 📌 GitHub Settings → Secrets and variables → Actions
-# 에서 아래 시크릿을 설정하세요:
+# 에서 아래 시크릿/변수를 설정하세요:
 #
-#   QWEN_API_KEY        (필수) Qwen API 키
-#   QWEN_API_ENDPOINT   (선택) Qwen API 엔드포인트
-#                         예: https://api.runpod.ai/v2/YOUR_ENDPOINT/openai
-#                         DashScope 공식:
-#                         https://dashscope-intl.aliyuncs.com/compatible-mode/v1
+# Secrets (encrypted):
+#   QWEN_API_KEY        - Qwen API 키 (필수)
+#                         발급: https://dashscope.console.aliyun.com/
+#   QWEN_API_ENDPOINT   - 엔드포인트 (선택, 기본값 아래 주석 참고)
 #
-#   GITHUB_TOKEN        (자동) GitHub Actions 내장
+# Variables (plain text):
+#   QWEN_MODEL          - 모델명 (선택, 기본값: qwen-plus)
+#                         추천: qwen-turbo (저비용), qwen-plus (균형), qwen-max (고성능)
 # ─────────────────────────────────────────────────
+
+# Global permissions - minimal required for all jobs
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
 
 env:
   QWEN_API_KEY: ${{ secrets.QWEN_API_KEY }}
-  QWEN_API_ENDPOINT: ${{ secrets.QWEN_API_ENDPOINT }}
-  QWEN_MODEL: ${{ secrets.QWEN_MODEL }}
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  PR_NUMBER: ${{ github.event.pull_request.number }}
+  QWEN_API_ENDPOINT: ${{ secrets.QWEN_API_ENDPOINT || 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1' }}
 
 jobs:
-  # 1. Workflow linting (GitHub Actions YAML 자체 체크)
+  # ─────────────────────────────────────────────────
+  # 1. Workflow linting (always useful, zero config)
+  # ─────────────────────────────────────────────────
   actionlint:
     name: actionlint
     runs-on: ubuntu-latest
@@ -39,7 +45,9 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           level: info
 
-  # 2. ESLint (JS/TS 코드 linting + PR 댓글 리뷰)
+  # ─────────────────────────────────────────────────
+  # 2. ESLint (JS/TS code linting)
+  # ─────────────────────────────────────────────────
   eslint:
     name: eslint
     runs-on: ubuntu-latest
@@ -50,10 +58,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci || npm install
-      - name: Run ESLint with reviewdog
+      - name: Run ESLint
         run: npx eslint . --format compact 2>&1 | true
         continue-on-error: true
-      - name: Run ESLint on PR
+      - name: Report ESLint results
         uses: reviewdog/action-eslint@v1
         if: github.event_name == 'pull_request'
         with:
@@ -62,7 +70,9 @@ jobs:
           filter_mode: file
           fail_level: error
 
-  # 3. PNG asset checks (중복/과대용량 감지)
+  # ─────────────────────────────────────────────────
+  # 3. Asset checks (for PNG-heavy repos)
+  # ─────────────────────────────────────────────────
   asset-checks:
     name: asset checks
     runs-on: ubuntu-latest
@@ -70,10 +80,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check for oversized assets (>5MB)
         run: |
-          find assets -name "*.png" -size +5M -exec echo "Large: {}" \; || echo "No oversized assets"
+          find . -name "*.png" -size +5M -exec echo "Large: {}" \; || echo "No oversized assets"
       - name: Check for empty files
         run: |
-          EMPTY=$(find assets -name "*.png" -empty 2>/dev/null | head -5)
+          EMPTY=$(find . -name "*.png" -empty 2>/dev/null | head -5)
           if [ -n "$EMPTY" ]; then
             echo "Empty files found:"
             echo "$EMPTY"
@@ -81,16 +91,28 @@ jobs:
           fi
           echo "All PNG assets OK"
 
-  # 4. Qwen AI PR Review (API 기반 코드 리뷰)
-  qwen-review:
-    name: Qwen PR Review
+  # ─────────────────────────────────────────────────
+  # 4. LLM AI PR Review (Qwen API)
+  # ─────────────────────────────────────────────────
+  llm-review:
+    name: 🤖 LLM PR Review
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
     needs: [actionlint, eslint, asset-checks]
+    timeout-minutes: 15
+    env:
+      QWEN_API_KEY: ${{ secrets.QWEN_API_KEY }}
+      QWEN_API_ENDPOINT: ${{ secrets.QWEN_API_ENDPOINT }}
+      QWEN_MODEL: ${{ vars.QWEN_MODEL || 'qwen-plus' }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      REPOSITORY: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Run Qwen AI PR Review
-        run: node .github/workflows/qwen-review.js
+        run: node .github/workflows/qwen-pr-review.js
