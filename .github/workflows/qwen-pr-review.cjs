@@ -69,8 +69,8 @@ function httpsRequest(urlStr, method, body, extraHeaders = {}) {
       },
     };
 
-    // POST requests need Content-Type and body
-    if (method === 'POST' && body !== null && body !== undefined) {
+    // POST/PATCH requests need Content-Type and body
+    if ((method === 'POST' || method === 'PATCH') && body !== null && body !== undefined) {
       options.headers['Content-Type'] = 'application/json';
     }
 
@@ -79,16 +79,26 @@ function httpsRequest(urlStr, method, body, extraHeaders = {}) {
       res.on('data', (chunk) => { data += chunk; });
       res.on('end', () => {
         try {
-          resolve({ statusCode: res.statusCode, body: JSON.parse(data) });
-        } catch {
-          resolve({ statusCode: res.statusCode, body: data });
+          const parsedBody = (() => {
+            try { return JSON.parse(data); } catch { return data; }
+          })();
+          if (res.statusCode >= 200 && res.statusCode < 300) {
+            resolve({ statusCode: res.statusCode, body: parsedBody });
+          } else {
+            reject(new Error(`HTTP ${res.statusCode}: ${typeof parsedBody === 'string' ? parsedBody : JSON.stringify(parsedBody).substring(0, 500)}`));
+          }
+        } catch (parseErr) {
+          reject(new Error(`HTTP ${res.statusCode}: ${data.substring(0, 500)}`));
         }
       });
     });
 
     req.on('error', reject);
+    req.setTimeout(30000, () => {
+      req.destroy(new Error('Request timeout (30s)'));
+    });
 
-    if (method === 'POST' && body !== null && body !== undefined) {
+    if ((method === 'POST' || method === 'PATCH') && body !== null && body !== undefined) {
       const postData = JSON.stringify(body);
       req.write(postData);
     }
@@ -105,6 +115,11 @@ function httpsPost(urlStr, body, headers = {}) {
 // GET helper
 function httpsGet(urlStr, headers = {}) {
   return httpsRequest(urlStr, 'GET', null, headers);
+}
+
+// PATCH helper
+function httpsPatch(urlStr, body, headers = {}) {
+  return httpsRequest(urlStr, 'PATCH', body, headers);
 }
 
 // --- Retry wrapper with exponential backoff ---
@@ -131,7 +146,7 @@ async function fetchPRDiff() {
   // GitHub's /pulls/{number}/diff returns 302 → need to follow to .diff URL
   const url = `https://github.com/${REPOSITORY}/pull/${PR_NUMBER}.diff`;
   console.log(`📥 Fetching PR #${PR_NUMBER} diff from GitHub...`);
-  console.log(`   Token: ${GITHUB_TOKEN?.substring(0, 10)}...`);
+  console.log(`   Token: [REDACTED]`);
   console.log(`   URL: ${url}`);
 
   let redirectCount = 0;
@@ -184,6 +199,9 @@ async function fetchPRDiff() {
       });
 
       req.on('error', reject);
+      req.setTimeout(30000, () => {
+        req.destroy(new Error('Request timeout (30s)'));
+      });
       req.end();
     };
 
@@ -200,7 +218,7 @@ function parseDiffIntoChunks(diff) {
   let lastIndex = 0;
   const matches = [...diff.matchAll(fileRegex)];
 
-  for (let i = 0; i < matches.length && i < MAX_TOTAL_FILES; i++) {
+  for (let i = 0; i < matches.length; i++) {
     const start = matches[i].index;
     const end = i + 1 < matches.length ? matches[i + 1].index : diff.length;
     let fileChunk = diff.slice(start, end);
@@ -218,6 +236,9 @@ function parseDiffIntoChunks(diff) {
     const codeExtensions = ['.js', '.ts', '.jsx', '.tsx', '.py', '.go', '.rs', '.java', '.c', '.cpp', '.h', '.css', '.html', '.json', '.yaml', '.yml', '.toml', '.sh', '.md', '.txt'];
     const ext = path.extname(filename).toLowerCase();
     if (!codeExtensions.includes(ext) && !filename.endsWith('.env')) continue;
+
+    // Enforce file budget only after filtering non-code files
+    if (chunks.length >= MAX_TOTAL_FILES) break;
 
     chunks.push({ filename, content: fileChunk });
   }
@@ -342,7 +363,7 @@ async function postReviewComment(commentBody) {
     const url = `https://api.github.com/repos/${REPOSITORY}/issues/comments/${existing.id}`;
     console.log(`📝 Updating existing review comment (ID: ${existing.id})`);
 
-    await retry(() => httpsPost(url, { body: commentBody }, {
+    await retry(() => httpsPatch(url, { body: commentBody }, {
       'Accept': 'application/vnd.github.v3+json',
       'Authorization': `Bearer ${GITHUB_TOKEN}`,
     }), 'Update comment');
@@ -428,4 +449,7 @@ async function main() {
   }
 }
 
-main();
+main().catch((err) => {
+  console.error('❌ Unexpected failure:', err);
+  process.exit(1);
+});

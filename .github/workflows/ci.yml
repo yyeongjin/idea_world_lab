@@ -23,12 +23,6 @@ on:
 # Global permissions - minimal required for all jobs
 permissions:
   contents: read
-  pull-requests: write
-  issues: write
-
-env:
-  QWEN_API_KEY: ${{ secrets.QWEN_API_KEY }}
-  QWEN_API_ENDPOINT: ${{ secrets.QWEN_API_ENDPOINT || 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1' }}
 
 jobs:
   # ─────────────────────────────────────────────────
@@ -37,6 +31,9 @@ jobs:
   actionlint:
     name: actionlint
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@v4
       - name: Run actionlint with reviewdog
@@ -51,6 +48,9 @@ jobs:
   eslint:
     name: eslint
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,7 +59,7 @@ jobs:
           cache: npm
       - run: npm ci || npm install
       - name: Run ESLint
-        run: npx eslint . --format compact 2>&1 | true
+        run: npx eslint . --format compact 2>&1 || true
         continue-on-error: true
       - name: Report ESLint results
         uses: reviewdog/action-eslint@v1
@@ -80,7 +80,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check for oversized assets (>5MB)
         run: |
-          find . -name "*.png" -size +5M -exec echo "Large: {}" \; || echo "No oversized assets"
+          LARGE=$(find . -name "*.png" -size +5M 2>/dev/null)
+          if [ -n "$LARGE" ]; then
+            echo "Oversized PNG files found:"
+            echo "$LARGE"
+            exit 1
+          fi
+          echo "All PNG assets OK"
       - name: Check for empty files
         run: |
           EMPTY=$(find . -name "*.png" -empty 2>/dev/null | head -5)
@@ -103,7 +109,7 @@ jobs:
     env:
       QWEN_API_KEY: ${{ secrets.QWEN_API_KEY }}
       QWEN_API_ENDPOINT: ${{ secrets.QWEN_API_ENDPOINT || 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1' }}
-      # Fallback to 'qwen-plus' if vars.QWEN_MODEL is not set
+      # Default 'qwen-plus' is set in qwen-pr-review.cjs if secret is not provided
       QWEN_MODEL: ${{ secrets.QWEN_MODEL }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
