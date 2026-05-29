@@ -31,6 +31,16 @@ assets/ASSET-LICENSES.md
 
 # Logs
 *.log
+ci-log*.txt
+qwen-*-run-log.txt
+*-run-log.txt
+*.trace
+*.har
+
+# Generated tool output
+.qwen/tmp/
+.qwen/**/tmp/
+.qwen/**/logs/
 
 # Environment
 .env
