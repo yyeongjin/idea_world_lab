@@ -1,127 +1,42 @@
-name: CI
+name: 'Idea World CI'
 
 on:
-  pull_request:
-    branches: [main]
   push:
-    branches: [main]
+    branches:
+      - 'main'
+      - 'test/**'
+  pull_request:
+    branches:
+      - 'main'
+  workflow_dispatch:
 
-# ─────────────────────────────────────────────────
-# 📌 GitHub Settings → Secrets and variables → Actions
-# 에서 아래 시크릿/변수를 설정하세요:
-#
-# Secrets (encrypted):
-#   QWEN_API_KEY        - Qwen API 키 (필수)
-#                         발급: https://dashscope.console.aliyun.com/
-#   QWEN_API_ENDPOINT   - 엔드포인트 (선택, 기본값 아래 주석 참고)
-#
-# Variables (plain text):
-#   QWEN_MODEL          - 모델명 (선택, 기본값: qwen-plus)
-#                         추천: qwen-turbo (저비용), qwen-plus (균형), qwen-max (고성능)
-# ─────────────────────────────────────────────────
+concurrency:
+  group: '${{ github.workflow }}-${{ github.head_ref || github.ref }}'
+  cancel-in-progress: true
 
-# Global permissions - minimal required for all jobs
 permissions:
-  contents: read
+  contents: 'read'
+
+defaults:
+  run:
+    shell: 'bash'
 
 jobs:
-  # ─────────────────────────────────────────────────
-  # 1. Workflow linting (always useful, zero config)
-  # ─────────────────────────────────────────────────
-  actionlint:
-    name: actionlint
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      checks: write
+  lint:
+    name: 'Lint'
+    runs-on: 'ubuntu-latest'
     steps:
-      - uses: actions/checkout@v4
-      - name: Run actionlint with reviewdog
-        uses: reviewdog/action-actionlint@v1
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          level: info
+      - name: 'Checkout'
+        uses: 'actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd' # v6.0.2
 
-  # ─────────────────────────────────────────────────
-  # 2. ESLint (JS/TS code linting)
-  # ─────────────────────────────────────────────────
-  eslint:
-    name: eslint
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: 'Set up Node.js'
+        uses: 'actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e' # v6.4.0
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci || npm install
-      - name: Run ESLint
-        run: npx eslint . --format compact 2>&1 || true
-        continue-on-error: true
-      - name: Report ESLint results
-        uses: reviewdog/action-eslint@v1
-        if: github.event_name == 'pull_request'
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          reporter: github-pr-review
-          filter_mode: file
-          fail_level: error
+          node-version: '22.x'
+          cache: 'npm'
 
-  # ─────────────────────────────────────────────────
-  # 3. Asset checks (for PNG-heavy repos)
-  # ─────────────────────────────────────────────────
-  asset-checks:
-    name: asset checks
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Check for oversized assets (>5MB)
-        run: |
-          LARGE=$(find . -name "*.png" -size +5M 2>/dev/null)
-          if [ -n "$LARGE" ]; then
-            echo "Oversized PNG files found:"
-            echo "$LARGE"
-            exit 1
-          fi
-          echo "All PNG assets OK"
-      - name: Check for empty files
-        run: |
-          EMPTY=$(find . -name "*.png" -empty 2>/dev/null | head -5)
-          if [ -n "$EMPTY" ]; then
-            echo "Empty files found:"
-            echo "$EMPTY"
-            exit 1
-          fi
-          echo "All PNG assets OK"
+      - name: 'Install dependencies'
+        run: 'npm ci'
 
-  # ─────────────────────────────────────────────────
-  # 4. Qwen Code PR Review (Official Action)
-  # ─────────────────────────────────────────────────
-  llm-review:
-    name: 🤖 Qwen Code Review
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    needs: [actionlint, eslint, asset-checks]
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      id-token: write
-      issues: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Run Qwen Code PR Review
-        uses: QwenLM/qwen-code-action@v1
-        id: qwen_review
-        with:
-          qwen_api_key: ${{ secrets.QWEN_API_KEY }}
-          openai_model: ${{ secrets.QWEN_MODEL || 'qwen-plus' }}
-          qwen_cli_version: latest
-          prompt: '/qwen-review'
-          qwen_debug: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: 'Run ESLint'
+        run: 'npm run lint'

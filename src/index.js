@@ -1,5 +1,5 @@
 // Idea World - 귀농 시뮬레이션 게임 데모
-// Qwen 3.6 35B로 개발 중
+// CI test
 
 const GAME_CONFIG = {
   name: 'Idea World',

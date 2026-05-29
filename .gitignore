@@ -35,3 +35,6 @@ assets/ASSET-LICENSES.md
 # Environment
 .env
 .env.local
+
+# Qwen Code - local settings, not needed in repo
+.qwen/
