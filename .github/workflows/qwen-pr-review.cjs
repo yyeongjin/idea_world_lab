@@ -289,9 +289,17 @@ async function callQwenAPI(chunks) {
     throw new Error('No choices in API response: ' + JSON.stringify(result.body));
   }
 
-  const content = result.body.choices[0].message?.content;
+  const choice = result.body.choices[0];
+  let content = choice.message?.content;
+
+  // Qwen API may put response in reasoning_content instead of content
+  if ((!content || content.trim() === '') && choice.message?.reasoning_content) {
+    console.log(`   ⚠️ content empty, using reasoning_content`);
+    content = choice.message.reasoning_content;
+  }
+
   if (!content || content.trim() === '') {
-    console.log(`   ⚠️ API returned empty content, using fallback review`);
+    console.log(`   ⚠️ API returned empty content (both content and reasoning_content), using fallback review`);
     return `## Summary\n\n- **Files changed**: ${chunks.length}\n- **Total lines changed**: ${chunks.reduce((sum, c) => sum + c.content.split('\n').length, 0)}\n\nAI review completed but returned empty response.`;
   }
 
