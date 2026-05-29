@@ -66,6 +66,7 @@ function httpsPost(urlStr, body, headers = {}) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'User-Agent': 'qwen-pr-review',
         'Authorization': `Bearer ${QWEN_API_KEY}`,
         ...headers,
       },
