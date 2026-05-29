@@ -126,22 +126,69 @@ async function retry(fn, label) {
   throw lastError;
 }
 
-// --- Fetch PR diff via GitHub REST API (GET) ---
+// --- Fetch PR diff (follows 302 redirects from GitHub) ---
 async function fetchPRDiff() {
-  const url = `https://api.github.com/repos/${REPOSITORY}/pulls/${PR_NUMBER}/diff`;
-  console.log(`📥 Fetching PR #${PR_NUMBER} diff from GitHub API...`);
+  // GitHub's /pulls/{number}/diff returns 302 → need to follow to .diff URL
+  const url = `https://github.com/${REPOSITORY}/pull/${PR_NUMBER}.diff`;
+  console.log(`📥 Fetching PR #${PR_NUMBER} diff from GitHub...`);
+  console.log(`   Token: ${GITHUB_TOKEN?.substring(0, 10)}...`);
+  console.log(`   URL: ${url}`);
 
-  const result = await retry(() => httpsGet(url, {
-    'Accept': 'application/vnd.github.v3.diff',
-    'Authorization': `Bearer ${GITHUB_TOKEN}`,
-    'X-GitHub-Api-Version': '2022-11-28',
-  }), 'GitHub diff');
+  let redirectCount = 0;
+  const maxRedirects = 5;
 
-  if (result.statusCode !== 200) {
-    throw new Error(`GitHub API returned ${result.statusCode}: ${JSON.stringify(result.body)}`);
-  }
+  return new Promise((resolve, reject) => {
+    const fetchData = (currentUrl, headers) => {
+      if (redirectCount >= maxRedirects) {
+        reject(new Error('Too many redirects'));
+        return;
+      }
 
-  return result.body;
+      const parsedUrl = new URL(currentUrl);
+      const options = {
+        hostname: parsedUrl.hostname,
+        port: parsedUrl.port || 443,
+        path: parsedUrl.pathname + parsedUrl.search,
+        method: 'GET',
+        headers: {
+          'User-Agent': 'qwen-pr-review',
+          'Authorization': `Bearer ${GITHUB_TOKEN}`,
+          ...headers,
+        },
+      };
+
+      const req = https.request(options, (res) => {
+        let data = '';
+        res.on('data', (chunk) => { data += chunk; });
+        res.on('end', () => {
+          // 302 redirect - follow Location header
+          if (res.statusCode === 302 || res.statusCode === 301) {
+            redirectCount++;
+            const location = res.headers.location;
+            if (location) {
+              console.log(`   Redirect ${redirectCount}: ${currentUrl} → ${location}`);
+              fetchData(location);
+            } else {
+              reject(new Error(`Redirect without Location header: ${res.statusCode}`));
+            }
+            return;
+          }
+
+          if (res.statusCode === 200) {
+            console.log(`   ✅ Diff fetched successfully (${data.length} bytes)`);
+            resolve(data);
+          } else {
+            reject(new Error(`GitHub returned ${res.statusCode}: ${data.substring(0, 200)}`));
+          }
+        });
+      });
+
+      req.on('error', reject);
+      req.end();
+    };
+
+    fetchData(url);
+  });
 }
 
 // --- Parse diff into per-file chunks ---
