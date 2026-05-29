@@ -53,24 +53,26 @@ const COMMENT_FOOTER = '\n---\n*Powered by [Qwen API](https://qwenlm.github.io/)
 const MAX_RETRIES = 3;
 const RETRY_BASE_DELAY_MS = 1000;
 
-// --- HTTP POST helper using built-in `https` module ---
-function httpsPost(urlStr, body, headers = {}) {
+// --- HTTP helper using built-in `https` module (supports GET and POST) ---
+function httpsRequest(urlStr, method, body, extraHeaders = {}) {
   return new Promise((resolve, reject) => {
     const parsedUrl = new URL(urlStr);
-    const postData = JSON.stringify(body);
 
     const options = {
       hostname: parsedUrl.hostname,
       port: parsedUrl.port || 443,
       path: parsedUrl.pathname + parsedUrl.search,
-      method: 'POST',
+      method: method,
       headers: {
-        'Content-Type': 'application/json',
         'User-Agent': 'qwen-pr-review',
-        'Authorization': `Bearer ${QWEN_API_KEY}`,
-        ...headers,
+        ...extraHeaders,
       },
     };
+
+    // POST requests need Content-Type and body
+    if (method === 'POST' && body !== null && body !== undefined) {
+      options.headers['Content-Type'] = 'application/json';
+    }
 
     const req = https.request(options, (res) => {
       let data = '';
@@ -85,9 +87,24 @@ function httpsPost(urlStr, body, headers = {}) {
     });
 
     req.on('error', reject);
-    req.write(postData);
+
+    if (method === 'POST' && body !== null && body !== undefined) {
+      const postData = JSON.stringify(body);
+      req.write(postData);
+    }
+
     req.end();
   });
+}
+
+// POST helper
+function httpsPost(urlStr, body, headers = {}) {
+  return httpsRequest(urlStr, 'POST', body, headers);
+}
+
+// GET helper
+function httpsGet(urlStr, headers = {}) {
+  return httpsRequest(urlStr, 'GET', null, headers);
 }
 
 // --- Retry wrapper with exponential backoff ---
@@ -109,13 +126,14 @@ async function retry(fn, label) {
   throw lastError;
 }
 
-// --- Fetch PR diff via GitHub REST API ---
+// --- Fetch PR diff via GitHub REST API (GET) ---
 async function fetchPRDiff() {
   const url = `https://api.github.com/repos/${REPOSITORY}/pulls/${PR_NUMBER}/diff`;
   console.log(`📥 Fetching PR #${PR_NUMBER} diff from GitHub API...`);
 
-  const result = await retry(() => httpsPost(url, null, {
+  const result = await retry(() => httpsGet(url, {
     'Accept': 'application/vnd.github.v3.diff',
+    'Authorization': `Bearer ${GITHUB_TOKEN}`,
     'X-GitHub-Api-Version': '2022-11-28',
   }), 'GitHub diff');
 
@@ -225,7 +243,7 @@ async function callQwenAPI(chunks) {
 async function findExistingReviewComment() {
   const url = `https://api.github.com/repos/${REPOSITORY}/issues/${PR_NUMBER}/comments`;
 
-  const result = await retry(() => httpsPost(url, null, {
+  const result = await retry(() => httpsGet(url, {
     'Accept': 'application/vnd.github.v3+json',
     'Authorization': `Bearer ${GITHUB_TOKEN}`,
   }), 'GitHub comments');

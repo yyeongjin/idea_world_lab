@@ -104,7 +104,7 @@ jobs:
       QWEN_API_KEY: ${{ secrets.QWEN_API_KEY }}
       QWEN_API_ENDPOINT: ${{ secrets.QWEN_API_ENDPOINT || 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1' }}
       # Fallback to 'qwen-plus' if vars.QWEN_MODEL is not set
-      QWEN_MODEL: ${{ vars.QWEN_MODEL || 'qwen-plus' }}
+      QWEN_MODEL: ${{ secrets.QWEN_MODEL }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
       REPOSITORY: ${{ github.repository }}
