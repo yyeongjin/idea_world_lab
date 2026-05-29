@@ -22,7 +22,7 @@ on:
 env:
   QWEN_API_KEY: ${{ secrets.QWEN_API_KEY }}
   QWEN_API_ENDPOINT: ${{ secrets.QWEN_API_ENDPOINT }}
-  QWEN_MODEL: ${{ vars.QWEN_MODEL }}
+  QWEN_MODEL: ${{ secrets.QWEN_MODEL }}
 
 jobs:
   # 1. Workflow linting (GitHub Actions YAML 자체 체크)
