@@ -78,3 +78,23 @@ jobs:
             exit 1
           fi
           echo "All PNG assets OK"
+
+  # 4. Qwen AI PR Review (API 기반 코드 리뷰)
+  qwen-review:
+    name: Qwen PR Review
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    needs: [actionlint, eslint, asset-checks]
+    env:
+      QWEN_API_KEY: ${{ secrets.QWEN_API_KEY }}
+      QWEN_API_ENDPOINT: ${{ secrets.QWEN_API_ENDPOINT }}
+      QWEN_MODEL: ${{ vars.QWEN_MODEL }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Qwen AI PR Review
+        run: node .github/workflows/qwen-review.js
