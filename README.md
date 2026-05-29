@@ -3,32 +3,42 @@
 > 현실에서 이루고 싶은 것들을 게임으로 만든다.
 
 ## 컨셉
+
 귀농 시뮬레이션 게임 — 스타듀밸리에서 느꼈던 평온함, 농장에서 차분하게 생활하는 것. 현실에서는 못 했지만 여기선 가능합니다.
 
 ## 개발 스택
+
 - **LLM**: Qwen 3.6 35B (RunPod self-hosted, 개발 보조)
 - **AI PR 리뷰**: CodeRabbit (GitHub App)
-- **Static CI**: GitHub Actions + reviewdog + ESLint + actionlint
+- **Static CI**: GitHub Actions + ESLint
 - **코드 점수**: CodeFactor (A~F 자동 평가)
 - **에셋**: Sprout Lands, FarmLands, SpriteCook, Kenney (CC0/Free)
 
 ## AI 도구 연동
-| 도구 | 연동 방식 | 상태 |
-|------|----------|------|
-| CodeRabbit | GitHub App 설치 | ✅ 연동 완료 (무료 OSS) |
-| CodeFactor | GitHub 연동 | ✅ 연동 완료 (무료 OSS) |
-| Qwen Code | RunPod self-hosted (`modelProviders`) | 📌 `QWEN_API_KEY` + `baseUrl` 필요 |
+
+| 도구       | 연동 방식                             | 상태                               |
+| ---------- | ------------------------------------- | ---------------------------------- |
+| CodeRabbit | GitHub App 설치                       | ✅ 연동 완료 (무료 OSS)            |
+| CodeFactor | GitHub 연동                           | ✅ 연동 완료 (무료 OSS)            |
+| Qwen Code  | RunPod self-hosted (`modelProviders`) | 📌 `QWEN_API_KEY` + `baseUrl` 필요 |
 
 ## 개발 일지
 
 ### 2026 년 5 월 29 일
+
 - Qwen Code 자동화 환경 정리
   - 원본 `qwen-code`의 `.github` 워크플로우와 `.qwen` 설정 경로를 맞춰 `test/ci-verify` 브랜치에 반영
   - `.qwen` 디렉터리가 ignore 처리되어 있어 `git add -f .qwen`으로 강제 포함
   - Qwen PR 리뷰, 이슈 triage, follow-up bot 관련 GitHub Actions 구성 확인
+  - `QwenLM/qwen-code` 전용 repository guard를 Qwen 자동화 workflow에서는 현재 레포 기준으로 조정
 - RunPod self-hosted Qwen API 연동 방식 정리
   - GitHub Actions Secrets 기준으로 `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` 필요
   - `QWEN_CODE_BOT_TOKEN`, `CI_BOT_PAT`은 모델 API 키가 아니라 GitHub PAT 용도임을 구분
+- CI 정리
+  - Qwen Code 원본 구조를 전제로 한 SDK Python 체크와 E2E Tests workflow 제거
+  - 현재 프로젝트에는 `packages/sdk-python`, `npm run build`, `npm run bundle`, `test:e2e` 구조가 없어 원본 CI를 그대로 유지하면 실패함
+  - `Idea World CI`는 현재 레포에 맞게 `npm ci` + `npm run lint` 중심으로 단순화
+  - PR #3에서 최신 lint 체크와 Qwen PR Review 수동 실행 성공 후 squash merge 완료
 - 웹 검색 MCP 조사
   - `bing`, `brave`, `duckduckgo` 검색을 제공하는 `web-search-mcp` 확인
   - 참고: https://github.com/mrkrsl/web-search-mcp
@@ -41,6 +51,7 @@
 - 개발 회고: `docs/retrospectives/2026-05-29.md`
 
 ### 2026 년 5 월 28 일
+
 - 프로젝트 생성
 - 귀농 게임 컨셉 정리
 - 게임 에셋 수집 및 다운로드 완료 (132 개 PNG)
@@ -58,6 +69,7 @@
 - 개발 회고: `docs/retrospectives/2026-05-28.md`
 
 ## 에셋 구조
+
 ```
 assets/
 ├── characters/    - 캐릭터, 동물 스프라이트
