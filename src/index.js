@@ -15,6 +15,11 @@ class FarmGame {
     this.money = 100;
   }
 
+  // QWEN_MODEL CI test
+  get season() {
+    return 'spring';
+  }
+
   plantCrop(cropType) {
     if (this.money < 10) {
       console.error('돈이 부족합니다!');
