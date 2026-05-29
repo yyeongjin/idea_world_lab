@@ -3,6 +3,8 @@ name: '🔎 Qwen Code Review'
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
 
 concurrency:
   group: '${{ github.workflow }}-review-${{ github.event.pull_request.number }}'
