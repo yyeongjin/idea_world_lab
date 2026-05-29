@@ -1,0 +1,787 @@
+eslint	Set up job	﻿2026-05-29T01:20:02.5689106Z Current runner version: '2.334.0'
+eslint	Set up job	2026-05-29T01:20:02.5714913Z ##[group]Runner Image Provisioner
+eslint	Set up job	2026-05-29T01:20:02.5715879Z Hosted Compute Agent
+eslint	Set up job	2026-05-29T01:20:02.5716592Z Version: 20260520.533
+eslint	Set up job	2026-05-29T01:20:02.5717294Z Commit: 189110e25284a9812c124fd27b339e2fb4f2f9db
+eslint	Set up job	2026-05-29T01:20:02.5718352Z Build Date: 2026-05-20T17:44:04Z
+eslint	Set up job	2026-05-29T01:20:02.5719202Z Worker ID: {bb1573a2-00e3-4e1c-a33e-6657c5fbe975}
+eslint	Set up job	2026-05-29T01:20:02.5719977Z Azure Region: eastus2
+eslint	Set up job	2026-05-29T01:20:02.5720638Z ##[endgroup]
+eslint	Set up job	2026-05-29T01:20:02.5722057Z ##[group]Operating System
+eslint	Set up job	2026-05-29T01:20:02.5722711Z Ubuntu
+eslint	Set up job	2026-05-29T01:20:02.5723450Z 24.04.4
+eslint	Set up job	2026-05-29T01:20:02.5724069Z LTS
+eslint	Set up job	2026-05-29T01:20:02.5724750Z ##[endgroup]
+eslint	Set up job	2026-05-29T01:20:02.5725465Z ##[group]Runner Image
+eslint	Set up job	2026-05-29T01:20:02.5726115Z Image: ubuntu-24.04
+eslint	Set up job	2026-05-29T01:20:02.5726895Z Version: 20260525.161.1
+eslint	Set up job	2026-05-29T01:20:02.5728227Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20260525.161/images/ubuntu/Ubuntu2404-Readme.md
+eslint	Set up job	2026-05-29T01:20:02.5730131Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20260525.161
+eslint	Set up job	2026-05-29T01:20:02.5731218Z ##[endgroup]
+eslint	Set up job	2026-05-29T01:20:02.5732625Z ##[group]GITHUB_TOKEN Permissions
+eslint	Set up job	2026-05-29T01:20:02.5734696Z Contents: read
+eslint	Set up job	2026-05-29T01:20:02.5735354Z Metadata: read
+eslint	Set up job	2026-05-29T01:20:02.5735983Z Packages: read
+eslint	Set up job	2026-05-29T01:20:02.5736654Z ##[endgroup]
+eslint	Set up job	2026-05-29T01:20:02.5739104Z Secret source: Actions
+eslint	Set up job	2026-05-29T01:20:02.5740014Z Prepare workflow directory
+eslint	Set up job	2026-05-29T01:20:02.6274042Z Prepare all required actions
+eslint	Set up job	2026-05-29T01:20:02.6311802Z Getting action download info
+eslint	Set up job	2026-05-29T01:20:03.0281901Z Download action repository 'actions/checkout@v4' (SHA:34e114876b0b11c390a56381ad16ebd13914f8d5)
+eslint	Set up job	2026-05-29T01:20:03.1498218Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+eslint	Set up job	2026-05-29T01:20:03.2860683Z Download action repository 'reviewdog/action-eslint@v1' (SHA:556a3fdaf8b4201d4d74d406013386aa4f7dab96)
+eslint	Set up job	2026-05-29T01:20:03.5041053Z Complete job name: eslint
+eslint	Run actions/checkout@v4	﻿2026-05-29T01:20:03.5747540Z ##[group]Run actions/checkout@v4
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5748992Z with:
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5749522Z   repository: yyeongjin/idea_world
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5754343Z   token: ***
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5754853Z   ssh-strict: true
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5755353Z   ssh-user: git
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5755854Z   persist-credentials: true
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5756409Z   clean: true
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5756921Z   sparse-checkout-cone-mode: true
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5757547Z   fetch-depth: 1
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5758339Z   fetch-tags: false
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5758867Z   show-progress: true
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5759396Z   lfs: false
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5759878Z   submodules: false
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5760380Z   set-safe-directory: true
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5761205Z env:
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5761918Z   QWEN_API_KEY: ***
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5762683Z   QWEN_API_ENDPOINT: ***
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5763464Z   QWEN_MODEL: ***
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.5763963Z ##[endgroup]
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.6971210Z Syncing repository: yyeongjin/idea_world
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.6973445Z ##[group]Getting Git version info
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.6974273Z Working directory is '/home/runner/work/idea_world/idea_world'
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.6975415Z [command]/usr/bin/git version
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7034202Z git version 2.54.0
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7060105Z ##[endgroup]
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7075320Z Temporarily overriding HOME='/home/runner/work/_temp/fcbe4f5c-de2f-4b29-8d7e-97eb91f71b4a' before making global git config changes
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7076885Z Adding repository directory to the temporary git global config as a safe directory
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7081658Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/idea_world/idea_world
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7126428Z Deleting the contents of '/home/runner/work/idea_world/idea_world'
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7130662Z ##[group]Initializing the repository
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7135330Z [command]/usr/bin/git init /home/runner/work/idea_world/idea_world
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7206503Z hint: Using 'master' as the name for the initial branch. This default branch name
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7209012Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7210387Z hint: to use in all of your new repositories, which will suppress this warning,
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7211874Z hint: call:
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7212670Z hint:
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7213730Z hint: 	git config --global init.defaultBranch <name>
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7214943Z hint:
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7216091Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7218122Z hint: 'development'. The just-created branch can be renamed via this command:
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7219571Z hint:
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7220375Z hint: 	git branch -m <name>
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7221320Z hint:
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7222516Z hint: Disable this message with "git config set advice.defaultBranchName false"
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7224463Z Initialized empty Git repository in /home/runner/work/idea_world/idea_world/.git/
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7227606Z [command]/usr/bin/git remote add origin https://github.com/yyeongjin/idea_world
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7264328Z ##[endgroup]
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7265818Z ##[group]Disabling automatic garbage collection
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7269656Z [command]/usr/bin/git config --local gc.auto 0
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7299983Z ##[endgroup]
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7300841Z ##[group]Setting up auth
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7306794Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7340346Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7661885Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7692516Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7939258Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.7970244Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.8204651Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.8240931Z ##[endgroup]
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.8242445Z ##[group]Fetching the repository
+eslint	Run actions/checkout@v4	2026-05-29T01:20:03.8251001Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1e551eddde10b1a50b211234ed9fbc0b83cdb714:refs/remotes/pull/2/merge
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1169438Z From https://github.com/yyeongjin/idea_world
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1170974Z  * [new ref]         1e551eddde10b1a50b211234ed9fbc0b83cdb714 -> pull/2/merge
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1203727Z ##[endgroup]
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1205621Z ##[group]Determining the checkout info
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1207584Z ##[endgroup]
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1211889Z [command]/usr/bin/git sparse-checkout disable
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1256000Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1283280Z ##[group]Checking out the ref
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1285712Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/2/merge
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1455865Z Note: switching to 'refs/remotes/pull/2/merge'.
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1457056Z 
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1458290Z You are in 'detached HEAD' state. You can look around, make experimental
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1460738Z changes and commit them, and you can discard any commits you make in this
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1462554Z state without impacting any branches by switching back to a branch.
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1463540Z 
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1464196Z If you want to create a new branch to retain commits you create, you may
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1466055Z do so (now or later) by using -c with the switch command. Example:
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1467095Z 
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1467665Z   git switch -c <new-branch-name>
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1468911Z 
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1469642Z Or undo this operation with:
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1470423Z 
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1470982Z   git switch -
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1549043Z 
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1550787Z Turn off this advice by setting config variable advice.detachedHead to false
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1552583Z 
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1554467Z HEAD is now at 1e551ed Merge cb8854ae26d7e94de12033709b16b433f21c83d2 into d228f233bace028698ced59146fc9c25eae4f3fd
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1561117Z ##[endgroup]
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1568709Z [command]/usr/bin/git log -1 --format=%H
+eslint	Run actions/checkout@v4	2026-05-29T01:20:04.1571068Z 1e551eddde10b1a50b211234ed9fbc0b83cdb714
+eslint	Run actions/setup-node@v4	﻿2026-05-29T01:20:04.1883790Z ##[group]Run actions/setup-node@v4
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.1885022Z with:
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.1885915Z   node-version: 22
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.1886900Z   cache: npm
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.1887954Z   always-auth: false
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.1888970Z   check-latest: false
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.1899348Z   token: ***
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.1900263Z env:
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.1901586Z   QWEN_API_KEY: ***
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.1903005Z   QWEN_API_ENDPOINT: ***
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.1904530Z   QWEN_MODEL: ***
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.1905496Z ##[endgroup]
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.3714921Z Found in cache @ /opt/hostedtoolcache/node/22.22.3/x64
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.3718523Z ##[group]Environment details
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.7078351Z node: v22.22.3
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.7079585Z npm: 10.9.8
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.7080507Z yarn: 1.22.22
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.7082399Z ##[endgroup]
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.7099625Z [command]/opt/hostedtoolcache/node/22.22.3/x64/bin/npm config get cache
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.8548717Z /home/runner/.npm
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:04.9791982Z Cache hit for: node-cache-Linux-x64-npm-f660e75c399872b2b58902779adcb566d4595bbcb1fe037a1072738da5ed72ea
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:05.1247186Z Received 4546796 of 4546796 (100.0%), 42.9 MBs/sec
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:05.1249824Z Cache Size: ~4 MB (4546796 B)
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:05.1297979Z [command]/usr/bin/tar -xf /home/runner/work/_temp/89c3fe3a-29be-41fb-91f6-93071f316893/cache.tzst -P -C /home/runner/work/idea_world/idea_world --use-compress-program unzstd
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:05.1659031Z Cache restored successfully
+eslint	Run actions/setup-node@v4	2026-05-29T01:20:05.1670502Z Cache restored from key: node-cache-Linux-x64-npm-f660e75c399872b2b58902779adcb566d4595bbcb1fe037a1072738da5ed72ea
+eslint	Run npm ci || npm install	﻿2026-05-29T01:20:05.1851977Z ##[group]Run npm ci || npm install
+eslint	Run npm ci || npm install	2026-05-29T01:20:05.1853289Z [36;1mnpm ci || npm install[0m
+eslint	Run npm ci || npm install	2026-05-29T01:20:05.1894502Z shell: /usr/bin/bash -e {0}
+eslint	Run npm ci || npm install	2026-05-29T01:20:05.1895629Z env:
+eslint	Run npm ci || npm install	2026-05-29T01:20:05.1897068Z   QWEN_API_KEY: ***
+eslint	Run npm ci || npm install	2026-05-29T01:20:05.1898726Z   QWEN_API_ENDPOINT: ***
+eslint	Run npm ci || npm install	2026-05-29T01:20:05.1900210Z   QWEN_MODEL: ***
+eslint	Run npm ci || npm install	2026-05-29T01:20:05.1901123Z ##[endgroup]
+eslint	Run npm ci || npm install	2026-05-29T01:20:07.1345147Z 
+eslint	Run npm ci || npm install	2026-05-29T01:20:07.1353521Z added 87 packages, and audited 88 packages in 2s
+eslint	Run npm ci || npm install	2026-05-29T01:20:07.1354205Z 
+eslint	Run npm ci || npm install	2026-05-29T01:20:07.1354553Z 23 packages are looking for funding
+eslint	Run npm ci || npm install	2026-05-29T01:20:07.1355140Z   run `npm fund` for details
+eslint	Run npm ci || npm install	2026-05-29T01:20:07.1355340Z 
+eslint	Run npm ci || npm install	2026-05-29T01:20:07.1355491Z found 0 vulnerabilities
+eslint	Run ESLint with reviewdog	﻿2026-05-29T01:20:07.1812144Z ##[group]Run npx eslint . --format compact 2>&1 | true
+eslint	Run ESLint with reviewdog	2026-05-29T01:20:07.1812666Z [36;1mnpx eslint . --format compact 2>&1 | true[0m
+eslint	Run ESLint with reviewdog	2026-05-29T01:20:07.1842583Z shell: /usr/bin/bash -e {0}
+eslint	Run ESLint with reviewdog	2026-05-29T01:20:07.1842908Z env:
+eslint	Run ESLint with reviewdog	2026-05-29T01:20:07.1843619Z   QWEN_API_KEY: ***
+eslint	Run ESLint with reviewdog	2026-05-29T01:20:07.1844058Z   QWEN_API_ENDPOINT: ***
+eslint	Run ESLint with reviewdog	2026-05-29T01:20:07.1844477Z   QWEN_MODEL: ***
+eslint	Run ESLint with reviewdog	2026-05-29T01:20:07.1844722Z ##[endgroup]
+eslint	Run ESLint on PR	﻿2026-05-29T01:20:07.8463910Z ##[group]Run reviewdog/action-eslint@v1
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8464288Z with:
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8467106Z   github_token: ***
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8467405Z   reporter: github-pr-review
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8468012Z   filter_mode: file
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8468267Z   fail_level: error
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8468494Z   level: error
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8468942Z   fail_on_error: false
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8469202Z   eslint_flags: .
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8469446Z   workdir: .
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8469683Z   tool_name: eslint
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8469919Z env:
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8470302Z   QWEN_API_KEY: ***
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8470699Z   QWEN_API_ENDPOINT: ***
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8471149Z   QWEN_MODEL: ***
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8471403Z ##[endgroup]
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8552899Z ##[group]Run $GITHUB_ACTION_PATH/script.sh
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8553355Z [36;1m$GITHUB_ACTION_PATH/script.sh[0m
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8584012Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8584417Z env:
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8584889Z   QWEN_API_KEY: ***
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8585293Z   QWEN_API_ENDPOINT: ***
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8585736Z   QWEN_MODEL: ***
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8586004Z   REVIEWDOG_VERSION: v0.21.0
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8589134Z   INPUT_GITHUB_TOKEN: ***
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8589439Z   INPUT_LEVEL: error
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8589733Z   INPUT_REPORTER: github-pr-review
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8590043Z   INPUT_FILTER_MODE: file
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8590300Z   INPUT_FAIL_LEVEL: error
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8590554Z   INPUT_FAIL_ON_ERROR: false
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8590829Z   INPUT_REVIEWDOG_FLAGS: 
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8591084Z   INPUT_ESLINT_FLAGS: .
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8591343Z   INPUT_WORKDIR: .
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8591587Z   INPUT_TOOL_NAME: eslint
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8591838Z   NODE_OPTIONS: 
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8592083Z ##[endgroup]
+eslint	Run ESLint on PR	2026-05-29T01:20:07.8669568Z ##[group]🐶 Installing reviewdog ... https://github.com/reviewdog/reviewdog
+eslint	Run ESLint on PR	2026-05-29T01:20:07.9491805Z reviewdog/reviewdog info checking GitHub for tag 'v0.21.0'
+eslint	Run ESLint on PR	2026-05-29T01:20:08.2534504Z reviewdog/reviewdog info found version: 0.21.0 for v0.21.0/Linux/x86_64
+eslint	Run ESLint on PR	2026-05-29T01:20:08.6174464Z reviewdog/reviewdog info installed /tmp/tmp.nQJZwPijEK/reviewdog
+eslint	Run ESLint on PR	2026-05-29T01:20:08.6216178Z ##[endgroup]
+eslint	Run ESLint on PR	2026-05-29T01:20:09.0218811Z v9.39.4
+eslint	Run ESLint on PR	2026-05-29T01:20:09.4495625Z eslint version:v9.39.4
+eslint	Run ESLint on PR	2026-05-29T01:20:09.4497097Z ##[group] Running eslint with reviewdog 🐶 ...
+eslint	Run ESLint on PR	2026-05-29T01:20:10.2291438Z {"ruleId":"no-console","severity":1,"message":"Unexpected console statement.","line":25,"column":7,"nodeType":"MemberExpression","messageId":"unexpected","endLine":25,"endColumn":20,"suggestions":[{"fix":{"range":[423,450],"text":""},"messageId":"removeConsole","data":{"propertyName":"error"},"desc":"Remove the console.error()."}]}
+eslint	Run ESLint on PR	2026-05-29T01:20:10.2293982Z {"ruleId":"no-console","severity":1,"message":"Unexpected console statement.","line":49,"column":1,"nodeType":"MemberExpression","messageId":"unexpected","endLine":49,"endColumn":12,"suggestions":[{"fix":{"range":[898,934],"text":""},"messageId":"removeConsole","data":{"propertyName":"log"},"desc":"Remove the console.log()."}]}
+eslint	Run ESLint on PR	2026-05-29T01:20:10.2296436Z {"ruleId":"no-console","severity":1,"message":"Unexpected console statement.","line":51,"column":1,"nodeType":"MemberExpression","messageId":"unexpected","endLine":51,"endColumn":12,"suggestions":[{"fix":{"range":[960,1039],"text":""},"messageId":"removeConsole","data":{"propertyName":"log"},"desc":"Remove the console.log()."}]}
+eslint	Run ESLint on PR	2026-05-29T01:20:10.6190923Z time=2026-05-29T01:20:10.618Z level=INFO msg="reviewdog: failed to post a review comment: POST https://api.github.com/repos/yyeongjin/idea_world/pulls/2/reviews: 403 Resource not accessible by integration []"
+eslint	Run ESLint on PR	2026-05-29T01:20:10.6192748Z reviewdog: This GitHub Token doesn't have write permission of Review API [1],
+eslint	Run ESLint on PR	2026-05-29T01:20:10.6193886Z so reviewdog will report results via logging command [2] and create annotations similar to
+eslint	Run ESLint on PR	2026-05-29T01:20:10.6194920Z github-pr-check reporter as a fallback.
+eslint	Run ESLint on PR	2026-05-29T01:20:10.6218226Z [1]: https://docs.github.com/en/actions/reference/events-that-trigger-workflows#pull_request_target
+eslint	Run ESLint on PR	2026-05-29T01:20:10.6220089Z [2]: https://docs.github.com/en/actions/using-workflows/workflow-commands-for-github-actions
+eslint	Run ESLint on PR	2026-05-29T01:20:10.6221360Z ##[endgroup]
+eslint	Post Run actions/setup-node@v4	﻿2026-05-29T01:20:10.6294335Z Post job cleanup.
+eslint	Post Run actions/setup-node@v4	2026-05-29T01:20:10.7865752Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-f660e75c399872b2b58902779adcb566d4595bbcb1fe037a1072738da5ed72ea, not saving cache.
+eslint	Post Run actions/checkout@v4	﻿2026-05-29T01:20:10.7985161Z Post job cleanup.
+eslint	Post Run actions/checkout@v4	2026-05-29T01:20:10.8980874Z [command]/usr/bin/git version
+eslint	Post Run actions/checkout@v4	2026-05-29T01:20:10.9025772Z git version 2.54.0
+eslint	Post Run actions/checkout@v4	2026-05-29T01:20:10.9068147Z Temporarily overriding HOME='/home/runner/work/_temp/7ecaee14-8b56-4496-abb0-633b7e01b128' before making global git config changes
+eslint	Post Run actions/checkout@v4	2026-05-29T01:20:10.9069615Z Adding repository directory to the temporary git global config as a safe directory
+eslint	Post Run actions/checkout@v4	2026-05-29T01:20:10.9073823Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/idea_world/idea_world
+eslint	Post Run actions/checkout@v4	2026-05-29T01:20:10.9111361Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+eslint	Post Run actions/checkout@v4	2026-05-29T01:20:10.9144766Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+eslint	Post Run actions/checkout@v4	2026-05-29T01:20:10.9382605Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+eslint	Post Run actions/checkout@v4	2026-05-29T01:20:10.9407921Z http.https://github.com/.extraheader
+eslint	Post Run actions/checkout@v4	2026-05-29T01:20:10.9420538Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+eslint	Post Run actions/checkout@v4	2026-05-29T01:20:10.9453219Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+eslint	Post Run actions/checkout@v4	2026-05-29T01:20:10.9690985Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+eslint	Post Run actions/checkout@v4	2026-05-29T01:20:10.9724706Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+eslint	Complete job	﻿2026-05-29T01:20:11.0078201Z Cleaning up orphan processes
+eslint	Complete job	2026-05-29T01:20:11.0373591Z ##[warning]Node.js 20 actions are deprecated. The following actions are running on Node.js 20 and may not work as expected: actions/checkout@v4, actions/setup-node@v4. Actions will be forced to run with Node.js 24 by default starting June 2nd, 2026. Node.js 20 will be removed from the runner on September 16th, 2026. Please check if updated versions of these actions are available that support Node.js 24. To opt into Node.js 24 now, set the FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true environment variable on the runner or in your workflow file. Once Node.js 24 becomes the default, you can temporarily opt out by setting ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+asset checks	Set up job	﻿2026-05-29T01:20:02.4375873Z Current runner version: '2.334.0'
+asset checks	Set up job	2026-05-29T01:20:02.4402185Z ##[group]Runner Image Provisioner
+asset checks	Set up job	2026-05-29T01:20:02.4403293Z Hosted Compute Agent
+asset checks	Set up job	2026-05-29T01:20:02.4404002Z Version: 20260520.533
+asset checks	Set up job	2026-05-29T01:20:02.4404682Z Commit: 189110e25284a9812c124fd27b339e2fb4f2f9db
+asset checks	Set up job	2026-05-29T01:20:02.4405506Z Build Date: 2026-05-20T17:44:04Z
+asset checks	Set up job	2026-05-29T01:20:02.4406332Z Worker ID: {4948605c-ffaf-4442-bacd-5c35aa89b09f}
+asset checks	Set up job	2026-05-29T01:20:02.4407122Z Azure Region: eastus
+asset checks	Set up job	2026-05-29T01:20:02.4407924Z ##[endgroup]
+asset checks	Set up job	2026-05-29T01:20:02.4409638Z ##[group]Operating System
+asset checks	Set up job	2026-05-29T01:20:02.4410421Z Ubuntu
+asset checks	Set up job	2026-05-29T01:20:02.4411041Z 24.04.4
+asset checks	Set up job	2026-05-29T01:20:02.4411624Z LTS
+asset checks	Set up job	2026-05-29T01:20:02.4412238Z ##[endgroup]
+asset checks	Set up job	2026-05-29T01:20:02.4412820Z ##[group]Runner Image
+asset checks	Set up job	2026-05-29T01:20:02.4413542Z Image: ubuntu-24.04
+asset checks	Set up job	2026-05-29T01:20:02.4414185Z Version: 20260525.161.1
+asset checks	Set up job	2026-05-29T01:20:02.4415427Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20260525.161/images/ubuntu/Ubuntu2404-Readme.md
+asset checks	Set up job	2026-05-29T01:20:02.4417248Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20260525.161
+asset checks	Set up job	2026-05-29T01:20:02.4418519Z ##[endgroup]
+asset checks	Set up job	2026-05-29T01:20:02.4419852Z ##[group]GITHUB_TOKEN Permissions
+asset checks	Set up job	2026-05-29T01:20:02.4422057Z Contents: read
+asset checks	Set up job	2026-05-29T01:20:02.4422739Z Metadata: read
+asset checks	Set up job	2026-05-29T01:20:02.4423473Z Packages: read
+asset checks	Set up job	2026-05-29T01:20:02.4424068Z ##[endgroup]
+asset checks	Set up job	2026-05-29T01:20:02.4426311Z Secret source: Actions
+asset checks	Set up job	2026-05-29T01:20:02.4427441Z Prepare workflow directory
+asset checks	Set up job	2026-05-29T01:20:02.4939627Z Prepare all required actions
+asset checks	Set up job	2026-05-29T01:20:02.4976310Z Getting action download info
+asset checks	Set up job	2026-05-29T01:20:02.7557544Z Download action repository 'actions/checkout@v4' (SHA:34e114876b0b11c390a56381ad16ebd13914f8d5)
+asset checks	Set up job	2026-05-29T01:20:02.9434418Z Complete job name: asset checks
+asset checks	Run actions/checkout@v4	﻿2026-05-29T01:20:03.0083808Z ##[group]Run actions/checkout@v4
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0084659Z with:
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0085124Z   repository: yyeongjin/idea_world
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0089660Z   token: ***
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0090150Z   ssh-strict: true
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0090616Z   ssh-user: git
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0091087Z   persist-credentials: true
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0091590Z   clean: true
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0092064Z   sparse-checkout-cone-mode: true
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0092596Z   fetch-depth: 1
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0093047Z   fetch-tags: false
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0093521Z   show-progress: true
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0093987Z   lfs: false
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0094406Z   submodules: false
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0094862Z   set-safe-directory: true
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0095561Z env:
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0096170Z   QWEN_API_KEY: ***
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0096819Z   QWEN_API_ENDPOINT: ***
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0097514Z   QWEN_MODEL: ***
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.0098101Z ##[endgroup]
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1207470Z Syncing repository: yyeongjin/idea_world
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1210124Z ##[group]Getting Git version info
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1211168Z Working directory is '/home/runner/work/idea_world/idea_world'
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1212411Z [command]/usr/bin/git version
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1275166Z git version 2.54.0
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1299903Z ##[endgroup]
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1315343Z Temporarily overriding HOME='/home/runner/work/_temp/832e4ace-6760-4126-ba88-3c0aaa3df998' before making global git config changes
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1318016Z Adding repository directory to the temporary git global config as a safe directory
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1322003Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/idea_world/idea_world
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1363553Z Deleting the contents of '/home/runner/work/idea_world/idea_world'
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1367109Z ##[group]Initializing the repository
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1371124Z [command]/usr/bin/git init /home/runner/work/idea_world/idea_world
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1441753Z hint: Using 'master' as the name for the initial branch. This default branch name
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1443771Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1445450Z hint: to use in all of your new repositories, which will suppress this warning,
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1447033Z hint: call:
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1447932Z hint:
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1448573Z hint: 	git config --global init.defaultBranch <name>
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1449301Z hint:
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1449958Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1450996Z hint: 'development'. The just-created branch can be renamed via this command:
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1451815Z hint:
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1452316Z hint: 	git branch -m <name>
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1452880Z hint:
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1453587Z hint: Disable this message with "git config set advice.defaultBranchName false"
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1454673Z Initialized empty Git repository in /home/runner/work/idea_world/idea_world/.git/
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1457519Z [command]/usr/bin/git remote add origin https://github.com/yyeongjin/idea_world
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1496110Z ##[endgroup]
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1496950Z ##[group]Disabling automatic garbage collection
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1500430Z [command]/usr/bin/git config --local gc.auto 0
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1529508Z ##[endgroup]
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1530608Z ##[group]Setting up auth
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1535797Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1567959Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1877094Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.1908586Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.2150627Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.2182377Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.2418217Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.2454695Z ##[endgroup]
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.2464065Z ##[group]Fetching the repository
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.2466331Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1e551eddde10b1a50b211234ed9fbc0b83cdb714:refs/remotes/pull/2/merge
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.4979893Z From https://github.com/yyeongjin/idea_world
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.4981652Z  * [new ref]         1e551eddde10b1a50b211234ed9fbc0b83cdb714 -> pull/2/merge
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5014037Z ##[endgroup]
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5015004Z ##[group]Determining the checkout info
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5017271Z ##[endgroup]
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5023272Z [command]/usr/bin/git sparse-checkout disable
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5068411Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5096956Z ##[group]Checking out the ref
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5101284Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/2/merge
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5278077Z Note: switching to 'refs/remotes/pull/2/merge'.
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5279048Z 
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5279536Z You are in 'detached HEAD' state. You can look around, make experimental
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5280545Z changes and commit them, and you can discard any commits you make in this
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5281706Z state without impacting any branches by switching back to a branch.
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5282702Z 
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5283424Z If you want to create a new branch to retain commits you create, you may
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5284994Z do so (now or later) by using -c with the switch command. Example:
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5285952Z 
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5286366Z   git switch -c <new-branch-name>
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5287015Z 
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5287395Z Or undo this operation with:
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5288606Z 
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5288989Z   git switch -
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5289541Z 
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5290336Z Turn off this advice by setting config variable advice.detachedHead to false
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5291381Z 
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5292528Z HEAD is now at 1e551ed Merge cb8854ae26d7e94de12033709b16b433f21c83d2 into d228f233bace028698ced59146fc9c25eae4f3fd
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5296253Z ##[endgroup]
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5336607Z [command]/usr/bin/git log -1 --format=%H
+asset checks	Run actions/checkout@v4	2026-05-29T01:20:03.5362505Z 1e551eddde10b1a50b211234ed9fbc0b83cdb714
+asset checks	Check for oversized assets (>5MB)	﻿2026-05-29T01:20:03.5603544Z ##[group]Run find assets -name "*.png" -size +5M -exec echo "Large: {}" \; || echo "No oversized assets"
+asset checks	Check for oversized assets (>5MB)	2026-05-29T01:20:03.5605002Z [36;1mfind assets -name "*.png" -size +5M -exec echo "Large: {}" \; || echo "No oversized assets"[0m
+asset checks	Check for oversized assets (>5MB)	2026-05-29T01:20:03.5637555Z shell: /usr/bin/bash -e {0}
+asset checks	Check for oversized assets (>5MB)	2026-05-29T01:20:03.5638495Z env:
+asset checks	Check for oversized assets (>5MB)	2026-05-29T01:20:03.5639250Z   QWEN_API_KEY: ***
+asset checks	Check for oversized assets (>5MB)	2026-05-29T01:20:03.5640017Z   QWEN_API_ENDPOINT: ***
+asset checks	Check for oversized assets (>5MB)	2026-05-29T01:20:03.5640775Z   QWEN_MODEL: ***
+asset checks	Check for oversized assets (>5MB)	2026-05-29T01:20:03.5641277Z ##[endgroup]
+asset checks	Check for empty files	﻿2026-05-29T01:20:03.5810336Z ##[group]Run EMPTY=$(find assets -name "*.png" -empty 2>/dev/null | head -5)
+asset checks	Check for empty files	2026-05-29T01:20:03.5812030Z [36;1mEMPTY=$(find assets -name "*.png" -empty 2>/dev/null | head -5)[0m
+asset checks	Check for empty files	2026-05-29T01:20:03.5813342Z [36;1mif [ -n "$EMPTY" ]; then[0m
+asset checks	Check for empty files	2026-05-29T01:20:03.5814306Z [36;1m  echo "Empty files found:"[0m
+asset checks	Check for empty files	2026-05-29T01:20:03.5815261Z [36;1m  echo "$EMPTY"[0m
+asset checks	Check for empty files	2026-05-29T01:20:03.5816092Z [36;1m  exit 1[0m
+asset checks	Check for empty files	2026-05-29T01:20:03.5816857Z [36;1mfi[0m
+asset checks	Check for empty files	2026-05-29T01:20:03.5818065Z [36;1mecho "All PNG assets OK"[0m
+asset checks	Check for empty files	2026-05-29T01:20:03.5852853Z shell: /usr/bin/bash -e {0}
+asset checks	Check for empty files	2026-05-29T01:20:03.5853772Z env:
+asset checks	Check for empty files	2026-05-29T01:20:03.5854895Z   QWEN_API_KEY: ***
+asset checks	Check for empty files	2026-05-29T01:20:03.5856054Z   QWEN_API_ENDPOINT: ***
+asset checks	Check for empty files	2026-05-29T01:20:03.5857282Z   QWEN_MODEL: ***
+asset checks	Check for empty files	2026-05-29T01:20:03.5858228Z ##[endgroup]
+asset checks	Check for empty files	2026-05-29T01:20:03.5955738Z All PNG assets OK
+asset checks	Post Run actions/checkout@v4	﻿2026-05-29T01:20:03.6240828Z Post job cleanup.
+asset checks	Post Run actions/checkout@v4	2026-05-29T01:20:03.7352916Z [command]/usr/bin/git version
+asset checks	Post Run actions/checkout@v4	2026-05-29T01:20:03.7399404Z git version 2.54.0
+asset checks	Post Run actions/checkout@v4	2026-05-29T01:20:03.7448302Z Temporarily overriding HOME='/home/runner/work/_temp/79bdee8b-9408-47bd-8895-b529c99f5ba6' before making global git config changes
+asset checks	Post Run actions/checkout@v4	2026-05-29T01:20:03.7450324Z Adding repository directory to the temporary git global config as a safe directory
+asset checks	Post Run actions/checkout@v4	2026-05-29T01:20:03.7454333Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/idea_world/idea_world
+asset checks	Post Run actions/checkout@v4	2026-05-29T01:20:03.7499464Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+asset checks	Post Run actions/checkout@v4	2026-05-29T01:20:03.7541047Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+asset checks	Post Run actions/checkout@v4	2026-05-29T01:20:03.7812445Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+asset checks	Post Run actions/checkout@v4	2026-05-29T01:20:03.7858376Z http.https://github.com/.extraheader
+asset checks	Post Run actions/checkout@v4	2026-05-29T01:20:03.7885877Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+asset checks	Post Run actions/checkout@v4	2026-05-29T01:20:03.7914731Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+asset checks	Post Run actions/checkout@v4	2026-05-29T01:20:03.8190832Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+asset checks	Post Run actions/checkout@v4	2026-05-29T01:20:03.8259598Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+asset checks	Complete job	﻿2026-05-29T01:20:03.8645218Z Cleaning up orphan processes
+asset checks	Complete job	2026-05-29T01:20:03.9193834Z ##[warning]Node.js 20 actions are deprecated. The following actions are running on Node.js 20 and may not work as expected: actions/checkout@v4. Actions will be forced to run with Node.js 24 by default starting June 2nd, 2026. Node.js 20 will be removed from the runner on September 16th, 2026. Please check if updated versions of these actions are available that support Node.js 24. To opt into Node.js 24 now, set the FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true environment variable on the runner or in your workflow file. Once Node.js 24 becomes the default, you can temporarily opt out by setting ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+actionlint	Set up job	﻿2026-05-29T01:20:03.1553165Z Current runner version: '2.334.0'
+actionlint	Set up job	2026-05-29T01:20:03.1580440Z ##[group]Runner Image Provisioner
+actionlint	Set up job	2026-05-29T01:20:03.1581738Z Hosted Compute Agent
+actionlint	Set up job	2026-05-29T01:20:03.1582490Z Version: 20260520.533
+actionlint	Set up job	2026-05-29T01:20:03.1583150Z Commit: 189110e25284a9812c124fd27b339e2fb4f2f9db
+actionlint	Set up job	2026-05-29T01:20:03.1583955Z Build Date: 2026-05-20T17:44:04Z
+actionlint	Set up job	2026-05-29T01:20:03.1584734Z Worker ID: {ca1fb0b8-2ece-4c6e-b6f5-47576a51b789}
+actionlint	Set up job	2026-05-29T01:20:03.1585504Z Azure Region: westus3
+actionlint	Set up job	2026-05-29T01:20:03.1586164Z ##[endgroup]
+actionlint	Set up job	2026-05-29T01:20:03.1587974Z ##[group]Operating System
+actionlint	Set up job	2026-05-29T01:20:03.1588844Z Ubuntu
+actionlint	Set up job	2026-05-29T01:20:03.1589390Z 24.04.4
+actionlint	Set up job	2026-05-29T01:20:03.1589908Z LTS
+actionlint	Set up job	2026-05-29T01:20:03.1590505Z ##[endgroup]
+actionlint	Set up job	2026-05-29T01:20:03.1591330Z ##[group]Runner Image
+actionlint	Set up job	2026-05-29T01:20:03.1592087Z Image: ubuntu-24.04
+actionlint	Set up job	2026-05-29T01:20:03.1592684Z Version: 20260525.161.1
+actionlint	Set up job	2026-05-29T01:20:03.1593880Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20260525.161/images/ubuntu/Ubuntu2404-Readme.md
+actionlint	Set up job	2026-05-29T01:20:03.1595656Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20260525.161
+actionlint	Set up job	2026-05-29T01:20:03.1596792Z ##[endgroup]
+actionlint	Set up job	2026-05-29T01:20:03.1598019Z ##[group]GITHUB_TOKEN Permissions
+actionlint	Set up job	2026-05-29T01:20:03.1600028Z Contents: read
+actionlint	Set up job	2026-05-29T01:20:03.1600711Z Metadata: read
+actionlint	Set up job	2026-05-29T01:20:03.1601689Z Packages: read
+actionlint	Set up job	2026-05-29T01:20:03.1602286Z ##[endgroup]
+actionlint	Set up job	2026-05-29T01:20:03.1604464Z Secret source: Actions
+actionlint	Set up job	2026-05-29T01:20:03.1605451Z Prepare workflow directory
+actionlint	Set up job	2026-05-29T01:20:03.2196307Z Prepare all required actions
+actionlint	Set up job	2026-05-29T01:20:03.2233468Z Getting action download info
+actionlint	Set up job	2026-05-29T01:20:03.6415442Z Download action repository 'actions/checkout@v4' (SHA:34e114876b0b11c390a56381ad16ebd13914f8d5)
+actionlint	Set up job	2026-05-29T01:20:03.7671363Z Download action repository 'reviewdog/action-actionlint@v1' (SHA:6fb7acc99f4a1008869fa8a0f09cfca740837d9d)
+actionlint	Set up job	2026-05-29T01:20:04.1337610Z Complete job name: actionlint
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	﻿2026-05-29T01:20:04.1763018Z ##[group]Pull down action image 'ghcr.io/reviewdog/action-actionlint:v1.72.0'
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:04.1804580Z ##[command]/usr/bin/docker pull ghcr.io/reviewdog/action-actionlint:v1.72.0
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.1474576Z v1.72.0: Pulling from reviewdog/action-actionlint
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3957991Z 589002ba0eae: Pulling fs layer
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3959297Z 0805a1082be0: Pulling fs layer
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3960329Z 3566efde290b: Pulling fs layer
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3961687Z 2800a7aef8b1: Pulling fs layer
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3962727Z f420ae9f738c: Pulling fs layer
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3963764Z 539ad613ffba: Pulling fs layer
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3964732Z 1062eadcdc7d: Pulling fs layer
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3965923Z d12341ef4ed7: Pulling fs layer
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3967550Z 0180048b5c67: Pulling fs layer
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3968784Z 3f242abd9c8e: Pulling fs layer
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3969854Z 2800a7aef8b1: Waiting
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3970789Z f420ae9f738c: Waiting
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3972112Z 0180048b5c67: Waiting
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3973183Z 1062eadcdc7d: Waiting
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3974118Z 3f242abd9c8e: Waiting
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3974972Z d12341ef4ed7: Waiting
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.3975996Z 539ad613ffba: Waiting
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.7426688Z 589002ba0eae: Verifying Checksum
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.7430819Z 589002ba0eae: Download complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.7433831Z 0805a1082be0: Download complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.8665606Z 589002ba0eae: Pull complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.9527259Z 3566efde290b: Verifying Checksum
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:05.9532957Z 3566efde290b: Download complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:06.0527033Z 2800a7aef8b1: Verifying Checksum
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:06.0532096Z 2800a7aef8b1: Download complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:06.1673584Z f420ae9f738c: Verifying Checksum
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:06.1675405Z f420ae9f738c: Download complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:06.3322904Z 539ad613ffba: Verifying Checksum
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:06.3323787Z 539ad613ffba: Download complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:06.5124804Z 1062eadcdc7d: Download complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:06.5622031Z d12341ef4ed7: Verifying Checksum
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:06.5622844Z d12341ef4ed7: Download complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:06.8040199Z 3f242abd9c8e: Download complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:07.2338283Z 0805a1082be0: Pull complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:07.8694370Z 3566efde290b: Pull complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:07.8860399Z 2800a7aef8b1: Pull complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:08.4063889Z f420ae9f738c: Pull complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:08.4849831Z 539ad613ffba: Pull complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:08.6128793Z 1062eadcdc7d: Pull complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:08.6898931Z d12341ef4ed7: Pull complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:18.2031547Z 0180048b5c67: Verifying Checksum
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:18.2032660Z 0180048b5c67: Download complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:18.2447963Z 0180048b5c67: Pull complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:18.2544443Z 3f242abd9c8e: Pull complete
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:18.2589336Z Digest: sha256:918481e3b42182d1671c5807d57ed356203e11e96fa679f4f9a8a7b5a65152d9
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:18.2606942Z Status: Downloaded newer image for ghcr.io/reviewdog/action-actionlint:v1.72.0
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:18.2614728Z ghcr.io/reviewdog/action-actionlint:v1.72.0
+actionlint	Pull ghcr.io/reviewdog/action-actionlint:v1.72.0	2026-05-29T01:20:18.2636536Z ##[endgroup]
+actionlint	Run actions/checkout@v4	﻿2026-05-29T01:20:18.2917314Z ##[group]Run actions/checkout@v4
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2917959Z with:
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2918199Z   repository: yyeongjin/idea_world
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2921397Z   token: ***
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2921627Z   ssh-strict: true
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2921837Z   ssh-user: git
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2922059Z   persist-credentials: true
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2922357Z   clean: true
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2922638Z   sparse-checkout-cone-mode: true
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2922907Z   fetch-depth: 1
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2923143Z   fetch-tags: false
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2923389Z   show-progress: true
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2923612Z   lfs: false
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2923805Z   submodules: false
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2924020Z   set-safe-directory: true
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2924541Z env:
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2924885Z   QWEN_API_KEY: ***
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2925234Z   QWEN_API_ENDPOINT: ***
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2925616Z   QWEN_MODEL: ***
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.2925821Z ##[endgroup]
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4091535Z Syncing repository: yyeongjin/idea_world
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4093455Z ##[group]Getting Git version info
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4094065Z Working directory is '/home/runner/work/idea_world/idea_world'
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4095100Z [command]/usr/bin/git version
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4190690Z git version 2.54.0
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4218173Z ##[endgroup]
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4233558Z Temporarily overriding HOME='/home/runner/work/_temp/d7d6df92-1283-4017-a5ca-c7f2b4784905' before making global git config changes
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4234703Z Adding repository directory to the temporary git global config as a safe directory
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4240694Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/idea_world/idea_world
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4295283Z Deleting the contents of '/home/runner/work/idea_world/idea_world'
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4299990Z ##[group]Initializing the repository
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4305246Z [command]/usr/bin/git init /home/runner/work/idea_world/idea_world
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4430782Z hint: Using 'master' as the name for the initial branch. This default branch name
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4432419Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4433019Z hint: to use in all of your new repositories, which will suppress this warning,
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4433457Z hint: call:
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4433667Z hint:
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4434010Z hint: 	git config --global init.defaultBranch <name>
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4434359Z hint:
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4434674Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4435658Z hint: 'development'. The just-created branch can be renamed via this command:
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4436404Z hint:
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4436779Z hint: 	git branch -m <name>
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4437224Z hint:
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4437792Z hint: Disable this message with "git config set advice.defaultBranchName false"
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4438833Z Initialized empty Git repository in /home/runner/work/idea_world/idea_world/.git/
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4452000Z [command]/usr/bin/git remote add origin https://github.com/yyeongjin/idea_world
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4498662Z ##[endgroup]
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4499280Z ##[group]Disabling automatic garbage collection
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4504849Z [command]/usr/bin/git config --local gc.auto 0
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4535890Z ##[endgroup]
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4536628Z ##[group]Setting up auth
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4544807Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4583858Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4952001Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.4981984Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.5213559Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.5244122Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.5471513Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.5508341Z ##[endgroup]
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.5509020Z ##[group]Fetching the repository
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:18.5517338Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1e551eddde10b1a50b211234ed9fbc0b83cdb714:refs/remotes/pull/2/merge
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5533920Z From https://github.com/yyeongjin/idea_world
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5534909Z  * [new ref]         1e551eddde10b1a50b211234ed9fbc0b83cdb714 -> pull/2/merge
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5573346Z ##[endgroup]
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5573888Z ##[group]Determining the checkout info
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5575748Z ##[endgroup]
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5580611Z [command]/usr/bin/git sparse-checkout disable
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5630336Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5653104Z ##[group]Checking out the ref
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5657206Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/2/merge
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5829400Z Note: switching to 'refs/remotes/pull/2/merge'.
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5829896Z 
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5830285Z You are in 'detached HEAD' state. You can look around, make experimental
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5831248Z changes and commit them, and you can discard any commits you make in this
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5831870Z state without impacting any branches by switching back to a branch.
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5832226Z 
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5832481Z If you want to create a new branch to retain commits you create, you may
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5833078Z do so (now or later) by using -c with the switch command. Example:
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5833423Z 
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5833645Z   git switch -c <new-branch-name>
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5834002Z 
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5834224Z Or undo this operation with:
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5834544Z 
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5834716Z   git switch -
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5835004Z 
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5835474Z Turn off this advice by setting config variable advice.detachedHead to false
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5836109Z 
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5836787Z HEAD is now at 1e551ed Merge cb8854ae26d7e94de12033709b16b433f21c83d2 into d228f233bace028698ced59146fc9c25eae4f3fd
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5839532Z ##[endgroup]
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5880056Z [command]/usr/bin/git log -1 --format=%H
+actionlint	Run actions/checkout@v4	2026-05-29T01:20:19.5973495Z 1e551eddde10b1a50b211234ed9fbc0b83cdb714
+actionlint	Run actionlint with reviewdog	﻿2026-05-29T01:20:19.6135066Z ##[group]Run reviewdog/action-actionlint@v1
+actionlint	Run actionlint with reviewdog	2026-05-29T01:20:19.6135414Z with:
+actionlint	Run actionlint with reviewdog	2026-05-29T01:20:19.6138304Z   github_token: ***
+actionlint	Run actionlint with reviewdog	2026-05-29T01:20:19.6138717Z   level: info
+actionlint	Run actionlint with reviewdog	2026-05-29T01:20:19.6138932Z   tool_name: actionlint
+actionlint	Run actionlint with reviewdog	2026-05-29T01:20:19.6139177Z   reporter: github-pr-check
+actionlint	Run actionlint with reviewdog	2026-05-29T01:20:19.6139420Z   filter_mode: file
+actionlint	Run actionlint with reviewdog	2026-05-29T01:20:19.6139629Z   fail_level: none
+actionlint	Run actionlint with reviewdog	2026-05-29T01:20:19.6139844Z   fail_on_error: false
+actionlint	Run actionlint with reviewdog	2026-05-29T01:20:19.6140065Z env:
+actionlint	Run actionlint with reviewdog	2026-05-29T01:20:19.6140373Z   QWEN_API_KEY: ***
+actionlint	Run actionlint with reviewdog	2026-05-29T01:20:19.6140734Z   QWEN_API_ENDPOINT: ***
+actionlint	Run actionlint with reviewdog	2026-05-29T01:20:19.6141451Z   QWEN_MODEL: ***
+actionlint	Run actionlint with reviewdog	2026-05-29T01:20:19.6141672Z ##[endgroup]
+actionlint	Run actionlint with reviewdog	2026-05-29T01:20:19.6238960Z ##[command]/usr/bin/docker run --name ghcrioreviewdogactionactionlintv1720_e25bd5 --label b0bcf2 --workdir /github/workspace --rm -e "QWEN_API_KEY" -e "QWEN_API_ENDPOINT" -e "QWEN_MODEL" -e "INPUT_GITHUB_TOKEN" -e "INPUT_LEVEL" -e "INPUT_TOOL_NAME" -e "INPUT_REPORTER" -e "INPUT_FILTER_MODE" -e "INPUT_FAIL_LEVEL" -e "INPUT_FAIL_ON_ERROR" -e "INPUT_REVIEWDOG_FLAGS" -e "INPUT_ACTIONLINT_FLAGS" -e "HOME" -e "GITHUB_JOB" -e "GITHUB_REF" -e "GITHUB_SHA" -e "GITHUB_REPOSITORY" -e "GITHUB_REPOSITORY_OWNER" -e "GITHUB_REPOSITORY_OWNER_ID" -e "GITHUB_RUN_ID" -e "GITHUB_RUN_NUMBER" -e "GITHUB_RETENTION_DAYS" -e "GITHUB_RUN_ATTEMPT" -e "GITHUB_ACTOR_ID" -e "GITHUB_ACTOR" -e "GITHUB_WORKFLOW" -e "GITHUB_HEAD_REF" -e "GITHUB_BASE_REF" -e "GITHUB_EVENT_NAME" -e "GITHUB_SERVER_URL" -e "GITHUB_API_URL" -e "GITHUB_GRAPHQL_URL" -e "GITHUB_REF_NAME" -e "GITHUB_REF_PROTECTED" -e "GITHUB_REF_TYPE" -e "GITHUB_WORKFLOW_REF" -e "GITHUB_WORKFLOW_SHA" -e "GITHUB_REPOSITORY_ID" -e "GITHUB_TRIGGERING_ACTOR" -e "GITHUB_WORKSPACE" -e "GITHUB_ACTION" -e "GITHUB_EVENT_PATH" -e "GITHUB_ACTION_REPOSITORY" -e "GITHUB_ACTION_REF" -e "GITHUB_PATH" -e "GITHUB_ENV" -e "GITHUB_STEP_SUMMARY" -e "GITHUB_STATE" -e "GITHUB_OUTPUT" -e "RUNNER_OS" -e "RUNNER_ARCH" -e "RUNNER_NAME" -e "RUNNER_ENVIRONMENT" -e "RUNNER_TOOL_CACHE" -e "RUNNER_TEMP" -e "RUNNER_WORKSPACE" -e "ACTIONS_RUNTIME_URL" -e "ACTIONS_RUNTIME_TOKEN" -e "ACTIONS_CACHE_URL" -e "ACTIONS_RESULTS_URL" -e "ACTIONS_ORCHESTRATION_ID" -e GITHUB_ACTIONS=true -e CI=true --entrypoint "/entrypoint.sh" -v "/var/run/docker.sock":"/var/run/docker.sock" -v "/home/runner/work/_temp":"/github/runner_temp" -v "/home/runner/work/_temp/_github_home":"/github/home" -v "/home/runner/work/_temp/_github_workflow":"/github/workflow" -v "/home/runner/work/_temp/_runner_file_commands":"/github/file_commands" -v "/home/runner/work/idea_world/idea_world":"/github/workspace" ghcr.io/reviewdog/action-actionlint:v1.72.0
+actionlint	Post Run actions/checkout@v4	﻿2026-05-29T01:20:20.4993556Z Post job cleanup.
+actionlint	Post Run actions/checkout@v4	2026-05-29T01:20:20.5982789Z [command]/usr/bin/git version
+actionlint	Post Run actions/checkout@v4	2026-05-29T01:20:20.6028754Z git version 2.54.0
+actionlint	Post Run actions/checkout@v4	2026-05-29T01:20:20.6072949Z Temporarily overriding HOME='/home/runner/work/_temp/9048189e-cb36-4a3a-be03-bd6cb23b1a0e' before making global git config changes
+actionlint	Post Run actions/checkout@v4	2026-05-29T01:20:20.6074195Z Adding repository directory to the temporary git global config as a safe directory
+actionlint	Post Run actions/checkout@v4	2026-05-29T01:20:20.6078376Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/idea_world/idea_world
+actionlint	Post Run actions/checkout@v4	2026-05-29T01:20:20.6114309Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+actionlint	Post Run actions/checkout@v4	2026-05-29T01:20:20.6147590Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+actionlint	Post Run actions/checkout@v4	2026-05-29T01:20:20.6382403Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+actionlint	Post Run actions/checkout@v4	2026-05-29T01:20:20.6408634Z http.https://github.com/.extraheader
+actionlint	Post Run actions/checkout@v4	2026-05-29T01:20:20.6421337Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+actionlint	Post Run actions/checkout@v4	2026-05-29T01:20:20.6457404Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+actionlint	Post Run actions/checkout@v4	2026-05-29T01:20:20.6682605Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+actionlint	Post Run actions/checkout@v4	2026-05-29T01:20:20.6713902Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+actionlint	Complete job	﻿2026-05-29T01:20:20.7087202Z Cleaning up orphan processes
+actionlint	Complete job	2026-05-29T01:20:20.7431963Z ##[warning]Node.js 20 actions are deprecated. The following actions are running on Node.js 20 and may not work as expected: actions/checkout@v4. Actions will be forced to run with Node.js 24 by default starting June 2nd, 2026. Node.js 20 will be removed from the runner on September 16th, 2026. Please check if updated versions of these actions are available that support Node.js 24. To opt into Node.js 24 now, set the FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true environment variable on the runner or in your workflow file. Once Node.js 24 becomes the default, you can temporarily opt out by setting ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Qwen PR Review	Set up job	﻿2026-05-29T01:20:26.3058667Z Current runner version: '2.334.0'
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3083433Z ##[group]Runner Image Provisioner
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3084283Z Hosted Compute Agent
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3085085Z Version: 20260520.533
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3085677Z Commit: 189110e25284a9812c124fd27b339e2fb4f2f9db
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3086416Z Build Date: 2026-05-20T17:44:04Z
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3087086Z Worker ID: {9b45adfc-f550-4101-8365-13e81f52b4ed}
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3087836Z Azure Region: westus3
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3088425Z ##[endgroup]
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3090023Z ##[group]Operating System
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3090660Z Ubuntu
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3091153Z 24.04.4
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3091701Z LTS
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3092234Z ##[endgroup]
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3092753Z ##[group]Runner Image
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3093406Z Image: ubuntu-24.04
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3093970Z Version: 20260525.161.1
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3095132Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20260525.161/images/ubuntu/Ubuntu2404-Readme.md
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3096792Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20260525.161
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3097696Z ##[endgroup]
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3098839Z ##[group]GITHUB_TOKEN Permissions
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3100889Z Contents: read
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3101477Z Metadata: read
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3102047Z Packages: read
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3102630Z ##[endgroup]
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3104685Z Secret source: Actions
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3105636Z Prepare workflow directory
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3636263Z Prepare all required actions
+Qwen PR Review	Set up job	2026-05-29T01:20:26.3674574Z Getting action download info
+Qwen PR Review	Set up job	2026-05-29T01:20:26.7959656Z Download action repository 'actions/checkout@v4' (SHA:34e114876b0b11c390a56381ad16ebd13914f8d5)
+Qwen PR Review	Set up job	2026-05-29T01:20:26.9171925Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Qwen PR Review	Set up job	2026-05-29T01:20:27.0649282Z Complete job name: Qwen PR Review
+Qwen PR Review	Run actions/checkout@v4	﻿2026-05-29T01:20:27.1359981Z ##[group]Run actions/checkout@v4
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1360829Z with:
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1361285Z   repository: yyeongjin/idea_world
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1365640Z   token: ***
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1366052Z   ssh-strict: true
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1366457Z   ssh-user: git
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1366876Z   persist-credentials: true
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1367362Z   clean: true
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1367787Z   sparse-checkout-cone-mode: true
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1368286Z   fetch-depth: 1
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1368701Z   fetch-tags: false
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1369133Z   show-progress: true
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1369553Z   lfs: false
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1369939Z   submodules: false
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1370356Z   set-safe-directory: true
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1371025Z env:
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1371592Z   QWEN_API_KEY: ***
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1372198Z   QWEN_API_ENDPOINT: ***
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1372834Z   QWEN_MODEL: ***
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.1373238Z ##[endgroup]
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2425323Z Syncing repository: yyeongjin/idea_world
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2428705Z ##[group]Getting Git version info
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2429690Z Working directory is '/home/runner/work/idea_world/idea_world'
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2430799Z [command]/usr/bin/git version
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2539507Z git version 2.54.0
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2576188Z ##[endgroup]
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2603656Z Temporarily overriding HOME='/home/runner/work/_temp/3dc28b93-8361-40c1-8a02-192dca0806a8' before making global git config changes
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2605390Z Adding repository directory to the temporary git global config as a safe directory
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2614672Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/idea_world/idea_world
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2689817Z Deleting the contents of '/home/runner/work/idea_world/idea_world'
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2692708Z ##[group]Initializing the repository
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2697149Z [command]/usr/bin/git init /home/runner/work/idea_world/idea_world
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2786960Z hint: Using 'master' as the name for the initial branch. This default branch name
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2789243Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2791377Z hint: to use in all of your new repositories, which will suppress this warning,
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2792927Z hint: call:
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2793681Z hint:
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2794650Z hint: 	git config --global init.defaultBranch <name>
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2795851Z hint:
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2796825Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2798326Z hint: 'development'. The just-created branch can be renamed via this command:
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2799536Z hint:
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2800240Z hint: 	git branch -m <name>
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2801045Z hint:
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2802091Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2804145Z Initialized empty Git repository in /home/runner/work/idea_world/idea_world/.git/
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2809871Z [command]/usr/bin/git remote add origin https://github.com/yyeongjin/idea_world
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2847837Z ##[endgroup]
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2849083Z ##[group]Disabling automatic garbage collection
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2852171Z [command]/usr/bin/git config --local gc.auto 0
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2881388Z ##[endgroup]
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2882214Z ##[group]Setting up auth
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2888973Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.2918617Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.3200794Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.3225969Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.3410285Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.3435512Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.3631495Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.3663209Z ##[endgroup]
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.3664539Z ##[group]Fetching the repository
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:27.3673404Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1e551eddde10b1a50b211234ed9fbc0b83cdb714:refs/remotes/pull/2/merge
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3658380Z From https://github.com/yyeongjin/idea_world
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3660485Z  * [new ref]         1e551eddde10b1a50b211234ed9fbc0b83cdb714 -> pull/2/merge
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3674485Z ##[endgroup]
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3676484Z ##[group]Determining the checkout info
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3678219Z ##[endgroup]
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3680387Z [command]/usr/bin/git sparse-checkout disable
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3721298Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3746625Z ##[group]Checking out the ref
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3749683Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/2/merge
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3891122Z Note: switching to 'refs/remotes/pull/2/merge'.
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3892340Z 
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3893143Z You are in 'detached HEAD' state. You can look around, make experimental
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3895439Z changes and commit them, and you can discard any commits you make in this
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3897498Z state without impacting any branches by switching back to a branch.
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3898645Z 
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3899409Z If you want to create a new branch to retain commits you create, you may
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3901445Z do so (now or later) by using -c with the switch command. Example:
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3902874Z 
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3903468Z   git switch -c <new-branch-name>
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3904326Z 
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3905045Z Or undo this operation with:
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3905891Z 
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3906524Z   git switch -
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3907324Z 
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3908348Z Turn off this advice by setting config variable advice.detachedHead to false
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3909760Z 
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3911344Z HEAD is now at 1e551ed Merge cb8854ae26d7e94de12033709b16b433f21c83d2 into d228f233bace028698ced59146fc9c25eae4f3fd
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3916658Z ##[endgroup]
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3936207Z [command]/usr/bin/git log -1 --format=%H
+Qwen PR Review	Run actions/checkout@v4	2026-05-29T01:20:28.3956125Z 1e551eddde10b1a50b211234ed9fbc0b83cdb714
+Qwen PR Review	Run actions/setup-node@v4	﻿2026-05-29T01:20:28.4281881Z ##[group]Run actions/setup-node@v4
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.4283116Z with:
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.4283983Z   node-version: 22
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.4285021Z   always-auth: false
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.4286008Z   check-latest: false
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.4297030Z   token: ***
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.4297962Z env:
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.4299193Z   QWEN_API_KEY: ***
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.4300581Z   QWEN_API_ENDPOINT: ***
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.4302058Z   QWEN_MODEL: ***
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.4302959Z ##[endgroup]
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.6114248Z Found in cache @ /opt/hostedtoolcache/node/22.22.3/x64
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.6121222Z ##[group]Environment details
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.9753581Z node: v22.22.3
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.9754307Z npm: 10.9.8
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.9755028Z yarn: 1.22.22
+Qwen PR Review	Run actions/setup-node@v4	2026-05-29T01:20:28.9756200Z ##[endgroup]
+Qwen PR Review	Run Qwen AI PR Review	﻿2026-05-29T01:20:28.9852647Z ##[group]Run node .github/workflows/qwen-review.js
+Qwen PR Review	Run Qwen AI PR Review	2026-05-29T01:20:28.9853287Z [36;1mnode .github/workflows/qwen-review.js[0m
+Qwen PR Review	Run Qwen AI PR Review	2026-05-29T01:20:28.9884438Z shell: /usr/bin/bash -e {0}
+Qwen PR Review	Run Qwen AI PR Review	2026-05-29T01:20:28.9885128Z env:
+Qwen PR Review	Run Qwen AI PR Review	2026-05-29T01:20:28.9885748Z   QWEN_API_KEY: ***
+Qwen PR Review	Run Qwen AI PR Review	2026-05-29T01:20:28.9886206Z   QWEN_API_ENDPOINT: ***
+Qwen PR Review	Run Qwen AI PR Review	2026-05-29T01:20:28.9886635Z   QWEN_MODEL: ***
+Qwen PR Review	Run Qwen AI PR Review	2026-05-29T01:20:28.9886895Z ##[endgroup]
+Qwen PR Review	Run Qwen AI PR Review	2026-05-29T01:20:29.0217918Z ❌ Missing required env vars
+Qwen PR Review	Run Qwen AI PR Review	2026-05-29T01:20:29.0218922Z   QWEN_API_KEY: ✅
+Qwen PR Review	Run Qwen AI PR Review	2026-05-29T01:20:29.0219264Z   QWEN_API_ENDPOINT: ✅
+Qwen PR Review	Run Qwen AI PR Review	2026-05-29T01:20:29.0219600Z   QWEN_MODEL: ✅
+Qwen PR Review	Run Qwen AI PR Review	2026-05-29T01:20:29.0219916Z   GITHUB_TOKEN: ❌
+Qwen PR Review	Run Qwen AI PR Review	2026-05-29T01:20:29.0220208Z   PR_NUMBER: ❌
+Qwen PR Review	Run Qwen AI PR Review	2026-05-29T01:20:29.0220671Z   GITHUB_REPOSITORY: ✅
+Qwen PR Review	Run Qwen AI PR Review	2026-05-29T01:20:29.0248240Z ##[error]Process completed with exit code 1.
+Qwen PR Review	Post Run actions/checkout@v4	﻿2026-05-29T01:20:29.0366191Z Post job cleanup.
+Qwen PR Review	Post Run actions/checkout@v4	2026-05-29T01:20:29.1336273Z [command]/usr/bin/git version
+Qwen PR Review	Post Run actions/checkout@v4	2026-05-29T01:20:29.1379128Z git version 2.54.0
+Qwen PR Review	Post Run actions/checkout@v4	2026-05-29T01:20:29.1423573Z Temporarily overriding HOME='/home/runner/work/_temp/21b02dfa-0fec-4794-926d-1212ee1aad26' before making global git config changes
+Qwen PR Review	Post Run actions/checkout@v4	2026-05-29T01:20:29.1424881Z Adding repository directory to the temporary git global config as a safe directory
+Qwen PR Review	Post Run actions/checkout@v4	2026-05-29T01:20:29.1430053Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/idea_world/idea_world
+Qwen PR Review	Post Run actions/checkout@v4	2026-05-29T01:20:29.1465467Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Qwen PR Review	Post Run actions/checkout@v4	2026-05-29T01:20:29.1498930Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Qwen PR Review	Post Run actions/checkout@v4	2026-05-29T01:20:29.1685179Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Qwen PR Review	Post Run actions/checkout@v4	2026-05-29T01:20:29.1708121Z http.https://github.com/.extraheader
+Qwen PR Review	Post Run actions/checkout@v4	2026-05-29T01:20:29.1719447Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Qwen PR Review	Post Run actions/checkout@v4	2026-05-29T01:20:29.1745736Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Qwen PR Review	Post Run actions/checkout@v4	2026-05-29T01:20:29.1924661Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Qwen PR Review	Post Run actions/checkout@v4	2026-05-29T01:20:29.1952948Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Qwen PR Review	Complete job	﻿2026-05-29T01:20:29.2247608Z Cleaning up orphan processes
+Qwen PR Review	Complete job	2026-05-29T01:20:29.2472106Z ##[warning]Node.js 20 actions are deprecated. The following actions are running on Node.js 20 and may not work as expected: actions/checkout@v4, actions/setup-node@v4. Actions will be forced to run with Node.js 24 by default starting June 2nd, 2026. Node.js 20 will be removed from the runner on September 16th, 2026. Please check if updated versions of these actions are available that support Node.js 24. To opt into Node.js 24 now, set the FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true environment variable on the runner or in your workflow file. Once Node.js 24 becomes the default, you can temporarily opt out by setting ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
