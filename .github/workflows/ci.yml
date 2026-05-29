@@ -111,6 +111,10 @@ jobs:
       id-token: write
       issues: write
       pull-requests: write
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+      REPOSITORY: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
 
