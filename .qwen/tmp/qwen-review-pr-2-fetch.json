@@ -1,0 +1,16 @@
+{
+  "prNumber": "2",
+  "ownerRepo": "yyeongjin/idea_world",
+  "remote": "origin",
+  "ref": "qwen-review/pr-2",
+  "fetchedSha": "9763ed0963f7b93c15a0c6a01b573fcd28d1f7ef",
+  "worktreePath": ".qwen\\tmp\\review-pr-2",
+  "baseRefName": "main",
+  "headRefName": "test/qwen-model-ci",
+  "isCrossRepository": false,
+  "diffStat": {
+    "files": 3,
+    "additions": 524,
+    "deletions": 19
+  }
+}
