@@ -118,10 +118,8 @@ jobs:
         uses: QwenLM/qwen-code-action@v1
         id: qwen_review
         with:
-          qwen_api_key: ${{ secrets.QWEN_API_KEY }}
+          openai_api_key: ${{ secrets.QWEN_API_KEY }}
           openai_model: ${{ secrets.QWEN_MODEL || 'qwen-plus' }}
           qwen_cli_version: latest
           prompt: '/qwen-review'
           qwen_debug: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
