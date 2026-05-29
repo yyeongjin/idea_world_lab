@@ -85,12 +85,6 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
     needs: [actionlint, eslint, asset-checks]
-    env:
-      QWEN_API_KEY: ${{ secrets.QWEN_API_KEY }}
-      QWEN_API_ENDPOINT: ${{ secrets.QWEN_API_ENDPOINT }}
-      QWEN_MODEL: ${{ vars.QWEN_MODEL }}
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
