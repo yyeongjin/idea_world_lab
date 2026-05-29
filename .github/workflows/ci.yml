@@ -115,4 +115,4 @@ jobs:
           node-version: 22
 
       - name: Run Qwen AI PR Review
-        run: node .github/workflows/qwen-pr-review.js
+        run: node .github/workflows/qwen-pr-review.cjs
