@@ -2,6 +2,18 @@ extends TileMap
 
 const MAP_WIDTH := 80
 const MAP_HEIGHT := 45
+const TILE_SIZE := Vector2i(16, 16)
+const RIVER_BASE_X := 39
+const RIVER_WAVE_FREQUENCY := 0.42
+const RIVER_WAVE_AMPLITUDE := 4.0
+const RIVER_NARROW_HALF_WIDTH := 2
+const RIVER_WIDE_HALF_WIDTH := 3
+const RIVER_WIDE_START_Y := 10
+const RIVER_WIDE_END_Y := 28
+const HILL_SEED := 2106
+const VEGETATION_SEED := 42
+const VILLAGE_CENTER := Vector2i(56, 21)
+const VILLAGE_EXCLUSION_RADIUS := Vector2i(8, 7)
 
 var grass_source_id: int
 var water_source_id: int
@@ -16,7 +28,7 @@ func _ready() -> void:
 
 func _create_tileset() -> TileSet:
 	var tileset := TileSet.new()
-	tileset.tile_size = Vector2i(16, 16)
+	tileset.tile_size = TILE_SIZE
 
 	grass_source_id = _add_atlas_source(
 		tileset,
@@ -44,13 +56,17 @@ func _create_tileset() -> TileSet:
 
 func _add_atlas_source(tileset: TileSet, texture_path: String, coords: Array[Vector2i]) -> int:
 	var texture: Texture2D = load(texture_path)
+	if texture == null:
+		push_error("Failed to load texture: %s" % texture_path)
+		return -1
+
 	var source := TileSetAtlasSource.new()
 	source.texture = texture
-	source.texture_region_size = Vector2i(16, 16)
+	source.texture_region_size = TILE_SIZE
 	var source_id := tileset.add_source(source)
 
 	for coord in coords:
-		if _atlas_coord_exists(texture, coord):
+		if _atlas_coord_exists(texture, coord, source.texture_region_size):
 			source.create_tile(coord)
 		else:
 			push_warning("Skipping missing atlas coord %s in %s" % [coord, texture_path])
@@ -58,11 +74,16 @@ func _add_atlas_source(tileset: TileSet, texture_path: String, coords: Array[Vec
 	return source_id
 
 
-func _atlas_coord_exists(texture: Texture2D, coord: Vector2i) -> bool:
+func _atlas_coord_exists(texture: Texture2D, coord: Vector2i, tile_size: Vector2i) -> bool:
 	if texture == null:
 		return false
 	var size := texture.get_size()
-	return coord.x >= 0 and coord.y >= 0 and (coord.x + 1) * 16 <= size.x and (coord.y + 1) * 16 <= size.y
+	return (
+		coord.x >= 0
+		and coord.y >= 0
+		and (coord.x + 1) * tile_size.x <= size.x
+		and (coord.y + 1) * tile_size.y <= size.y
+	)
 
 
 func generate_gongju_map() -> void:
@@ -72,7 +93,7 @@ func generate_gongju_map() -> void:
 		for y in range(MAP_HEIGHT):
 			set_cell(0, Vector2i(x, y), grass_source_id, Vector2i(0, 0))
 
-	var river_tiles := _build_river_tiles()
+	var river_tiles: Dictionary[Vector2i, bool] = _build_river_tiles()
 	for point in river_tiles:
 		set_cell(0, point, water_source_id, Vector2i(0, 0))
 
@@ -82,13 +103,13 @@ func generate_gongju_map() -> void:
 	_add_trees_and_bushes(river_tiles)
 
 
-func _build_river_tiles() -> Dictionary:
-	var river := {}
+func _build_river_tiles() -> Dictionary[Vector2i, bool]:
+	var river: Dictionary[Vector2i, bool] = {}
 	for y in range(MAP_HEIGHT):
-		var center_x := 39 + int(round(sin(float(y) * 0.42) * 4.0))
-		var half_width := 2
-		if y > 9 and y < 28:
-			half_width = 3
+		var center_x := RIVER_BASE_X + int(round(sin(float(y) * RIVER_WAVE_FREQUENCY) * RIVER_WAVE_AMPLITUDE))
+		var half_width := RIVER_NARROW_HALF_WIDTH
+		if y >= RIVER_WIDE_START_Y and y <= RIVER_WIDE_END_Y:
+			half_width = RIVER_WIDE_HALF_WIDTH
 		for x in range(center_x - half_width, center_x + half_width + 1):
 			var pos := Vector2i(x, y)
 			if _inside_map(pos):
@@ -96,17 +117,18 @@ func _build_river_tiles() -> Dictionary:
 	return river
 
 
-func _add_river_banks(river_tiles: Dictionary) -> void:
+func _add_river_banks(river_tiles: Dictionary[Vector2i, bool]) -> void:
 	for pos in river_tiles.keys():
+		# The river runs north-south, so bank tiles are placed on its east/west edges.
 		for offset in [Vector2i.LEFT, Vector2i.RIGHT]:
 			var bank_pos: Vector2i = pos + offset
 			if _inside_map(bank_pos) and not river_tiles.has(bank_pos):
 				set_cell(0, bank_pos, grass_source_id, Vector2i(6, 0))
 
 
-func _add_edge_hills(river_tiles: Dictionary) -> void:
+func _add_edge_hills(river_tiles: Dictionary[Vector2i, bool]) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 2106
+	rng.seed = HILL_SEED
 
 	for x in range(MAP_WIDTH):
 		for y in range(MAP_HEIGHT):
@@ -119,29 +141,27 @@ func _add_edge_hills(river_tiles: Dictionary) -> void:
 				set_cell(0, pos, hills_source_id, Vector2i(rng.randi_range(0, 2), 0))
 
 
-func _add_village(river_tiles: Dictionary) -> void:
-	var village_center := Vector2i(56, 21)
-
+func _add_village(river_tiles: Dictionary[Vector2i, bool]) -> void:
 	for dx in range(-6, 7):
-		var road_pos := village_center + Vector2i(dx, 0)
+		var road_pos := VILLAGE_CENTER + Vector2i(dx, 0)
 		if _inside_map(road_pos) and not river_tiles.has(road_pos):
 			set_cell(0, road_pos, grass_source_id, Vector2i(5, 0))
 
 	for dy in range(-4, 5):
-		var road_pos := village_center + Vector2i(0, dy)
+		var road_pos := VILLAGE_CENTER + Vector2i(0, dy)
 		if _inside_map(road_pos) and not river_tiles.has(road_pos):
 			set_cell(0, road_pos, grass_source_id, Vector2i(5, 0))
 
 	for house_pos in [
-		village_center + Vector2i(-3, -3),
-		village_center + Vector2i(4, -2),
-		village_center + Vector2i(-4, 3),
-		village_center + Vector2i(3, 3),
+		VILLAGE_CENTER + Vector2i(-3, -3),
+		VILLAGE_CENTER + Vector2i(4, -2),
+		VILLAGE_CENTER + Vector2i(-4, 3),
+		VILLAGE_CENTER + Vector2i(3, 3),
 	]:
 		_place_house_marker(house_pos, river_tiles)
 
 
-func _place_house_marker(top_left: Vector2i, river_tiles: Dictionary) -> void:
+func _place_house_marker(top_left: Vector2i, river_tiles: Dictionary[Vector2i, bool]) -> void:
 	for dx in range(2):
 		for dy in range(2):
 			var pos := top_left + Vector2i(dx, dy)
@@ -149,9 +169,9 @@ func _place_house_marker(top_left: Vector2i, river_tiles: Dictionary) -> void:
 				set_cell(0, pos, grass_source_id, Vector2i(7, 0))
 
 
-func _add_trees_and_bushes(river_tiles: Dictionary) -> void:
+func _add_trees_and_bushes(river_tiles: Dictionary[Vector2i, bool]) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 42
+	rng.seed = VEGETATION_SEED
 
 	for x in range(MAP_WIDTH):
 		for y in range(MAP_HEIGHT):
@@ -159,15 +179,19 @@ func _add_trees_and_bushes(river_tiles: Dictionary) -> void:
 			if river_tiles.has(pos) or _near_village(pos):
 				continue
 
-			var distance_from_river: int = abs(x - 39)
-			if distance_from_river > 8 and rng.randf() < 0.045:
+			var distance_from_river: int = abs(x - RIVER_BASE_X)
+			var roll := rng.randf()
+			if distance_from_river > 8 and roll < 0.045:
 				set_cell(0, pos, nature_source_id, Vector2i(rng.randi_range(0, 2), 0))
-			elif distance_from_river > 6 and rng.randf() < 0.035:
+			elif distance_from_river > 6 and roll < 0.08:
 				set_cell(0, pos, nature_source_id, Vector2i(rng.randi_range(0, 1), 3))
 
 
 func _near_village(pos: Vector2i) -> bool:
-	return pos.x >= 48 and pos.x <= 64 and pos.y >= 14 and pos.y <= 29
+	return (
+		abs(pos.x - VILLAGE_CENTER.x) <= VILLAGE_EXCLUSION_RADIUS.x
+		and abs(pos.y - VILLAGE_CENTER.y) <= VILLAGE_EXCLUSION_RADIUS.y
+	)
 
 
 func _inside_map(pos: Vector2i) -> bool:
