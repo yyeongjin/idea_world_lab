@@ -66,12 +66,19 @@ func _add_atlas_source(tileset: TileSet, texture_path: String, coords: Array[Vec
 	source.texture = texture
 	source.texture_region_size = TILE_SIZE
 	var source_id := tileset.add_source(source)
+	var created_tiles := 0
 
 	for coord in coords:
 		if _atlas_coord_exists(texture, coord, source.texture_region_size):
 			source.create_tile(coord)
+			created_tiles += 1
 		else:
 			push_warning("Skipping missing atlas coord %s in %s" % [coord, texture_path])
+
+	if created_tiles == 0:
+		push_error("No valid atlas coords found for texture: %s" % texture_path)
+		tileset.remove_source(source_id)
+		return -1
 
 	return source_id
 
@@ -91,13 +98,18 @@ func _atlas_coord_exists(texture: Texture2D, coord: Vector2i, tile_size: Vector2
 func generate_gongju_map() -> void:
 	clear()
 
+	if not _source_available(grass_source_id):
+		push_error("Cannot generate map without a valid grass tile source.")
+		return
+
 	for x in range(MAP_WIDTH):
 		for y in range(MAP_HEIGHT):
-			set_cell(0, Vector2i(x, y), grass_source_id, Vector2i(0, 0))
+			_set_map_cell(Vector2i(x, y), grass_source_id, Vector2i(0, 0))
 
 	var river_tiles: Dictionary[Vector2i, bool] = _build_river_tiles()
-	for point in river_tiles:
-		set_cell(0, point, water_source_id, Vector2i(0, 0))
+	if _source_available(water_source_id):
+		for point in river_tiles:
+			_set_map_cell(point, water_source_id, Vector2i(0, 0))
 
 	_add_river_banks(river_tiles)
 	_add_edge_hills(river_tiles)
@@ -123,7 +135,7 @@ func _add_river_banks(river_tiles: Dictionary[Vector2i, bool]) -> void:
 		for offset in [Vector2i.LEFT, Vector2i.RIGHT]:
 			var bank_pos: Vector2i = pos + offset
 			if _inside_map(bank_pos) and not river_tiles.has(bank_pos):
-				set_cell(0, bank_pos, grass_source_id, Vector2i(6, 0))
+				_set_map_cell(bank_pos, grass_source_id, Vector2i(6, 0))
 
 
 func _add_edge_hills(river_tiles: Dictionary[Vector2i, bool]) -> void:
@@ -138,19 +150,19 @@ func _add_edge_hills(river_tiles: Dictionary[Vector2i, bool]) -> void:
 
 			var dist_from_edge: int = min(x, MAP_WIDTH - 1 - x)
 			if dist_from_edge < 4 and rng.randf() < 0.22:
-				set_cell(0, pos, hills_source_id, Vector2i(rng.randi_range(0, 2), 0))
+				_set_map_cell(pos, hills_source_id, Vector2i(rng.randi_range(0, 2), 0))
 
 
 func _add_village(river_tiles: Dictionary[Vector2i, bool]) -> void:
 	for dx in range(-6, 7):
 		var road_pos := VILLAGE_CENTER + Vector2i(dx, 0)
 		if _inside_map(road_pos) and not river_tiles.has(road_pos):
-			set_cell(0, road_pos, grass_source_id, Vector2i(5, 0))
+			_set_map_cell(road_pos, grass_source_id, Vector2i(5, 0))
 
 	for dy in range(-4, 5):
 		var road_pos := VILLAGE_CENTER + Vector2i(0, dy)
 		if _inside_map(road_pos) and not river_tiles.has(road_pos):
-			set_cell(0, road_pos, grass_source_id, Vector2i(5, 0))
+			_set_map_cell(road_pos, grass_source_id, Vector2i(5, 0))
 
 	for house_pos in [
 		VILLAGE_CENTER + Vector2i(-3, -3),
@@ -166,7 +178,7 @@ func _place_house_marker(top_left: Vector2i, river_tiles: Dictionary[Vector2i, b
 		for dy in range(2):
 			var pos := top_left + Vector2i(dx, dy)
 			if _inside_map(pos) and not river_tiles.has(pos):
-				set_cell(0, pos, grass_source_id, Vector2i(7, 0))
+				_set_map_cell(pos, grass_source_id, Vector2i(7, 0))
 
 
 func _add_trees_and_bushes(river_tiles: Dictionary[Vector2i, bool]) -> void:
@@ -184,9 +196,9 @@ func _add_trees_and_bushes(river_tiles: Dictionary[Vector2i, bool]) -> void:
 			var distance_from_river := _distance_from_river_span(pos)
 			var roll := rng.randf()
 			if distance_from_river > TREE_MIN_RIVER_DISTANCE and roll < 0.045:
-				set_cell(0, pos, nature_source_id, Vector2i(rng.randi_range(0, 2), 0))
+				_set_map_cell(pos, nature_source_id, Vector2i(rng.randi_range(0, 2), 0))
 			elif distance_from_river > BUSH_MIN_RIVER_DISTANCE and roll < 0.08:
-				set_cell(0, pos, nature_source_id, Vector2i(rng.randi_range(0, 1), 3))
+				_set_map_cell(pos, nature_source_id, Vector2i(rng.randi_range(0, 1), 3))
 
 
 func _river_center_x(y: int) -> int:
@@ -210,6 +222,17 @@ func _is_plain_grass(pos: Vector2i) -> bool:
 		get_cell_source_id(0, pos) == grass_source_id
 		and get_cell_atlas_coords(0, pos) == Vector2i(0, 0)
 	)
+
+
+func _set_map_cell(pos: Vector2i, source_id: int, atlas_coords: Vector2i) -> bool:
+	if not _source_available(source_id):
+		return false
+	set_cell(0, pos, source_id, atlas_coords)
+	return true
+
+
+func _source_available(source_id: int) -> bool:
+	return source_id >= 0
 
 
 func _near_village(pos: Vector2i) -> bool:
