@@ -4,6 +4,13 @@ node_modules/
 # Temp downloads
 .temp_downloads/
 
+# Local unused downloaded tile packs
+assets/tiles/kenney_roadwater/
+assets/tiles/nature/
+assets/tiles/simple_grass/
+assets/tiles/topdown_water/
+assets/tiles/topdown_tileset/pixel_art_top_down_tileset/cover/
+
 # OS files
 .DS_Store
 Thumbs.db
@@ -18,9 +25,9 @@ desktop.ini
 *.sln
 *.sw?
 
-# Assets - generated/import files
+# Godot generated/import files
+.godot/
 *.import
-*.godot
 *.remap
 
 # Asset metadata

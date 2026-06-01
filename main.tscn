@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3 uid="uid://c9b2a1f3e4d5"]
+
+[ext_resource type="Script" path="res://map_generator.gd" id="1_map"]
+
+[node name="Main" type="Node2D"]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(640, 360)
+zoom = Vector2(1, 1)
+default_camera = true
+
+[node name="TileMap" type="TileMap" parent="."]
+position = Vector2(0, 0)
+script = ExtResource("1_map")
