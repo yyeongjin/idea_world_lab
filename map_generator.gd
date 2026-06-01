@@ -12,6 +12,8 @@ const RIVER_WIDE_START_Y := 10
 const RIVER_WIDE_END_Y := 28
 const HILL_SEED := 2106
 const VEGETATION_SEED := 42
+const TREE_MIN_RIVER_DISTANCE := 6
+const BUSH_MIN_RIVER_DISTANCE := 4
 const VILLAGE_CENTER := Vector2i(56, 21)
 const VILLAGE_EXCLUSION_RADIUS := Vector2i(8, 7)
 
@@ -106,10 +108,8 @@ func generate_gongju_map() -> void:
 func _build_river_tiles() -> Dictionary[Vector2i, bool]:
 	var river: Dictionary[Vector2i, bool] = {}
 	for y in range(MAP_HEIGHT):
-		var center_x := RIVER_BASE_X + int(round(sin(float(y) * RIVER_WAVE_FREQUENCY) * RIVER_WAVE_AMPLITUDE))
-		var half_width := RIVER_NARROW_HALF_WIDTH
-		if y >= RIVER_WIDE_START_Y and y <= RIVER_WIDE_END_Y:
-			half_width = RIVER_WIDE_HALF_WIDTH
+		var center_x := _river_center_x(y)
+		var half_width := _river_half_width(y)
 		for x in range(center_x - half_width, center_x + half_width + 1):
 			var pos := Vector2i(x, y)
 			if _inside_map(pos):
@@ -178,13 +178,38 @@ func _add_trees_and_bushes(river_tiles: Dictionary[Vector2i, bool]) -> void:
 			var pos := Vector2i(x, y)
 			if river_tiles.has(pos) or _near_village(pos):
 				continue
+			if not _is_plain_grass(pos):
+				continue
 
-			var distance_from_river: int = abs(x - RIVER_BASE_X)
+			var distance_from_river := _distance_from_river_span(pos)
 			var roll := rng.randf()
-			if distance_from_river > 8 and roll < 0.045:
+			if distance_from_river > TREE_MIN_RIVER_DISTANCE and roll < 0.045:
 				set_cell(0, pos, nature_source_id, Vector2i(rng.randi_range(0, 2), 0))
-			elif distance_from_river > 6 and roll < 0.08:
+			elif distance_from_river > BUSH_MIN_RIVER_DISTANCE and roll < 0.08:
 				set_cell(0, pos, nature_source_id, Vector2i(rng.randi_range(0, 1), 3))
+
+
+func _river_center_x(y: int) -> int:
+	return RIVER_BASE_X + int(round(sin(float(y) * RIVER_WAVE_FREQUENCY) * RIVER_WAVE_AMPLITUDE))
+
+
+func _river_half_width(y: int) -> int:
+	if y >= RIVER_WIDE_START_Y and y <= RIVER_WIDE_END_Y:
+		return RIVER_WIDE_HALF_WIDTH
+	return RIVER_NARROW_HALF_WIDTH
+
+
+func _distance_from_river_span(pos: Vector2i) -> int:
+	var center_x := _river_center_x(pos.y)
+	var half_width := _river_half_width(pos.y)
+	return max(0, abs(pos.x - center_x) - half_width)
+
+
+func _is_plain_grass(pos: Vector2i) -> bool:
+	return (
+		get_cell_source_id(0, pos) == grass_source_id
+		and get_cell_atlas_coords(0, pos) == Vector2i(0, 0)
+	)
 
 
 func _near_village(pos: Vector2i) -> bool:
