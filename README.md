@@ -39,7 +39,8 @@
 - Godot 특화 모델 실험
   - Hugging Face `bekoozkan/godot-gemma-4-e4b-it-GGUF` 모델을 RunPod에서 사용
   - 참고: https://huggingface.co/bekoozkan/godot-gemma-4-e4b-it-GGUF
-  - 파라미터가 작고 문맥 이해가 약했으며, Godot 최신 버전보다 과거 버전 코드 패턴을 제안하는 경향이 있었음
+  - 여러 모델이 Godot 최신 버전보다 과거 버전 코드 패턴을 제안하는 경향이 있어 특화 모델을 시도함
+  - 다만 해당 특화 모델은 파라미터가 작고 문맥 이해가 약해 기대만큼 안정적이지 않았음
 - AI 도구 사용 회고
   - Qwen Code는 문서대로 튜닝하지 않으면 어떤 모델을 써도 반복 문제가 쉽게 개선되지 않을 것 같음
   - Godot 작업은 실제 실행 화면 검증 없이는 완료로 보기 어려움
