@@ -24,6 +24,18 @@
 
 ## 개발 일지
 
+### 2026 년 6 월 2 일
+
+- Godot 작업 보조 모델로 [`bekoozkan/godot-qwen2.5-coder-7b-instruct-bnb-4bit`](https://huggingface.co/bekoozkan/godot-qwen2.5-coder-7b-instruct-bnb-4bit)를 새로 시도하기로 함
+  - 다만 해당 모델은 이미지 해석 능력이 부족하므로, Codex가 에셋 이미지를 직접 확인하고 해석하는 보조 역할을 맡는 방향으로 정리
+  - Codex가 `assets/ASSET_LABELS.md`에 에셋 경로, 픽셀 크기, 용도, 중복 여부, 주의사항을 영어 설명으로 저장
+  - Qwen이 Godot 코딩 중 에셋을 선택할 때 PNG를 직접 열기보다 문서화된 에셋 설명을 참고하도록 할 계획
+- Qwen에서 `web-search-mcp`를 통해 Reddit MCP 후보를 조사하고 [`karanb192/reddit-mcp-buddy`](https://github.com/karanb192/reddit-mcp-buddy)를 추가
+  - Reddit 검색/조사 흐름을 MCP로 붙여 커뮤니티 사례나 Godot 관련 문제 해결 자료를 더 쉽게 찾는 방향을 실험
+- 로컬에서 모델을 쉽게 구동할 수 있는 참고 프로젝트로 [`noonghunna/club-3090`](https://github.com/noonghunna/club-3090)를 확인
+  - 로컬 GPU/서버 환경에서 모델 실행 구성을 단순화하는 데 참고할 수 있을지 검토 예정
+- 코치님께서 알려주신 AlphaEvolve에 대해 추가 인사이트를 찾아보고, 필요하다면 프로젝트의 실험/최적화 흐름에 도입할지 판단하기로 함
+
 ### 2026 년 6 월 1 일
 
 - Godot 프로젝트를 실행하고 맵 생성 결과를 확인
