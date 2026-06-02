@@ -34,7 +34,14 @@
   - Reddit 검색/조사 흐름을 MCP로 붙여 커뮤니티 사례나 Godot 관련 문제 해결 자료를 더 쉽게 찾는 방향을 실험
 - 로컬에서 모델을 쉽게 구동할 수 있는 참고 프로젝트로 [`noonghunna/club-3090`](https://github.com/noonghunna/club-3090)를 확인
   - 로컬 GPU/서버 환경에서 모델 실행 구성을 단순화하는 데 참고할 수 있을지 검토 예정
+- 파인튜닝/학습 실험 후보로 [`hiyouga/LLaMA-Factory`](https://github.com/hiyouga/LLaMA-Factory)를 확인
+  - 향후 Godot 작업 패턴이나 실패 사례를 모아 모델 적응/튜닝이 필요해질 경우 시도해볼 예정
+- `qwen2.5-coder`는 vLLM과 llama.cpp 실행 여부에 따라 응답 양상이 달랐음
+  - llama.cpp에서는 Qwen Code의 tool calling이 제대로 연결되지 않아 `<function=glob>` 같은 텍스트를 출력하는 문제가 발생
+  - vLLM 쪽은 실행 방식상 tool calling 가능성이 더 높지만, 현재 실험 기준으로는 둘 다 결론적으로 안정적인 코드 수정까지 이어지지 못함
+  - 전체 프로젝트 맥락을 잡아 고치는 능력은 부족했고, 특정 파일의 좁은 코드 조각 수정 정도에 더 가까운 모습을 보임
 - 코치님께서 알려주신 AlphaEvolve에 대해 추가 인사이트를 찾아보고, 필요하다면 프로젝트의 실험/최적화 흐름에 도입할지 판단하기로 함
+- 개발 회고: `docs/retrospectives/2026-06-02.md`
 
 ### 2026 년 6 월 1 일
 
