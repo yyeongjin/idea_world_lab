@@ -1,0 +1,438 @@
+{
+  "chunks": 8778,
+  "queries": 5,
+  "passed_queries": 5,
+  "results": [
+    {
+      "query": "KinematicBody2D Godot 4 replacement",
+      "top_k": [
+        {
+          "score": 17.0,
+          "chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+          "doc_type": "migration",
+          "title": "[<max_file_kb>] [<max_line_size>] are optional arguments.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+          "hits": [
+            "godot",
+            "kinematicbody2d"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "ess remains manual. Automatically renamed nodes and resources The list below refers to nodes which were simply renamed for consistency or clarity in Godot 4.0. The project upgrade tool renames them automatically in your scripts. One noteworthy set of renames is 3D nodes, which all got a 3D suffix added for consistency with their 2D counterparts. For example, Area is now Area3D . For ease of search"
+        },
+        {
+          "score": 15.0,
+          "chunk_id": "getting_started__first_2d_game__02.player_scene__16351106:0",
+          "doc_type": "getting_started",
+          "title": "getting_started/first_2d_game/02.player_scene",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/getting_started/first_2d_game/02.player_scene.html",
+          "hits": [
+            "godot",
+            "kinematicbody2d"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "Your first 2D game Creating the player scene Creating the player scene With the project settings in place, we can start working on the player-controlled character. The first scene will define the Player object. One of the benefits of creating a separate Player scene is that we can test it separately, even before we've created other parts of the game. Node structure To begin, we need to choose a ro"
+        },
+        {
+          "score": 15.0,
+          "chunk_id": "getting_started__introduction__key_concepts_overview__1683d8f2:0",
+          "doc_type": "getting_started",
+          "title": "getting_started/introduction/key_concepts_overview",
+          "section": "signals",
+          "source_url": "https://docs.godotengine.org/en/stable/getting_started/introduction/key_concepts_overview.html",
+          "hits": [
+            "godot",
+            "kinematicbody2d"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "Introduction Overview of Godot's key concepts Overview of Godot's key concepts Every game engine revolves around abstractions you use to build your applications. In Godot, a game is a tree of nodes that you group together into scenes . You can then wire these nodes so they can communicate using signals . These are the four concepts you will learn here. We're going to look at them briefly to give y"
+        },
+        {
+          "score": 15.0,
+          "chunk_id": "getting_started__step_by_step__nodes_and_scenes__57cb2bf4:0",
+          "doc_type": "getting_started",
+          "title": "getting_started/step_by_step/nodes_and_scenes",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/getting_started/step_by_step/nodes_and_scenes.html",
+          "hits": [
+            "godot",
+            "kinematicbody2d"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "Step by step Nodes and Scenes Nodes and Scenes In Overview of Godot's key concepts , we saw that a Godot game is a tree of scenes and that each scene is a tree of nodes. In this lesson, we explain a bit more about them. You will also create your first scene. Nodes Nodes are the fundamental building blocks of your game . They are like the ingredients in a recipe. There are dozens of kinds that can "
+        },
+        {
+          "score": 15.0,
+          "chunk_id": "tutorials__2d__2d_movement__d7da9114:0",
+          "doc_type": "tutorial",
+          "title": "Use is_action_pressed to only accept single taps as input instead of mouse drags.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/2d/2d_movement.html",
+          "hits": [
+            "godot",
+            "kinematicbody2d"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "2D 2D movement overview 2D movement overview Introduction Every beginner has been there: \"How do I move my character?\" Depending on the style of game you're making, you may have special requirements, but in general the movement in most 2D games is based on a small number of designs. We'll use CharacterBody2D for these examples, but the principles will apply to other node types (Area2D, RigidBody2D"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "query": "CharacterBody2D move_and_slide velocity",
+      "top_k": [
+        {
+          "score": 23.0,
+          "chunk_id": "classes__class_characterbody2d__eb97a7ed:1",
+          "doc_type": "class_reference",
+          "title": "MotionMode",
+          "section": "property_description",
+          "source_url": "https://docs.godotengine.org/en/stable/classes/class_characterbody2d.html",
+          "hits": [
+            "characterbody2d",
+            "move_and_slide",
+            "velocity"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "d floor are relevant. In this mode the body motion will react to slopes (acceleration/slowdown). This mode is suitable for sided games like platformers. MotionMode MOTION_MODE_FLOATING = 1 Apply when there is no notion of floor or ceiling. All collisions will be reported as on_wall . In this mode, when you slide, the speed will always be constant. This mode is suitable for top-down games. enum Pla"
+        },
+        {
+          "score": 23.0,
+          "chunk_id": "classes__class_characterbody2d__eb97a7ed:2",
+          "doc_type": "class_reference",
+          "title": "If",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/classes/class_characterbody2d.html",
+          "hits": [
+            "characterbody2d",
+            "move_and_slide",
+            "velocity"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "the snapping vector is in contact with the ground and the body moves against up_direction , the body will remain attached to the surface. Snapping is not applied if the body moves along up_direction , meaning it contains vertical rising velocity, so it will be able to detach from the ground when jumping or when the body is pushed up by something. If you want to apply a snap without taking into acc"
+        },
+        {
+          "score": 23.0,
+          "chunk_id": "classes__class_characterbody2d__eb97a7ed:3",
+          "doc_type": "class_reference",
+          "title": "CharacterBody2D",
+          "section": "method_description",
+          "source_url": "https://docs.godotengine.org/en/stable/classes/class_characterbody2d.html",
+          "hits": [
+            "characterbody2d",
+            "move_and_slide",
+            "velocity"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "platform. By default, to be physically accurate, when you leave the last platform velocity is applied. int platform_wall_layers = 0 void set_platform_wall_layers (value: int ) int get_platform_wall_layers () Collision layers that will be included for detecting wall bodies that will act as moving platforms to be followed by the CharacterBody2D . By default, all wall bodies are ignored. float safe_m"
+        },
+        {
+          "score": 23.0,
+          "chunk_id": "classes__class_characterbody2d__eb97a7ed:4",
+          "doc_type": "class_reference",
+          "title": "Vector2",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/classes/class_characterbody2d.html",
+          "hits": [
+            "characterbody2d",
+            "move_and_slide",
+            "velocity"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "oor_snap () Allows to manually apply a snap to the floor regardless of the body's velocity. This function does nothing when is_on_floor() returns true . float get_floor_angle (up_direction: Vector2 = Vector2(0, -1)) const Returns the floor's collision angle at the last collision point according to up_direction , which is Vector2.UP by default. This value is always positive and only valid after cal"
+        },
+        {
+          "score": 23.0,
+          "chunk_id": "tutorials__physics__physics_introduction__857abc87:22",
+          "doc_type": "tutorial",
+          "title": "Example: Setting mask value for enabling layers 1, 3 and 4",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/physics/physics_introduction.html",
+          "hits": [
+            "characterbody2d",
+            "move_and_slide",
+            "velocity"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "wn slopes in a platformer. While it's possible to code this response yourself after using move_and_collide() , move_and_slide() provides a convenient way to implement sliding movement without writing much code. Warning move_and_slide() automatically includes the timestep in its calculation, so you should not multiply the velocity vector by delta . This does not apply to gravity as it is an acceler"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "query": "yield await Godot 4",
+      "top_k": [
+        {
+          "score": 23.0,
+          "chunk_id": "tutorials__scripting__gdscript__gdscript_basics__66aaf86d:214",
+          "doc_type": "tutorial",
+          "title": "Everything after \"#\" is a comment.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_basics.html",
+          "hits": [
+            "await",
+            "godot",
+            "yield"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "# Will give an error. However, if you don't depend on the result, you can just call it asynchronously, which won't stop execution and won't make the current function a coroutine: func okay (): wait_confirmation () print ( \"This will be printed immediately, before the user press the button.\" ) If you use await with an expression that isn't a signal nor a coroutine, the value will be returned immedi"
+        },
+        {
+          "score": 18.0,
+          "chunk_id": "tutorials__scripting__c_sharp__c_sharp_differences__416805bf:10",
+          "doc_type": "tutorial",
+          "title": "tutorials/scripting/c_sharp/c_sharp_differences",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_differences.html",
+          "hits": [
+            "await",
+            "godot"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "equivalent of Quaternion() in GDScript and C++. Projection Structs cannot have parameterless constructors in C#. Therefore, new Projection() initializes all primitive members to their default value. Please use Projection.Identity for the equivalent of Projection() in GDScript and C++. Color Structs cannot have parameterless constructors in C#. Therefore, new Color() initializes all primitive membe"
+        },
+        {
+          "score": 18.0,
+          "chunk_id": "tutorials__scripting__c_sharp__c_sharp_signals__663f2113:0",
+          "doc_type": "tutorial",
+          "title": "tutorials/scripting/c_sharp/c_sharp_signals",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_signals.html",
+          "hits": [
+            "await",
+            "godot"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "Scripting C#/.NET C# signals C# signals For a detailed explanation of signals in general, see the Using signals section in the step by step tutorial. Signals are implemented using C# events, the idiomatic way to represent the observer pattern in C#. This is the recommended way to use signals in C# and the focus of this page. In some cases it's necessary to use the older Connect() and Disconnect() "
+        },
+        {
+          "score": 17.0,
+          "chunk_id": "tutorials__scripting__c_sharp__c_sharp_differences__416805bf:7",
+          "doc_type": "tutorial",
+          "title": "tutorials/scripting/c_sharp/c_sharp_differences",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_differences.html",
+          "hits": [
+            "await",
+            "godot"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "g.Trim , string.TrimStart or string.TrimEnd ) strip_escapes StringExtensions.StripEscapes substr StringExtensions.Substr (Consider using string.Substring or string.AsSpan ) to_ascii_buffer StringExtensions.ToAsciiBuffer (Consider using System.Text.Encoding.ASCII.GetBytes ) to_camel_case StringExtensions.ToCamelCase to_float StringExtensions.ToFloat (Consider using float.TryParse or double.TryParse"
+        },
+        {
+          "score": 15.0,
+          "chunk_id": "classes__class_os__71cf6519:4",
+          "doc_type": "class_reference",
+          "title": "String",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/classes/class_os.html",
+          "hits": [
+            "await",
+            "godot"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "S and Windows. int create_process (path: String , arguments: PackedStringArray , open_console: bool = false) Creates a new process that runs independently of Godot. It will not terminate when Godot terminates. The path specified in path must exist and be an executable file or macOS .app bundle. The path is resolved based on the current platform. The arguments are used in the given order and separa"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "query": "export var @export Godot 4",
+      "top_k": [
+        {
+          "score": 28.0,
+          "chunk_id": "tutorials__2d__2d_movement__d7da9114:1",
+          "doc_type": "tutorial",
+          "title": "Use is_action_pressed to only accept single taps as input instead of mouse drags.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/2d/2d_movement.html",
+          "hits": [
+            "@export",
+            "export",
+            "godot",
+            "var"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "n of vector usage in Godot at Vector math . Note If the code above does nothing when you press the keys, double-check that you've set up input actions correctly as described in the Setup part of this tutorial. Rotation + movement This type of movement is sometimes called \"Asteroids-style\" because it resembles how that classic arcade game worked. Pressing left/right rotates the character, while up/"
+        },
+        {
+          "score": 26.0,
+          "chunk_id": "classes__class_object__a4175b58:16",
+          "doc_type": "class_reference",
+          "title": "Dictionary",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/classes/class_object.html",
+          "hits": [
+            "@export",
+            "export",
+            "godot",
+            "var"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "# a is \"Welcome to Godot 4!\" void _validate_property (property: Dictionary ) virtual Override this method to customize existing properties. Every property info goes through this method, except properties added with _get_property_list() . The dictionary contents is the same as in _get_property_list() . GDScript C# @tool extends Node @export var is_number_editable : bool : set ( value ): is_number_e"
+        },
+        {
+          "score": 26.0,
+          "chunk_id": "tutorials__2d__custom_drawing_in_2d__585928cf:15",
+          "doc_type": "tutorial",
+          "title": "Your draw commands here.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/2d/custom_drawing_in_2d.html",
+          "hits": [
+            "@export",
+            "export",
+            "godot",
+            "var"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "tion = GetViewport (). GetMousePosition (); if ( mousePosition != _point2 ) { _point2 = mousePosition ; QueueRedraw (); } } public override void _Draw () { DrawLine ( Point1 , _point2 , Color , Width ); } } In this example we obtain the position of the mouse in the default viewport every frame with the method get_mouse_position . If the position has changed since the last draw request (a small opt"
+        },
+        {
+          "score": 25.0,
+          "chunk_id": "tutorials__scripting__gdscript__gdscript_exports__d6b41089:0",
+          "doc_type": "tutorial",
+          "title": "Allows any node.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_exports.html",
+          "hits": [
+            "@export",
+            "export",
+            "godot",
+            "var"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "Scripting GDScript GDScript exported properties GDScript exported properties In Godot, class members can be exported. This means their value gets saved along with the resource (such as the scene ) they're attached to, and get transferred over when using RPCs . They will also be available for editing in the property editor. Exporting is done by using the @export annotation. @export var number : int"
+        },
+        {
+          "score": 24.0,
+          "chunk_id": "classes__class_object__a4175b58:10",
+          "doc_type": "class_reference",
+          "title": "Array",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/classes/class_object.html",
+          "hits": [
+            "@export",
+            "export",
+            "godot",
+            "var"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "rst class that returns a non- null value. Array [ Dictionary ] _get_property_list () virtual Override this method to provide a custom list of additional properties to handle by the engine. Should return a property list, as an Array of dictionaries. The result is added to the array of get_property_list() , and should be formatted in the same way. Each Dictionary must at least contain the name and t"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "query": "onready var @onready Godot 4",
+      "top_k": [
+        {
+          "score": 24.0,
+          "chunk_id": "tutorials__scripting__gdscript__gdscript_styleguide__c539ddbe:29",
+          "doc_type": "tutorial",
+          "title": "Hierarchical State machine for the player.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html",
+          "hits": [
+            "@onready",
+            "godot",
+            "onready",
+            "var"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "## and any further detail. @abstract class MyNode extends Node : pass Signals and properties Write signal declarations, followed by properties, that is to say, member variables, after the docstring. Enums should come after signals, as you can use them as export hints for other properties. Then, write constants, exported variables, public, private, and onready variables, in that order. signal playe"
+        },
+        {
+          "score": 23.0,
+          "chunk_id": "tutorials__scripting__gdscript__gdscript_basics__66aaf86d:24",
+          "doc_type": "tutorial",
+          "title": "Everything after \"#\" is a comment.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_basics.html",
+          "hits": [
+            "@onready",
+            "godot",
+            "onready",
+            "var"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "# Prints `\\tchar=\\\"\\\\t\\\"`. Note Some strings cannot be represented using raw string literals: you cannot have an odd number of backslashes at the end of a string or have an unescaped opening quote inside the string. However, in practice this doesn't matter since you can use a different quote type or use concatenation with a regular string literal. GDScript also supports format strings . Annotation"
+        },
+        {
+          "score": 23.0,
+          "chunk_id": "tutorials__xr__ar_passthrough__a92bab7a:2",
+          "doc_type": "tutorial",
+          "title": "tutorials/xr/ar_passthrough",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/xr/ar_passthrough.html",
+          "hits": [
+            "@onready",
+            "godot",
+            "onready",
+            "var"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "For example, these are the settings required on Meta Quest: The Passthrough setting defines whether passthrough is supported or even required. The Boundary Mode allows you to define whether the guardian is needed, disabling this fully requires passthrough to be enabled at all times. Putting it together Putting the above together we can use the following code as a base: @onready var viewport : View"
+        },
+        {
+          "score": 22.0,
+          "chunk_id": "tutorials__scripting__c_sharp__c_sharp_differences__416805bf:4",
+          "doc_type": "tutorial",
+          "title": "tutorials/scripting/c_sharp/c_sharp_differences",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_differences.html",
+          "hits": [
+            "@onready",
+            "godot",
+            "onready",
+            "var"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "ust have the EventHandler suffix, an event will be generated in the class with the same name but without the suffix, use that event's name with EmitSignal . [Signal] delegate void MySignalEventHandler ( string willSendAString ); See also: C# signals . @onready annotation GDScript has the ability to defer the initialization of a member variable until the ready function is called with @onready (cf. "
+        },
+        {
+          "score": 21.0,
+          "chunk_id": "engine_details__engine_api__custom_resource_format_loaders__6871beba:3",
+          "doc_type": "engine_details",
+          "title": "engine_details/engine_api/custom_resource_format_loaders",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/engine_details/engine_api/custom_resource_format_loaders.html",
+          "hits": [
+            "@onready",
+            "godot",
+            "onready",
+            "var"
+          ],
+          "symbols": [],
+          "related_api_mappings": [],
+          "text_preview": "o clipboard Considerations Some libraries may not define certain common routines such as IO handling. Therefore, Godot call translations are required. For example, here is the code for translating FileAccess calls into std::istream . #include \"core/io/file_access.h\" #include <istream> #include <streambuf> class GodotFileInStreamBuf : public std :: streambuf { public : GodotFileInStreamBuf ( FileAc"
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

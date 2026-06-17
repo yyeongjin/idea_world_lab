@@ -1,0 +1,21 @@
+{
+  "input": "work/godot_rag/chunks/docs_chunks_v2.jsonl",
+  "out": "work/godot_rag/chunks/docs_chunks_v3_1.jsonl",
+  "source_chunks": 8778,
+  "output_chunks": 8778,
+  "trusted_api_catalog_entries": 26318,
+  "syntax_catalog_entries": 68,
+  "api_mapping_records": 144,
+  "mention_index_keys": 10292,
+  "keyword_keys": 71543,
+  "split_parts": [],
+  "counts": {
+    "chunks": 8778,
+    "chunks_with_trusted_api_symbols": 5204,
+    "chunks_with_syntax_symbols": 1588,
+    "chunks_with_migration_mappings": 1953,
+    "chunks_with_mentioned_symbols": 8254,
+    "chunks_with_candidate_terms": 8364,
+    "chunks_with_rejected_terms": 2089
+  }
+}

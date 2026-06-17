@@ -460,7 +460,132 @@ Type
 하지만 넓게 추출한 모든 것을 trusted fact로 쓰면 안 된다.
 ```
 
-## 11. GitHub 반영과 기록 정리
+## 11. v3.1 신뢰도 분리 구조로 개편
+
+위 위험을 확인한 뒤, v3를 그대로 최종 라벨 판별기에 쓰면 안 된다고 판단했다. 그래서 v3.1에서는 catalog를 하나로 뭉쳐 쓰지 않고, 신뢰도와 용도별로 분리했다.
+
+v3.1에서 새로 잡은 구조:
+
+```text
+trusted_api_symbols
+syntax_symbols
+migration_mappings
+mentioned_symbols
+candidate_terms
+rejected_terms
+retrieval_keys
+search_text
+```
+
+각 필드의 의미도 명확히 나눴다.
+
+```text
+trusted_api_symbols:
+class reference 구조에서 직접 확인된 class/method/property/signal/constant
+
+syntax_symbols:
+GDScript 문법 문서와 migration 문서에서 확인된 문법 요소
+
+migration_mappings:
+old -> new 관계가 근거 chunk와 함께 연결된 Godot 3 -> 4 변경 매핑
+
+mentioned_symbols:
+tutorial/body에서 언급되었지만 이미 trusted/syntax catalog에 있는 심볼
+
+candidate_terms:
+검색 recall 보조용 후보 단어
+
+rejected_terms:
+Returns, See, Tip, MIT, Software 같은 라벨 근거로 쓰면 안 되는 일반 단어
+```
+
+추가한 코드:
+
+```text
+work/godot_rag/build_v31_artifacts.py
+work/godot_rag/validate_v31_artifacts.py
+```
+
+생성한 v3.1 산출물:
+
+```text
+work/godot_rag/chunks/docs_chunks_v3_1.jsonl
+work/godot_rag/chunks/docs_chunks_v3_1.summary.json
+work/godot_rag/catalog_v3_1/trusted_api_catalog.jsonl
+work/godot_rag/catalog_v3_1/syntax_catalog.jsonl
+work/godot_rag/catalog_v3_1/api_mapping.jsonl
+work/godot_rag/catalog_v3_1/mention_index.json
+work/godot_rag/catalog_v3_1/keyword_index.json
+work/godot_rag/catalog_v3_1/v3_1.summary.json
+work/godot_rag/validation_v3_1/validation_report.json
+work/godot_rag/validation_v3_1/retrieval_smoke_test.json
+```
+
+v3.1 결과:
+
+```text
+Source v2 chunks: 8,778
+Output v3.1 chunks: 8,778
+Trusted API catalog entries: 26,318
+Syntax catalog entries: 68
+API mapping records: 144
+Mention index keys: 10,292
+Keyword keys: 71,543
+Validation status: pass
+Retrieval smoke tests: 5 / 5 passed
+```
+
+중요하게 고친 부분도 있었다.
+
+처음 v3.1 생성 과정에서는 `class_name`을 v2 메타데이터에서 그대로 믿으면 `Tutorials`, `All`, `String` 같은 잘못된 값이 trusted catalog로 올라갈 수 있었다. 그래서 source URL과 class reference 경로를 기준으로 canonical class name을 다시 만들었다. 이 수정 후 `Characterbody2d` 같은 casing 문제도 `CharacterBody2D`로 바로잡혔다.
+
+또 하나 중요한 검증은 `move_and_slide`였다. 넓은 추출 방식에서는 `ProjectSettings.move_and_slide` 같은 거짓 trusted 항목이 생길 위험이 있었다. v3.1에서는 class reference의 구조화된 section에서 확인된 멤버만 trusted로 승격하도록 제한했고, 최종적으로 `move_and_slide` trusted 항목은 다음처럼 실제 Godot class에만 남았다.
+
+```text
+CharacterBody2D.move_and_slide
+CharacterBody3D.move_and_slide
+```
+
+즉 오늘 v3.1에서 한 일은 단순히 필드를 늘린 것이 아니라, “검색에는 넓게 쓰되 라벨 결정에는 좁고 믿을 수 있는 근거만 쓰는 구조”로 바꾼 것이다.
+
+## 12. v3.1 정합성 검증
+
+v3.1에서는 누락이 특히 위험했다. v2의 8,778개 청크 중 하나라도 빠지면 공식문서 근거가 사라질 수 있기 때문이다.
+
+검증 기준:
+
+```text
+v2 chunk_id set == v3.1 chunk_id set
+v3.1 unique chunk_id count == 8,778
+doc_type 분포 유지
+legacy 혼합 필드 제거
+trusted/syntax/migration catalog 참조 무결성 확인
+search_text 존재 확인
+```
+
+검증 결과:
+
+```text
+status: pass
+errors: 0
+warnings: 0
+v2 chunks: 8,778
+v3.1 chunks: 8,778
+```
+
+검색 smoke test도 다시 돌렸다.
+
+```text
+KinematicBody2D Godot 4 replacement
+CharacterBody2D move_and_slide velocity
+yield await Godot 4
+export var @export Godot 4
+onready var @onready Godot 4
+```
+
+결과는 5개 모두 통과했다. 이 단계의 의미는 “최종 라벨러가 완성됐다”가 아니라, v3.1 구조가 최소한 MVP vector/keyword index로 넘어갈 수 있을 정도로 무결하다는 뜻이다.
+
+## 13. GitHub 반영과 기록 정리
 
 오늘은 코드와 데이터 산출물을 만든 것뿐 아니라 GitHub 반영도 정리했다.
 
@@ -489,7 +614,7 @@ outputs/godot_docs_full/ 공식문서 크롤링 결과
 
 추가로 `docs/README.md`를 만들어 문서 디렉토리 역할도 정리했다.
 
-## 12. Git author/email 정리
+## 14. Git author/email 정리
 
 오늘 README에 기록한 것처럼 GitHub 잔디 반영 문제도 정리했다.
 
@@ -519,7 +644,7 @@ backup/before-author-email-rewrite-2026-06-17
 
 이 작업은 RAG 자체와 직접 연결되지는 않지만, 오늘의 중요한 정리 작업 중 하나였다. 이후 기록과 커밋이 GitHub 프로필에 제대로 반영되도록 기반을 맞춘 작업이었다.
 
-## 13. 오늘 만든/정리한 문서
+## 15. 오늘 만든/정리한 문서
 
 오늘 생성하거나 정리한 주요 문서:
 
@@ -534,7 +659,7 @@ docs/README.md
 
 README에도 6월 17일 개발 일지와 RAG 데이터 준비 섹션을 추가했다.
 
-## 14. 현재 결론
+## 16. 현재 결론
 
 오늘 기준 상태를 이렇게 정리할 수 있다.
 
@@ -549,29 +674,30 @@ Godot Q&A 모델이 아니라 Godot SWE Agent로 가야 한다.
 LLM이 아니라 Python pipeline이 결정해야 한다.
 
 RAG:
-v2는 검색 MVP용 기본 청크셋이다.
-v3는 catalog 기반 검색 보강 MVP다.
+v2는 안전한 기본 청크셋이다.
+v3는 넓게 추출한 중간 catalog 산출물이다.
+v3.1은 신뢰도 분리까지 적용한 현재 권장 RAG 산출물이다.
 
 위험:
 추출한 symbol을 모두 같은 신뢰도로 쓰면 안 된다.
 ```
 
-오늘 작업은 단순히 파일 몇 개를 만든 것이 아니라, 잘못 가기 쉬운 방향을 몇 번 꺾은 날이었다. 특히 하드코딩 API focus 청크를 되돌린 판단과, symbol catalog를 trusted/candidate로 나눠야 한다는 판단이 중요했다.
+오늘 작업은 단순히 파일 몇 개를 만든 것이 아니라, 잘못 가기 쉬운 방향을 몇 번 꺾은 날이었다. 특히 하드코딩 API focus 청크를 되돌린 판단, broad v3의 노이즈 위험을 발견한 판단, 그리고 v3.1에서 trusted/syntax/migration/mention/candidate/rejected를 분리한 판단이 중요했다.
 
-## 15. 다음 작업
+## 17. 다음 작업
 
 다음 작업은 바로 GitHub 코드 라벨링이 아니다.
 
 먼저 해야 할 일:
 
-1. `symbol_catalog.jsonl`을 신뢰도별 catalog로 분리
-2. `trusted_api_symbol`, `syntax_symbol`, `candidate_mention`, `rejected_term` 기준 정의
-3. `api_mapping.jsonl`의 근거 품질 재검증
-4. `search_text` 기반 embedding 생성
-5. vector search + keyword search를 결합한 hybrid retrieval 테스트
-6. 라벨 결정 Python pipeline 설계
-7. GitHub repo 구조화 데이터 입력 포맷 정의
-8. RAG 판별기 결과를 SFT/DPO 생성 파이프라인과 연결
+1. `docs_chunks_v3_1.jsonl`의 `search_text` 기반 embedding 생성
+2. vector search + keyword search를 결합한 hybrid retrieval 테스트
+3. `trusted_api_symbols`, `syntax_symbols`, `migration_mappings` 기반 라벨 결정 Python pipeline 설계
+4. GitHub repo 구조화 데이터 입력 포맷 정의
+5. `.gd`, `.tscn`, `.tres`, `project.godot`, README를 함께 보는 repo-level 판별 흐름 설계
+6. RAG 판별기 결과를 8종 JSONL 데이터셋 생성 파이프라인과 연결
+7. 원격 LLM endpoint가 준비되면 수정 코드/설명/SFT/DPO 후보 생성 보조로 연결
+8. 이후 Qwen 기반 SFT/DPO와 SWE Agent trajectory 학습으로 확장
 
 오늘의 최종 교훈은 이것이다.
 
