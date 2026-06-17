@@ -1,0 +1,109 @@
+# Godot Docs RAG Data Preparation
+
+This workspace contains the crawled Godot stable documentation and the first
+RAG preparation step: splitting the official docs into evidence chunks.
+
+## Source Data
+
+Use this dataset for RAG:
+
+```text
+outputs/godot_docs_full/pages
+```
+
+Do not use `outputs/godot_docs_stable` for RAG. It was an intermediate recovery
+folder and is intentionally ignored.
+
+`godot_docs_full` summary:
+
+```text
+Official search index target pages: 1568
+Collected markdown pages: 1570
+Missing pages: 0
+Failed fetches: 0
+```
+
+The two extra collected pages are URL-encoding aliases for `@GDScript` and
+`@GlobalScope`.
+
+## Crawl Process
+
+The crawl was completed in a recovery-oriented sequence:
+
+1. A previous crawl had produced partial results under `/tmp/godot-docs-crawled`.
+2. `work/crawl_godot_static.py` was written to fetch static Godot docs pages and
+   extract article bodies from HTML.
+3. `work/finalize_godot_docs.py` copied the already successful pages and
+   refetched missing failed URLs from the crawl log.
+4. `work/fetch_missing_searchindex.py` compared the collected URLs with the
+   official Sphinx `searchindex.js` page list and fetched the remaining missing
+   pages.
+5. The final verified output was saved under `outputs/godot_docs_full`.
+
+Final verification:
+
+```text
+Search index target pages: 1568
+Collected URL count: 1570
+Page file count: 1570
+Failed count: 0
+Missing from searchindex: 0
+```
+
+## Chunking
+
+The chunking script is:
+
+```text
+work/godot_rag/chunk_docs.py
+```
+
+It reads the crawled Markdown files and writes source-grounded JSONL chunks:
+
+```text
+work/godot_rag/chunks/docs_chunks.jsonl
+```
+
+Current chunking result:
+
+```text
+Input pages: 1570
+Output chunks: 9741
+Chunk file size: about 17 MB
+Max chunk chars: 2800
+Overlap chars: 350
+```
+
+Each chunk keeps provenance metadata:
+
+```json
+{
+  "chunk_id": "...",
+  "source_url": "https://docs.godotengine.org/en/stable/...",
+  "source_file": "outputs/godot_docs_full/pages/...",
+  "doc_type": "class_reference | migration | tutorial | ...",
+  "title": "...",
+  "heading": "...",
+  "char_count": 1234,
+  "text": "official documentation chunk"
+}
+```
+
+Regenerate chunks with:
+
+```bash
+python3 work/godot_rag/chunk_docs.py \
+  --docs outputs/godot_docs_full/pages \
+  --out work/godot_rag/chunks/docs_chunks.jsonl \
+  --max-chars 2800 \
+  --overlap-chars 350 \
+  --progress-every 100
+```
+
+## Next Step
+
+The next step is to embed `docs_chunks.jsonl` and build a vector index. The
+generated chunks are evidence records, not training labels. Any later dataset
+such as API mappings, migration fixes, SFT examples, or DPO preferences should
+be derived from official-doc evidence and validation steps, not hand-authored as
+ground truth.

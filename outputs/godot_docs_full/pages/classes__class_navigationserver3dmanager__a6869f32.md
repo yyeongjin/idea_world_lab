@@ -1,0 +1,76 @@
+# Source: https://docs.godotengine.org/en/stable/classes/class_navigationserver3dmanager.html
+
+Godot Engine 4.6 documentation in English
+All classes
+NavigationServer3DManager
+NavigationServer3DManager
+
+Inherits:
+Object
+A singleton for managing
+NavigationServer3D
+implementations.
+Description
+
+NavigationServer3DManager
+is the API for registering
+NavigationServer3D
+implementations and setting the default implementation.
+Note:
+It is not possible to switch servers at runtime. This class is only used on startup at the server initialization level.
+Methods
+
+void
+register_server
+(name:
+String
+, create_callback:
+Callable
+)
+void
+set_default_server
+(name:
+String
+, priority:
+int
+)
+Method Descriptions
+
+void
+register_server
+(name:
+String
+, create_callback:
+Callable
+)
+🔗
+Registers a
+NavigationServer3D
+implementation by passing a
+name
+and a
+Callable
+that returns a
+NavigationServer3D
+object.
+void
+set_default_server
+(name:
+String
+, priority:
+int
+)
+🔗
+Sets the default
+NavigationServer3D
+implementation to the one identified by
+name
+, if
+priority
+is greater than the priority of the current default implementation.
+Previous
+Next
+User-contributed notes
+Please read the
+User-contributed notes policy
+before submitting a comment.

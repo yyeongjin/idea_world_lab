@@ -1,0 +1,37 @@
+# Source: https://docs.godotengine.org/en/stable/classes/class_ccdik3d.html
+
+Godot Engine 4.6 documentation in English
+All classes
+CCDIK3D
+CCDIK3D
+
+Inherits:
+IterateIK3D
+<
+ChainIK3D
+<
+IKModifier3D
+<
+SkeletonModifier3D
+<
+Node3D
+<
+Node
+<
+Object
+Rotation based cyclic coordinate descent inverse kinematics solver.
+Description
+
+CCDIK3D
+is rotation based IK, enabling fast and effective tracking even with large joint rotations. It's especially suitable for chains with limitations, providing smoother and more stable target tracking compared to
+FABRIK3D
+.
+The resulting twist around the forward vector will always be kept from the previous pose.
+Note:
+When the target is close to the root, it can cause unnatural movement, including joint flips and oscillations.
+Previous
+Next
+User-contributed notes
+Please read the
+User-contributed notes policy
+before submitting a comment.

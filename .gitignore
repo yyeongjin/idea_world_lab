@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+work/godot_rag/index/
+outputs/godot_docs_stable/
