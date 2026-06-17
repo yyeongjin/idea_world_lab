@@ -1,4 +1,62 @@
+# Dependencies
+node_modules/
+
+# Temp downloads
+.temp_downloads/
+
+# Local unused downloaded tile packs
+assets/tiles/kenney_roadwater/
+assets/tiles/nature/
+assets/tiles/simple_grass/
+assets/tiles/topdown_water/
+assets/tiles/topdown_tileset/pixel_art_top_down_tileset/cover/
+
+# OS files
 .DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Godot generated/import files
+.godot/
+*.import
+*.remap
+
+# Asset metadata
+assets/manifest.json
+assets/assets-list.txt
+assets/ASSET-SUMMARY.md
+assets/ASSET-LICENSES.md
+
+# Logs
+*.log
+ci-log*.txt
+qwen-*-run-log.txt
+*-run-log.txt
+*.trace
+*.har
+
+# Generated tool output
+.qwen/tmp/
+.qwen/**/tmp/
+.qwen/**/logs/
+
+# Environment
+.env
+.env.local
+
+# Qwen Code - local settings, not needed in repo
+.qwen/
+
+# Godot RAG local outputs
 __pycache__/
 *.pyc
 .venv/
