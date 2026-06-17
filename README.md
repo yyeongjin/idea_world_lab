@@ -55,6 +55,7 @@
   - 연구 메모: `docs/research-notes/2026-06-17-godot-rag-labeler-data-generation.md`
   - 연구 메모: `docs/research-notes/2026-06-17-godot-rag-to-qwen-coding-model-flow.md`
   - 로드맵: `docs/roadmaps/2026-06-17-godot-llm-roadmap.md`
+  - 개발 회고: `docs/retrospectives/2026-06-17-godot-rag-judge.md`
 
 ### 2026 년 6 월 14 일
 
@@ -238,6 +239,23 @@ assets/
 ## Godot 공식문서 RAG 데이터 준비
 
 Godot 3/4 판별기와 향후 Qwen 기반 Godot 코딩 모델 학습을 위해 공식 문서 기반 RAG 데이터를 별도로 구축했다. 목표는 LLM이 라벨을 임의로 결정하는 구조가 아니라, 공식 문서에서 나온 근거 청크와 시스템 룰을 기반으로 라벨 후보를 만들고 LLM은 설명/수정 코드/학습 데이터 생성 보조만 맡게 하는 것이다.
+
+관련 문서는 다음 위치에 모은다.
+
+```text
+docs/README.md       문서 디렉토리 인덱스
+docs/research-notes/   설계 메모와 데이터 생성 구조
+docs/roadmaps/         전체 개발 로드맵
+docs/retrospectives/   날짜별 회고
+work/godot_rag/        RAG 생성/검증 코드와 산출물
+outputs/godot_docs_full/ Godot 공식문서 크롤링 결과
+```
+
+이번 작업 회고:
+
+```text
+docs/retrospectives/2026-06-17-godot-rag-judge.md
+```
 
 ### Source Data
 
