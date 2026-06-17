@@ -40,6 +40,11 @@
   - LLM은 수정 코드, 설명, SFT 질문/답변, DPO 나쁜 답변, patch 초안 같은 생성 보조 역할만 맡는 방향으로 설계
   - API 매핑 DB, 공식문서 벡터 DB, 라벨 프로토타입 DB를 기반으로 심볼 추출, 검색, 라벨 스코어링, JSONL 조립/검증까지 이어지는 흐름을 기록
   - 생성 대상 데이터셋을 version classification, api mapping, migration fix, instruction SFT, DPO preference, repo explorer, patch generation, metadata verification 8가지로 정리
+- Godot RAG 판별기에서 Qwen 3.6 코딩모델로 이어지는 MVP 개발 흐름을 별도 메모로 정리
+  - `godot_docs_full.zip` 원본 문서 준비부터 `chunk_docs.py` 기반 1차 청킹, Godot 전용 후처리, 로컬 검색 인프라 구축까지의 흐름을 기록
+  - Vector DB, Keyword Index, Reranker, API Mapping DB, Label Prototype DB를 조합해 라벨을 시스템이 결정하는 구조로 정리
+  - GitHub 데이터를 구조화한 뒤 RAG 판별기를 실행하고, LLM은 수정 코드/설명/QA 샘플/DPO 후보 생성만 보조하도록 역할을 분리
+  - 1차 Qwen 3.6 SFT에서는 Godot 4 우선 사고, GDScript 기본 출력, Godot 3 API 거부를 목표로 하고, 이후 DPO와 SWE 확장으로 이어지는 흐름을 기록
 - GitHub 잔디 반영 문제를 해결하기 위해 Git author/email 설정을 정리
   - 전역 Git 설정을 `yyeongjin <appsky1888@gmail.com>`으로 변경
   - 기존 `main` 히스토리의 author/committer 이메일이 로컬 호스트 이메일, naver 이메일, GitHub noreply 등으로 섞여 있던 문제를 확인
@@ -48,6 +53,7 @@
 - 기록 문서
   - 연구 메모: `docs/research-notes/2026-06-17-swe-agent-trajectory-keywords.md`
   - 연구 메모: `docs/research-notes/2026-06-17-godot-rag-labeler-data-generation.md`
+  - 연구 메모: `docs/research-notes/2026-06-17-godot-rag-to-qwen-coding-model-flow.md`
   - 로드맵: `docs/roadmaps/2026-06-17-godot-llm-roadmap.md`
 
 ### 2026 년 6 월 14 일
