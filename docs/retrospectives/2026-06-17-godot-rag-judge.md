@@ -1,57 +1,304 @@
-# 2026-06-17 Godot 공식문서 RAG 판별기 구축 회고
+# 2026-06-17 Godot LLM/RAG 판별기 구축 회고
 
 ## 한 줄 요약
 
-오늘은 Godot 공식문서 크롤링 결과를 RAG 판별기용 데이터로 정리하면서, 단순 청킹만으로는 Godot 3/4 판별기까지 가기 어렵고, 추출된 문서 지식을 신뢰도별로 분리해야 한다는 결론에 도달했다.
+오늘은 Godot 특화 코딩 모델의 방향을 단순 Q&A 모델에서 repo-level SWE Agent로 다시 잡고, 그 앞단에 필요한 공식문서 기반 RAG 판별기와 데이터 생성 파이프라인의 첫 실체를 만들었다.
 
-## 오늘의 목표
+## 오늘 하루의 큰 흐름
 
-초기 목표는 공식문서 청크를 벡터DB에 넣어 Godot 문서 기반 RAG 챗봇을 만드는 것이었다.
-
-하지만 실제 목적은 더 넓었다.
+처음에는 “Godot 공식문서로 RAG 챗봇을 만들자” 정도의 목표였다. 하지만 이야기와 작업이 진행되면서 목표가 더 분명해졌다.
 
 ```text
-공식문서 RAG
--> GitHub Godot 코드 판별
--> Godot 3/4 라벨링
+Godot 공식문서 수집
+-> 공식문서 기반 RAG 판별기
+-> GitHub Godot 프로젝트 라벨링
 -> SFT/DPO 데이터 생성
--> Qwen 기반 Godot 코딩모델 개선
+-> Qwen 기반 Godot 4 코딩 모델
+-> repo-level SWE Agent
 ```
 
-그래서 오늘의 핵심 기준은 “검색이 되느냐”가 아니라 “나중에 라벨 판별 근거로 써도 안전하냐”였다.
+즉 오늘의 핵심은 챗봇 하나를 만드는 것이 아니라, 나중에 Godot 프로젝트를 실제로 읽고 고치는 모델을 만들기 위한 데이터 판별/생성 기반을 세우는 것이었다.
 
-## 1. v1 청킹
+## 1. 단순 Q&A 모델로는 부족하다는 판단
 
-처음 만든 산출물은 `work/godot_rag/chunks/docs_chunks.jsonl`이다.
+오늘 가장 먼저 정리한 것은 모델 목표의 성격이었다.
+
+기존에는 Godot 4 질문/답변 데이터셋을 만들고, 모델이 Godot 4 코드 답변을 잘하도록 학습시키는 방향을 생각했다. 하지만 “맵을 만들어줘” 같은 요청을 생각해보면, 이건 단순 Q&A 문제가 아니었다.
+
+실제 요청 흐름은 다음에 가깝다.
+
+```text
+사용자 요청 이해
+-> 레포지토리 구조 탐색
+-> 관련 scene/script/resource 찾기
+-> 에셋 경로와 기존 코드 스타일 확인
+-> Godot 4 문법/API 판단
+-> 코드 수정
+-> 실행/테스트/검증
+-> patch 생성
+```
+
+이 흐름은 답변 하나를 생성하는 문제가 아니라 software engineering agent 문제다. 그래서 오늘 모델 방향을 `SWE-agent trajectory training` 관점으로 다시 잡았다.
+
+오늘 기록한 핵심 키워드:
+
+```text
+Long-context repository-level software engineering agent training
+SWE-agent trajectory training
+Godot repo-level patch generation
+long-context trajectory dataset
+```
+
+참고 사례도 같이 정리했다.
+
+```text
+SWE-agent trajectories
+SWE-smith
+SWE-Gym
+CoderForge-Preview
+ACC
+RepoBench / CrossCodeEval / RepoCoder
+aiXcoder CoLT
+godot-dodo
+wallstoneai/godot-gdscript-dataset
+```
+
+오늘의 결론은 작은 instruction Q&A만으로는 부족하다는 것이었다. 최종적으로 필요한 것은 Godot 프로젝트 단위의 탐색, 판단, 수정, 검증 trajectory다.
+
+관련 메모:
+
+```text
+docs/research-notes/2026-06-17-swe-agent-trajectory-keywords.md
+```
+
+## 2. Godot LLM 전체 로드맵 정리
+
+그 다음에는 전체 개발 로드맵을 다시 잡았다.
+
+큰 흐름은 다음과 같이 정리했다.
+
+```text
+데이터
+-> 1차 RAG 챗봇
+-> SFT
+-> DPO
+-> SWE Agent
+```
+
+단계를 더 자세히 나누면 다음과 같다.
+
+```text
+Stage 0. 준비 단계
+Stage 1. 데이터 수집 및 구조화
+Stage 2. 1차 RAG 챗봇 개발
+Stage 3. 데이터 라벨링 및 데이터셋 생성
+Stage 4. 모델 학습
+Stage 5. SWE Agent 개발
+Stage 6. 지속적 개선
+```
+
+이 로드맵에서 가장 중요한 판단은 1차 RAG 챗봇을 단순 질의응답 도구로 보지 않는다는 점이다. 먼저 Godot 공식문서 전문가 역할을 하는 RAG 판별기를 만들고, 그 판별기를 통해 GitHub 데이터를 라벨링/가공한 뒤 SFT/DPO와 SWE Agent로 확장하는 구조가 필요하다고 봤다.
+
+특히 Stage 5의 SWE Agent는 단순 코드 생성기가 아니라 다음 능력을 가져야 한다.
+
+```text
+프로젝트 분석
+필요 파일 탐색
+코드 수정
+Godot CLI 또는 실행 결과 검증
+실패 원인 분석
+patch 생성
+```
+
+관련 로드맵:
+
+```text
+docs/roadmaps/2026-06-17-godot-llm-roadmap.md
+```
+
+## 3. RAG 판별기 기반 데이터 생성 구조 설계
+
+오늘 또 하나 중요했던 판단은 “LLM에게 최종 라벨 결정을 맡기지 않는다”는 것이었다.
+
+처음에는 RAG 챗봇이 GitHub 코드나 문서를 보고 Godot 3/4 여부를 판별해줄 수 있다고 생각하기 쉬웠다. 하지만 라벨링은 학습 데이터 품질에 직접 영향을 주기 때문에, LLM의 즉흥 판단에 맡기면 위험하다.
+
+그래서 구조를 다음처럼 잡았다.
+
+```text
+LLM은 생성 보조
+라벨은 시스템이 결정
+최종 JSONL은 Python pipeline이 조립/검증
+```
+
+시스템이 담당해야 하는 것:
+
+```text
+심볼 추출
+API 매핑 DB 조회
+공식문서 벡터 검색
+키워드 검색
+라벨 프로토타입 검색
+라벨 스코어링
+confidence 계산
+최종 JSONL 조립
+검증
+```
+
+LLM이 담당해도 되는 것:
+
+```text
+수정 코드 초안 생성
+설명 생성
+SFT 질문/답변 생성
+DPO 나쁜 답변 생성
+patch 초안 생성
+검증/문제점 설명 보조
+```
+
+생성 대상 데이터셋도 8가지로 정리했다.
+
+```text
+version_classification
+api_mapping
+migration_fix
+instruction_sft
+dpo_preference
+repo_explorer
+patch_generation
+metadata_verification
+```
+
+이 정리는 오늘 만든 RAG 후처리 코드의 설계 기준이 되었다. 특히 `api_mapping`, `symbol_catalog`, `keyword_index`, `search_text`를 분리한 이유도 여기서 나온다.
+
+관련 메모:
+
+```text
+docs/research-notes/2026-06-17-godot-rag-labeler-data-generation.md
+```
+
+## 4. RAG 판별기에서 Qwen 3.6 모델로 가는 MVP 흐름
+
+Godot RAG 판별기와 Qwen 3.6 코딩모델 사이의 MVP 흐름도 별도로 정리했다.
+
+정리한 흐름:
+
+```text
+godot_docs_full.zip 원본 문서 준비
+-> chunk_docs.py 기반 1차 청킹
+-> Godot 전용 후처리
+-> 로컬 검색 인프라 구축
+-> GitHub 데이터 수집 및 구조화
+-> RAG 판별기 실행
+-> 학습 데이터셋 생성
+-> Qwen 3.6 SFT/DPO
+```
+
+여기서 로컬 검색 인프라는 하나의 벡터DB만 의미하지 않는다.
+
+필요한 구성:
+
+```text
+Vector DB
+Keyword Index
+Reranker
+API Mapping DB
+Label Prototype DB
+```
+
+또한 GitHub 데이터는 단순 코드 조각이 아니라 repo 단위 구조로 들어와야 한다.
+
+필요한 입력:
+
+```text
+.gd
+.tscn
+.tres
+project.godot
+README
+repo tree
+metadata
+```
+
+1차 SFT 목표도 다시 정리했다.
+
+```text
+Godot 4 우선 사고
+GDScript 기본 출력
+Godot 3 API 거부
+Godot 3 -> 4 변환 근거 설명
+```
+
+이후 DPO에서는 좋은 답변과 나쁜 답변 기준을 더 명확히 잡아야 한다.
+
+```text
+나쁜 답변: Godot 3 API가 섞인 답변
+좋은 답변: Godot 4 순수 코드와 근거가 있는 답변
+```
+
+관련 메모:
+
+```text
+docs/research-notes/2026-06-17-godot-rag-to-qwen-coding-model-flow.md
+```
+
+## 5. v1 공식문서 청킹
+
+설계 정리 이후 실제 공식문서 데이터를 RAG에 넣을 수 있는 형태로 만들었다.
+
+처음 만든 산출물은 다음 파일이다.
+
+```text
+work/godot_rag/chunks/docs_chunks.jsonl
+```
 
 공식문서 Markdown 1,570개를 heading과 길이 기준으로 나누어 9,741개 청크를 만들었다.
 
-좋았던 점:
+결과:
 
-- JSONL 파싱 오류 없이 생성됨
-- `class_reference`, `tutorial`, `migration` 등 기본 문서 타입이 분류됨
-- 공식문서 전체를 RAG 입력 형태로 바꾸는 1차 목적은 달성함
+```text
+Input pages: 1,570
+Output chunks: 9,741
+Max chunk chars: 2,800
+Overlap chars: 350
+```
 
-문제:
+v1에서 좋았던 점:
 
-- Sphinx 잔여 문구가 많이 남음
-- 너무 짧은 노이즈 청크가 많음
-- `heading`, `section`, method/property 구조가 충분히 살아 있지 않음
+- 공식문서 전체를 JSONL 청크로 만들었다.
+- JSONL 파싱은 안정적이었다.
+- `class_reference`, `tutorial`, `migration` 같은 기본 문서 타입이 분류되었다.
 
-v1은 “수집과 기본 청킹 성공” 단계였고, 최종 RAG 판별기에 넣기에는 아직 거칠었다.
+v1의 문제:
 
-## 2. v2 후처리
+- Sphinx 잔여 문구가 많이 남았다.
+- 너무 짧은 노이즈 청크가 있었다.
+- `heading`, `section`, method/property 구조가 충분히 살아 있지 않았다.
+- class reference가 API 단위로 정밀하게 분리되지 않았다.
 
-다음으로 `work/godot_rag/postprocess_chunks.py`를 만들고 `docs_chunks_v2.jsonl`을 생성했다.
+v1은 “공식문서 수집과 기본 청킹 성공” 단계였다. 검색 MVP의 출발점은 되었지만, 라벨 판별기용으로는 부족했다.
 
-v2에서 한 일:
+## 6. v2 후처리
 
-- 404 청크 제거
-- 짧은 노이즈 청크 제거
-- Sphinx 잔여 문구 제거
-- `symbols` 추출
-- `class_name`, `section`, `member_type`, `member_name` 보강
-- migration 관련 청크 표시
+다음으로 `postprocess_chunks.py`를 만들고 v2 청크를 생성했다.
+
+파일:
+
+```text
+work/godot_rag/postprocess_chunks.py
+work/godot_rag/chunks/docs_chunks_v2.jsonl
+```
+
+v2에서 처리한 것:
+
+```text
+404 청크 제거
+짧은 노이즈 청크 제거
+Sphinx 잔여 문구 제거
+symbols 추출
+class_name 추출
+section/member_type/member_name 보강
+migration 관련 청크 표시
+```
 
 결과:
 
@@ -63,9 +310,9 @@ Dropped short/noise chunks: 960
 Migration-related chunks: 695
 ```
 
-v2는 공식문서 기반 RAG 검색 MVP로는 사용할 수 있는 상태가 되었다. 다만 최종 라벨 판별기로 쓰기에는 아직 부족했다. 특히 class reference가 완전히 method/property 단위로 쪼개진 것은 아니었고, migration rule도 별도 판별 기준으로 분리되지 않았다.
+v2는 공식문서 기반 RAG 검색 MVP로는 사용할 수 있는 상태가 되었다. 하지만 최종 라벨 판별기로 보기에는 아직 부족했다. 특히 `move_and_slide`, `velocity`, `@export`, `await` 같은 문법/API 변화가 독립적인 판별 기준으로 분리된 상태는 아니었다.
 
-## 3. 잘못된 v3 방향과 되돌림
+## 7. 잘못된 v3 방향과 되돌림
 
 처음 생각한 v3는 일부 핵심 API를 하드코딩해서 `api_focus` 청크를 만드는 방식이었다.
 
@@ -79,30 +326,31 @@ move_and_slide
 await
 ```
 
-이 방식은 특정 검색 테스트에서는 좋아 보일 수 있다. 하지만 실제 Godot 전체 API와 문법 변화를 다루는 판별기에는 위험했다.
+이 방식은 빠르게 검색 성능을 높이는 것처럼 보일 수 있다. 하지만 실제로는 위험했다.
 
-문제는 명확했다.
+문제:
 
-- 일부 API에 검색기가 과적합될 수 있음
-- 사람이 고른 목록 밖의 API가 약해짐
-- “핵심 API 몇 개”가 전체 공식문서를 대표하는 것처럼 오해될 수 있음
-- 나중에 누락된 API 때문에 라벨링 사고가 날 수 있음
+- 사람이 고른 API에 검색기가 과적합될 수 있다.
+- 목록 밖 API가 약해진다.
+- 일부 대표 API가 전체 Godot API를 대표하는 것처럼 보일 수 있다.
+- 누락된 API가 나중에 라벨링 사고로 이어질 수 있다.
 
-그래서 이 v3는 되돌렸다.
+그래서 기존 v3는 되돌렸다. 이 판단은 중요했다. 단기적으로는 손해처럼 보이지만, 최종 판별기 품질을 생각하면 하드코딩 focus 청크는 잘못된 방향이었다.
 
-## 4. catalog 기반 v3 재설계
+## 8. catalog 기반 v3 재설계
 
 되돌린 뒤에는 방향을 바꿨다.
 
-핵심 원칙:
+새 원칙:
 
 ```text
-v2 청크는 하나도 잃지 않는다.
+v2 청크를 하나도 잃지 않는다.
 새 focus 청크를 임의로 만들지 않는다.
 공식문서 전체에서 symbol/catalog/index/mapping을 자동 추출한다.
+검색 보강 정보는 metadata로 붙인다.
 ```
 
-추가한 스크립트:
+추가한 코드:
 
 ```text
 work/godot_rag/build_symbol_catalog.py
@@ -113,7 +361,7 @@ work/godot_rag/validate_rag_artifacts.py
 work/godot_rag/retrieval_smoke_test.py
 ```
 
-생성한 주요 산출물:
+생성한 산출물:
 
 ```text
 work/godot_rag/catalog/symbol_catalog.jsonl
@@ -124,11 +372,18 @@ work/godot_rag/validation/validation_report.json
 work/godot_rag/validation/retrieval_smoke_test.json
 ```
 
-전체 `docs_chunks_v3.jsonl`은 약 189MB라 GitHub 단일 파일 제한을 피하기 위해 `docs_chunks_v3.part-*.jsonl`로 분할해 저장했다.
+전체 `docs_chunks_v3.jsonl`은 약 189MB라 GitHub 단일 파일 제한에 걸릴 수 있었다. 그래서 저장소에는 줄 단위로 보존되는 분할 파일을 올리고, 필요하면 로컬에서 다시 합치도록 했다.
 
-## 5. 정합성 검증
+```bash
+cat work/godot_rag/chunks/docs_chunks_v3.part-*.jsonl \
+  > work/godot_rag/chunks/docs_chunks_v3.jsonl
+```
 
-v3는 v2 전체 청크를 보존해야 하므로 별도 검증 스크립트를 만들었다.
+## 9. v3 정합성 검증
+
+v3에서 가장 중요하게 본 것은 누락 방지였다. v2 청크가 하나라도 빠지면 나중에 공식문서 근거가 사라질 수 있기 때문이다.
+
+그래서 `validate_rag_artifacts.py`를 만들었다.
 
 검증 기준:
 
@@ -155,7 +410,7 @@ v3 chunks with api mappings: 1,900
 v3 migration-related chunks: 2,392
 ```
 
-추가로 임베딩 전 단계의 검색 smoke test도 돌렸다.
+또한 임베딩 전 단계에서 lexical/keyword 기반 smoke test도 수행했다.
 
 대표 질의:
 
@@ -167,15 +422,15 @@ export var @export Godot 4
 onready var @onready Godot 4
 ```
 
-결과는 5개 모두 통과였다.
+결과는 5개 모두 통과했다.
 
-## 6. 오늘 발견한 핵심 문제
+## 10. 오늘 발견한 가장 큰 위험
 
-가장 중요한 발견은 “많이 추출하는 것”과 “믿고 라벨에 쓰는 것”은 다르다는 점이었다.
+오늘 가장 중요한 인사이트는 “많이 뽑는 것”과 “믿고 라벨에 쓰는 것”이 다르다는 점이었다.
 
 공식문서 전체에서 넓게 뽑으면 recall은 좋아진다. 하지만 그 결과를 모두 같은 신뢰도로 취급하면 keyword index가 오염된다.
 
-예를 들어 다음 둘은 같은 수준의 정보가 아니다.
+예를 들어 다음은 실제 API나 문법 요소일 가능성이 높다.
 
 ```text
 CharacterBody2D
@@ -184,6 +439,8 @@ FileAccess
 @export
 await
 ```
+
+반면 다음은 문서 일반 단어이거나 표 컬럼일 가능성이 높다.
 
 ```text
 Returns
@@ -194,50 +451,114 @@ Software
 Type
 ```
 
-첫 번째 그룹은 실제 API나 문법 요소일 가능성이 높다. 두 번째 그룹은 문서 일반 단어이거나 표 컬럼일 가능성이 높다.
+실제로 smoke test를 확인하는 과정에서 `Type -> EditorSceneFormatImporterFBX2GLTF`처럼 일반 표 컬럼이 API mapping 후보로 잡힐 수 있는 문제를 발견했다. 이 문제는 `Type`을 mapping 후보에서 제외하도록 보정했다.
 
-실제로 smoke test를 확인하는 과정에서 `Type -> EditorSceneFormatImporterFBX2GLTF`처럼 일반 표 컬럼이 API mapping 후보로 잡히는 문제를 발견했다. 그래서 `Type` 같은 일반 단어는 mapping 후보에서 제외하도록 보정했다.
-
-## 7. 현재 결론
-
-현재 상태를 이렇게 판단한다.
+여기서 얻은 결론은 명확하다.
 
 ```text
-v1: 공식문서 수집/기본 청킹 성공
-v2: RAG 검색 MVP용 기본 청크셋
-v3: catalog 기반 검색 보강 MVP
+넓게 추출하는 것은 필요하다.
+하지만 넓게 추출한 모든 것을 trusted fact로 쓰면 안 된다.
 ```
 
-하지만 현재 v3는 최종 Godot 3/4 라벨 판별기가 아니다.
+## 11. GitHub 반영과 기록 정리
 
-진짜 최종 판별기로 가려면 catalog를 신뢰도별로 분리해야 한다.
+오늘은 코드와 데이터 산출물을 만든 것뿐 아니라 GitHub 반영도 정리했다.
 
-필요한 분리:
+처리한 일:
 
 ```text
-trusted_api_symbol
-syntax_symbol
-api_mapping
-candidate_mention
-rejected_term
+remote 설정
+대용량 v3 파일 분할
+작업 브랜치 push
+원격 main과 로컬 히스토리 병합
+main push
+문서 디렉토리 정리
 ```
 
-라벨 결정은 LLM이 아니라 Python pipeline이 해야 한다.
+`docs_chunks_v3.jsonl`은 약 189MB라 그대로 올리면 GitHub 단일 파일 제한에 걸릴 수 있었다. 그래서 `docs_chunks_v3.part-000.jsonl`, `docs_chunks_v3.part-001.jsonl`, `docs_chunks_v3.part-002.jsonl`로 나눴다.
+
+또한 처음에는 회고가 루트 `retrospectives/`에 생겼지만, 기존 저장소 구조와 맞지 않았다. 그래서 문서 구조를 다음처럼 정리했다.
 
 ```text
-api_mapping + syntax_symbol + trusted_api_symbol
--> deterministic label evidence
+docs/research-notes/   설계 메모
+docs/roadmaps/         전체 로드맵
+docs/retrospectives/   날짜별 회고
+work/godot_rag/        RAG 코드와 산출물
+outputs/godot_docs_full/ 공식문서 크롤링 결과
 ```
 
-LLM은 다음 역할로 제한하는 것이 안전하다.
+추가로 `docs/README.md`를 만들어 문서 디렉토리 역할도 정리했다.
 
-- 수정 코드 초안 생성
-- 설명 생성
-- SFT 질문/답변 생성
-- DPO 후보 생성
-- patch 초안 생성
+## 12. Git author/email 정리
 
-## 8. 다음 작업
+오늘 README에 기록한 것처럼 GitHub 잔디 반영 문제도 정리했다.
+
+확인한 문제:
+
+```text
+main 히스토리의 author/committer 이메일이 섞여 있음
+로컬 호스트 이메일
+naver 이메일
+GitHub noreply 이메일
+```
+
+처리한 방향:
+
+```text
+전역 Git 설정을 yyeongjin <appsky1888@gmail.com>으로 변경
+main 히스토리 author/committer 통일
+원격 반영
+재작성 전 백업 브랜치 보관
+```
+
+백업 브랜치:
+
+```text
+backup/before-author-email-rewrite-2026-06-17
+```
+
+이 작업은 RAG 자체와 직접 연결되지는 않지만, 오늘의 중요한 정리 작업 중 하나였다. 이후 기록과 커밋이 GitHub 프로필에 제대로 반영되도록 기반을 맞춘 작업이었다.
+
+## 13. 오늘 만든/정리한 문서
+
+오늘 생성하거나 정리한 주요 문서:
+
+```text
+docs/research-notes/2026-06-17-swe-agent-trajectory-keywords.md
+docs/research-notes/2026-06-17-godot-rag-labeler-data-generation.md
+docs/research-notes/2026-06-17-godot-rag-to-qwen-coding-model-flow.md
+docs/roadmaps/2026-06-17-godot-llm-roadmap.md
+docs/retrospectives/2026-06-17-godot-rag-judge.md
+docs/README.md
+```
+
+README에도 6월 17일 개발 일지와 RAG 데이터 준비 섹션을 추가했다.
+
+## 14. 현재 결론
+
+오늘 기준 상태를 이렇게 정리할 수 있다.
+
+```text
+방향성:
+Godot Q&A 모델이 아니라 Godot SWE Agent로 가야 한다.
+
+데이터:
+공식문서 RAG는 학습 데이터 생성을 위한 판별기 역할을 해야 한다.
+
+라벨:
+LLM이 아니라 Python pipeline이 결정해야 한다.
+
+RAG:
+v2는 검색 MVP용 기본 청크셋이다.
+v3는 catalog 기반 검색 보강 MVP다.
+
+위험:
+추출한 symbol을 모두 같은 신뢰도로 쓰면 안 된다.
+```
+
+오늘 작업은 단순히 파일 몇 개를 만든 것이 아니라, 잘못 가기 쉬운 방향을 몇 번 꺾은 날이었다. 특히 하드코딩 API focus 청크를 되돌린 판단과, symbol catalog를 trusted/candidate로 나눠야 한다는 판단이 중요했다.
+
+## 15. 다음 작업
 
 다음 작업은 바로 GitHub 코드 라벨링이 아니다.
 
@@ -249,5 +570,12 @@ LLM은 다음 역할로 제한하는 것이 안전하다.
 4. `search_text` 기반 embedding 생성
 5. vector search + keyword search를 결합한 hybrid retrieval 테스트
 6. 라벨 결정 Python pipeline 설계
+7. GitHub repo 구조화 데이터 입력 포맷 정의
+8. RAG 판별기 결과를 SFT/DPO 생성 파이프라인과 연결
 
-오늘 작업은 완성이라기보다 방향을 바로잡은 날이었다. 특히 “누락 없이 뽑아라”가 “API처럼 보이는 단어를 전부 믿어라”로 바뀌면 위험하다는 점을 확인했다. 앞으로의 핵심은 많이 모으는 것이 아니라, 모은 정보를 어떤 신뢰도로 사용할지 분리하는 것이다.
+오늘의 최종 교훈은 이것이다.
+
+```text
+문서를 많이 모으는 것보다,
+모은 지식을 어떤 신뢰도로 사용할지 분리하는 것이 더 중요하다.
+```
