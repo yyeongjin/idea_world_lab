@@ -152,9 +152,46 @@ python3 work/godot_rag/build_index.py \
   --model Qwen/Qwen3-Embedding-8B
 ```
 
+## v3 Chunks
+
+For labeler-oriented retrieval, v3 adds stricter short-chunk filtering,
+`search_text`, `retrieval_keys`, and focused windows around core Godot 3/4 API
+terms such as `KinematicBody2D`, `CharacterBody2D`, `move_and_slide`, `@export`,
+`@onready`, `await`, and packed array types.
+
+Run:
+
+```bash
+python3 work/godot_rag/postprocess_chunks_v3.py \
+  --input work/godot_rag/chunks/docs_chunks_v2.jsonl \
+  --out work/godot_rag/chunks/docs_chunks_v3.jsonl \
+  --min-chars 160 \
+  --focus-window-chars 900 \
+  --max-focus-per-base 4
+```
+
+Current v3 result:
+
+```text
+Input v2 chunks: 8778
+Base output chunks: 8004
+API focus chunks: 1522
+Total v3 chunks: 9526
+```
+
+Use v3 for the next vector DB MVP:
+
+```bash
+python3 work/godot_rag/build_index.py \
+  --chunks-jsonl work/godot_rag/chunks/docs_chunks_v3.jsonl \
+  --text-field search_text \
+  --out work/godot_rag/index \
+  --model Qwen/Qwen3-Embedding-8B
+```
+
 ## Next Step
 
-The next step is to embed `docs_chunks_v2.jsonl` and build a vector index. The
+The next step is to embed `docs_chunks_v3.jsonl` and build a vector index. The
 generated chunks are evidence records, not training labels. Any later dataset
 such as API mappings, migration fixes, SFT examples, or DPO preferences should
 be derived from official-doc evidence and validation steps, not hand-authored as

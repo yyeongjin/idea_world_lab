@@ -1,0 +1,43 @@
+{
+  "input": "work/godot_rag/chunks/docs_chunks_v2.jsonl",
+  "out": "work/godot_rag/chunks/docs_chunks_v3.jsonl",
+  "min_chars": 160,
+  "focus_window_chars": 900,
+  "max_focus_per_base": 4,
+  "counts": {
+    "input": 8778,
+    "base_output": 8004,
+    "api_focus_output": 1522,
+    "drop_tiny_v3": 767,
+    "drop_short_v3": 7
+  },
+  "doc_types": {
+    "docs": 62,
+    "class_reference": 5782,
+    "tutorial": 3077,
+    "engine_details": 265,
+    "getting_started": 284,
+    "migration": 56
+  },
+  "chunk_kinds": {
+    "base": 8004,
+    "api_focus": 1522
+  },
+  "core_terms": {
+    "@export": 195,
+    "PackedStringArray": 556,
+    "PackedInt32Array": 378,
+    "PackedFloat32Array": 206,
+    "@onready": 82,
+    "velocity": 628,
+    "PackedVector2Array": 305,
+    "PackedVector3Array": 205,
+    "move_and_collide": 54,
+    "CharacterBody3D": 138,
+    "move_and_slide": 104,
+    "CharacterBody2D": 98,
+    "await": 123,
+    "yield": 20,
+    "KinematicBody2D": 2
+  }
+}
