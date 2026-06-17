@@ -42,6 +42,7 @@ def chunk_text(text: str, chunk_chars: int, overlap_chars: int) -> list[str]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--docs", default="outputs/godot_docs_full/pages")
+    parser.add_argument("--chunks-jsonl", default="")
     parser.add_argument("--out", default="work/godot_rag/index")
     parser.add_argument("--model", default="Qwen/Qwen3-Embedding-8B")
     parser.add_argument("--chunk-chars", type=int, default=2800)
@@ -49,18 +50,37 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=16)
     args = parser.parse_args()
 
-    docs_dir = Path(args.docs)
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     records = []
-    for path in sorted(docs_dir.glob("*.md")):
-        text = path.read_text(encoding="utf-8", errors="ignore")
-        url = source_url(text)
-        for i, chunk in enumerate(chunk_text(text, args.chunk_chars, args.overlap_chars)):
-            records.append({"id": len(records), "file": str(path), "url": url, "chunk_id": i, "text": chunk})
+    if args.chunks_jsonl:
+        chunks_path = Path(args.chunks_jsonl)
+        for line in chunks_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            records.append(
+                {
+                    "id": len(records),
+                    "file": row.get("source_file", ""),
+                    "url": row.get("source_url", ""),
+                    "chunk_id": row.get("chunk_id", len(records)),
+                    "text": row["text"],
+                    "metadata": {k: v for k, v in row.items() if k != "text"},
+                }
+            )
+        page_count = len({r["file"] for r in records if r["file"]})
+    else:
+        docs_dir = Path(args.docs)
+        for path in sorted(docs_dir.glob("*.md")):
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            url = source_url(text)
+            for i, chunk in enumerate(chunk_text(text, args.chunk_chars, args.overlap_chars)):
+                records.append({"id": len(records), "file": str(path), "url": url, "chunk_id": i, "text": chunk})
+        page_count = len(list(docs_dir.glob("*.md")))
 
-    print(f"pages: {len(list(docs_dir.glob('*.md')))}")
+    print(f"pages: {page_count}")
     print(f"chunks: {len(records)}")
     print(f"embedding model: {args.model}")
 
@@ -84,10 +104,11 @@ def main() -> None:
         json.dumps(
             {
                 "embedding_model": args.model,
+                "chunks_jsonl": args.chunks_jsonl,
                 "chunk_chars": args.chunk_chars,
                 "overlap_chars": args.overlap_chars,
                 "chunks": len(records),
-                "pages": len(list(docs_dir.glob("*.md"))),
+                "pages": page_count,
             },
             ensure_ascii=False,
             indent=2,

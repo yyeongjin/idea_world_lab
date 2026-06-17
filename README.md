@@ -100,9 +100,61 @@ python3 work/godot_rag/chunk_docs.py \
   --progress-every 100
 ```
 
+## Chunk Postprocessing
+
+The first chunk file is suitable for MVP search tests, but it still contains
+Sphinx navigation residue and lacks Godot-specific metadata. The v2
+postprocessor cleans and enriches those chunks:
+
+```text
+work/godot_rag/postprocess_chunks.py
+```
+
+Run:
+
+```bash
+python3 work/godot_rag/postprocess_chunks.py \
+  --input work/godot_rag/chunks/docs_chunks.jsonl \
+  --out work/godot_rag/chunks/docs_chunks_v2.jsonl \
+  --min-chars 120
+```
+
+Current v2 result:
+
+```text
+Input chunks: 9741
+Output chunks: 8778
+Dropped 404 chunks: 3
+Dropped short/noise chunks: 960
+Migration-related chunks: 695
+Class-reference chunks with class_name: 5204
+```
+
+The v2 file adds metadata useful for Godot 3/4 labeling:
+
+```json
+{
+  "symbols": ["CharacterBody2D", "move_and_slide", "velocity"],
+  "class_name": "CharacterBody2D",
+  "section": "method_description",
+  "member_type": "method",
+  "member_name": "move_and_slide",
+  "is_migration_related": true
+}
+```
+
+Use v2 for embedding:
+
+```bash
+python3 work/godot_rag/build_index.py \
+  --chunks-jsonl work/godot_rag/chunks/docs_chunks_v2.jsonl \
+  --out work/godot_rag/index \
+  --model Qwen/Qwen3-Embedding-8B
+```
+
 ## Next Step
 
-The next step is to embed `docs_chunks.jsonl` and build a vector index. The
+The next step is to embed `docs_chunks_v2.jsonl` and build a vector index. The
 generated chunks are evidence records, not training labels. Any later dataset
 such as API mappings, migration fixes, SFT examples, or DPO preferences should
 be derived from official-doc evidence and validation steps, not hand-authored as
