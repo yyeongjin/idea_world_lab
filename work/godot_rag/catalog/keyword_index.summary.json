@@ -1,0 +1,14 @@
+{
+  "catalog_entries": 134922,
+  "keyword_keys": 192257,
+  "chunk_references": 488913,
+  "symbol_types": {
+    "annotation": 349,
+    "class": 16632,
+    "constant": 11567,
+    "method": 57766,
+    "property": 48515,
+    "signal": 63,
+    "symbol": 30
+  }
+}

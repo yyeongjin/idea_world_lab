@@ -1,0 +1,14 @@
+{
+  "input": "work/godot_rag/chunks/docs_chunks_v2.jsonl",
+  "out": "work/godot_rag/catalog/api_mapping.jsonl",
+  "migration_candidate_chunks": 695,
+  "mapping_records": 144,
+  "mapping_types": {
+    "is_now": 62,
+    "renamed": 17,
+    "old_new_table": 63,
+    "replaced_with": 2
+  },
+  "unique_old_api": 131,
+  "unique_new_api": 120
+}

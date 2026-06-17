@@ -45,6 +45,7 @@ def main() -> None:
     parser.add_argument("--chunks-jsonl", default="")
     parser.add_argument("--out", default="work/godot_rag/index")
     parser.add_argument("--model", default="Qwen/Qwen3-Embedding-8B")
+    parser.add_argument("--text-field", default="text", help="JSONL field to embed when --chunks-jsonl is used.")
     parser.add_argument("--chunk-chars", type=int, default=2800)
     parser.add_argument("--overlap-chars", type=int, default=350)
     parser.add_argument("--batch-size", type=int, default=16)
@@ -66,7 +67,7 @@ def main() -> None:
                     "file": row.get("source_file", ""),
                     "url": row.get("source_url", ""),
                     "chunk_id": row.get("chunk_id", len(records)),
-                    "text": row["text"],
+                    "text": row.get(args.text_field) or row["text"],
                     "metadata": {k: v for k, v in row.items() if k != "text"},
                 }
             )
@@ -105,6 +106,7 @@ def main() -> None:
             {
                 "embedding_model": args.model,
                 "chunks_jsonl": args.chunks_jsonl,
+                "text_field": args.text_field,
                 "chunk_chars": args.chunk_chars,
                 "overlap_chars": args.overlap_chars,
                 "chunks": len(records),

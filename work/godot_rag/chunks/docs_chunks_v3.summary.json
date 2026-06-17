@@ -1,0 +1,15 @@
+{
+  "input": "work/godot_rag/chunks/docs_chunks_v2.jsonl",
+  "out": "work/godot_rag/chunks/docs_chunks_v3.jsonl",
+  "source_chunks": 8778,
+  "output_chunks": 8778,
+  "catalog_entries": 134922,
+  "keyword_keys": 192257,
+  "api_mapping_records": 144,
+  "counts": {
+    "chunks": 8778,
+    "chunks_with_qualified_symbols": 8767,
+    "migration_related_chunks": 2392,
+    "chunks_with_api_mappings": 1900
+  }
+}

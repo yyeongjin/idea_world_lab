@@ -1,0 +1,1634 @@
+{
+  "chunks": 8778,
+  "queries": 5,
+  "passed_queries": 5,
+  "results": [
+    {
+      "query": "KinematicBody2D Godot 4 replacement",
+      "top_k": [
+        {
+          "score": 38.0,
+          "chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+          "doc_type": "migration",
+          "title": "[<max_file_kb>] [<max_line_size>] are optional arguments.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+          "hits": [
+            "godot",
+            "kinematicbody2d"
+          ],
+          "symbols": [
+            "Automatically",
+            "Godot",
+            "One",
+            "Area",
+            "Area3D",
+            "Old",
+            "New",
+            "AnimatedSprite",
+            "AnimatedSprite2D",
+            "ARVRCamera",
+            "XRCamera3D",
+            "ARVRController",
+            "XRController3D",
+            "ARVRAnchor",
+            "XRAnchor3D",
+            "ARVRInterface",
+            "XRInterface",
+            "ARVROrigin",
+            "XROrigin3D",
+            "ARVRPositionalTracker"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "AnimatedSprite",
+              "new_api": "AnimatedSprite2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Area",
+              "new_api": "Area3D",
+              "mapping_type": "is_now",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.7
+            },
+            {
+              "old_api": "ARVRAnchor",
+              "new_api": "XRAnchor3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "ARVRCamera",
+              "new_api": "XRCamera3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "ARVRController",
+              "new_api": "XRController3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "ARVRInterface",
+              "new_api": "XRInterface",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "ARVROrigin",
+              "new_api": "XROrigin3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "ARVRPositionalTracker",
+              "new_api": "XRPositionalTracker",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "ARVRServer",
+              "new_api": "XRServer",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "BoxShape",
+              "new_api": "BoxShape3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "CapsuleShape",
+              "new_api": "CapsuleShape3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "CubeMesh",
+              "new_api": "BoxMesh",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "EditorSpatialGizmo",
+              "new_api": "EditorNode3DGizmo",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "EditorSpatialGizmoPlugin",
+              "new_api": "EditorNode3DGizmoPlugin",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "GIProbe",
+              "new_api": "VoxelGI",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "GIProbeData",
+              "new_api": "VoxelGIData",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "GradientTexture",
+              "new_api": "GradientTexture1D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "KinematicBody",
+              "new_api": "CharacterBody3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "KinematicBody2D",
+              "new_api": "CharacterBody2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Light2D",
+              "new_api": "PointLight2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "LineShape2D",
+              "new_api": "WorldBoundaryShape2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Listener",
+              "new_api": "AudioListener3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Navigation2DServer",
+              "new_api": "NavigationServer2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "NavigationMeshInstance",
+              "new_api": "NavigationRegion3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "NavigationPolygonInstance",
+              "new_api": "NavigationRegion2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "PanoramaSky",
+              "new_api": "Sky",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Particles",
+              "new_api": "GPUParticles3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Particles2D",
+              "new_api": "GPUParticles2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "ParticlesMaterial",
+              "new_api": "ParticleProcessMaterial",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Physics2DDirectBodyState",
+              "new_api": "PhysicsDirectBodyState2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Physics2DDirectSpaceState",
+              "new_api": "PhysicsDirectSpaceState2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Physics2DServer",
+              "new_api": "PhysicsServer2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Physics2DShapeQueryParameters",
+              "new_api": "PhysicsShapeQueryParameters2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Physics2DTestMotionResult",
+              "new_api": "PhysicsTestMotionResult2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "PlaneShape",
+              "new_api": "WorldBoundaryShape3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Position2D",
+              "new_api": "Marker2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Position3D",
+              "new_api": "Marker3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "ProceduralSky",
+              "new_api": "Sky",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "RayShape",
+              "new_api": "SeparationRayShape3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "RayShape2D",
+              "new_api": "SeparationRayShape2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "ShortCut",
+              "new_api": "Shortcut",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Spatial",
+              "new_api": "Node3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "SpatialGizmo",
+              "new_api": "Node3DGizmo",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "SpatialMaterial",
+              "new_api": "StandardMaterial3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Sprite",
+              "new_api": "Sprite2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "StreamTexture",
+              "new_api": "CompressedTexture2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "TextureProgress",
+              "new_api": "TextureProgressBar",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "VideoPlayer",
+              "new_api": "VideoStreamPlayer",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Viewport",
+              "new_api": "SubViewport",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "ViewportContainer",
+              "new_api": "SubViewportContainer",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "ess remains manual. Automatically renamed nodes and resources The list below refers to nodes which were simply renamed for consistency or clarity in Godot 4.0. The project upgrade tool renames them automatically in your scripts. One noteworthy set of renames is 3D nodes, which all got a 3D suffix added for consistency with their 2D counterparts. For example, Area is now Area3D . For ease of search"
+        },
+        {
+          "score": 23.0,
+          "chunk_id": "getting_started__first_2d_game__02.player_scene__16351106:0",
+          "doc_type": "getting_started",
+          "title": "getting_started/first_2d_game/02.player_scene",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/getting_started/first_2d_game/02.player_scene.html",
+          "hits": [
+            "godot",
+            "kinematicbody2d"
+          ],
+          "symbols": [
+            "Your",
+            "Creating",
+            "Player",
+            "One",
+            "Node",
+            "Scene",
+            "Other",
+            "Area2D",
+            "Godot",
+            "CharacterBody2D",
+            "However",
+            "Once",
+            "Change",
+            "Now",
+            "Before",
+            "Select",
+            "Groups",
+            "Save",
+            "Click",
+            "Ctrl"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "KinematicBody2D",
+              "new_api": "CharacterBody2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "Your first 2D game Creating the player scene Creating the player scene With the project settings in place, we can start working on the player-controlled character. The first scene will define the Player object. One of the benefits of creating a separate Player scene is that we can test it separately, even before we've created other parts of the game. Node structure To begin, we need to choose a ro"
+        },
+        {
+          "score": 23.0,
+          "chunk_id": "getting_started__introduction__key_concepts_overview__1683d8f2:0",
+          "doc_type": "getting_started",
+          "title": "getting_started/introduction/key_concepts_overview",
+          "section": "signals",
+          "source_url": "https://docs.godotengine.org/en/stable/getting_started/introduction/key_concepts_overview.html",
+          "hits": [
+            "godot",
+            "kinematicbody2d"
+          ],
+          "symbols": [
+            "Introduction",
+            "Overview",
+            "Godot",
+            "Every",
+            "These",
+            "Scenes",
+            "Nodes",
+            "Here",
+            "CharacterBody2D",
+            "Player",
+            "Camera2D",
+            "Sprite2D",
+            "CollisionShape2D",
+            "Their",
+            "Spatial",
+            "Node3D",
+            "Notice",
+            "But",
+            "Other"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "KinematicBody2D",
+              "new_api": "CharacterBody2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Spatial",
+              "new_api": "Node3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Sprite",
+              "new_api": "Sprite2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "Introduction Overview of Godot's key concepts Overview of Godot's key concepts Every game engine revolves around abstractions you use to build your applications. In Godot, a game is a tree of nodes that you group together into scenes . You can then wire these nodes so they can communicate using signals . These are the four concepts you will learn here. We're going to look at them briefly to give y"
+        },
+        {
+          "score": 23.0,
+          "chunk_id": "getting_started__step_by_step__nodes_and_scenes__57cb2bf4:0",
+          "doc_type": "getting_started",
+          "title": "getting_started/step_by_step/nodes_and_scenes",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/getting_started/step_by_step/nodes_and_scenes.html",
+          "hits": [
+            "godot",
+            "kinematicbody2d"
+          ],
+          "symbols": [
+            "Step",
+            "Nodes",
+            "Scenes",
+            "Overview",
+            "Godot",
+            "There",
+            "Editable",
+            "Together",
+            "CharacterBody2D",
+            "Sprite2D",
+            "Camera2D",
+            "CollisionShape2D",
+            "Once",
+            "Player",
+            "Character",
+            "Creating",
+            "Let"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "KinematicBody2D",
+              "new_api": "CharacterBody2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Sprite",
+              "new_api": "Sprite2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "Step by step Nodes and Scenes Nodes and Scenes In Overview of Godot's key concepts , we saw that a Godot game is a tree of scenes and that each scene is a tree of nodes. In this lesson, we explain a bit more about them. You will also create your first scene. Nodes Nodes are the fundamental building blocks of your game . They are like the ingredients in a recipe. There are dozens of kinds that can "
+        },
+        {
+          "score": 23.0,
+          "chunk_id": "tutorials__2d__2d_movement__d7da9114:0",
+          "doc_type": "tutorial",
+          "title": "Use is_action_pressed to only accept single taps as input instead of mouse drags.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/2d/2d_movement.html",
+          "hits": [
+            "godot",
+            "kinematicbody2d"
+          ],
+          "symbols": [
+            "Introduction",
+            "Every",
+            "How",
+            "Depending",
+            "CharacterBody2D",
+            "Area2D",
+            "RigidBody2D",
+            "Setup",
+            "Each",
+            "Start",
+            "Sprite2D",
+            "CollisionShape2D",
+            "Godot",
+            "Open",
+            "Project",
+            "Settings",
+            "Input",
+            "Map",
+            "Add",
+            "InputEvent"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "KinematicBody2D",
+              "new_api": "CharacterBody2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Sprite",
+              "new_api": "Sprite2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "2D 2D movement overview 2D movement overview Introduction Every beginner has been there: \"How do I move my character?\" Depending on the style of game you're making, you may have special requirements, but in general the movement in most 2D games is based on a small number of designs. We'll use CharacterBody2D for these examples, but the principles will apply to other node types (Area2D, RigidBody2D"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "query": "CharacterBody2D move_and_slide velocity",
+      "top_k": [
+        {
+          "score": 65.0,
+          "chunk_id": "tutorials__2d__2d_movement__d7da9114:0",
+          "doc_type": "tutorial",
+          "title": "Use is_action_pressed to only accept single taps as input instead of mouse drags.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/2d/2d_movement.html",
+          "hits": [
+            "characterbody2d",
+            "move_and_slide",
+            "velocity"
+          ],
+          "symbols": [
+            "Introduction",
+            "Every",
+            "How",
+            "Depending",
+            "CharacterBody2D",
+            "Area2D",
+            "RigidBody2D",
+            "Setup",
+            "Each",
+            "Start",
+            "Sprite2D",
+            "CollisionShape2D",
+            "Godot",
+            "Open",
+            "Project",
+            "Settings",
+            "Input",
+            "Map",
+            "Add",
+            "InputEvent"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "KinematicBody2D",
+              "new_api": "CharacterBody2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Sprite",
+              "new_api": "Sprite2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "2D 2D movement overview 2D movement overview Introduction Every beginner has been there: \"How do I move my character?\" Depending on the style of game you're making, you may have special requirements, but in general the movement in most 2D games is based on a small number of designs. We'll use CharacterBody2D for these examples, but the principles will apply to other node types (Area2D, RigidBody2D"
+        },
+        {
+          "score": 65.0,
+          "chunk_id": "tutorials__2d__2d_movement__d7da9114:1",
+          "doc_type": "tutorial",
+          "title": "Use is_action_pressed to only accept single taps as input instead of mouse drags.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/2d/2d_movement.html",
+          "hits": [
+            "characterbody2d",
+            "move_and_slide",
+            "velocity"
+          ],
+          "symbols": [
+            "Godot",
+            "Setup",
+            "Rotation",
+            "Asteroids",
+            "Pressing",
+            "CharacterBody2D",
+            "@export",
+            "rotation_speed",
+            "rotation_direction",
+            "get_input",
+            "Input",
+            "get_axis",
+            "_physics_process",
+            "move_and_slide",
+            "Movement",
+            "Export",
+            "Speed",
+            "RotationSpeed",
+            "_rotationDirection",
+            "GetInput"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "KinematicBody2D",
+              "new_api": "CharacterBody2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "n of vector usage in Godot at Vector math . Note If the code above does nothing when you press the keys, double-check that you've set up input actions correctly as described in the Setup part of this tutorial. Rotation + movement This type of movement is sometimes called \"Asteroids-style\" because it resembles how that classic arcade game worked. Pressing left/right rotates the character, while up/"
+        },
+        {
+          "score": 65.0,
+          "chunk_id": "tutorials__2d__2d_movement__d7da9114:4",
+          "doc_type": "tutorial",
+          "title": "Use is_action_pressed to only accept single taps as input instead of mouse drags.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/2d/2d_movement.html",
+          "hits": [
+            "characterbody2d",
+            "move_and_slide",
+            "velocity"
+          ],
+          "symbols": [
+            "look_at",
+            "distance_to",
+            "move_and_slide",
+            "Godot",
+            "Movement",
+            "CharacterBody2D",
+            "Export",
+            "Speed",
+            "Vector2",
+            "_target",
+            "_Input",
+            "InputEvent",
+            "@event",
+            "Use",
+            "IsActionPressed",
+            "GetGlobalMousePosition",
+            "_PhysicsProcess",
+            "Velocity",
+            "Position",
+            "DirectionTo"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "KinematicBody2D",
+              "new_api": "CharacterBody2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "# look_at(target) if position . distance_to ( target ) > 10 : move_and_slide () using Godot ; public partial class Movement : CharacterBody2D { [Export] public int Speed { get ; set ; } = 400 ; private Vector2 _target ; public override void _Input ( InputEvent @event ) { // Use IsActionPressed to only accept single taps as input instead of mouse drags. if ( @event . IsActionPressed ( \"click\" )) { "
+        },
+        {
+          "score": 65.0,
+          "chunk_id": "tutorials__navigation__navigation_introduction_2d__539ce8db:7",
+          "doc_type": "tutorial",
+          "title": "These values need to be adjusted for the actor's speed",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/navigation/navigation_introduction_2d.html",
+          "hits": [
+            "characterbody2d",
+            "move_and_slide",
+            "velocity"
+          ],
+          "symbols": [
+            "Now",
+            "set_movement_target",
+            "movement_target_position",
+            "movement_target",
+            "Vector2",
+            "navigation_agent",
+            "target_position",
+            "_physics_process",
+            "is_navigation_finished",
+            "current_agent_position",
+            "global_position",
+            "next_path_position",
+            "get_next_path_position",
+            "direction_to",
+            "movement_speed",
+            "move_and_slide",
+            "Godot",
+            "MyCharacterBody2D",
+            "CharacterBody2D",
+            "NavigationAgent2D"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "KinematicBody2D",
+              "new_api": "CharacterBody2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "# Now that the navigation map is no longer empty, set the movement target. set_movement_target ( movement_target_position ) func set_movement_target ( movement_target : Vector2 ): navigation_agent . target_position = movement_target func _physics_process ( delta ): if navigation_agent . is_navigation_finished (): return var current_agent_position : Vector2 = global_position var next_path_position "
+        },
+        {
+          "score": 65.0,
+          "chunk_id": "tutorials__physics__kinematic_character_2d__1c91f24f:3",
+          "doc_type": "tutorial",
+          "title": "Move down 1 pixel per physics frame",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/physics/kinematic_character_2d.html",
+          "hits": [
+            "characterbody2d",
+            "move_and_slide",
+            "velocity"
+          ],
+          "symbols": [
+            "move_and_slide",
+            "Godot",
+            "MyCharacterBody2D",
+            "CharacterBody2D",
+            "Gravity",
+            "WalkSpeed",
+            "_PhysicsProcess",
+            "Velocity",
+            "Input",
+            "IsActionPressed",
+            "ui_left",
+            "ui_right",
+            "MoveAndSlide",
+            "kinematic_character"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "KinematicBody2D",
+              "new_api": "CharacterBody2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "# \"move_and_slide\" already takes delta time into account. move_and_slide () using Godot ; public partial class MyCharacterBody2D : CharacterBody2D { private const float Gravity = 200.0f ; private const int WalkSpeed = 200 ; public override void _PhysicsProcess ( double delta ) { var velocity = Velocity ; velocity . Y += ( float ) delta * Gravity ; if ( Input . IsActionPressed ( \"ui_left\" )) { velo"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "query": "yield await Godot 4",
+      "top_k": [
+        {
+          "score": 56.0,
+          "chunk_id": "tutorials__scripting__gdscript__gdscript_basics__66aaf86d:214",
+          "doc_type": "tutorial",
+          "title": "Everything after \"#\" is a comment.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_basics.html",
+          "hits": [
+            "await",
+            "godot",
+            "yield"
+          ],
+          "symbols": [
+            "Will",
+            "However",
+            "wait_confirmation",
+            "await",
+            "no_wait",
+            "get_five",
+            "get_signal",
+            "Button",
+            "button_up",
+            "wait_button",
+            "Unlike",
+            "yield",
+            "Godot",
+            "Assert",
+            "These",
+            "Due"
+          ],
+          "related_api_mappings": [],
+          "text_preview": "# Will give an error. However, if you don't depend on the result, you can just call it asynchronously, which won't stop execution and won't make the current function a coroutine: func okay (): wait_confirmation () print ( \"This will be printed immediately, before the user press the button.\" ) If you use await with an expression that isn't a signal nor a coroutine, the value will be returned immedi"
+        },
+        {
+          "score": 42.0,
+          "chunk_id": "tutorials__scripting__gdscript__gdscript_basics__66aaf86d:16",
+          "doc_type": "tutorial",
+          "title": "Everything after \"#\" is a comment.",
+          "section": "signals",
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_basics.html",
+          "hits": [
+            "await",
+            "yield"
+          ],
+          "symbols": [
+            "Inheritance",
+            "Defines",
+            "Functions",
+            "Constants",
+            "Enums",
+            "Variables",
+            "Editor",
+            "Unlike",
+            "Preloads",
+            "Classes",
+            "await",
+            "Waits",
+            "Awaiting",
+            "yield",
+            "Previously",
+            "Kept",
+            "Asserts",
+            "Ignored",
+            "Assert",
+            "Used"
+          ],
+          "related_api_mappings": [],
+          "text_preview": "of the parent method. See Inheritance . signal Defines a signal. See Signals . func Defines a function. See Functions . static Defines a static function or a static member variable. const Defines a constant. See Constants . enum Defines an enum. See Enums . var Defines a variable. See Variables . breakpoint Editor helper for debugger breakpoints. Unlike breakpoints created by clicking in the gutte"
+        },
+        {
+          "score": 38.0,
+          "chunk_id": "tutorials__rendering__viewports__a4043654:8",
+          "doc_type": "tutorial",
+          "title": "Custom size for 2D.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/rendering/viewports.html",
+          "hits": [
+            "await",
+            "godot"
+          ],
+          "symbols": [
+            "Wait",
+            "await",
+            "ToSignal",
+            "RenderingServer",
+            "Singleton",
+            "SignalName",
+            "FramePostDraw",
+            "Viewport",
+            "Container",
+            "SubViewport",
+            "SubViewportContainer",
+            "Stretch",
+            "Rendering",
+            "Due",
+            "MSAA",
+            "Disabled",
+            "Disable",
+            "Godot",
+            "Disabling",
+            "positional_shadow_atlas_size"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "Viewport",
+              "new_api": "SubViewport",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "ViewportContainer",
+              "new_api": "SubViewportContainer",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "VisualServer",
+              "new_api": "RenderingServer",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "# You can get the image after this. // Wait until the frame has finished before getting the texture. await ToSignal ( RenderingServer . Singleton , RenderingServer . SignalName . FramePostDraw ); // You can get the image after this. Viewport Container If the SubViewport is a child of a SubViewportContainer , it will become active and display anything it has inside. The layout looks like this: The "
+        },
+        {
+          "score": 37.0,
+          "chunk_id": "tutorials__navigation__navigation_introduction_2d__539ce8db:7",
+          "doc_type": "tutorial",
+          "title": "These values need to be adjusted for the actor's speed",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/navigation/navigation_introduction_2d.html",
+          "hits": [
+            "await",
+            "godot"
+          ],
+          "symbols": [
+            "Now",
+            "set_movement_target",
+            "movement_target_position",
+            "movement_target",
+            "Vector2",
+            "navigation_agent",
+            "target_position",
+            "_physics_process",
+            "is_navigation_finished",
+            "current_agent_position",
+            "global_position",
+            "next_path_position",
+            "get_next_path_position",
+            "direction_to",
+            "movement_speed",
+            "move_and_slide",
+            "Godot",
+            "MyCharacterBody2D",
+            "CharacterBody2D",
+            "NavigationAgent2D"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "KinematicBody2D",
+              "new_api": "CharacterBody2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "# Now that the navigation map is no longer empty, set the movement target. set_movement_target ( movement_target_position ) func set_movement_target ( movement_target : Vector2 ): navigation_agent . target_position = movement_target func _physics_process ( delta ): if navigation_agent . is_navigation_finished (): return var current_agent_position : Vector2 = global_position var next_path_position "
+        },
+        {
+          "score": 37.0,
+          "chunk_id": "tutorials__navigation__navigation_introduction_3d__1c6c78b2:7",
+          "doc_type": "tutorial",
+          "title": "These values need to be adjusted for the actor's speed",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/navigation/navigation_introduction_3d.html",
+          "hits": [
+            "await",
+            "godot"
+          ],
+          "symbols": [
+            "Now",
+            "set_movement_target",
+            "movement_target_position",
+            "movement_target",
+            "Vector3",
+            "navigation_agent",
+            "set_target_position",
+            "_physics_process",
+            "is_navigation_finished",
+            "current_agent_position",
+            "global_position",
+            "next_path_position",
+            "get_next_path_position",
+            "direction_to",
+            "movement_speed",
+            "move_and_slide",
+            "Godot",
+            "MyCharacterBody3D",
+            "CharacterBody3D",
+            "NavigationAgent3D"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "KinematicBody",
+              "new_api": "CharacterBody3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "# Now that the navigation map is no longer empty, set the movement target. set_movement_target ( movement_target_position ) func set_movement_target ( movement_target : Vector3 ): navigation_agent . set_target_position ( movement_target ) func _physics_process ( delta ): if navigation_agent . is_navigation_finished (): return var current_agent_position : Vector3 = global_position var next_path_pos"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "query": "export var @export Godot 4",
+      "top_k": [
+        {
+          "score": 64.0,
+          "chunk_id": "classes__class_object__a4175b58:16",
+          "doc_type": "class_reference",
+          "title": "Dictionary",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/classes/class_object.html",
+          "hits": [
+            "@export",
+            "export",
+            "godot",
+            "var"
+          ],
+          "symbols": [
+            "Dictionary",
+            "Welcome",
+            "Godot",
+            "_validate_property",
+            "Override",
+            "Every",
+            "_get_property_list",
+            "@tool",
+            "Node",
+            "@export",
+            "is_number_editable",
+            "notify_property_list_changed",
+            "PROPERTY_USAGE_READ_ONLY",
+            "Tool",
+            "MyNode",
+            "_isNumberEditable",
+            "Export",
+            "IsNumberEditable",
+            "NotifyPropertyListChanged",
+            "Number"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "Spatial",
+              "new_api": "Node3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "# a is \"Welcome to Godot 4!\" void _validate_property (property: Dictionary ) virtual Override this method to customize existing properties. Every property info goes through this method, except properties added with _get_property_list() . The dictionary contents is the same as in _get_property_list() . GDScript C# @tool extends Node @export var is_number_editable : bool : set ( value ): is_number_e"
+        },
+        {
+          "score": 64.0,
+          "chunk_id": "tutorials__2d__2d_movement__d7da9114:1",
+          "doc_type": "tutorial",
+          "title": "Use is_action_pressed to only accept single taps as input instead of mouse drags.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/2d/2d_movement.html",
+          "hits": [
+            "@export",
+            "export",
+            "godot",
+            "var"
+          ],
+          "symbols": [
+            "Godot",
+            "Setup",
+            "Rotation",
+            "Asteroids",
+            "Pressing",
+            "CharacterBody2D",
+            "@export",
+            "rotation_speed",
+            "rotation_direction",
+            "get_input",
+            "Input",
+            "get_axis",
+            "_physics_process",
+            "move_and_slide",
+            "Movement",
+            "Export",
+            "Speed",
+            "RotationSpeed",
+            "_rotationDirection",
+            "GetInput"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "KinematicBody2D",
+              "new_api": "CharacterBody2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "n of vector usage in Godot at Vector math . Note If the code above does nothing when you press the keys, double-check that you've set up input actions correctly as described in the Setup part of this tutorial. Rotation + movement This type of movement is sometimes called \"Asteroids-style\" because it resembles how that classic arcade game worked. Pressing left/right rotates the character, while up/"
+        },
+        {
+          "score": 63.0,
+          "chunk_id": "getting_started__first_2d_game__05.the_main_game_scene__abab257f:1",
+          "doc_type": "getting_started",
+          "title": "Create a new instance of the Mob scene.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/getting_started/first_2d_game/05.the_main_game_scene.html",
+          "hits": [
+            "@export",
+            "export",
+            "godot",
+            "var"
+          ],
+          "symbols": [
+            "Now",
+            "PathFollow2D",
+            "MobPath",
+            "MobSpawnLocation",
+            "Your",
+            "Main",
+            "Add",
+            "@export",
+            "mob_scene",
+            "PackedScene",
+            "Mob",
+            "Node",
+            "Godot",
+            "Don",
+            "Export",
+            "MobScene",
+            "_score",
+            "Click",
+            "Scene",
+            "Inspector"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "Position2D",
+              "new_api": "Marker2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "our curve will be complete. Now that the path is defined, add a PathFollow2D node as a child of MobPath and name it MobSpawnLocation . This node will automatically rotate and follow the path as it moves, so we can use it to select a random position and direction along the path. Your scene should look like this: Main script Add a script to Main . At the top of the script, we use @export var mob_sce"
+        },
+        {
+          "score": 62.0,
+          "chunk_id": "classes__class_object__a4175b58:10",
+          "doc_type": "class_reference",
+          "title": "Array",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/classes/class_object.html",
+          "hits": [
+            "@export",
+            "export",
+            "godot",
+            "var"
+          ],
+          "symbols": [
+            "Array",
+            "Dictionary",
+            "_get_property_list",
+            "Override",
+            "Should",
+            "get_property_list",
+            "Each",
+            "_property_can_revert",
+            "_property_get_revert",
+            "ZERO",
+            "FIVE",
+            "number_count",
+            "@tool",
+            "Node",
+            "@export",
+            "notify_property_list_changed",
+            "PackedInt32Array",
+            "number_",
+            "TYPE_INT",
+            "PROPERTY_HINT_ENUM"
+          ],
+          "related_api_mappings": [],
+          "text_preview": "rst class that returns a non- null value. Array [ Dictionary ] _get_property_list () virtual Override this method to provide a custom list of additional properties to handle by the engine. Should return a property list, as an Array of dictionaries. The result is added to the array of get_property_list() , and should be formatted in the same way. Each Dictionary must at least contain the name and t"
+        },
+        {
+          "score": 62.0,
+          "chunk_id": "tutorials__2d__2d_movement__d7da9114:0",
+          "doc_type": "tutorial",
+          "title": "Use is_action_pressed to only accept single taps as input instead of mouse drags.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/2d/2d_movement.html",
+          "hits": [
+            "@export",
+            "export",
+            "godot",
+            "var"
+          ],
+          "symbols": [
+            "Introduction",
+            "Every",
+            "How",
+            "Depending",
+            "CharacterBody2D",
+            "Area2D",
+            "RigidBody2D",
+            "Setup",
+            "Each",
+            "Start",
+            "Sprite2D",
+            "CollisionShape2D",
+            "Godot",
+            "Open",
+            "Project",
+            "Settings",
+            "Input",
+            "Map",
+            "Add",
+            "InputEvent"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "KinematicBody2D",
+              "new_api": "CharacterBody2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Sprite",
+              "new_api": "Sprite2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "2D 2D movement overview 2D movement overview Introduction Every beginner has been there: \"How do I move my character?\" Depending on the style of game you're making, you may have special requirements, but in general the movement in most 2D games is based on a small number of designs. We'll use CharacterBody2D for these examples, but the principles will apply to other node types (Area2D, RigidBody2D"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "query": "onready var @onready Godot 4",
+      "top_k": [
+        {
+          "score": 44.0,
+          "chunk_id": "tutorials__xr__ar_passthrough__a92bab7a:2",
+          "doc_type": "tutorial",
+          "title": "tutorials/xr/ar_passthrough",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/xr/ar_passthrough.html",
+          "hits": [
+            "@onready",
+            "godot",
+            "onready",
+            "var"
+          ],
+          "symbols": [
+            "Meta",
+            "Quest",
+            "Passthrough",
+            "Boundary",
+            "Mode",
+            "Putting",
+            "@onready",
+            "Viewport",
+            "get_viewport",
+            "Environment",
+            "WorldEnvironment",
+            "switch_to_ar",
+            "xr_interface",
+            "XRInterface",
+            "XRServer",
+            "primary_interface",
+            "get_supported_environment_blend_modes",
+            "XR_ENV_BLEND_MODE_ALPHA_BLEND",
+            "environment_blend_mode",
+            "transparent_bg"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "ARVRInterface",
+              "new_api": "XRInterface",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "ARVRServer",
+              "new_api": "XRServer",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Viewport",
+              "new_api": "SubViewport",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "For example, these are the settings required on Meta Quest: The Passthrough setting defines whether passthrough is supported or even required. The Boundary Mode allows you to define whether the guardian is needed, disabling this fully requires passthrough to be enabled at all times. Putting it together Putting the above together we can use the following code as a base: @onready var viewport : View"
+        },
+        {
+          "score": 43.0,
+          "chunk_id": "tutorials__navigation__navigation_using_navigationpaths__1db0fd04:2",
+          "doc_type": "tutorial",
+          "title": "Basic query for a navigation path using the default navigation map.",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/navigation/navigation_using_navigationpaths.html",
+          "hits": [
+            "@onready",
+            "godot",
+            "onready",
+            "var"
+          ],
+          "symbols": [
+            "Basic",
+            "get_navigation_path",
+            "p_start_position",
+            "Vector3",
+            "p_target_position",
+            "PackedVector3Array",
+            "is_inside_tree",
+            "default_map_rid",
+            "RID",
+            "get_world_3d",
+            "get_navigation_map",
+            "NavigationServer3D",
+            "map_get_path",
+            "Godot",
+            "System",
+            "MyNode3D",
+            "Node3D",
+            "GetNavigationPath",
+            "IsInsideTree",
+            "Array"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "Spatial",
+              "new_api": "Node3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "# Basic query for a navigation path using the default navigation map. func get_navigation_path ( p_start_position : Vector3 , p_target_position : Vector3 ) -> PackedVector3Array : if not is_inside_tree (): return PackedVector3Array () var default_map_rid : RID = get_world_3d () . get_navigation_map () var path : PackedVector3Array = NavigationServer3D . map_get_path ( default_map_rid , p_start_pos"
+        },
+        {
+          "score": 42.0,
+          "chunk_id": "classes__class___gdscript__f7aac2a8:23",
+          "doc_type": "class_reference",
+          "title": "EditorInterface",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/classes/class_@gdscript.html",
+          "hits": [
+            "@onready",
+            "onready",
+            "var"
+          ],
+          "symbols": [
+            "EditorInterface",
+            "randomize_color",
+            "undo_redo",
+            "get_editor_undo_redo",
+            "create_action",
+            "Randomized",
+            "Sprite2D",
+            "Color",
+            "add_do_property",
+            "self_modulate",
+            "add_undo_property",
+            "commit_action",
+            "@GlobalScope",
+            "PROPERTY_USAGE_STORAGE",
+            "class_",
+            "Callable",
+            "class_callable",
+            "class_editorinterface",
+            "EditorUndoRedoManager",
+            "class_editorundoredomanager"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "Sprite",
+              "new_api": "Sprite2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "c randomize_color (): var undo_redo = EditorInterface . get_editor_undo_redo () undo_redo . create_action ( \"Randomized Sprite2D Color\" ) undo_redo . add_do_property ( self , &\"self_modulate\" , Color ( randf (), randf (), randf ())) undo_redo . add_undo_property ( self , &\"self_modulate\" , self_modulate ) undo_redo . commit_action () ``` Note: The property is exported without the [@GlobalScope.PRO"
+        },
+        {
+          "score": 42.0,
+          "chunk_id": "tutorials__navigation__navigation_using_navigationagents__d3b05c94:14",
+          "doc_type": "tutorial",
+          "title": "Enable avoidance",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/navigation/navigation_using_navigationagents.html",
+          "hits": [
+            "@onready",
+            "godot",
+            "onready",
+            "var"
+          ],
+          "symbols": [
+            "Switch",
+            "NavigationServer3D",
+            "agent_set_use_3d_avoidance",
+            "Godot",
+            "MyNavigationAgent3D",
+            "NavigationAgent3D",
+            "_Ready",
+            "Rid",
+            "GetRid",
+            "Enable",
+            "AgentSetAvoidanceEnabled",
+            "Create",
+            "AgentSetAvoidanceCallback",
+            "Callable",
+            "AvoidanceDone",
+            "AgentSetUse3DAvoidance",
+            "Disable",
+            "Delete",
+            "NavigationAgent",
+            "Script"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "KinematicBody2D",
+              "new_api": "CharacterBody2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "# Switch to 2D avoidance NavigationServer3D . agent_set_use_3d_avoidance ( agent , false ) using Godot ; public partial class MyNavigationAgent3D : NavigationAgent3D { public override void _Ready () { Rid agent = GetRid (); // Enable avoidance NavigationServer3D . AgentSetAvoidanceEnabled ( agent , true ); // Create avoidance callback NavigationServer3D . AgentSetAvoidanceCallback ( agent , Callab"
+        },
+        {
+          "score": 42.0,
+          "chunk_id": "tutorials__navigation__navigation_using_navigationagents__d3b05c94:18",
+          "doc_type": "tutorial",
+          "title": "Enable avoidance",
+          "section": null,
+          "source_url": "https://docs.godotengine.org/en/stable/tutorials/navigation/navigation_using_navigationagents.html",
+          "hits": [
+            "@onready",
+            "godot",
+            "onready",
+            "var"
+          ],
+          "symbols": [
+            "NavigationServer2D",
+            "MapGetIterationId",
+            "_navigationAgent",
+            "GetNavigationMap",
+            "IsNavigationFinished",
+            "Vector2",
+            "GetNextPathPosition",
+            "GlobalPosition",
+            "DirectionTo",
+            "MovementSpeed",
+            "AvoidanceEnabled",
+            "Velocity",
+            "OnVelocityComputed",
+            "MoveAndSlide",
+            "Godot",
+            "MyRigidBody2D",
+            "RigidBody2D",
+            "Export",
+            "NavigationAgent2D",
+            "_Ready"
+          ],
+          "related_api_mappings": [
+            {
+              "old_api": "KinematicBody",
+              "new_api": "CharacterBody3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Navigation2DServer",
+              "new_api": "NavigationServer2D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            },
+            {
+              "old_api": "Spatial",
+              "new_api": "Node3D",
+              "mapping_type": "old_new_table",
+              "source_chunk_id": "tutorials__migrating__upgrading_to_godot_4__7214c7db:7",
+              "source_url": "https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html",
+              "confidence": 0.95
+            }
+          ],
+          "text_preview": "csProcess ( double delta ) { // Do not query when the map has never synchronized and is empty. if ( NavigationServer2D . MapGetIterationId ( _navigationAgent . GetNavigationMap ()) == 0 ) { return ; } if ( _navigationAgent . IsNavigationFinished ()) { return ; } Vector2 nextPathPosition = _navigationAgent . GetNextPathPosition (); Vector2 newVelocity = GlobalPosition . DirectionTo ( nextPathPositi"
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

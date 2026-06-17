@@ -1,0 +1,26 @@
+{
+  "status": "pass",
+  "errors": [],
+  "warnings": [],
+  "counts": {
+    "v2_chunks": 8778,
+    "v3_chunks": 8778,
+    "v2_unique_chunk_ids": 8778,
+    "v3_unique_chunk_ids": 8778,
+    "catalog_entries": 134922,
+    "keyword_keys": 192257,
+    "api_mapping_records": 144,
+    "v3_chunks_with_symbols": 8768,
+    "v3_chunks_with_qualified_symbols": 8767,
+    "v3_chunks_with_api_mappings": 1900,
+    "v3_migration_related_chunks": 2392
+  },
+  "doc_types": {
+    "docs": 62,
+    "class_reference": 5207,
+    "tutorial": 2965,
+    "engine_details": 262,
+    "getting_started": 233,
+    "migration": 49
+  }
+}
