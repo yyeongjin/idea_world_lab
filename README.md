@@ -26,6 +26,7 @@
 
 ### 2026 년 6 월 18 일
 
+- 어제 카페에서 커피를 1리터 정도 마셨더니 오늘따라 상태가 매우 안 좋아 코딩을 제대로 하지 못했음
 - 6월 17일에 만든 Godot RAG 청킹/후처리 산출물을 기준선에서 전부 제거함
   - v1 `docs_chunks.jsonl`, v2 `docs_chunks_v2.jsonl`, v3/v3.1 catalog/index/mapping 산출물 삭제
   - 청킹/후처리/검증 초안 스크립트와 초기 RAG chat/index 초안도 함께 삭제
