@@ -74,7 +74,7 @@ v3/v3.1 catalog/index/mapping 산출물
 
 ```text
 청킹부터 다시 해야 한다.
-그 전에 원본 공식문서 구조를 먼저 분석해야 한다.
+그 전에 `outputs/godot_docs_full/pages` 원본 문서 구조를 먼저 분석해야 한다.
 LLM이 만든 중간 산출물을 검증 없이 다음 단계의 근거로 쓰면 안 된다.
 ```
 
@@ -90,15 +90,18 @@ LLM이 임의로 MVP 범위를 정하면 중단
 LLM 생성물과 검증된 정답의 provenance가 섞이면 중단
 ```
 
-내일 다시 한다면 첫 작업은 새 catalog 생성이 아니다. 먼저 원본 Godot 공식문서 Markdown 몇 개를 직접 보고, 문서 타입별 구조를 나눠야 한다.
+내일 다시 한다면 첫 작업은 새 catalog 생성이 아니다. 먼저 `godot_docs_full` 자체를 분석해야 한다. 즉 `outputs/godot_docs_full/pages`에 들어 있는 공식문서 Markdown들이 실제로 어떤 구조인지 확인하고, 그 구조를 기준으로 어떤 단위를 청크로 만들지 다시 고민해야 한다.
+
+지금 필요한 질문은 “어떤 API를 먼저 넣을까”가 아니라 다음에 가깝다.
 
 ```text
-class reference 원본 구조 분석
-method/property/signal/constant 추출 가능성 확인
-migration 문서 표/목록 구조 분석
-tutorial 문서와 class reference 문서 분리
-청크 단위 기준 재설계
-검증 기준을 먼저 정의
+godot_docs_full 안의 class reference 문서는 어떤 패턴으로 구성되어 있는가
+method/property/signal/constant 목록은 원본 Markdown에서 안정적으로 분리 가능한가
+migration 문서의 표/목록/문장 구조는 어떤 형태인가
+tutorial 문서는 class reference와 같은 청킹 기준을 쓰면 안 되는가
+문서 타입별로 청크 단위를 다르게 잡아야 하는가
+페이지 단위, 섹션 단위, API 멤버 단위 중 무엇을 기본 청크로 삼아야 하는가
+청킹 전에 어떤 검증 리포트를 먼저 정의해야 하는가
 ```
 
-그 다음에야 청킹을 다시 해야 한다.
+결국 다음 작업은 “RAG를 다시 만든다”가 아니라, `godot_docs_full`을 분석해서 Godot 공식문서에 맞는 청크 단위 설계부터 다시 하는 것이다. 그 다음에야 청킹을 다시 해야 한다.
