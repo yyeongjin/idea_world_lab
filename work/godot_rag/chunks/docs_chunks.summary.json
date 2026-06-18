@@ -1,8 +1,0 @@
-{
-  "docs_dir": "outputs/godot_docs_full/pages",
-  "out": "work/godot_rag/chunks/docs_chunks.jsonl",
-  "pages": 1570,
-  "chunks": 9741,
-  "max_chars": 2800,
-  "overlap_chars": 350
-}

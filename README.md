@@ -247,7 +247,7 @@ docs/README.md       문서 디렉토리 인덱스
 docs/research-notes/   설계 메모와 데이터 생성 구조
 docs/roadmaps/         전체 개발 로드맵
 docs/retrospectives/   날짜별 회고
-work/godot_rag/        RAG 생성/검증 코드와 산출물
+work/godot_rag/        현재 비움. RAG 청킹/후처리 산출물은 제거됨
 outputs/godot_docs_full/ Godot 공식문서 크롤링 결과
 ```
 
@@ -278,261 +278,27 @@ Failed fetches: 0
 
 2개가 더 많은 이유는 `@GDScript`, `@GlobalScope`의 URL 인코딩 alias가 함께 수집되었기 때문이다.
 
-### Chunking
+### Chunking Status
 
-1차 청킹 스크립트:
+6월 17일에 생성했던 RAG 청킹/후처리/카탈로그 산출물은 6월 18일에 기준선에서 제거했다.
 
-```text
-work/godot_rag/chunk_docs.py
-```
-
-생성 결과:
+제거한 범위:
 
 ```text
-Input pages: 1570
-Output chunks: 9741
-Max chunk chars: 2800
-Overlap chars: 350
+v1 docs_chunks.jsonl
+v2 docs_chunks_v2.jsonl
+v3/v3.1 catalog/index/mapping 산출물
+청킹/후처리/검증 초안 스크립트
+초기 chat/index 초안
 ```
 
-재생성:
-
-```bash
-python3 work/godot_rag/chunk_docs.py \
-  --docs outputs/godot_docs_full/pages \
-  --out work/godot_rag/chunks/docs_chunks.jsonl \
-  --max-chars 2800 \
-  --overlap-chars 350 \
-  --progress-every 100
-```
-
-### v2 Postprocessing
-
-v2 후처리 스크립트:
+제거 이유:
 
 ```text
-work/godot_rag/postprocess_chunks.py
+원본 공식문서 구조를 충분히 분석하지 않은 상태에서 청킹을 진행했다.
+LLM에게 청킹과 후처리를 맡기면서 중간 판단이 불투명해졌다.
+일부 API를 핵심 MVP로 간주하거나 하드코딩하는 방향으로 흐르면서 전체 문서 기반 RAG 목적이 흔들렸다.
+결과적으로 청크 품질, 메타데이터, catalog 신뢰도를 별도로 검증하기 어려운 상태가 되었다.
 ```
 
-v2에서는 Sphinx 잔여 문구, 404 청크, 너무 짧은 노이즈 청크를 제거하고 `symbols`, `class_name`, `section`, `member_type`, `member_name`, `is_migration_related` 같은 기본 Godot 메타데이터를 붙였다.
-
-현재 v2 결과:
-
-```text
-Input chunks: 9741
-Output chunks: 8778
-Dropped 404 chunks: 3
-Dropped short/noise chunks: 960
-Migration-related chunks: 695
-Class-reference chunks with class_name: 5204
-```
-
-실행:
-
-```bash
-python3 work/godot_rag/postprocess_chunks.py \
-  --input work/godot_rag/chunks/docs_chunks.jsonl \
-  --out work/godot_rag/chunks/docs_chunks_v2.jsonl \
-  --min-chars 120
-```
-
-### Catalog-Based v3 Enrichment
-
-v3는 예전처럼 일부 핵심 API를 하드코딩한 `api_focus` 청크를 만들지 않는다. 대신 v2의 모든 청크를 그대로 보존하고, 공식문서 전체에서 자동 추출한 catalog/index/mapping을 붙인다.
-
-다만 이 v3는 “넓게 추출한 중간 산출물”이다. 공식문서 본문에서 API처럼 보이는 단어를 많이 잡아냈기 때문에 recall은 높지만, 실제 API와 일반 문서 단어가 같은 신뢰도로 섞일 수 있다.
-
-v3 생성 파이프라인:
-
-```bash
-python3 work/godot_rag/build_symbol_catalog.py \
-  --chunks work/godot_rag/chunks/docs_chunks_v2.jsonl \
-  --out work/godot_rag/catalog/symbol_catalog.jsonl
-
-python3 work/godot_rag/build_keyword_index.py \
-  --catalog work/godot_rag/catalog/symbol_catalog.jsonl \
-  --out work/godot_rag/catalog/keyword_index.json
-
-python3 work/godot_rag/build_api_mapping.py \
-  --chunks work/godot_rag/chunks/docs_chunks_v2.jsonl \
-  --out work/godot_rag/catalog/api_mapping.jsonl
-
-python3 work/godot_rag/make_chunks_v3.py \
-  --chunks work/godot_rag/chunks/docs_chunks_v2.jsonl \
-  --catalog work/godot_rag/catalog/symbol_catalog.jsonl \
-  --keyword-index work/godot_rag/catalog/keyword_index.json \
-  --api-mapping work/godot_rag/catalog/api_mapping.jsonl \
-  --out work/godot_rag/chunks/docs_chunks_v3.jsonl
-```
-
-현재 v3 결과:
-
-```text
-Source v2 chunks: 8778
-Output v3 chunks: 8778
-Symbol catalog entries: 134922
-Keyword index keys: 192257
-Grounded API mapping records: 144
-Validation status: pass
-Retrieval smoke tests: 5 / 5 passed
-```
-
-v3에서 추가되는 주요 필드:
-
-```json
-{
-  "qualified_symbols": ["CharacterBody2D.move_and_slide"],
-  "retrieval_keys": ["CharacterBody2D", "move_and_slide"],
-  "related_api_mappings": [],
-  "search_text": "metadata-enriched text used for embedding"
-}
-```
-
-### v3 Split Files
-
-전체 `docs_chunks_v3.jsonl`은 약 189MB라 GitHub 단일 파일 제한에 걸릴 수 있다. 그래서 저장소에는 줄 단위로 보존되는 분할 파일을 올린다.
-
-```text
-work/godot_rag/chunks/docs_chunks_v3.part-000.jsonl
-work/godot_rag/chunks/docs_chunks_v3.part-001.jsonl
-work/godot_rag/chunks/docs_chunks_v3.part-002.jsonl
-```
-
-로컬에서 전체 파일을 재구성:
-
-```bash
-cat work/godot_rag/chunks/docs_chunks_v3.part-*.jsonl \
-  > work/godot_rag/chunks/docs_chunks_v3.jsonl
-```
-
-재구성된 `docs_chunks_v3.jsonl`은 git ignore 대상이다.
-
-### Trust-Tiered v3.1 Enrichment
-
-v3.1은 현재 권장 산출물이다. 핵심 변경은 “많이 추출하되, 신뢰도와 용도를 분리한다”는 점이다.
-
-v3.1에서는 legacy 혼합 필드인 `symbols`, `qualified_symbols`, `related_api_mappings`를 최종 검색/라벨링 기준으로 쓰지 않는다. 대신 다음처럼 분리한다.
-
-```text
-trusted_api_symbols    class reference 구조에서 확인된 class/method/property/signal/constant
-syntax_symbols         GDScript/migration 문서에서 확인된 문법 요소
-migration_mappings     old -> new 관계가 근거 chunk와 함께 연결된 매핑
-mentioned_symbols      tutorial/body에서 언급된 기존 trusted/syntax 심볼
-candidate_terms        검색 recall 보조용 후보 단어
-rejected_terms         라벨/검색 점수에 쓰면 안 되는 일반 단어
-retrieval_keys         hybrid retrieval에 사용할 안전한 키 묶음
-search_text            embedding용 보강 텍스트
-```
-
-v3.1 생성:
-
-```bash
-python3 work/godot_rag/build_v31_artifacts.py \
-  --chunks work/godot_rag/chunks/docs_chunks_v2.jsonl \
-  --api-mapping work/godot_rag/catalog/api_mapping.jsonl \
-  --out-chunks work/godot_rag/chunks/docs_chunks_v3_1.jsonl \
-  --catalog-dir work/godot_rag/catalog_v3_1 \
-  --validation-dir work/godot_rag/validation_v3_1
-```
-
-v3.1 정합성 검증:
-
-```bash
-python3 work/godot_rag/validate_v31_artifacts.py \
-  --v2 work/godot_rag/chunks/docs_chunks_v2.jsonl \
-  --v31 work/godot_rag/chunks/docs_chunks_v3_1.jsonl \
-  --catalog-dir work/godot_rag/catalog_v3_1 \
-  --out work/godot_rag/validation_v3_1/validation_report.json
-```
-
-현재 v3.1 결과:
-
-```text
-Source v2 chunks: 8778
-Output v3.1 chunks: 8778
-Trusted API catalog entries: 26318
-Syntax catalog entries: 68
-API mapping records: 144
-Mention index keys: 10292
-Keyword keys: 71543
-Validation status: pass
-Retrieval smoke tests: 5 / 5 passed
-```
-
-v3.1 산출물:
-
-```text
-work/godot_rag/chunks/docs_chunks_v3_1.jsonl
-work/godot_rag/chunks/docs_chunks_v3_1.summary.json
-work/godot_rag/catalog_v3_1/trusted_api_catalog.jsonl
-work/godot_rag/catalog_v3_1/syntax_catalog.jsonl
-work/godot_rag/catalog_v3_1/api_mapping.jsonl
-work/godot_rag/catalog_v3_1/mention_index.json
-work/godot_rag/catalog_v3_1/keyword_index.json
-work/godot_rag/catalog_v3_1/v3_1.summary.json
-work/godot_rag/validation_v3_1/validation_report.json
-work/godot_rag/validation_v3_1/retrieval_smoke_test.json
-```
-
-`docs_chunks_v3_1.jsonl`은 약 47MB라 현재는 분할하지 않고 저장소에 직접 보관한다.
-
-### Validation
-
-구 v3 정합성 검증:
-
-```bash
-python3 work/godot_rag/validate_rag_artifacts.py
-```
-
-검증 항목:
-
-```text
-v2 chunk_id set == v3 chunk_id set
-no missing or extra v3 chunks
-catalog/index/mapping references point to existing chunks
-search_text is present
-no old hardcoded api_focus fields remain
-```
-
-검색 smoke test:
-
-```bash
-python3 work/godot_rag/retrieval_smoke_test.py \
-  --chunks work/godot_rag/chunks/docs_chunks_v3.jsonl \
-  --out work/godot_rag/validation/retrieval_smoke_test.json \
-  --top-k 5
-```
-
-대표 테스트 질의:
-
-```text
-KinematicBody2D Godot 4 replacement
-CharacterBody2D move_and_slide velocity
-yield await Godot 4
-export var @export Godot 4
-onready var @onready Godot 4
-```
-
-### Embedding
-
-임베딩할 때는 원문 `text`가 아니라 검색용으로 보강된 `search_text`를 사용한다. 현재는 v3.1 산출물을 우선 사용한다.
-
-```bash
-python3 work/godot_rag/build_index.py \
-  --chunks-jsonl work/godot_rag/chunks/docs_chunks_v3_1.jsonl \
-  --out work/godot_rag/index \
-  --text-field search_text \
-  --model Qwen/Qwen3-Embedding-8B
-```
-
-### Current Design Rule
-
-최종 Godot 3/4 라벨 결정은 LLM이 아니라 Python pipeline이 수행한다.
-
-```text
-trusted_api_symbols + syntax_symbols + migration_mappings -> 라벨 결정 근거
-mentioned_symbols + candidate_terms -> 검색 recall 보조
-rejected_terms -> 라벨/검색 점수에서 제외
-```
-
-LLM endpoint는 설명 생성, 수정 코드 초안, SFT/DPO 데이터 생성 보조로만 사용하는 것이 현재 설계 방향이다.
+다음 작업은 새 청크를 바로 만드는 것이 아니라, `outputs/godot_docs_full/pages` 원본 문서의 실제 구조를 먼저 분석하는 것이다.
