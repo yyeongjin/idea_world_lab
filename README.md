@@ -30,6 +30,9 @@
   - 지금까지는 부분 작업과 산출물이 먼저 생기면서 전체 기준이 흔들렸음
   - 먼저 전체 아키텍처를 하나로 다시 정리하고, 그 다음 각 스텝별 세부 아키텍처를 따로 설계해야 한다고 판단
   - 데이터 수집, 공식문서 분석, 청킹, RAG, 라벨링, SFT/DPO, SWE Agent까지 이어지는 흐름을 단계별로 분리해서 다시 잡을 예정
+- 초기 RAG 분류기 아키텍처를 별도 문서로 저장함
+  - 공식문서 수집, markdown 정제, JSONL 생성, PostgreSQL 저장, AST Parser, Retriever, Validator, Qwen 3.6 응답 정리 흐름을 기록
+  - 로드맵: `docs/roadmaps/2026-06-21-initial-rag-classifier-architecture.md`
 
 ### 2026 년 6 월 20 일
 
