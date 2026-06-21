@@ -23,6 +23,13 @@ docs/roadmaps/2026-06-17-godot-llm-roadmap.md
 docs/retrospectives/2026-06-17-godot-rag-judge.md
 ```
 
+## 2026-06-21 Godot 공식문서 RAG 아키텍처
+
+```text
+docs/roadmaps/2026-06-21-initial-rag-classifier-architecture.md
+docs/roadmaps/images/2026-06-21-initial-rag-classifier-architecture.png
+```
+
 ## 작성 기준
 
 - `research-notes`: 아직 확정되지 않은 설계, 조사 결과, 대안 비교를 적는다.
