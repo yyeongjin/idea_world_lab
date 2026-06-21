@@ -28,6 +28,7 @@ docs/retrospectives/2026-06-17-godot-rag-judge.md
 ```text
 docs/roadmaps/2026-06-21-initial-rag-classifier-architecture.md
 docs/roadmaps/images/2026-06-21-initial-rag-classifier-architecture.png
+docs/retrospectives/2026-06-21.md
 ```
 
 ## 작성 기준

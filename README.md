@@ -35,6 +35,10 @@
   - `docs_chunks`, `api_mapping`, `label_prototypes` PostgreSQL 테이블 초안과 index 전략을 문서화
   - AST Parser, Retriever, Validator, Qwen 3.6의 책임 분리와 주입 순서를 기록
   - 로드맵: `docs/roadmaps/2026-06-21-initial-rag-classifier-architecture.md`
+- Qwen에게 Markdown -> JSONL 변환기 구현 방향을 질문한 내용을 회고로 기록함
+  - 단순 CLI 변환기를 넘어서 웹 업로드, API key 입력, 변환 diff 확인, 스키마 검증, 다중 테이블 라우팅이 필요하다고 정리
+  - 한 Markdown 파일이 `docs_chunks`, `api_mapping`, `label_prototypes`에 동시에 매핑될 수 있음을 명시
+  - 회고: `docs/retrospectives/2026-06-21.md`
 
 ### 2026 년 6 월 20 일
 
