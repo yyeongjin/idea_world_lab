@@ -32,6 +32,10 @@
   - `docs_chunks`, `api_mapping`, `label_prototypes`, `ingest_reports` 테이블과 keyword/exact 검색용 인덱스를 정의
   - embedding 컬럼은 열어두고, 실제 vector index는 임베딩 모델 차원 확정 후 별도 migration으로 만들기로 정리
   - DB 세팅 문서: `docs/database/2026-06-22-local-postgres-setup.md`
+- Markdown -> JSONL 변환기와 로컬 DB 주입 준비 과정을 회고로 기록함
+  - 공식문서 Markdown을 바로 DB에 넣지 않고 JSONL 중간 산출물로 변환해서 미리보기/검증하는 흐름을 정리
+  - 변환 결과를 `docs_chunks`, `api_mapping`, `label_prototypes`로 나누고, 로컬 PostgreSQL에 넣기 쉬운 구조로 잡은 이유를 기록
+  - 회고: `docs/retrospectives/2026-06-22.md`
 
 ### 2026 년 6 월 21 일
 

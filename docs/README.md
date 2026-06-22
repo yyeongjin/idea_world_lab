@@ -38,6 +38,7 @@ docs/retrospectives/2026-06-21.md
 docs/database/2026-06-22-local-postgres-setup.md
 infra/postgres/docker-compose.yml
 infra/postgres/init/
+docs/retrospectives/2026-06-22.md
 ```
 
 ## 작성 기준
