@@ -6,6 +6,7 @@
 
 ```text
 docs/
+├── database/         로컬 DB, 스키마, 주입 준비 문서
 ├── research-notes/   조사, 설계 메모, 데이터 생성 구조
 ├── roadmaps/         장기 개발 로드맵과 구조도
 ├── retrospectives/   날짜별 회고
@@ -29,6 +30,14 @@ docs/retrospectives/2026-06-17-godot-rag-judge.md
 docs/roadmaps/2026-06-21-initial-rag-classifier-architecture.md
 docs/roadmaps/images/2026-06-21-initial-rag-classifier-architecture.png
 docs/retrospectives/2026-06-21.md
+```
+
+## 2026-06-22 Godot RAG 로컬 DB 세팅
+
+```text
+docs/database/2026-06-22-local-postgres-setup.md
+infra/postgres/docker-compose.yml
+infra/postgres/init/
 ```
 
 ## 작성 기준

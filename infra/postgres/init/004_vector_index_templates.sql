@@ -1,0 +1,17 @@
+-- Vector indexes require a fixed embedding dimension in pgvector.
+-- Keep these templates here as the next migration target after the embedding
+-- model is chosen.
+--
+-- Example for 1024-dimensional embeddings:
+--
+-- CREATE INDEX IF NOT EXISTS docs_chunks_embedding_hnsw_1024_idx
+-- ON godot_rag.docs_chunks
+-- USING hnsw ((embedding::vector(1024)) vector_cosine_ops);
+--
+-- CREATE INDEX IF NOT EXISTS label_prototypes_embedding_hnsw_1024_idx
+-- ON godot_rag.label_prototypes
+-- USING hnsw ((embedding::vector(1024)) vector_cosine_ops);
+--
+-- If the embedding model uses a different dimension, replace 1024 with the
+-- model's actual output dimension.
+
