@@ -22,8 +22,7 @@ CREATE TABLE IF NOT EXISTS docs_chunks (
   metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
   embedding vector,
   search_tsv tsvector,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS api_mapping (
@@ -35,15 +34,11 @@ CREATE TABLE IF NOT EXISTS api_mapping (
   godot_from text,
   godot_to text,
   confidence text NOT NULL,
-  status text NOT NULL DEFAULT 'candidate',
   evidence_chunk_ids text[] NOT NULL DEFAULT '{}'::text[],
   match_terms text[] NOT NULL DEFAULT '{}'::text[],
   notes text,
   negative_patterns jsonb NOT NULL DEFAULT '[]'::jsonb,
-  metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT api_mapping_status_check CHECK (status IN ('candidate', 'approved', 'rejected')),
   CONSTRAINT api_mapping_confidence_check CHECK (confidence IN ('verified_from_docs', 'approved', 'candidate', 'manual_review_required'))
 );
 
@@ -59,11 +54,9 @@ CREATE TABLE IF NOT EXISTS label_prototypes (
   evidence_chunk_ids text[] NOT NULL DEFAULT '{}'::text[],
   severity text NOT NULL,
   validator_rules jsonb NOT NULL DEFAULT '{}'::jsonb,
-  metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
   embedding vector,
   search_tsv tsvector,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT label_prototypes_severity_check CHECK (severity IN ('low', 'medium', 'high'))
 );
 
@@ -78,4 +71,3 @@ CREATE TABLE IF NOT EXISTS ingest_reports (
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT ingest_reports_level_check CHECK (level IN ('info', 'warning', 'error'))
 );
-

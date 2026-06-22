@@ -28,6 +28,7 @@
 
 - Godot 공식문서 RAG 분류기용 로컬 PostgreSQL 세팅을 추가함
   - Docker Compose 기반으로 `pgvector/pgvector:pg16` 컨테이너를 실행하도록 정리
+  - DB payload 컬럼은 `docs_chunks.jsonl`, `api_mapping.jsonl`, `label_prototypes.jsonl`의 필드명과 맞추는 방향으로 정리
   - `docs_chunks`, `api_mapping`, `label_prototypes`, `ingest_reports` 테이블과 keyword/exact 검색용 인덱스를 정의
   - embedding 컬럼은 열어두고, 실제 vector index는 임베딩 모델 차원 확정 후 별도 migration으로 만들기로 정리
   - DB 세팅 문서: `docs/database/2026-06-22-local-postgres-setup.md`

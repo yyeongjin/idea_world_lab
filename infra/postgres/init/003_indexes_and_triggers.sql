@@ -1,15 +1,5 @@
 SET search_path TO godot_rag, public;
 
-CREATE OR REPLACE FUNCTION set_updated_at()
-RETURNS trigger
-LANGUAGE plpgsql
-AS $$
-BEGIN
-  NEW.updated_at = now();
-  RETURN NEW;
-END;
-$$;
-
 CREATE OR REPLACE FUNCTION set_docs_chunks_search_tsv()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -39,21 +29,6 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS docs_chunks_set_updated_at ON docs_chunks;
-CREATE TRIGGER docs_chunks_set_updated_at
-BEFORE UPDATE ON docs_chunks
-FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-
-DROP TRIGGER IF EXISTS api_mapping_set_updated_at ON api_mapping;
-CREATE TRIGGER api_mapping_set_updated_at
-BEFORE UPDATE ON api_mapping
-FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-
-DROP TRIGGER IF EXISTS label_prototypes_set_updated_at ON label_prototypes;
-CREATE TRIGGER label_prototypes_set_updated_at
-BEFORE UPDATE ON label_prototypes
-FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-
 DROP TRIGGER IF EXISTS docs_chunks_set_search_tsv ON docs_chunks;
 CREATE TRIGGER docs_chunks_set_search_tsv
 BEFORE INSERT OR UPDATE OF symbol, heading, api_symbols, content ON docs_chunks
@@ -75,7 +50,7 @@ CREATE INDEX IF NOT EXISTS docs_chunks_heading_trgm_idx ON docs_chunks USING gin
 CREATE INDEX IF NOT EXISTS api_mapping_source_api_idx ON api_mapping(source_api);
 CREATE INDEX IF NOT EXISTS api_mapping_target_api_idx ON api_mapping(target_api);
 CREATE INDEX IF NOT EXISTS api_mapping_match_terms_idx ON api_mapping USING gin(match_terms);
-CREATE INDEX IF NOT EXISTS api_mapping_status_confidence_idx ON api_mapping(status, confidence);
+CREATE INDEX IF NOT EXISTS api_mapping_confidence_idx ON api_mapping(confidence);
 CREATE INDEX IF NOT EXISTS api_mapping_source_api_trgm_idx ON api_mapping USING gin(source_api gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS api_mapping_target_api_trgm_idx ON api_mapping USING gin(target_api gin_trgm_ops);
 
@@ -86,4 +61,3 @@ CREATE INDEX IF NOT EXISTS label_prototypes_evidence_chunk_ids_idx ON label_prot
 
 CREATE INDEX IF NOT EXISTS ingest_reports_stage_level_idx ON ingest_reports(stage, level);
 CREATE INDEX IF NOT EXISTS ingest_reports_source_file_idx ON ingest_reports(source_file);
-

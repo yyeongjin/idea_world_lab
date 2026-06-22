@@ -10,7 +10,7 @@ Godot 공식문서 RAG 분류기를 위해 로컬 PostgreSQL 데이터베이스�
 JSONL -> PostgreSQL -> Retriever -> Validator -> Qwen 3.6
 ```
 
-현재 단계의 목표는 학습 데이터 생성이 아니라, 공식문서 기반 근거 DB를 로컬에서 재현 가능하게 만드는 것이다.
+현재 단계의 목표는 학습 데이터 생성이 아니라, 공식문서 기반 근거 DB를 로컬에서 재현 가능하게 만드는 것이다. 테이블의 payload 컬럼은 JSONL 스키마와 같은 이름으로 유지하고, DB 운영용 파생 컬럼은 `id`, `embedding`, `search_tsv`, `created_at`처럼 검색/저장에 필요한 최소 컬럼만 둔다.
 
 기준 설계 문서:
 
@@ -117,8 +117,8 @@ Godot 3/4 변경 규칙을 저장한다.
 중요 원칙:
 
 - 공식문서 근거가 있으면 `confidence = 'verified_from_docs'`로 둔다.
-- 아직 검토하지 않은 자동 추출 규칙은 `status = 'candidate'`로 둔다.
-- 학습/라벨링에 직접 쓰는 규칙은 사람이 검토한 뒤 `status = 'approved'`로 승격한다.
+- 아직 검토하지 않은 자동 추출 규칙은 `confidence = 'candidate'`로 둔다.
+- 학습/라벨링에 직접 쓰는 규칙은 사람이 검토한 뒤 `confidence = 'approved'` 또는 별도 승인 JSONL을 통해 관리한다.
 
 ### `label_prototypes`
 
