@@ -44,6 +44,10 @@
   - 파일 하나를 변환하는 데 생각보다 시간이 걸려서 오늘 안에 1,500개를 모두 끝낼 수 있을지는 아직 불확실함
   - 현재 로그 기준으로 약 1시간 9분 동안 `done` 39개 + `deferred` 4개, 총 43개 파일이 처리됨
   - 평균 속도는 파일 1개당 약 1.6분이며, 전체 1,570개 변환에는 계산상 약 42시간이 걸릴 것으로 예상
+- 내일과 모레는 시간이 안 될 가능성이 높아, 이후 이어서 할 검증 계획을 정리함
+  - 이미 생성된 JSONL을 로컬 PostgreSQL에 주입하고, 검색 가능한 상태인지 확인할 예정
+  - `docs/roadmaps/2026-06-21-initial-rag-classifier-architecture.md`의 workflow대로 Python 스크립트에서 source code -> AST Parser -> Retriever -> evidence JSONL -> Qwen 3.6 API 호출 흐름을 작게 검증할 예정
+  - 중간중간 Qwen 3.6이 Retriever 근거를 바탕으로 어떻게 응답하는지 확인할 계획
 
 ### 2026 년 6 월 21 일
 
