@@ -52,6 +52,12 @@ qwen-*-run-log.txt
 # Environment
 .env
 .env.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.secret
+secrets.*
 
 # Qwen Code - local settings, not needed in repo
 .qwen/
@@ -60,6 +66,37 @@ qwen-*-run-log.txt
 __pycache__/
 *.pyc
 .venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Local Markdown -> JSONL / Streamlit experiments.
+# Keep these out of the repository unless they are intentionally promoted
+# into reviewed docs or production source.
+app.py
+markdown_to_jsonl.py
+retriever_prompt_preview.py
+derive_label_prototypes.py
+pages/
+pages.zip
+test_sources/
+work/web_state/
+work/web_jsonl/
+work/retriever_tests/
+work/source_analysis/
+work/**/*.jsonl
+work/**/*.sqlite
+work/**/*.db
+
+# AST/code analysis payloads can contain third-party source code and prompts.
+ast_chunks/
+source_chunks/
+source_analysis/
+analysis_results/
+*.analysis.json
+*.analysis.jsonl
+*.prompt.md
+
 work/godot_rag/index/
 outputs/godot_docs_stable/
 work/godot_rag/chunks/docs_chunks_v3.jsonl

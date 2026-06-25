@@ -24,6 +24,20 @@
 
 ## 개발 일지
 
+### 2026 년 6 월 25 일
+
+- Godot 소스코드 분석 파이프라인에서 `docs_chunks`, `api_mapping`, `label_prototypes`의 역할을 다시 정리함
+  - `docs_chunks`는 코드 설명 생성 데이터 흐름에 사용한다. AST/코드 조각과 프롬프트를 기준으로 공식문서 청크를 검색하고, 관련 없는 근거를 폐기한 뒤 설명 JSONL을 만든다.
+  - `api_mapping`은 Godot 3 -> Godot 4 함수명/심볼 마이그레이션 흐름에 사용한다. AST에서 추출한 심볼을 변경 규칙과 대조하고, 관련 있는 mapping만 사용해 변환 JSONL을 만든다.
+  - `label_prototypes`는 Godot 3 -> Godot 4 코드 예시 생성 흐름에 사용한다. 처음에는 경계가 흐렸지만, 세 번째 흐름도를 다시 보면서 코드 조각, 프롬프트, prototype 근거를 함께 검증하는 용도로 정리했다.
+- GitHub 프로젝트 또는 로컬 파일시스템을 AST/코드 조각 단위로 분석하고, 필요한 Retriever를 호출한 뒤 Qwen 3.6을 온디맨드로 호출하는 구조를 정리함
+  - 코드 설명 요청은 `docs_chunks`, 마이그레이션 요청은 `api_mapping`, 코드 예시/분류 검증은 `label_prototypes` 흐름으로 나누어 처리
+  - 각 조각별로 Godot 3/Godot 4/mixed/unknown 여부, 마이그레이션 필요성, 코드 설명, Retriever 근거 채택/폐기 여부를 JSONL로 저장
+  - score DB에 프로젝트 고유 ID, 파일 경로, Retriever 폐기율, confidence를 함께 저장하고 프로젝트 단위로 분류
+  - 이후 `docs_chunks`, `api_mapping`, `label_prototypes`와 score DB 검증 결과로 파일시스템을 먼저 분류하고, 분류된 파일시스템을 기반으로 SFT와 DPO를 설계할 소스로 만들 예정
+  - 로드맵: `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md`
+  - 회고: `docs/retrospectives/2026-06-25-source-analysis-scoring.md`
+
 ### 2026 년 6 월 22 일
 
 - Godot 공식문서 RAG 분류기용 로컬 PostgreSQL 세팅을 추가함
