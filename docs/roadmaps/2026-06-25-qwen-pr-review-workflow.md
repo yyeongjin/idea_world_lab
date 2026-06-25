@@ -176,6 +176,18 @@ issue_comment:
 - PR 브랜치에 새 커밋이 올라올 때 실행
 - PR conversation에 `@qwen /review`를 남겼을 때 실행
 
+추가 관찰:
+
+`on:` trigger만 보강하면 충분하지 않았다. 실제로 PR 브랜치에 새 커밋을 push했을 때 `pull_request_target` run은 생성됐지만, job 조건이 아직 `github.event.action == 'opened'`만 허용하고 있어서 run이 `skipped`로 끝났다.
+
+따라서 job 조건도 다음처럼 같이 수정해야 한다.
+
+```yaml
+(github.event.action == 'opened' ||
+ github.event.action == 'reopened' ||
+ github.event.action == 'synchronize')
+```
+
 ### 2. Qwen step에 id 부여
 
 변경:
