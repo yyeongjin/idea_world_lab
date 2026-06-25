@@ -6,7 +6,7 @@
 
 Godot 공식문서 RAG를 이용해 GitHub 소스코드를 프로젝트 단위로 분류하고, 이후 SFT/DPO 데이터 생성으로 이어지는 흐름을 정리한다.
 
-이번 정리의 핵심은 `docs_chunks`, `api_mapping`, `label_prototypes`의 사용 경계를 세 장의 흐름도로 다시 고정하는 것이다. `docs_chunks`는 코드 설명 생성, `api_mapping`은 Godot 3 -> 4 함수명/심볼 변환, `label_prototypes`는 Godot 3 -> 4 코드 예시 변환 흐름에 사용한다.
+이번 정리의 핵심은 `docs_chunks`, `api_mapping`, `label_prototypes`를 모두 같은 공식문서 Markdown -> JSONL 분류 대상으로 두는 것이다. 문서 성격에 따라 설명 청크는 `docs_chunks`, API 변경 규칙은 `api_mapping`, 코드 예시/변환 예시는 `label_prototypes`로 보낸다.
 
 ## 현재 결론
 
@@ -14,15 +14,15 @@ Godot 공식문서 RAG를 이용해 GitHub 소스코드를 프로젝트 단위�
 
 | 테이블 | 역할 |
 | --- | --- |
-| `docs_chunks` | Godot 4 공식문서 본문 근거. 코드 설명 요청, 문법/API 존재 여부 확인, 정상 Godot 4 코드 판별에 사용한다. |
-| `api_mapping` | Godot 3 -> Godot 4 변경 근거. 마이그레이션 요청, 구버전 API 감지, 대체 API 제안에 사용한다. |
-| `label_prototypes` | Godot 3 -> Godot 4 코드 예시 JSONL 검색 테이블. 코드 예시 변환 요청에서 관련 예시를 검색하고 검증하는 데 사용한다. |
+| `docs_chunks` | 공식문서 설명 본문, 튜토리얼, class reference 청크 저장 대상 |
+| `api_mapping` | Godot 3 -> Godot 4 API 변경 규칙, rename, replacement, deprecation 저장 대상 |
+| `label_prototypes` | 공식문서 안의 코드 예시, 변환 예시, 분류 예시 성격의 내용 저장 대상 |
 
 | 항목 | 정리 |
 | --- | --- |
-| 기존 혼란 | 처음에는 `label_prototypes`가 어떤 흐름에서 쓰이는지 경계가 흐렸다. |
-| 새 경계 | 세 번째 흐름도인 Godot 3 -> Godot 4 코드 예시 생성 흐름을 다시 보면서, `label_prototypes`를 코드 예시 JSONL 검색 테이블로 정리했다. |
-| 현재 우선순위 | 원래 계획대로 세 테이블을 유지하되, 각 요청 유형에 맞는 Retriever를 분리해서 호출한다. |
+| 기존 혼란 | 처음에는 세 테이블이 서로 다른 동작 흐름을 갖는 것처럼 생각했다. |
+| 새 경계 | 세 테이블은 모두 공식문서 Markdown을 JSONL로 분류할 때 쓰는 저장 대상이다. |
+| 현재 우선순위 | 원래 계획대로 세 테이블을 유지하고, 문서 성격에 따라 하나 이상의 JSONL로 분류 저장한다. |
 
 ## 최종 분석 단위
 
@@ -49,7 +49,6 @@ LLM은 상시 켜두는 것이 아니라, 필요한 AST/코드 조각마다 온�
 AST/code chunk
 + docs_chunks 검색 결과
 + api_mapping 검색 결과
-+ label_prototypes 검색 결과
 + 출력 JSONL 스키마
 + 프로젝트/파일 식별 정보
 ```
@@ -92,37 +91,30 @@ LLM 응답 스키마와 score DB 저장 컬럼은 아직 확정하지 않는다.
 8. 검증된 결과를 score DB에 저장한다.
 9. score DB 결과로 파일시스템을 분류한다.
 
-## Godot 3 -> Godot 4 코드 예시 생성 흐름
+## 공식문서 JSONL 분류 흐름
 
 ![Godot 3에서 Godot 4 코드 예시 생성 흐름](../diagrams/godot-rag-source-analysis/godot3-to-godot4-code-example-flow.png)
 
-코드 예시 변환도 앞의 두 흐름과 같은 방식으로 동작한다.
-
-`label_prototypes`는 Godot 3 -> Godot 4 코드 예시 JSONL을 저장하는 검색 테이블이다. 이것이 단독으로 정답을 결정하는 것은 아니며, `docs_chunks`, `api_mapping`처럼 Retriever가 가져오는 근거 후보 중 하나로 사용된다.
-
-Retriever는 AST 조각과 프롬프트 일부를 이용해 `label_prototypes`에서 관련 코드 예시를 검색한다. Qwen 3.6은 검색된 코드 예시가 현재 소스코드 조각과 실제로 관련 있는지 먼저 검증한다. 관련 없는 예시는 폐기하고, 관련 있는 예시만 다음 Qwen 호출에 넣어 코드 예시 변환 응답을 만든다.
+세 테이블은 같은 방식으로 만든다. crawler가 수집한 Markdown을 읽고, 문서 성격에 따라 `docs_chunks`, `api_mapping`, `label_prototypes` JSONL 중 하나 이상으로 분류해 저장한다.
 
 흐름:
 
-1. 사용자가 “이거 변환 필요해?”와 소스코드를 입력한다.
-2. AST Parser가 소스코드를 조각으로 나눈다.
-3. Retriever가 `label_prototypes`에서 Godot 3 -> Godot 4 코드 예시 JSONL을 검색한다.
-4. Qwen 3.6이 프롬프트, 소스코드 조각, 검색된 코드 예시가 서로 관련 있는지 검증한다.
-5. 관련 없는 코드 예시는 폐기한다.
-6. 관련 있는 코드 예시만 다시 Qwen 3.6에 전달해 Godot 3 -> Godot 4 코드 예시 변환 JSONL을 생성한다.
-7. Validator가 응답을 검증한다.
-8. 검증된 결과를 score DB에 저장한다.
-9. score DB 결과로 파일시스템을 분류한다.
+1. crawler가 공식문서를 수집한다.
+2. Markdown을 문서 단위로 정리한다.
+3. Qwen 3.6 또는 분류기가 문서 성격을 판별한다.
+4. 설명 본문은 `docs_chunks` JSONL로 저장한다.
+5. API 변경 규칙은 `api_mapping` JSONL로 저장한다.
+6. 코드 예시/변환 예시는 `label_prototypes` JSONL로 저장한다.
+7. Validator가 JSONL 스키마를 검증한다.
 
 ## Score DB
 
 AST 조각별 Retriever 검색 결과, LLM 검증 결과, Validator 통과 결과는 최종적으로 score DB에 저장한다.
 
-score DB는 학습 데이터 원본이 아니라 파일시스템을 분류하기 위한 판단 결과 저장소다. 세 흐름 모두 같은 방식으로 score DB에 기록된다.
+score DB는 학습 데이터 원본이 아니라 파일시스템을 분류하기 위한 판단 결과 저장소다. 소스 분석 과정에서 나온 Retriever/LLM/Validator 결과를 기록한다.
 
 - `docs_chunks` 검색 결과: 코드 설명 요청에서 공식문서 근거가 실제 코드와 관련 있는지 검증한 결과
 - `api_mapping` 검색 결과: Godot 3 -> Godot 4 함수명/심볼 변환 근거가 실제 코드와 관련 있는지 검증한 결과
-- `label_prototypes` 검색 결과: Godot 3 -> Godot 4 코드 예시가 실제 코드와 관련 있는지 검증한 결과
 
 score DB의 컬럼, 집계 방식, 분류 라벨은 아직 정하지 않는다. 이 문서에서는 score DB가 “분류 전 판단 결과를 모으는 저장소”라는 역할만 고정한다.
 
@@ -131,7 +123,7 @@ score DB의 컬럼, 집계 방식, 분류 라벨은 아직 정하지 않는다. 
 ```text
 project source
   -> AST/code chunks
-  -> docs_chunks / api_mapping / label_prototypes retrieval
+  -> docs_chunks / api_mapping retrieval
   -> on-demand LLM verification
   -> score DB
   -> classified filesystem

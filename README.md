@@ -29,12 +29,12 @@
 - Godot 소스코드 분석 파이프라인에서 `docs_chunks`, `api_mapping`, `label_prototypes`의 역할을 다시 정리함
   - `docs_chunks`는 코드 설명 생성 데이터 흐름에 사용한다. AST/코드 조각과 프롬프트를 기준으로 공식문서 청크를 검색하고, 관련 없는 근거를 폐기한 뒤 설명 JSONL을 만든다.
   - `api_mapping`은 Godot 3 -> Godot 4 함수명/심볼 마이그레이션 흐름에 사용한다. AST에서 추출한 심볼을 변경 규칙과 대조하고, 관련 있는 mapping만 사용해 변환 JSONL을 만든다.
-  - `label_prototypes`는 Godot 3 -> Godot 4 코드 예시 JSONL 검색 흐름에 사용한다. 처음에는 경계가 흐렸지만, 세 번째 흐름도를 다시 보면서 AST/코드 조각과 프롬프트로 관련 코드 예시를 검색하고, 관련 없는 예시는 폐기한 뒤 변환 예시 JSONL을 만드는 흐름으로 정리했다.
+  - `label_prototypes`는 공식문서 Markdown을 JSONL로 분류할 때 `docs_chunks`, `api_mapping`과 같은 방식으로 쓰는 세 번째 저장 대상이다. 수집한 문서가 코드 예시/변환 예시 성격이면 `label_prototypes`로 분류해 저장한다.
 - GitHub 프로젝트 또는 로컬 파일시스템을 AST/코드 조각 단위로 분석하고, 필요한 Retriever를 호출한 뒤 Qwen 3.6을 온디맨드로 호출하는 구조를 정리함
-  - 코드 설명 요청은 `docs_chunks`, 마이그레이션 요청은 `api_mapping`, 코드 예시 변환 요청은 `label_prototypes` 흐름으로 나누어 처리
+  - 공식문서 Markdown은 내용 성격에 따라 `docs_chunks`, `api_mapping`, `label_prototypes` 중 하나 이상으로 분류해 JSONL로 저장
   - 각 조각별 Retriever 검색 결과, LLM 검증 결과, Validator 통과 결과를 JSONL/score DB 흐름으로 저장
   - score DB의 컬럼, 집계 방식, 분류 라벨은 아직 정하지 않고, 현재는 파일시스템 분류 전 판단 결과 저장소로만 역할을 고정
-  - 이후 `docs_chunks`, `api_mapping`, `label_prototypes`와 score DB 검증 결과로 파일시스템을 먼저 분류하고, 분류된 파일시스템을 기반으로 SFT와 DPO를 설계할 소스로 만들 예정
+  - 이후 분류된 파일시스템을 기반으로 SFT와 DPO를 설계할 소스로 만들 예정
   - 로드맵: `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md`
   - 회고: `docs/retrospectives/2026-06-25-source-analysis-scoring.md`
 
