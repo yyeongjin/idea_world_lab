@@ -29,11 +29,11 @@
 - Godot 소스코드 분석 파이프라인에서 `docs_chunks`, `api_mapping`, `label_prototypes`의 역할을 다시 정리함
   - `docs_chunks`는 코드 설명 생성 데이터 흐름에 사용한다. AST/코드 조각과 프롬프트를 기준으로 공식문서 청크를 검색하고, 관련 없는 근거를 폐기한 뒤 설명 JSONL을 만든다.
   - `api_mapping`은 Godot 3 -> Godot 4 함수명/심볼 마이그레이션 흐름에 사용한다. AST에서 추출한 심볼을 변경 규칙과 대조하고, 관련 있는 mapping만 사용해 변환 JSONL을 만든다.
-  - `label_prototypes`는 Godot 3 -> Godot 4 코드 예시 생성 흐름에 사용한다. 처음에는 경계가 흐렸지만, 세 번째 흐름도를 다시 보면서 코드 조각, 프롬프트, prototype 근거를 함께 검증하는 용도로 정리했다.
+  - `label_prototypes`는 Godot 3 -> Godot 4 코드 예시 JSONL 검색 흐름에 사용한다. 처음에는 경계가 흐렸지만, 세 번째 흐름도를 다시 보면서 AST/코드 조각과 프롬프트로 관련 코드 예시를 검색하고, 관련 없는 예시는 폐기한 뒤 변환 예시 JSONL을 만드는 흐름으로 정리했다.
 - GitHub 프로젝트 또는 로컬 파일시스템을 AST/코드 조각 단위로 분석하고, 필요한 Retriever를 호출한 뒤 Qwen 3.6을 온디맨드로 호출하는 구조를 정리함
-  - 코드 설명 요청은 `docs_chunks`, 마이그레이션 요청은 `api_mapping`, 코드 예시/분류 검증은 `label_prototypes` 흐름으로 나누어 처리
-  - 각 조각별로 Godot 3/Godot 4/mixed/unknown 여부, 마이그레이션 필요성, 코드 설명, Retriever 근거 채택/폐기 여부를 JSONL로 저장
-  - score DB에 프로젝트 고유 ID, 파일 경로, Retriever 폐기율, confidence를 함께 저장하고 프로젝트 단위로 분류
+  - 코드 설명 요청은 `docs_chunks`, 마이그레이션 요청은 `api_mapping`, 코드 예시 변환 요청은 `label_prototypes` 흐름으로 나누어 처리
+  - 각 조각별 Retriever 검색 결과, LLM 검증 결과, Validator 통과 결과를 JSONL/score DB 흐름으로 저장
+  - score DB의 컬럼, 집계 방식, 분류 라벨은 아직 정하지 않고, 현재는 파일시스템 분류 전 판단 결과 저장소로만 역할을 고정
   - 이후 `docs_chunks`, `api_mapping`, `label_prototypes`와 score DB 검증 결과로 파일시스템을 먼저 분류하고, 분류된 파일시스템을 기반으로 SFT와 DPO를 설계할 소스로 만들 예정
   - 로드맵: `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md`
   - 회고: `docs/retrospectives/2026-06-25-source-analysis-scoring.md`
@@ -132,7 +132,7 @@
 - Godot RAG 판별기에서 Qwen 3.6 코딩모델로 이어지는 MVP 개발 흐름을 별도 메모로 정리
   - `godot_docs_full.zip` 원본 문서 준비부터 `chunk_docs.py` 기반 1차 청킹, Godot 전용 후처리, 로컬 검색 인프라 구축까지의 흐름을 기록
   - Vector DB, Keyword Index, Reranker, API Mapping DB, Label Prototype DB를 조합해 라벨을 시스템이 결정하는 구조로 정리
-  - GitHub 데이터를 구조화한 뒤 RAG 판별기를 실행하고, LLM은 수정 코드/설명/QA 샘플/DPO 후보 생성만 보조하도록 역할을 분리
+  - GitHub 데이터를 구조화한 뒤 RAG 판별기를 실행하고, LLM은 수정 코드/설명/QA 샘플 같은 생성 보조 역할만 맡도록 역할을 분리
   - 1차 Qwen 3.6 SFT에서는 Godot 4 우선 사고, GDScript 기본 출력, Godot 3 API 거부를 목표로 하고, 이후 DPO와 SWE 확장으로 이어지는 흐름을 기록
 - GitHub 잔디 반영 문제를 해결하기 위해 Git author/email 설정을 정리
   - 전역 Git 설정을 `yyeongjin <appsky1888@gmail.com>`으로 변경
