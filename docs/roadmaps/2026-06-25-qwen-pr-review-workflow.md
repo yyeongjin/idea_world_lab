@@ -231,12 +231,12 @@ A later GitHub Actions step will post your final answer as a PR comment.
 ```yaml
 - name: 'Post Qwen PR Review'
   if: |-
-    ${{ always() && steps.qwen_review.outputs.qwen_result != '' }}
+    ${{ always() && steps.qwen_review.outputs.summary != '' }}
   env:
     GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
     PR_NUMBER: '${{ steps.get_pr.outputs.pr_number || steps.get_pr_comment.outputs.pr_number }}'
     REPOSITORY: '${{ github.repository }}'
-    QWEN_RESULT: '${{ steps.qwen_review.outputs.qwen_result }}'
+    QWEN_RESULT: '${{ steps.qwen_review.outputs.summary }}'
   run: |-
     {
       echo "## Qwen PR Review"
@@ -250,6 +250,18 @@ A later GitHub Actions step will post your final answer as a PR comment.
 
 - Qwen output이 비어 있지 않으면 무조건 PR 댓글로 남긴다.
 - 댓글 작성은 `GITHUB_TOKEN`과 `gh pr comment`를 쓰는 deterministic한 step이 담당한다.
+
+추가 관찰:
+
+처음에는 output 이름을 `steps.qwen_review.outputs.qwen_result`로 잘못 읽었다. 실제 `QwenLM/qwen-code-action`의 `action.yml`을 확인해보니 composite 내부 step은 `qwen_result`를 만들지만, action 바깥으로 공개되는 output 이름은 `summary`였다.
+
+```yaml
+outputs:
+  summary:
+    value: ${{ steps.qwen_run.outputs.qwen_result }}
+```
+
+그래서 후속 댓글 step은 `steps.qwen_review.outputs.summary`를 읽어야 한다. `qwen_result`를 읽으면 Qwen이 리뷰 본문을 정상 생성해도 post step이 skipped된다.
 
 ## 주의할 점
 

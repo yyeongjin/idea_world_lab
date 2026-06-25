@@ -198,12 +198,12 @@ jobs:
 
       - name: 'Post Qwen PR Review'
         if: |-
-          ${{ always() && steps.qwen_review.outputs.qwen_result != '' }}
+          ${{ always() && steps.qwen_review.outputs.summary != '' }}
         env:
           GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
           PR_NUMBER: '${{ steps.get_pr.outputs.pr_number || steps.get_pr_comment.outputs.pr_number }}'
           REPOSITORY: '${{ github.repository }}'
-          QWEN_RESULT: '${{ steps.qwen_review.outputs.qwen_result }}'
+          QWEN_RESULT: '${{ steps.qwen_review.outputs.summary }}'
         run: |-
           {
             echo "## Qwen PR Review"
