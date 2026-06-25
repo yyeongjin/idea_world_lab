@@ -50,6 +50,9 @@
   - 이후 분류된 파일시스템을 기반으로 SFT와 DPO를 설계할 소스로 만들 예정
   - LLM 분류 방식 문서화를 진행하면서 사용자의 원래 요구와 달리 LLM이 생성한 코드가 Markdown 전체가 아니라 앞 3000자만 전달하고 있던 문제를 확인했고, 원래 요구대로 전체 Markdown을 전달하도록 수정함
   - 이번 일로 문서화가 단순 기록이 아니라 코드의 실제 동작을 검증하는 과정이라는 점을 다시 확인함
+  - Markdown -> JSONL 변환 중 RunPod 서버가 예기치 않게 멈춘 뒤 Streamlit 앱을 다시 띄웠을 때, 기존 진행 상태가 초기화되지 않고 이어지는지 관찰함
+  - 앱 재시작 후 처리 중이던 파일은 `pending`으로 되돌아갔고, 다시 시작하면 기존 분류 결과를 재사용해 같은 파일부터 이어서 처리되는 것을 확인함
+  - 장시간 변환 작업에서는 RunPod 서버 종료/응답 불가 상태를 조기에 알 수 있는 알림 설정이 필요하다고 정리함
   - 로드맵: `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md`
   - 로드맵: `docs/roadmaps/2026-06-25-markdown-jsonl-llm-classification.md`
   - 로드맵: `docs/roadmaps/2026-06-25-qwen-pr-review-workflow.md`
