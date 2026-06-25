@@ -38,9 +38,9 @@
   - LLM 분류 방식 문서화를 진행하면서 Markdown 전체가 아니라 앞 3000자만 전달되고 있던 문제를 발견했고, 전체 Markdown을 전달하도록 수정함
   - 이번 일로 문서화가 단순 기록이 아니라 코드의 실제 동작을 검증하는 과정이라는 점을 다시 확인함
   - 로드맵: `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md`
-  - LLM 분류 방식 기록: `docs/roadmaps/2026-06-25-markdown-jsonl-llm-classification.md`
+  - 로드맵: `docs/roadmaps/2026-06-25-markdown-jsonl-llm-classification.md`
   - 회고: `docs/retrospectives/2026-06-25-source-analysis-scoring.md`
-  - 분류 초기화 회고: `docs/retrospectives/2026-06-25-markdown-classification-reset.md`
+  - 회고: `docs/retrospectives/2026-06-25-markdown-classification-reset.md`
 
 ### 2026 년 6 월 22 일
 
