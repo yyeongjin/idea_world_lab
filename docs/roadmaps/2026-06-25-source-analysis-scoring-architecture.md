@@ -90,21 +90,23 @@ LLM 응답 스키마와 score DB 저장 컬럼은 아직 확정하지 않는다.
 8. 검증된 결과를 score DB에 저장한다.
 9. score DB 결과로 파일시스템을 분류한다.
 
-## 공식문서 JSONL 분류 흐름
+## Godot 3 -> Godot 4 사용 패턴 변환 흐름
 
 ![Godot 3에서 Godot 4 사용 패턴 변환 흐름](../diagrams/godot-rag-source-analysis/godot3-to-godot4-code-example-flow.png)
 
-세 테이블은 같은 방식으로 만든다. crawler가 수집한 Markdown을 읽고, 문서 성격에 따라 `docs_chunks`, `api_mapping`, `label_prototypes` JSONL 중 하나 이상으로 분류해 저장한다.
+사용 패턴 변환에서는 `label_prototypes`가 핵심 근거다.
 
 흐름:
 
-1. crawler가 공식문서를 수집한다.
-2. Markdown을 문서 단위로 정리한다.
-3. Qwen 3.6 또는 분류기가 문서 성격을 판별한다.
-4. 설명 본문은 `docs_chunks` JSONL로 저장한다.
-5. 함수명, 클래스명, 심볼명 변경은 `api_mapping` JSONL로 저장한다.
-6. 함수 사용 방식, 인자 구성, 호출 패턴 변경은 `label_prototypes` JSONL로 저장한다.
-7. Validator가 JSONL 스키마를 검증한다.
+1. 사용자가 “이거 변환 필요해?”와 소스코드를 입력한다.
+2. AST Parser가 함수 호출, 인자 구성, 호출 패턴 후보를 추출한다.
+3. Retriever가 `label_prototypes`에서 사용 방식/인자/호출 패턴 변환 근거를 검색한다.
+4. Qwen 3.6이 검색 결과가 해당 코드 조각과 실제로 관련 있는지 검증한다.
+5. 관련 없는 prototype은 폐기한다.
+6. 관련 있는 prototype만 이용해 Godot 3 -> 4 사용 패턴 변환 JSONL을 생성한다.
+7. Validator가 변환 응답을 검증한다.
+8. 검증된 결과를 score DB에 저장한다.
+9. score DB 결과로 파일시스템을 분류한다.
 
 ## Score DB
 
