@@ -9,8 +9,8 @@
 정리한 결론은 다음과 같다.
 
 - `docs_chunks`는 Godot 4 공식문서 근거다.
-- `api_mapping`은 Godot 3 -> Godot 4 변경 근거다.
-- `label_prototypes`는 코드 예시/변환 예시 성격의 공식문서 내용을 같은 분류 방식으로 저장하는 JSONL 대상이다.
+- `api_mapping`은 Godot 3 -> Godot 4에서 함수명, 클래스명, 심볼명이 어떻게 바뀌었는지 저장하는 JSONL 대상이다.
+- `label_prototypes`는 함수 사용 방식, 인자 구성, 호출 패턴이 통째로 바뀐 경우 어떻게 써야 하는지 저장하는 JSONL 대상이다.
 
 앞으로는 파일시스템 단위로 Godot 프로젝트를 분석한다. `.gd`, `.tscn`, `.tres`, `project.godot` 등을 AST/코드 조각 단위로 나누고, 필요한 공식문서 JSONL 근거를 사용한다. 이후 Qwen 3.6을 온디맨드로 호출해 해당 조각이 Godot 3인지, Godot 4인지, 마이그레이션이 필요한지, 코드 설명 데이터로 쓸 수 있는지 판단한다.
 
@@ -18,4 +18,5 @@
 
 관련 로드맵:
 
+- `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md`
 - `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md`

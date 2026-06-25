@@ -6,7 +6,7 @@
 
 Godot 공식문서 RAG를 이용해 GitHub 소스코드를 프로젝트 단위로 분류하고, 이후 SFT/DPO 데이터 생성으로 이어지는 흐름을 정리한다.
 
-이번 정리의 핵심은 `docs_chunks`, `api_mapping`, `label_prototypes`를 모두 같은 공식문서 Markdown -> JSONL 분류 대상으로 두는 것이다. 문서 성격에 따라 설명 청크는 `docs_chunks`, API 변경 규칙은 `api_mapping`, 코드 예시/변환 예시는 `label_prototypes`로 보낸다.
+이번 정리의 핵심은 `docs_chunks`, `api_mapping`, `label_prototypes`를 모두 같은 공식문서 Markdown -> JSONL 분류 대상으로 두는 것이다. 문서 성격에 따라 설명 청크는 `docs_chunks`, 함수명/클래스명/심볼명 변경은 `api_mapping`, 함수 사용 방식/인자 구성/호출 패턴 변경은 `label_prototypes`로 보낸다.
 
 ## 현재 결론
 
@@ -15,8 +15,8 @@ Godot 공식문서 RAG를 이용해 GitHub 소스코드를 프로젝트 단위�
 | 테이블 | 역할 |
 | --- | --- |
 | `docs_chunks` | 공식문서 설명 본문, 튜토리얼, class reference 청크 저장 대상 |
-| `api_mapping` | Godot 3 -> Godot 4 API 변경 규칙, rename, replacement, deprecation 저장 대상 |
-| `label_prototypes` | 공식문서 안의 코드 예시, 변환 예시, 분류 예시 성격의 내용 저장 대상 |
+| `api_mapping` | Godot 3 -> Godot 4에서 함수명, 클래스명, 심볼명이 어떻게 바뀌었는지 저장하는 대상 |
+| `label_prototypes` | 함수 사용 방식, 인자 구성, 호출 패턴이 통째로 바뀐 경우 어떻게 써야 하는지 저장하는 대상 |
 
 | 항목 | 정리 |
 | --- | --- |
@@ -93,7 +93,7 @@ LLM 응답 스키마와 score DB 저장 컬럼은 아직 확정하지 않는다.
 
 ## 공식문서 JSONL 분류 흐름
 
-![Godot 3에서 Godot 4 코드 예시 생성 흐름](../diagrams/godot-rag-source-analysis/godot3-to-godot4-code-example-flow.png)
+![Godot 3에서 Godot 4 사용 패턴 변환 흐름](../diagrams/godot-rag-source-analysis/godot3-to-godot4-code-example-flow.png)
 
 세 테이블은 같은 방식으로 만든다. crawler가 수집한 Markdown을 읽고, 문서 성격에 따라 `docs_chunks`, `api_mapping`, `label_prototypes` JSONL 중 하나 이상으로 분류해 저장한다.
 
@@ -103,8 +103,8 @@ LLM 응답 스키마와 score DB 저장 컬럼은 아직 확정하지 않는다.
 2. Markdown을 문서 단위로 정리한다.
 3. Qwen 3.6 또는 분류기가 문서 성격을 판별한다.
 4. 설명 본문은 `docs_chunks` JSONL로 저장한다.
-5. API 변경 규칙은 `api_mapping` JSONL로 저장한다.
-6. 코드 예시/변환 예시는 `label_prototypes` JSONL로 저장한다.
+5. 함수명, 클래스명, 심볼명 변경은 `api_mapping` JSONL로 저장한다.
+6. 함수 사용 방식, 인자 구성, 호출 패턴 변경은 `label_prototypes` JSONL로 저장한다.
 7. Validator가 JSONL 스키마를 검증한다.
 
 ## Score DB
