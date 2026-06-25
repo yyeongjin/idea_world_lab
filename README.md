@@ -36,6 +36,7 @@
   - score DB의 컬럼, 집계 방식, 분류 라벨은 아직 정하지 않고, 현재는 파일시스템 분류 전 판단 결과 저장소로만 역할을 고정
   - 이후 분류된 파일시스템을 기반으로 SFT와 DPO를 설계할 소스로 만들 예정
   - 로드맵: `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md`
+  - LLM 분류 방식 기록: `docs/roadmaps/2026-06-25-markdown-jsonl-llm-classification.md`
   - 회고: `docs/retrospectives/2026-06-25-source-analysis-scoring.md`
 
 ### 2026 년 6 월 22 일
