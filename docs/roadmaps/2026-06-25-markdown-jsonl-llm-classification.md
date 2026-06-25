@@ -46,9 +46,9 @@ Markdown file
 | --- | --- |
 | system message | JSON만 반환하라고 강제한다. Markdown, 설명, thinking text를 금지한다. |
 | filename | 업로드된 Markdown 파일명 |
-| full markdown | Markdown 본문 전체 |
+| markdown excerpt | Markdown 본문 앞 3000자 |
 
-현재 분류 단계는 Markdown 일부가 아니라 전체 본문을 보낸다. 공식문서 앞부분만 보고 분류하면 `api_mapping`과 `label_prototypes`처럼 뒤쪽 예시나 상세 설명에서 경계가 드러나는 문서를 잘못 분류할 수 있기 때문이다.
+현재 분류 단계는 전체 Markdown을 모두 보내지 않고, 앞 3000자만 보낸다.
 
 ## LLM 출력 형식
 
@@ -92,8 +92,8 @@ Rules:
 - Do not include explanations, markdown fences, or any text outside JSON.
 
 FILE: <filename>
-FULL MARKDOWN:
-<entire markdown text>
+MARKDOWN EXCERPT:
+<first 3000 chars>
 ```
 
 ## 현재 판별 기준의 한계
@@ -108,7 +108,7 @@ FULL MARKDOWN:
 | `api_mapping` | Godot 3 -> Godot 4에서 함수명, 클래스명, 심볼명이 어떻게 바뀌었는지 |
 | `label_prototypes` | 함수 사용 방식, 인자 구성, 호출 패턴이 통째로 바뀐 경우 어떻게 써야 하는지 |
 
-따라서 현재 LLM은 파일명, Markdown 전체 본문, 그리고 세 테이블 이름을 보고 분류한다. 다만 테이블 경계 설명은 아직 프롬프트에 충분히 들어가 있지 않으므로, `api_mapping`과 `label_prototypes`처럼 의미가 가까운 테이블은 분류가 흔들릴 수 있다.
+따라서 현재 LLM은 파일명과 Markdown excerpt, 그리고 세 테이블 이름만 보고 분류한다. 이 때문에 `label_prototypes`와 `api_mapping`의 경계처럼 의미가 가까운 테이블은 분류가 흔들릴 수 있다.
 
 ## JSON 보정 흐름
 
