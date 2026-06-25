@@ -47,8 +47,7 @@ LLM은 상시 켜두는 것이 아니라, 필요한 AST/코드 조각마다 온�
 
 ```text
 AST/code chunk
-+ docs_chunks 검색 결과
-+ api_mapping 검색 결과
++ 필요한 공식문서 JSONL 검색 결과
 + 출력 JSONL 스키마
 + 프로젝트/파일 식별 정보
 ```
@@ -115,6 +114,7 @@ score DB는 학습 데이터 원본이 아니라 파일시스템을 분류하기
 
 - `docs_chunks` 검색 결과: 코드 설명 요청에서 공식문서 근거가 실제 코드와 관련 있는지 검증한 결과
 - `api_mapping` 검색 결과: Godot 3 -> Godot 4 함수명/심볼 변환 근거가 실제 코드와 관련 있는지 검증한 결과
+- `label_prototypes` 검색 결과: 함수 사용 방식, 인자 구성, 호출 패턴 변환 근거가 실제 코드와 관련 있는지 검증한 결과
 
 score DB의 컬럼, 집계 방식, 분류 라벨은 아직 정하지 않는다. 이 문서에서는 score DB가 “분류 전 판단 결과를 모으는 저장소”라는 역할만 고정한다.
 
@@ -123,7 +123,7 @@ score DB의 컬럼, 집계 방식, 분류 라벨은 아직 정하지 않는다. 
 ```text
 project source
   -> AST/code chunks
-  -> docs_chunks / api_mapping retrieval
+  -> official docs JSONL retrieval
   -> on-demand LLM verification
   -> score DB
   -> classified filesystem
