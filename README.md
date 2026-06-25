@@ -38,6 +38,7 @@
   - 로드맵: `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md`
   - LLM 분류 방식 기록: `docs/roadmaps/2026-06-25-markdown-jsonl-llm-classification.md`
   - 회고: `docs/retrospectives/2026-06-25-source-analysis-scoring.md`
+  - 분류 초기화 회고: `docs/retrospectives/2026-06-25-markdown-classification-reset.md`
 
 ### 2026 년 6 월 22 일
 
