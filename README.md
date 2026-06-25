@@ -30,7 +30,7 @@
 
 - **LLM**: Qwen 3.6 35B 기반 실험. Godot 문서 분류, 코드 설명, 마이그레이션 데이터 생성 흐름을 검증 중
 - **AI PR 리뷰**: CodeRabbit GitHub App과 별도로, qwen-code 쪽 workflow를 가져와 내 입맛에 맞게 커스텀해서 PR에 남기는 흐름을 실험 중
-- **AI PR 리뷰 API**: 처음에는 비용 문제로 멈췄지만, OpenRouter free tier에서 Qwen3 Coder 480B A35B를 활용하는 경로로 재시도 중
+- **AI PR 리뷰 API**: 처음에는 비용 문제로 멈췄지만, OpenRouter free tier에서 openai/gpt-oss-120b:free를 활용하는 경로로 변경해서 재시도 중
 - **Static CI**: GitHub Actions + ESLint
 - **코드 점수**: CodeFactor A~F 자동 평가
 - **에셋**: Sprout Lands, FarmLands, SpriteCook, Kenney 등 무료/CC0 에셋을 검토
@@ -52,6 +52,7 @@
   - 이번 일로 문서화가 단순 기록이 아니라 코드의 실제 동작을 검증하는 과정이라는 점을 다시 확인함
   - 로드맵: `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md`
   - 로드맵: `docs/roadmaps/2026-06-25-markdown-jsonl-llm-classification.md`
+  - 로드맵: `docs/roadmaps/2026-06-25-qwen-pr-review-workflow.md`
   - 관찰일지: `docs/observations/2026-06-25-qwen-markdown-classification-observation.md`
   - 회고: `docs/retrospectives/2026-06-25-source-analysis-scoring.md`
 
