@@ -52,6 +52,7 @@
   - 이번 일로 문서화가 단순 기록이 아니라 코드의 실제 동작을 검증하는 과정이라는 점을 다시 확인함
   - 로드맵: `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md`
   - 로드맵: `docs/roadmaps/2026-06-25-markdown-jsonl-llm-classification.md`
+  - 로드맵: `docs/roadmaps/2026-06-25-qwen-pr-review-workflow.md`
   - 관찰일지: `docs/observations/2026-06-25-qwen-markdown-classification-observation.md`
   - 회고: `docs/retrospectives/2026-06-25-source-analysis-scoring.md`
 
