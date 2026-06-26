@@ -44,6 +44,7 @@ analysis_request
   source_kind
   project_id
   source_file
+  source_sha256
   source_origin
 ```
 
@@ -56,6 +57,7 @@ analysis_request
 | `source_kind` | `gdscript`, `scene`, `resource`, `project_config`, `markdown`, `unknown` 등 입력 종류 |
 | `project_id` | GitHub repo 또는 로컬 프로젝트를 구분하기 위한 ID |
 | `source_file` | 프로젝트 안의 파일 경로. 단일 코드 붙여넣기라면 임시 경로를 둔다. |
+| `source_sha256` | 원본 소스 텍스트의 해시. 붙여넣기와 파일 입력 모두 요청 생성 시점에 계산한다. |
 | `source_origin` | `github`, `local_directory`, `uploaded_file`, `pasted_snippet` 등 출처 |
 
 이 단계에서는 출력 JSONL 스키마나 score DB 컬럼을 확정하지 않는다. 목적은 AST Parser와 이후 Retriever/LLM 단계가 같은 입력을 같은 기준으로 추적할 수 있게 만드는 것이다.
@@ -76,9 +78,10 @@ source: extends KinematicBody2D ...
 1. 입력을 `analysis_request`로 묶는다.
 2. `source_origin`은 `pasted_snippet`으로 둔다.
 3. `source_file`은 실제 파일 경로가 없으므로 `pasted://snippet-<id>.gd` 같은 임시 식별자를 둔다.
-4. `source_kind`는 확장자 힌트, 코드 내용, 사용자가 지정한 언어를 기준으로 추정한다.
-5. AST Parser에는 `source`, `source_kind`, `source_file`을 넘긴다.
-6. 프롬프트는 Parser에 섞지 않고 `analysis_request.prompt`로 보관한다.
+4. `source_sha256`은 붙여넣은 원문 코드 기준으로 즉시 계산한다.
+5. `source_kind`는 확장자 힌트, 코드 내용, 사용자가 지정한 언어를 기준으로 추정한다.
+6. AST Parser에는 `source`, `source_kind`, `source_file`, `source_sha256`을 넘긴다.
+7. 프롬프트는 Parser에 섞지 않고 `analysis_request.prompt`로 보관한다.
 
 ## 프로젝트 디렉터리 입력
 
@@ -88,7 +91,7 @@ GitHub repo 또는 로컬 폴더를 분석하는 경우다.
 
 1. 프로젝트 루트를 `project_id`로 묶는다.
 2. 파일시스템을 훑어 Godot 관련 파일 후보를 찾는다.
-3. 각 파일을 하나의 `analysis_request` 또는 `source_file_request`로 만든다.
+3. 각 파일을 하나의 `analysis_request`로 만든다.
 4. 파일마다 원본 텍스트, 경로, 해시, 파일 종류를 보존한다.
 5. AST Parser는 파일 단위로 호출한다.
 6. Parser 출력은 프로젝트 단위 집계를 위해 다시 `project_id` 아래로 묶는다.
@@ -102,6 +105,66 @@ GitHub repo 또는 로컬 폴더를 분석하는 경우다.
 | `.tres` | resource type, script class, material/shader/resource 단서 |
 | `project.godot` | Godot 버전 힌트, autoload, renderer, feature, input map |
 | README/문서 | 프로젝트 설명, 버전 단서, 튜토리얼/샘플 여부 |
+
+## 프로젝트 소스 평문 전개
+
+프로젝트 단위 입력은 먼저 파일별 평문 묶음으로 펼친다. 이 평문은 LLM에 그대로 한 번에 넣기 위한 최종 프롬프트가 아니라, 파일 경계와 상대 경로를 잃지 않기 위한 중간 표현이다.
+
+기본 형태:
+
+```text
+# project.godot
+; original project.godot content
+
+# scripts/player.gd
+extends KinematicBody2D
+
+func _physics_process(delta):
+    move_and_slide(velocity)
+
+# scenes/player.tscn
+[gd_scene load_steps=2 format=3]
+...
+```
+
+규칙:
+
+- 파일 헤더는 `# <relative/path>` 형태로 둔다.
+- 상대 경로는 프로젝트 루트 기준이다.
+- 파일 본문은 가능한 한 원문 그대로 둔다.
+- 이 평문 묶음은 파일 경계 확인과 디버깅에 사용한다.
+- 실제 AST Parser에는 이 전체 평문을 한 번에 넘기지 않고, 헤더로 나뉜 각 파일을 다시 `analysis_request`로 만든 뒤 파일 단위로 넘긴다.
+
+이렇게 하면 사용자가 제공한 “프로젝트 소스 전체”를 사람이 읽을 수 있는 형태로 남기면서도, Parser와 Retriever 단계에서는 파일/조각 단위 추적을 유지할 수 있다.
+
+## 반복 요청 흐름
+
+프로젝트 하나는 LLM 요청 한 번으로 판정하지 않는다.
+
+프로젝트 입력은 다음처럼 여러 요청으로 나뉜다.
+
+```text
+project
+  -> file requests
+  -> AST/code chunks
+  -> retrieval requests
+  -> LLM judgment requests
+  -> project-level aggregation
+```
+
+각 단계의 반복 단위는 다음과 같다.
+
+| 단계 | 반복 단위 |
+| --- | --- |
+| 파일 스캔 | 프로젝트 안의 파일 |
+| AST Parser | 파일 |
+| Retriever | AST/code chunk |
+| Qwen 3.6 판단 | AST/code chunk + 검색 근거 |
+| 프로젝트 분류 | chunk 판단 결과 전체 |
+
+따라서 프로젝트 하나가 참/거짓으로 끝나는 것이 아니라, 프로젝트 안의 여러 파일과 여러 AST 조각이 각각 정상적으로 처리되어야 한다. 최종 프로젝트 판단은 모든 필요한 조각의 Retriever/LLM/Validator 결과가 모인 뒤에만 할 수 있다.
+
+Qwen 3.6은 온디맨드로 구동하는 전제이므로, 한 번의 큰 요청으로 끝내기보다 AST/code chunk 단위로 여러 번 호출하는 방향이 맞다. 이때 이미 완료된 chunk는 재사용하고, 실패하거나 중단된 chunk만 다시 요청한다.
 
 ## AST Parser에 넘기는 데이터
 
@@ -198,10 +261,12 @@ llm_judgment_request
   chunk_code
   surrounding_context
   retrieved_evidence
-  requested_output_contract
+  judgment_contract
 ```
 
-여기서 `requested_output_contract`는 아직 최종 스키마가 아니다. 현재 단계에서는 LLM이 무엇을 판단해야 하는지 알려주는 요청 계약이다.
+여기서 `judgment_contract`는 아직 최종 JSONL 스키마가 아니다. 현재 단계에서는 LLM이 무엇을 판단해야 하는지 알려주는 요청 계약이다.
+
+`retrieved_evidence`는 아직 최종 저장 스키마가 아니라 검색 결과 묶음을 가리키는 추상 필드다. 이후 저장 단계에서는 근거 종류에 따라 `docs_chunks` 근거 ID, `api_mapping` 근거 ID, `label_prototypes` 근거 ID처럼 분리될 수 있다. 이 문서에서는 “검색된 공식문서 JSONL 근거 묶음”이라는 의미로만 사용한다.
 
 예:
 
@@ -243,15 +308,19 @@ llm_judgment_request
 
 RunPod 또는 로컬 앱이 중간에 멈추면 처리 중이던 chunk만 다시 pending으로 되돌리고, 완료된 파일과 chunk는 재사용한다.
 
-## 현재 확정하지 않는 것
+## 아직 확정하지 않는 것
 
 이 문서에서는 다음을 확정하지 않는다.
 
-- score DB 컬럼
-- 최종 JSONL 응답 스키마
-- SFT/DPO 생성 규칙
-- 파일시스템 분류 라벨
-- AST Parser 구현체
+다만 의존 순서는 기록한다.
+
+| 순서 | 항목 | 이유 | 현재 추적 위치 |
+| --- | --- | --- | --- |
+| 1 | AST Parser 구현체 | 어떤 parser를 쓰는지에 따라 chunk 구조와 실패 복구 방식이 달라진다. | 이 문서의 `AST Parser에 넘기는 데이터`, `AST Parser 출력` |
+| 2 | 최종 JSONL 응답 스키마 | LLM 판단 결과를 어떤 JSONL로 검증할지 정해야 Validator를 붙일 수 있다. | `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md` |
+| 3 | score DB 컬럼 | JSONL 응답과 Retriever 근거 ID가 정리된 뒤 저장 컬럼을 정할 수 있다. | `docs/retrospectives/2026-06-25-source-analysis-scoring.md` |
+| 4 | 파일시스템 분류 라벨 | score DB에 어떤 판단 결과가 쌓이는지 본 뒤 프로젝트 라벨을 정한다. | `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md` |
+| 5 | SFT/DPO 생성 규칙 | 분류된 파일시스템이 쌓인 뒤 별도 설계한다. | `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md` |
 
 현재 확정하는 것은 하나다.
 
