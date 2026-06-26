@@ -42,7 +42,7 @@
 - `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md`를 기준으로, 프롬프트와 소스코드 입력을 AST Parser에 넘기는 흐름을 정리함
   - 프롬프트는 AST 문법 분석 대상이 아니라 분석 의도와 Retriever/LLM 판단 방향으로 분리
   - AST Parser에는 소스코드, 파일 경로, 파일 종류, 원본 해시 같은 소스 메타데이터를 넘기는 방향으로 정리
-  - 로드맵: [docs/roadmaps/2026-06-26-source-to-ast-input-flow.md](docs/roadmaps/2026-06-26-source-to-ast-input-flow.md)
+  - 로드맵: [소스코드 입력을 AST 분석으로 넘기는 흐름](docs/roadmaps/2026-06-26-source-to-ast-input-flow.md)
 
 ### 2026 년 6 월 25 일
 
