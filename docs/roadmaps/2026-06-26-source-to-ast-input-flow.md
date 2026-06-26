@@ -137,6 +137,105 @@ func _physics_process(delta):
 
 이렇게 하면 사용자가 제공한 “프로젝트 소스 전체”를 사람이 읽을 수 있는 형태로 남기면서도, Parser와 Retriever 단계에서는 파일/조각 단위 추적을 유지할 수 있다.
 
+## 예시 프로젝트 기준 확인 계획
+
+AST Parser에서 Retriever로 넘기는 흐름은 추상 예시만으로는 확인하기 어렵다. 따라서 실제 Godot 예시 프로젝트 하나를 기준으로 파일 트리, 평문 전개, AST/code chunk 분리, Retriever 요청 반복 흐름을 먼저 확인한다.
+
+초기 확인용 예시 프로젝트는 다음처럼 둔다.
+
+| 항목 | 값 |
+| --- | --- |
+| repository | `godotengine/godot-demo-projects` |
+| example path | `2d/dodge_the_creeps` |
+| 선택 이유 | Godot 공식 데모이고, `.gd`, `.tscn`, `project.godot`, README, 에셋 참조가 함께 있어 프로젝트 입력 흐름을 작게 확인하기 좋다. |
+| 저장 기준 | 예시 소스는 레포에 커밋하지 않는다. 문서에는 트리와 처리 계획만 남긴다. |
+
+확인 대상 트리 초안:
+
+```text
+2d/dodge_the_creeps
+  project.godot
+  README.md
+  main.gd
+  main.tscn
+  player.gd
+  player.tscn
+  mob.gd
+  mob.tscn
+  hud.gd
+  hud.tscn
+  art/*
+  fonts/*
+```
+
+이 프로젝트를 입력으로 받으면 먼저 사람이 확인 가능한 평문 묶음으로 펼친다.
+
+```text
+# project.godot
+; original project.godot content
+
+# main.gd
+; original main.gd content
+
+# main.tscn
+; original main.tscn content
+
+# player.gd
+; original player.gd content
+
+# player.tscn
+; original player.tscn content
+
+# mob.gd
+; original mob.gd content
+
+# mob.tscn
+; original mob.tscn content
+
+# hud.gd
+; original hud.gd content
+
+# hud.tscn
+; original hud.tscn content
+```
+
+에셋 파일 자체는 초기에 AST Parser 대상으로 삼지 않는다. 다만 `.tscn`, `.tres`, `.import`, `project.godot` 안에서 참조되는 경로는 프로젝트 문맥으로 기록할 수 있다.
+
+이 예시 프로젝트에서 확인할 반복 전송 흐름은 다음과 같다.
+
+1. 프로젝트 루트를 하나의 `project_id`로 잡는다.
+2. Godot 관련 텍스트 파일을 상대 경로 기준으로 수집한다.
+3. 각 파일을 `# <relative/path>` 헤더가 붙은 평문 블록으로 펼친다.
+4. 각 평문 블록을 다시 파일 단위 `analysis_request`로 만든다.
+5. 각 `analysis_request`에서 `source_sha256`을 계산한다.
+6. AST Parser가 파일별로 `ast_parse_output.chunks[]`를 만든다.
+7. 각 chunk를 기준으로 Retriever 요청을 만든다.
+8. Retriever 결과와 chunk를 묶어 LLM 판단 요청을 반복한다.
+9. 모든 필요한 파일/chunk 요청이 정상 응답해야 프로젝트 단위 판단 후보로 올린다.
+
+즉 프로젝트 하나는 다음처럼 여러 요청으로 쪼개진다.
+
+```text
+dodge_the_creeps/project.godot
+  -> analysis_request
+  -> ast_parse_output.chunks[]
+  -> retrieval_request per chunk
+
+dodge_the_creeps/main.gd
+  -> analysis_request
+  -> ast_parse_output.chunks[]
+  -> retrieval_request per chunk
+
+dodge_the_creeps/player.gd
+  -> analysis_request
+  -> ast_parse_output.chunks[]
+  -> retrieval_request per chunk
+
+...
+```
+
+이때 한 파일이나 한 chunk가 실패했다고 프로젝트 전체를 바로 확정하지 않는다. 실패한 요청은 pending 또는 retry 대상으로 남기고, 정상 응답한 chunk만 누적한다. 프로젝트 단위 판단은 필요한 반복 요청들이 충분히 응답한 뒤에만 수행한다.
+
 ## 반복 요청 흐름
 
 프로젝트 하나는 LLM 요청 한 번으로 판정하지 않는다.
