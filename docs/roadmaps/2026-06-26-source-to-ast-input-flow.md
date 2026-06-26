@@ -223,22 +223,30 @@ git sparse-checkout set 2d/dodge_the_creeps
 | 파일 종류 | 조각화 방식 | 이후 호출 방식 |
 | --- | --- | --- |
 | `.gd` | AST Parser로 함수, signal, 변수, class extends, API call 조각을 만든다. | 각 AST 조각마다 Retriever를 호출하고, `프롬프트 + AST 조각 + 검색 결과`를 LLM에 보낸다. |
-| `project.godot` | section/key-value, main scene, feature, input map 조각을 만든다. | 각 config 조각마다 Retriever를 호출하고, `프롬프트 + config 조각 + 검색 결과`를 LLM에 보낸다. |
-| `.tscn`, `.tres` | node block, ext_resource, sub_resource, connection 조각을 만든다. | 각 scene/resource 조각마다 Retriever를 호출하고, `프롬프트 + scene/resource 조각 + 검색 결과`를 LLM에 보낸다. |
-| `.md`, `.txt`, `LICENSE` | heading, paragraph, list, line 조각을 만든다. | 각 문서 조각마다 Retriever를 호출하고, `프롬프트 + 문서 조각 + 검색 결과`를 LLM에 보낸다. |
-| `.import`, `.uid`, `.gitignore`, `.gdignore` | 줄 또는 key-value 조각을 만든다. | 각 메타데이터 조각마다 Retriever를 호출하고, `프롬프트 + 메타데이터 조각 + 검색 결과`를 LLM에 보낸다. |
-| 이미지, 오디오, 폰트 등 바이너리 | 원본 bytes를 LLM에 직접 보내지 않는다. 경로 자체를 파일 조각으로 만들고, scene/import 파일에서 읽힌 텍스트 조각과 함께 판단한다. | 바이너리 파일 자체를 해석시키는 것이 아니라, 해당 경로가 등장한 `.tscn`/`.import`/README 조각을 기준으로 LLM에 보낸다. |
+| `project.godot` | AST Parser에 넣지 않는다. section/key-value, main scene, feature, input map 조각을 만든다. | 조각을 바로 Retriever로 보내고, 필요하면 `.gd` AST 판단의 주변 컨텍스트로 붙인다. |
+| `.tscn`, `.tres` | AST Parser에 넣지 않는다. node block, ext_resource, sub_resource, connection 조각을 만든다. | 조각을 바로 Retriever로 보내고, 연결된 `.gd` 파일의 AST 판단에 주변 컨텍스트로 붙인다. |
+| `.md`, `.txt`, `LICENSE` | AST Parser에 넣지 않는다. heading, paragraph, list, line 조각을 만든다. | 조각을 바로 Retriever로 보내고, 프로젝트 설명/튜토리얼/버전 단서로 사용한다. |
+| `.import`, `.uid`, `.gitignore`, `.gdignore` | AST Parser에 넣지 않는다. 줄 또는 key-value 조각을 만든다. | 조각을 바로 Retriever로 보내거나, 파일 경로/리소스 관계를 확인하는 주변 컨텍스트로만 사용한다. |
+| 이미지, 오디오, 폰트 등 바이너리 | AST Parser에도 넣지 않고, LLM에 원본 bytes도 넣지 않는다. 경로 자체만 조각으로 만든다. | 해당 경로가 `.tscn`, `.import`, README에 등장할 때 그 텍스트 조각과 함께 판단한다. |
 
-따라서 `.gd`만 보내는 구조가 아니다. 레포지토리 전체 파일을 경로 순서대로 훑고, 파일 종류별로 읽을 수 있는 조각을 만든 뒤, 조각마다 다음 호출을 반복한다.
+즉 AST Parser에 들어가는 핵심 대상은 `.gd` 파일이다. 레포지토리 전체를 경로 순서대로 펼치되, `.gd`는 원문 전체를 AST Parser로 보내고, `.gd`가 아닌 파일은 AST를 거치지 않고 읽을 수 있는 조각으로 나눠 Retriever에 바로 보낸다. 이후 LLM 호출은 항상 `프롬프트 + 현재 조각 + Retriever 검색 결과`로 여러 번 수행한다.
 
 ```text
 for each file in repository path order:
-  chunks = split_by_file_kind(file)
-  for each chunk in chunks:
-    retrieved = retrieve(prompt + chunk)
-    response = call_llm(prompt + chunk + retrieved)
-    validate(response)
-    save_chunk_result(response)
+  if file.path endswith ".gd":
+    ast_chunks = ast_parse(full_file_text)
+    for each ast_chunk in ast_chunks:
+      retrieved = retrieve(prompt + ast_chunk)
+      response = call_llm(prompt + ast_chunk + retrieved)
+      validate(response)
+      save_chunk_result(response)
+  else:
+    text_chunks = split_without_ast(file)
+    for each text_chunk in text_chunks:
+      retrieved = retrieve(prompt + text_chunk)
+      response = call_llm(prompt + text_chunk + retrieved)
+      validate(response)
+      save_chunk_result(response)
 ```
 
 최종 LLM 입력 단위는 항상 다음 형태다.
@@ -253,6 +261,37 @@ llm_judgment_request
   chunk_text
   retrieved_evidence
 ```
+
+### 전송 디버깅 기준
+
+AI가 `.gd` 파일에서 “핵심 함수만” 골라 보내는 일을 막기 위해, 전송 전후를 diff로 확인할 수 있어야 한다.
+
+파일 전개 단계에서는 먼저 경로별 원문 블록을 만든다.
+
+```text
+# player.gd
+<player.gd full text>
+```
+
+그 다음 전송 직전 payload도 같은 기준으로 남긴다.
+
+```text
+send_payload
+  source_file: "player.gd"
+  source_kind: "gdscript"
+  source_sha256: "87f4fcf7481dba031f74a363475cee75b81c3d42eb1347b318f6b824e37329a6"
+  source_text: |
+    <player.gd full text>
+```
+
+검증 규칙:
+
+```text
+diff(expanded_source_block["player.gd"], send_payload.source_text) == empty
+sha256(expanded_source_block["player.gd"]) == send_payload.source_sha256
+```
+
+이 diff가 비어 있지 않으면 전송하지 않는다. 이 규칙은 `.gd` 파일에서 특히 중요하다. AST Parser가 이후에 함수 단위 조각을 만들 수는 있지만, Parser에 들어가기 전 입력은 반드시 `.gd` 파일 원문 전체여야 한다.
 
 이 프로젝트를 입력으로 받으면 먼저 사람이 확인 가능한 평문 묶음으로 펼친다. 아래 블록은 바이너리 에셋을 제외한 모든 텍스트 파일의 원문 전체다. 구현에서도 이 단계의 원문을 임의로 자르지 않는다.
 
