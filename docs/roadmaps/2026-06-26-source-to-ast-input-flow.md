@@ -10,7 +10,7 @@
 
 ```text
 project source
-  -> AST/code chunks
+  -> AST chunks or direct chunks
   -> official docs JSONL retrieval
   -> on-demand LLM verification
   -> score DB
@@ -94,11 +94,13 @@ GitHub repo 또는 로컬 폴더를 분석하는 경우다.
 처리 흐름:
 
 1. 프로젝트 루트를 `project_id`로 묶는다.
-2. 파일시스템을 훑어 Godot 관련 파일 후보를 찾는다.
-3. 각 파일을 하나의 `analysis_request`로 만든다.
-4. 파일마다 원본 텍스트, 경로, 해시, 파일 종류를 보존한다.
-5. AST Parser는 파일 단위로 호출한다.
-6. Parser 출력은 프로젝트 단위 집계를 위해 다시 `project_id` 아래로 묶는다.
+2. 파일시스템을 상대 경로 기준으로 훑는다.
+3. 파일마다 포함/제외 여부를 먼저 기록한다.
+4. 제외된 파일은 웹 UI나 로그에서 확인할 수 있게 `excluded_files`로 남긴다.
+5. 포함된 파일은 `# <relative/path>` 헤더가 붙은 평문 블록으로 펼친다.
+6. `.gd` 파일은 AST Parser로 보내 함수/코드 조각을 원본 순서대로 만든다.
+7. AST Parser 대상이 아닌 포함 파일은 파일 성격에 맞는 직접 조각화 규칙을 적용한다.
+8. 각 조각은 원본 경로, 원본 순서, 해시를 가진 채 Retriever 요청으로 넘어간다.
 
 초기 대상 파일은 기준 로드맵과 동일하다.
 
@@ -108,7 +110,7 @@ GitHub repo 또는 로컬 폴더를 분석하는 경우다.
 | `.tscn` | scene node type, script reference, resource reference, exported property |
 | `.tres` | resource type, script class, material/shader/resource 단서 |
 | `project.godot` | Godot 버전 힌트, autoload, renderer, feature, input map |
-| README/문서 | 프로젝트 설명, 버전 단서, 튜토리얼/샘플 여부 |
+| README/문서 | 기본적으로 소스코드 AST 분석에서는 제외 후보. 제외 여부와 이유를 UI/log에 남긴다. |
 
 ## 프로젝트 소스 평문 전개
 
@@ -137,13 +139,17 @@ func _physics_process(delta):
 - 상대 경로는 프로젝트 루트 기준이다.
 - 파일 본문은 가능한 한 원문 그대로 둔다.
 - 이 평문 묶음은 파일 경계 확인과 디버깅에 사용한다.
-- 실제 AST Parser에는 이 전체 평문을 한 번에 넘기지 않고, 헤더로 나뉜 각 파일을 다시 `analysis_request`로 만든 뒤 파일 단위로 넘긴다.
+- 실제 처리에서는 이 전체 평문을 한 번에 LLM이나 AST Parser에 넘기지 않는다.
+- 헤더로 나뉜 각 파일은 먼저 포함/제외 판정을 받는다.
+- 제외된 파일은 `excluded_files`로 남긴다.
+- 포함된 `.gd` 파일은 `analysis_request`를 거쳐 AST Parser로 들어간다.
+- 포함된 non-`.gd` 텍스트/설정 파일은 직접 조각화기로 들어간다.
 
-이렇게 하면 사용자가 제공한 “프로젝트 소스 전체”를 사람이 읽을 수 있는 형태로 남기면서도, Parser와 Retriever 단계에서는 파일/조각 단위 추적을 유지할 수 있다.
+이렇게 하면 사용자가 제공한 “프로젝트 소스 전체”를 사람이 읽을 수 있는 형태로 남기면서도, 이후 단계에서는 제외 파일, AST 조각, direct chunk, Retriever payload를 파일/조각 단위로 추적할 수 있다.
 
 ## 클론 프로젝트 기준 확인 계획
 
-AST Parser에서 Retriever로 넘기는 흐름은 추상 예시만으로는 확인하기 어렵다. 따라서 실제 Godot 프로젝트 하나를 클론하고, 그 프로젝트의 파일 트리, 평문 전개, AST/code chunk 분리, Retriever 요청 반복 흐름을 기준으로 확인한다.
+AST Parser에서 Retriever로 넘기는 흐름은 추상 예시만으로는 확인하기 어렵다. 따라서 실제 Godot 프로젝트 하나를 클론하고, 그 프로젝트의 파일 트리, 평문 전개, AST chunk/direct chunk 분리, Retriever 요청 반복 흐름을 기준으로 확인한다.
 
 기준 프로젝트는 다음처럼 둔다.
 
@@ -222,28 +228,32 @@ git sparse-checkout set 2d/dodge_the_creeps
 
 | 파일 종류 | 조각화 방식 | 이후 호출 방식 |
 | --- | --- | --- |
-| `.gd` | AST Parser로 함수, signal, 변수, class extends, API call 조각을 만든다. | 각 AST 조각마다 Retriever를 호출하고, `프롬프트 + AST 조각 + 검색 결과`를 LLM에 보낸다. |
-| `project.godot` | AST Parser에 넣지 않는다. section/key-value, main scene, feature, input map 조각을 만든다. | 조각을 바로 Retriever로 보내고, 필요하면 `.gd` AST 판단의 주변 컨텍스트로 붙인다. |
-| `.tscn`, `.tres` | AST Parser에 넣지 않는다. node block, ext_resource, sub_resource, connection 조각을 만든다. | 조각을 바로 Retriever로 보내고, 연결된 `.gd` 파일의 AST 판단에 주변 컨텍스트로 붙인다. |
-| `.md`, `.txt`, `LICENSE` | AST Parser에 넣지 않는다. heading, paragraph, list, line 조각을 만든다. | 조각을 바로 Retriever로 보내고, 프로젝트 설명/튜토리얼/버전 단서로 사용한다. |
-| `.import`, `.uid`, `.gitignore`, `.gdignore` | AST Parser에 넣지 않는다. 줄 또는 key-value 조각을 만든다. | 조각을 바로 Retriever로 보내거나, 파일 경로/리소스 관계를 확인하는 주변 컨텍스트로만 사용한다. |
-| 이미지, 오디오, 폰트 등 바이너리 | AST Parser에도 넣지 않고, LLM에 원본 bytes도 넣지 않는다. 경로 자체만 조각으로 만든다. | 해당 경로가 `.tscn`, `.import`, README에 등장할 때 그 텍스트 조각과 함께 판단한다. |
+| `.gd` | AST Parser가 함수, signal, 변수, class extends, API call 조각을 원본 순서대로 만든다. | 각 AST 조각마다 Retriever를 호출하고, `프롬프트 + AST 조각 + 검색 결과`를 LLM에 보낸다. |
+| `project.godot` | AST Parser에 넣지 않는다. 포함 대상이면 section/key-value, main scene, feature, input map 조각을 만든다. | 조각을 바로 Retriever로 보내거나, `.gd` AST 판단의 주변 컨텍스트로 붙인다. |
+| `.tscn`, `.tres` | AST Parser에 넣지 않는다. 포함 대상이면 node block, ext_resource, sub_resource, connection 조각을 만든다. | 조각을 바로 Retriever로 보내거나, 연결된 `.gd` 파일의 AST 판단에 주변 컨텍스트로 붙인다. |
+| `.md`, `.txt`, `LICENSE` | 소스코드 AST 분석에서는 기본 제외 후보로 둔다. | 제외 여부와 이유를 UI/log에 남긴다. 별도 문서 분석 모드가 아니라면 Retriever로 보내지 않는다. |
+| `.import`, `.uid`, `.gitignore`, `.gdignore` | AST Parser에 넣지 않는다. 포함 대상이면 줄 또는 key-value 조각을 만든다. | 조각을 바로 Retriever로 보내거나, 파일 경로/리소스 관계를 확인하는 주변 컨텍스트로만 사용한다. |
+| 이미지, 오디오, 폰트 등 바이너리 | AST Parser에도 넣지 않고, LLM에 원본 bytes도 넣지 않는다. 경로와 제외 이유만 남긴다. | 해당 경로가 `.tscn`, `.import` 같은 텍스트 조각에 등장할 때 관계 정보로만 사용한다. |
 
-즉 AST Parser에 들어가는 핵심 대상은 `.gd` 파일이다. 레포지토리 전체를 경로 순서대로 펼치되, `.gd`는 원문 전체를 AST Parser로 보내고, `.gd`가 아닌 파일은 AST를 거치지 않고 읽을 수 있는 조각으로 나눠 Retriever에 바로 보낸다. 이후 LLM 호출은 항상 `프롬프트 + 현재 조각 + Retriever 검색 결과`로 여러 번 수행한다.
+즉 AST Parser에 들어가는 대상은 `.gd` 파일이다. 레포지토리 전체를 경로 순서대로 펼치되, 그 결과는 “한 번에 LLM으로 보내는 큰 본문”이 아니다. `# <relative/path>` 헤더는 파일이 어떤 경로에서 왔고, 이후 어떤 함수/코드/설정 조각으로 쪼개져 Retriever에 들어갔는지 추적하기 위한 표시다. `.md`처럼 제외하기로 한 파일은 제외 목록에 남기고, 포함된 `.gd` 파일은 AST Parser가 함수 또는 코드 조각 단위로 순서대로 나눈다. 이후 LLM 호출은 항상 `프롬프트 + 현재 조각 + Retriever 검색 결과`로 여러 번 수행한다.
 
 ```text
 for each file in repository path order:
+  record file path under "# <relative/path>"
+  if file is excluded by source-analysis policy:
+    save excluded_files entry with reason
+    continue
   if file.path endswith ".gd":
     ast_chunks = ast_parse(full_file_text)
     for each ast_chunk in ast_chunks:
-      retrieved = retrieve(prompt + ast_chunk)
+      retrieved = retrieve(build_query_from_chunk(prompt, ast_chunk))
       response = call_llm(prompt + ast_chunk + retrieved)
       validate(response)
       save_chunk_result(response)
   else:
     text_chunks = split_without_ast(file)
     for each text_chunk in text_chunks:
-      retrieved = retrieve(prompt + text_chunk)
+      retrieved = retrieve(build_query_from_chunk(prompt, text_chunk))
       response = call_llm(prompt + text_chunk + retrieved)
       validate(response)
       save_chunk_result(response)
@@ -257,43 +267,602 @@ llm_judgment_request
   project_id
   source_file
   chunk_id
+  chunk_order
   chunk_kind
   chunk_text
   retrieved_evidence
 ```
 
+## Retriever 검색 입력
+
+Retriever는 내가 제공한 코드 조각을 DB에 검색하는 역할만 한다. 파일 경로, chunk id, chunk order는 검색 조건이 아니라 추적 정보다. 그래서 구현에서는 두 객체를 분리한다.
+
+```text
+chunk_trace
+  project_id
+  source_file
+  source_sha256
+  chunk_id
+  chunk_order
+  chunk_kind
+```
+
+```text
+retriever_query
+  query_text
+  query_terms
+  raw_chunk_text
+  symbol_candidates
+  api_call_candidates
+  reference_candidates
+  prompt_terms
+```
+
+`chunk_trace`는 UI, 로그, 재시작, 디버깅, LLM 응답 연결에만 쓴다. Retriever 검색 함수에는 `retriever_query`만 넘긴다.
+
+```text
+AST/direct chunk
+  -> build_retriever_query(chunk_text, extracted_candidates, user_prompt)
+  -> retriever.search(retriever_query)
+  -> orchestrator attaches chunk_trace to returned hits
+  -> prompt + chunk_text + retrieved_hits -> LLM judgment
+```
+
+즉 검색은 다음 값으로 한다.
+
+| 검색에 사용 | 검색에 사용하지 않음 |
+| --- | --- |
+| `chunk_text` | `source_file` |
+| `symbol_candidates` | `chunk_id` |
+| `api_call_candidates` | `chunk_order` |
+| `reference_candidates` | `source_sha256` |
+| `prompt_terms` | `project_id` |
+
+파일 경로가 필요한 이유는 검색이 아니라 추적이다. 예를 들어 `player.gd:function:_process`라는 trace가 있어야 웹 UI에서 “이 응답이 player.gd의 네 번째 조각에서 나왔다”를 보여줄 수 있다. 하지만 Retriever가 DB에서 근거를 찾을 때는 `player.gd`라는 경로가 아니라 `_process` 함수 안의 코드와 API 후보로 검색해야 한다.
+
+예를 들어 `player.gd`의 `_process` 함수 조각은 먼저 추적 정보와 검색 정보를 분리한다.
+
+```text
+chunk_trace
+  project_id: "github:godotengine/godot-demo-projects/2d/dodge_the_creeps"
+  source_file: "player.gd"
+  source_sha256: "87f4fcf7481dba031f74a363475cee75b81c3d42eb1347b318f6b824e37329a6"
+  chunk_id: "player.gd:function:_process"
+  chunk_order: 4
+  chunk_kind: "function"
+```
+
+```text
+retriever_query
+  raw_chunk_text: |
+    func _process(delta):
+    	var velocity = Vector2.ZERO # The player's movement vector.
+    	if Input.is_action_pressed(&"move_right"):
+    		velocity.x += 1
+    	if Input.is_action_pressed(&"move_left"):
+    		velocity.x -= 1
+    	if Input.is_action_pressed(&"move_down"):
+    		velocity.y += 1
+    	if Input.is_action_pressed(&"move_up"):
+    		velocity.y -= 1
+
+    	if velocity.length() > 0:
+    		velocity = velocity.normalized() * speed
+    		$AnimatedSprite2D.play()
+    	else:
+    		$AnimatedSprite2D.stop()
+
+    	position += velocity * delta
+    	position = position.clamp(Vector2.ZERO, screen_size)
+
+    	if velocity.x != 0:
+    		$AnimatedSprite2D.animation = &"right"
+    		$AnimatedSprite2D.flip_v = false
+    		$Trail.rotation = 0
+    		$AnimatedSprite2D.flip_h = velocity.x < 0
+    	elif velocity.y != 0:
+    		$AnimatedSprite2D.animation = &"up"
+    		rotation = PI if velocity.y > 0 else 0
+  symbol_candidates:
+    - "Vector2"
+    - "AnimatedSprite2D"
+  api_call_candidates:
+    - "Input.is_action_pressed"
+    - "Vector2.ZERO"
+    - "velocity.normalized"
+    - "position.clamp"
+  reference_candidates: []
+  prompt_terms:
+    - "Godot 3"
+    - "Godot 4"
+    - "migration"
+  query_terms:
+    - "Input.is_action_pressed"
+    - "Vector2.ZERO"
+    - "velocity.normalized"
+    - "position.clamp"
+    - "Vector2"
+    - "AnimatedSprite2D"
+    - "_process"
+    - "Godot 3"
+    - "Godot 4"
+    - "migration"
+  query_text: "Input.is_action_pressed Vector2.ZERO velocity.normalized position.clamp Vector2 AnimatedSprite2D _process Godot 3 Godot 4 migration"
+```
+
+## Retriever 검색 코드 기준
+
+아래 코드는 구현 방향을 고정하기 위한 기준이다. Retriever에는 `RetrieverQuery`만 넘긴다. `ChunkTrace`는 Retriever 밖에서 orchestrator가 들고 있다가 검색 결과와 다시 묶는다.
+
+```python
+from dataclasses import dataclass, field
+import re
+
+
+@dataclass(frozen=True)
+class ChunkTrace:
+    project_id: str
+    source_file: str
+    source_sha256: str
+    chunk_id: str
+    chunk_order: int
+    chunk_kind: str
+
+
+@dataclass(frozen=True)
+class RetrieverQuery:
+    query_text: str
+    query_terms: list[str]
+    raw_chunk_text: str
+    symbol_candidates: list[str] = field(default_factory=list)
+    api_call_candidates: list[str] = field(default_factory=list)
+    reference_candidates: list[str] = field(default_factory=list)
+    prompt_terms: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class RetrievalHit:
+    table_name: str
+    record_id: str
+    score: float
+    title: str
+    content: str
+    metadata: dict
+
+
+IDENTIFIER_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)?")
+
+
+def unique_keep_order(values: list[str]) -> list[str]:
+    seen: set[str] = set()
+    result: list[str] = []
+    for value in values:
+        normalized = value.strip()
+        if normalized and normalized not in seen:
+            seen.add(normalized)
+            result.append(normalized)
+    return result
+
+
+def extract_identifiers(chunk_text: str) -> list[str]:
+    return unique_keep_order(IDENTIFIER_RE.findall(chunk_text))
+
+
+def extract_prompt_terms(user_prompt: str) -> list[str]:
+    terms: list[str] = []
+    prompt = user_prompt.lower()
+    if "godot 3" in prompt or "godot3" in prompt:
+        terms.append("Godot 3")
+    if "godot 4" in prompt or "godot4" in prompt:
+        terms.append("Godot 4")
+    if "변환" in user_prompt or "마이그레이션" in user_prompt or "migration" in prompt:
+        terms.extend(["migration", "deprecated", "renamed"])
+    if "설명" in user_prompt or "뜻" in user_prompt or "explain" in prompt:
+        terms.extend(["description", "usage"])
+    return terms
+
+
+def build_retriever_query(
+    *,
+    user_prompt: str,
+    chunk_text: str,
+    symbol_candidates: list[str],
+    api_call_candidates: list[str],
+    reference_candidates: list[str],
+) -> RetrieverQuery:
+    prompt_terms = extract_prompt_terms(user_prompt)
+    query_terms = unique_keep_order(
+        api_call_candidates
+        + symbol_candidates
+        + reference_candidates
+        + extract_identifiers(chunk_text)
+        + prompt_terms
+    )
+    return RetrieverQuery(
+        query_text=" ".join(query_terms),
+        query_terms=query_terms,
+        raw_chunk_text=chunk_text,
+        symbol_candidates=symbol_candidates,
+        api_call_candidates=api_call_candidates,
+        reference_candidates=reference_candidates,
+        prompt_terms=prompt_terms,
+    )
+
+
+def build_embedding_text(query: RetrieverQuery) -> str:
+    return "\n".join(
+        [
+            query.raw_chunk_text,
+            " ".join(query.api_call_candidates),
+            " ".join(query.symbol_candidates),
+            " ".join(query.reference_candidates),
+            " ".join(query.prompt_terms),
+        ]
+    )
+
+
+def retrieve_for_query(db, embedder, query: RetrieverQuery, limit_per_table: int = 5) -> list[RetrievalHit]:
+    query_embedding = embedder.embed_query(build_embedding_text(query))
+    tables = ["docs_chunks", "api_mapping", "label_prototypes"]
+    hits: list[RetrievalHit] = []
+    for table_name in tables:
+        hits.extend(search_table(db, table_name, query, query_embedding, limit_per_table))
+    hits.sort(key=lambda hit: hit.score, reverse=True)
+    return hits
+
+
+def search_table(db, table_name: str, query: RetrieverQuery, query_embedding: list[float], limit: int) -> list[RetrievalHit]:
+    sql = """
+    select
+      %(table_name)s as table_name,
+      id::text as record_id,
+      title,
+      content,
+      metadata,
+      1 - (embedding <=> %(query_embedding)s::vector) as vector_score,
+      ts_rank(search_tsv, websearch_to_tsquery('simple', %(query_text)s)) as text_score,
+      similarity(search_text, %(query_text)s) as trigram_score
+    from godot_rag.dynamic_retrieval_view
+    where table_name = %(table_name)s
+      and (
+        embedding is not null
+        or
+        search_tsv @@ websearch_to_tsquery('simple', %(query_text)s)
+        or search_text %% %(query_text)s
+      )
+    order by
+      embedding <=> %(query_embedding)s::vector asc,
+      ts_rank(search_tsv, websearch_to_tsquery('simple', %(query_text)s)) desc,
+      similarity(search_text, %(query_text)s) desc
+    limit %(limit)s
+    """
+    rows = db.fetch_all(
+        sql,
+        {
+            "table_name": table_name,
+            "query_text": query.query_text,
+            "query_embedding": query_embedding,
+            "limit": limit,
+        },
+    )
+    return [
+        RetrievalHit(
+            table_name=row["table_name"],
+            record_id=row["record_id"],
+            score=float(row["vector_score"] or 0) + float(row["text_score"] or 0) + float(row["trigram_score"] or 0),
+            title=row["title"],
+            content=row["content"],
+            metadata={
+                **row["metadata"],
+                "query_text": query.query_text,
+                "query_terms": query.query_terms,
+            },
+        )
+        for row in rows
+    ]
+
+
+def retrieve_with_trace(db, embedder, trace: ChunkTrace, query: RetrieverQuery) -> dict:
+    hits = retrieve_for_query(db, embedder, query)
+    return {
+        "trace": trace,
+        "retriever_query": query,
+        "hits": hits,
+    }
+```
+
+위 코드에서 중요한 점은 다음과 같다.
+
+- Retriever 검색 함수는 `source_file`, `chunk_id`, `chunk_order`를 검색 조건으로 받지 않는다.
+- Retriever는 코드 조각에서 만든 `query_embedding`으로 vector search를 하고, `query.query_text`는 keyword/trigram 보조 검색에 사용한다.
+- `query_embedding`은 `raw_chunk_text`, API 후보, 심볼 후보, 프롬프트 의도어를 합쳐 만든다.
+- `query.query_text`는 파일 내부 코드 조각에서 뽑은 API, 심볼, 식별자, 프롬프트 의도어로 만든다.
+- 파일 경로와 chunk 순서는 `ChunkTrace`에만 남긴다.
+- `retrieve_with_trace`는 검색 이후 결과와 trace를 묶는 orchestrator 함수다. 검색 자체는 `retrieve_for_query`가 한다.
+- `docs_chunks`, `api_mapping`, `label_prototypes`는 같은 `RetrieverQuery`로 검색한다.
+
+`godot_rag.dynamic_retrieval_view`는 새 판단 로직이 아니라 검색용 평탄화 view다. 세 테이블의 payload 구조가 달라도 Retriever 입장에서는 같은 컬럼을 보게 만든다.
+
+```text
+dynamic_retrieval_view
+  table_name
+  id
+  title
+  content
+  embedding
+  search_text
+  search_tsv
+  metadata
+```
+
+검색 대상은 다음처럼 펼친다. 여기서도 `source_file`, `source_url` 같은 출처 필드는 metadata로 보존하되, 기본 검색 문자열에는 넣지 않는다. 검색은 코드 조각의 API/심볼/패턴으로 해야 한다.
+
+| 테이블 | `title` | `content` | `search_text`에 들어가는 값 |
+| --- | --- | --- | --- |
+| `docs_chunks` | 문서 제목, section path, symbol | 문서 본문 chunk | `doc_type`, `symbol`, `section_path`, `content`, `api_symbols` |
+| `api_mapping` | 변경된 API 또는 이전 API 이름 | 마이그레이션 설명, 변경 이유, 예시 | `old_symbol`, `new_symbol`, `change_type`, `description`, `before_code`, `after_code` |
+| `label_prototypes` | prototype 이름 또는 라벨 | 함수 사용 방식, 인자 구성, 호출 패턴 변경 예시 | `label`, `input_pattern`, `prompt_pattern`, `before_code`, `after_code`, `expected_response`, `explanation` |
+
+예시 SQL view 형태:
+
+```sql
+create or replace view godot_rag.dynamic_retrieval_view as
+select
+  'docs_chunks' as table_name,
+  id,
+  coalesce(payload->>'title', payload->>'symbol', source_file) as title,
+  coalesce(payload->>'content', '') as content,
+  embedding,
+  concat_ws(
+    ' ',
+    payload->>'doc_type',
+    payload->>'symbol',
+    payload->>'section_path',
+    payload->>'content',
+    payload->>'api_symbols'
+  ) as search_text,
+  search_tsv,
+  payload || jsonb_build_object('source_file', source_file, 'source_url', payload->>'source_url') as metadata
+from godot_rag.docs_chunks
+union all
+select
+  'api_mapping' as table_name,
+  id,
+  concat_ws(' -> ', payload->>'old_symbol', payload->>'new_symbol') as title,
+  concat_ws(' ', payload->>'description', payload->>'rationale') as content,
+  embedding,
+  concat_ws(
+    ' ',
+    payload->>'old_symbol',
+    payload->>'new_symbol',
+    payload->>'change_type',
+    payload->>'description',
+    payload->>'before_code',
+    payload->>'after_code'
+  ) as search_text,
+  search_tsv,
+  payload || jsonb_build_object('source_file', source_file, 'source_url', payload->>'source_url') as metadata
+from godot_rag.api_mapping
+union all
+select
+  'label_prototypes' as table_name,
+  id,
+  coalesce(payload->>'label', payload->>'name', source_file) as title,
+  concat_ws(' ', payload->>'expected_response', payload->>'explanation') as content,
+  embedding,
+  concat_ws(
+    ' ',
+    payload->>'label',
+    payload->>'input_pattern',
+    payload->>'prompt_pattern',
+    payload->>'before_code',
+    payload->>'after_code',
+    payload->>'expected_response',
+    payload->>'explanation'
+  ) as search_text,
+  search_tsv,
+  payload || jsonb_build_object('source_file', source_file) as metadata
+from godot_rag.label_prototypes;
+```
+
+이 view 위에서 Retriever가 실제로 검색하는 값은 `query_text`다. 예를 들어 `_process` chunk라면 다음처럼 검색한다.
+
+```text
+query_text =
+  "Input.is_action_pressed Vector2.ZERO velocity.normalized position.clamp Vector2 AnimatedSprite2D _process Godot 3 Godot 4 migration"
+```
+
+검색 결과는 LLM에 바로 믿고 넣는 정답이 아니라 후보 근거다. LLM 판단 요청에는 chunk와 검색 후보를 함께 넣고, Qwen 3.6이 “이 근거가 현재 chunk와 관련 있는지”를 다시 검증한다.
+
 ### 전송 디버깅 기준
 
-AI가 `.gd` 파일에서 “핵심 함수만” 골라 보내는 일을 막기 위해, 전송 전후를 diff로 확인할 수 있어야 한다.
+AI가 `.gd` 파일에서 “핵심 함수만” 임의로 골라 보내거나, 반대로 파일 전체를 하나의 LLM 요청으로 보내는 일을 막기 위해, 전송 전후를 diff로 확인할 수 있어야 한다. 확인 대상은 “원문 파일 전체가 LLM으로 갔는가”가 아니라 “원문 파일에서 만들어진 함수/코드 조각이 원본 순서대로 빠짐없이 추적되고, 각 조각이 Retriever 요청으로 넘어갔는가”이다.
 
 파일 전개 단계에서는 먼저 경로별 원문 블록을 만든다.
 
 ```text
 # player.gd
-<player.gd full text>
+extends Area2D
+
+signal hit
+
+@export var speed = 400 # How fast the player will move (pixels/sec).
+var screen_size # Size of the game window.
+
+func _ready():
+	screen_size = get_viewport_rect().size
+	hide()
+
+
+func _process(delta):
+	var velocity = Vector2.ZERO # The player's movement vector.
+	if Input.is_action_pressed(&"move_right"):
+		velocity.x += 1
+	if Input.is_action_pressed(&"move_left"):
+		velocity.x -= 1
+	if Input.is_action_pressed(&"move_down"):
+		velocity.y += 1
+	if Input.is_action_pressed(&"move_up"):
+		velocity.y -= 1
+
+	if velocity.length() > 0:
+		velocity = velocity.normalized() * speed
+		$AnimatedSprite2D.play()
+	else:
+		$AnimatedSprite2D.stop()
+
+	position += velocity * delta
+	position = position.clamp(Vector2.ZERO, screen_size)
+
+	if velocity.x != 0:
+		$AnimatedSprite2D.animation = &"right"
+		$AnimatedSprite2D.flip_v = false
+		$Trail.rotation = 0
+		$AnimatedSprite2D.flip_h = velocity.x < 0
+	elif velocity.y != 0:
+		$AnimatedSprite2D.animation = &"up"
+		rotation = PI if velocity.y > 0 else 0
+
+
+func start(pos):
+	position = pos
+	rotation = 0
+	show()
+	$CollisionShape2D.disabled = false
+
+
+func _on_body_entered(_body):
+	hide() # Player disappears after being hit.
+	hit.emit()
+	# Must be deferred as we can't change physics properties on a physics callback.
+	$CollisionShape2D.set_deferred(&"disabled", true)
 ```
 
-그 다음 전송 직전 payload도 같은 기준으로 남긴다.
+그 다음 AST Parser가 만든 조각 목록을 남긴다.
 
 ```text
-send_payload
+ast_chunk_trace
   source_file: "player.gd"
   source_kind: "gdscript"
   source_sha256: "87f4fcf7481dba031f74a363475cee75b81c3d42eb1347b318f6b824e37329a6"
-  source_text: |
-    <player.gd full text>
+  chunks:
+    - chunk_order: 1
+      chunk_id: "player.gd:class_extends:1"
+      node_kind: "class_extends"
+      code_text: "extends Area2D"
+    - chunk_order: 2
+      chunk_id: "player.gd:signal:hit"
+      node_kind: "signal"
+      code_text: "signal hit"
+    - chunk_order: 3
+      chunk_id: "player.gd:function:_ready"
+      node_kind: "function"
+      code_text: |
+        func _ready():
+        	screen_size = get_viewport_rect().size
+        	hide()
+    - chunk_order: 4
+      chunk_id: "player.gd:function:_process"
+      node_kind: "function"
+      code_text: |
+        func _process(delta):
+        	var velocity = Vector2.ZERO # The player's movement vector.
+        	if Input.is_action_pressed(&"move_right"):
+        		velocity.x += 1
+        	if Input.is_action_pressed(&"move_left"):
+        		velocity.x -= 1
+        	if Input.is_action_pressed(&"move_down"):
+        		velocity.y += 1
+        	if Input.is_action_pressed(&"move_up"):
+        		velocity.y -= 1
+
+        	if velocity.length() > 0:
+        		velocity = velocity.normalized() * speed
+        		$AnimatedSprite2D.play()
+        	else:
+        		$AnimatedSprite2D.stop()
+
+        	position += velocity * delta
+        	position = position.clamp(Vector2.ZERO, screen_size)
+
+        	if velocity.x != 0:
+        		$AnimatedSprite2D.animation = &"right"
+        		$AnimatedSprite2D.flip_v = false
+        		$Trail.rotation = 0
+        		$AnimatedSprite2D.flip_h = velocity.x < 0
+        	elif velocity.y != 0:
+        		$AnimatedSprite2D.animation = &"up"
+        		rotation = PI if velocity.y > 0 else 0
+    - chunk_order: 5
+      chunk_id: "player.gd:function:start"
+      node_kind: "function"
+      code_text: |
+        func start(pos):
+        	position = pos
+        	rotation = 0
+        	show()
+        	$CollisionShape2D.disabled = false
+    - chunk_order: 6
+      chunk_id: "player.gd:function:_on_body_entered"
+      node_kind: "function"
+      code_text: |
+        func _on_body_entered(_body):
+        	hide() # Player disappears after being hit.
+        	hit.emit()
+        	# Must be deferred as we can't change physics properties on a physics callback.
+        	$CollisionShape2D.set_deferred(&"disabled", true)
+```
+
+Retriever 전송 직전 payload도 chunk 단위로 남긴다.
+
+```text
+retrieval_payload
+  source_file: "player.gd"
+  chunk_order: 4
+  chunk_id: "player.gd:function:_process"
+  chunk_text: |
+    func _process(delta):
+    	var velocity = Vector2.ZERO # The player's movement vector.
+    	if Input.is_action_pressed(&"move_right"):
+    		velocity.x += 1
+    	if Input.is_action_pressed(&"move_left"):
+    		velocity.x -= 1
+    	if Input.is_action_pressed(&"move_down"):
+    		velocity.y += 1
+    	if Input.is_action_pressed(&"move_up"):
+    		velocity.y -= 1
+
+    	if velocity.length() > 0:
+    		velocity = velocity.normalized() * speed
+    		$AnimatedSprite2D.play()
+    	else:
+    		$AnimatedSprite2D.stop()
+
+    	position += velocity * delta
+    	position = position.clamp(Vector2.ZERO, screen_size)
+
+    	if velocity.x != 0:
+    		$AnimatedSprite2D.animation = &"right"
+    		$AnimatedSprite2D.flip_v = false
+    		$Trail.rotation = 0
+    		$AnimatedSprite2D.flip_h = velocity.x < 0
+    	elif velocity.y != 0:
+    		$AnimatedSprite2D.animation = &"up"
+    		rotation = PI if velocity.y > 0 else 0
 ```
 
 검증 규칙:
 
 ```text
-diff(expanded_source_block["player.gd"], send_payload.source_text) == empty
-sha256(expanded_source_block["player.gd"]) == send_payload.source_sha256
+expanded_source_block["player.gd"].sha256 == ast_chunk_trace.source_sha256
+ast_chunk_trace.chunks[].chunk_order is strictly increasing
+retrieval_payload.chunk_id exists in ast_chunk_trace.chunks[].chunk_id
+retrieval_payload.chunk_order matches ast_chunk_trace.chunks[].chunk_order
 ```
 
-이 diff가 비어 있지 않으면 전송하지 않는다. 이 규칙은 `.gd` 파일에서 특히 중요하다. AST Parser가 이후에 함수 단위 조각을 만들 수는 있지만, Parser에 들어가기 전 입력은 반드시 `.gd` 파일 원문 전체여야 한다.
+이 검증이 실패하면 전송하지 않는다. 이 규칙은 `.gd` 파일에서 특히 중요하다. 의도는 `.gd` 파일 전체를 LLM에 넣는 것이 아니라, `.gd`에서 나온 함수/코드 조각이 원본 경로와 원본 순서를 잃지 않고 Retriever까지 넘어가는지 확인하는 것이다.
 
-이 프로젝트를 입력으로 받으면 먼저 사람이 확인 가능한 평문 묶음으로 펼친다. 아래 블록은 바이너리 에셋을 제외한 모든 텍스트 파일의 원문 전체다. 구현에서도 이 단계의 원문을 임의로 자르지 않는다.
+이 프로젝트를 입력으로 받으면 먼저 사람이 확인 가능한 평문 묶음으로 펼친다. 아래 블록은 바이너리 에셋을 제외한 텍스트 파일의 원문 전체를 `# <relative/path>` 단위로 보여준다. 여기에는 `.md`, `LICENSE`처럼 소스코드 분석에서는 제외 후보가 되는 파일도 포함되어 있다. 문서 예시에서는 상대경로 안의 내용을 일부 생략하지 않고 남겨 추적 기준을 확인한다. 다만 구현에서 제외 정책이 적용되면, 제외된 파일은 Retriever로 보내지 않고 `excluded_files`에 이유와 함께 표시한다.
 
 ```text
 
@@ -1782,7 +2351,7 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 ```
 
-바이너리 에셋은 원본 bytes를 위 평문 본문에는 넣지 않지만, `repository path order`에는 반드시 남긴다. 예를 들어 `main.tscn`이 `res://art/gameover.wav`를 가리키면, LLM 판단 입력에는 `main.tscn`에서 나온 chunk, `art/gameover.wav`의 source chunk, Retriever 검색 결과, 사용자 프롬프트가 같은 요청 객체 안에 들어간다.
+바이너리 에셋은 원본 bytes를 위 평문 본문에는 넣지 않지만, `repository path order`와 제외/참조 목록에는 반드시 남긴다. 예를 들어 `main.tscn`이 `res://art/gameover.wav`를 가리키면, LLM 판단 입력에는 `main.tscn`에서 나온 chunk, `art/gameover.wav`가 참조된 경로 메타데이터, Retriever 검색 결과, 사용자 프롬프트가 같은 요청 객체 안에 들어간다. 바이너리 원본 bytes 자체는 Retriever나 LLM으로 보내지 않는다.
 
 ### 파일 단위 전달 예시
 
@@ -1993,7 +2562,7 @@ retrieval_request
     - "label_prototypes"
 ```
 
-이 흐름은 `player.gd`만의 특별한 처리가 아니다. `main.gd`, `mob.gd`, `hud.gd`, `project.godot`, `main.tscn`도 같은 방식으로 `analysis_request -> ast_parse_input -> ast_parse_output.chunks[] -> retrieval_request`를 반복한다.
+이 흐름은 `player.gd`만의 특별한 처리가 아니다. 다만 파일 종류에 따라 조각 생성 단계가 다르다. `main.gd`, `mob.gd`, `hud.gd`는 `analysis_request -> ast_parse_input -> ast_parse_output.chunks[] -> retrieval_request`를 반복한다. `project.godot`, `main.tscn`처럼 AST Parser 대상이 아닌 파일은 `analysis_request -> direct_chunk_output.chunks[] -> retrieval_request`를 반복한다.
 
 이 예시 프로젝트에서 확인할 반복 전송 흐름은 다음과 같다.
 
@@ -2002,17 +2571,18 @@ retrieval_request
 3. 각 파일을 `# <relative/path>` 헤더가 붙은 평문 블록으로 펼친다.
 4. 각 평문 블록을 다시 파일 단위 `analysis_request`로 만든다.
 5. 각 `analysis_request`에서 `source_sha256`을 계산한다.
-6. AST Parser가 파일별로 `ast_parse_output.chunks[]`를 만든다.
-7. 각 chunk를 기준으로 Retriever 요청을 만든다.
-8. Retriever 결과와 chunk를 묶어 LLM 판단 요청을 반복한다.
-9. 모든 필요한 파일/chunk 요청이 정상 응답해야 프로젝트 단위 판단 후보로 올린다.
+6. `.gd` 파일은 AST Parser가 `ast_parse_output.chunks[]`를 만든다.
+7. AST Parser 대상이 아닌 포함 파일은 직접 조각화기가 `direct_chunk_output.chunks[]`를 만든다.
+8. 각 chunk를 기준으로 Retriever 요청을 만든다.
+9. Retriever 결과와 chunk를 묶어 LLM 판단 요청을 반복한다.
+10. 모든 필요한 파일/chunk 요청이 정상 응답해야 프로젝트 단위 판단 후보로 올린다.
 
 즉 프로젝트 하나는 다음처럼 여러 요청으로 쪼개진다.
 
 ```text
 dodge_the_creeps/project.godot
   -> analysis_request
-  -> ast_parse_output.chunks[]
+  -> direct_chunk_output.chunks[]
   -> retrieval_request per chunk
 
 dodge_the_creeps/main.gd
@@ -2027,7 +2597,7 @@ dodge_the_creeps/player.gd
 
 dodge_the_creeps/player.tscn
   -> analysis_request
-  -> ast_parse_output.chunks[]
+  -> direct_chunk_output.chunks[]
   -> retrieval_request per chunk
 
 dodge_the_creeps/mob.gd
@@ -2037,7 +2607,7 @@ dodge_the_creeps/mob.gd
 
 dodge_the_creeps/mob.tscn
   -> analysis_request
-  -> ast_parse_output.chunks[]
+  -> direct_chunk_output.chunks[]
   -> retrieval_request per chunk
 
 dodge_the_creeps/hud.gd
@@ -2047,7 +2617,7 @@ dodge_the_creeps/hud.gd
 
 dodge_the_creeps/hud.tscn
   -> analysis_request
-  -> ast_parse_output.chunks[]
+  -> direct_chunk_output.chunks[]
   -> retrieval_request per chunk
 ```
 
@@ -2062,7 +2632,7 @@ dodge_the_creeps/hud.tscn
 ```text
 project
   -> file requests
-  -> AST/code chunks
+  -> AST chunks or direct chunks
   -> retrieval requests
   -> LLM judgment requests
   -> project-level aggregation
@@ -2073,14 +2643,16 @@ project
 | 단계 | 반복 단위 |
 | --- | --- |
 | 파일 스캔 | 프로젝트 안의 파일 |
-| AST Parser | 파일 |
-| Retriever | AST/code chunk |
-| Qwen 3.6 판단 | AST/code chunk + 검색 근거 |
+| AST Parser | 포함된 `.gd` 파일 |
+| 직접 조각화 | AST Parser 대상이 아닌 포함 파일 |
+| 제외 기록 | `.md`, 바이너리 등 제외 대상 파일 |
+| Retriever | AST chunk 또는 direct chunk |
+| Qwen 3.6 판단 | AST/direct chunk + 검색 근거 |
 | 프로젝트 분류 | chunk 판단 결과 전체 |
 
-따라서 프로젝트 하나가 참/거짓으로 끝나는 것이 아니라, 프로젝트 안의 여러 파일과 여러 AST 조각이 각각 정상적으로 처리되어야 한다. 최종 프로젝트 판단은 모든 필요한 조각의 Retriever/LLM/Validator 결과가 모인 뒤에만 할 수 있다.
+따라서 프로젝트 하나가 참/거짓으로 끝나는 것이 아니라, 프로젝트 안의 여러 파일과 여러 조각이 각각 정상적으로 처리되어야 한다. 최종 프로젝트 판단은 모든 필요한 조각의 Retriever/LLM/Validator 결과가 모인 뒤에만 할 수 있다.
 
-Qwen 3.6은 온디맨드로 구동하는 전제이므로, 한 번의 큰 요청으로 끝내기보다 AST/code chunk 단위로 여러 번 호출하는 방향이 맞다. 이때 이미 완료된 chunk는 재사용하고, 실패하거나 중단된 chunk만 다시 요청한다.
+Qwen 3.6은 온디맨드로 구동하는 전제이므로, 한 번의 큰 요청으로 끝내기보다 AST chunk 또는 direct chunk 단위로 여러 번 호출하는 방향이 맞다. 이때 이미 완료된 chunk는 재사용하고, 실패하거나 중단된 chunk만 다시 요청한다.
 
 ## AST Parser에 넘기는 데이터
 
@@ -2141,13 +2713,53 @@ chunk
 | `code_text` | 해당 조각의 원문 코드 |
 | `surrounding_context` | 판단에 필요한 주변 코드. 전체 파일이 아니라 필요한 범위만 둔다. |
 
-## 프롬프트와 AST 조각 결합
+## 직접 조각화 출력
+
+AST Parser 대상이 아닌 포함 파일은 `direct_chunk_output`을 만든다. 이 출력은 AST가 아니라 텍스트/설정/scene 구조를 원본 순서대로 나눈 결과다.
+
+```text
+direct_chunk_output
+  project_id
+  source_file
+  source_sha256
+  chunk_status
+  chunks[]
+```
+
+각 chunk는 다음 정보를 가진다.
+
+```text
+direct_chunk
+  chunk_id
+  source_file
+  chunk_order
+  span
+  chunk_kind
+  chunk_text
+  reference_candidates
+```
+
+예:
+
+```text
+direct_chunk
+  source_file: "main.tscn"
+  chunk_order: 3
+  chunk_kind: "ext_resource"
+  chunk_text: "[ext_resource type=\"Script\" uid=\"uid://c4wt6ace7hycd\" path=\"res://main.gd\" id=\"1_0r6n5\"]"
+  reference_candidates:
+    - "res://main.gd"
+```
+
+`.md`처럼 제외하기로 한 파일은 `direct_chunk_output`을 만들지 않고 `excluded_files`에 남긴다.
+
+## 프롬프트와 조각 결합
 
 프롬프트는 Parser 뒤에서 다시 결합한다.
 
 ```text
 analysis_request.prompt
-+ ast chunk
++ ast chunk 또는 direct chunk
 + project/file metadata
 -> retrieval_request
 ```
@@ -2174,7 +2786,9 @@ llm_judgment_request
   project_id
   source_file
   chunk_id
-  chunk_code
+  chunk_order
+  chunk_kind
+  chunk_text
   surrounding_context
   retrieved_evidence
   judgment_contract
