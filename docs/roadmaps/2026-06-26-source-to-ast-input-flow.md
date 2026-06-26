@@ -164,7 +164,7 @@ git sparse-checkout set 2d/dodge_the_creeps
 
 이 클론은 흐름 확인용이다. 레포 안에 클론한 프로젝트 소스나 에셋을 복사하지 않는다.
 
-확인 대상은 클론한 프로젝트의 전체 파일 경로다. 먼저 전체 경로를 `repository_file_manifest`로 펼치고, 각 파일을 종류별로 라우팅한다.
+확인 대상은 클론한 프로젝트의 전체 파일 경로다. 먼저 전체 경로를 정렬된 순서로 펼치고, 각 파일을 LLM이 읽을 수 있는 조각으로 나눈다. 여기서 별도 중간 DB를 만들지 않는다. 핵심은 “레포 전체를 한 번에 읽히는 것”이 아니라 “경로 순서대로 조각을 만들고, 조각마다 여러 번 호출하는 것”이다.
 
 ```text
 2d/dodge_the_creeps
@@ -218,62 +218,41 @@ git sparse-checkout set 2d/dodge_the_creeps
   screenshots/dodge.png
 ```
 
-전체 파일 라우팅 기준:
+파일별 조각화 기준:
 
-| relative path | source_kind | 전달 방식 |
+| 파일 종류 | 조각화 방식 | 이후 호출 방식 |
 | --- | --- | --- |
-| `.gitignore` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `LICENSE` | `text` | 텍스트 조각화로 보내 줄/문단 단위로 나눈다. |
-| `README.md` | `markdown` | Markdown/텍스트 조각화로 보내 heading, paragraph, list, link, code block 단위로 나눈다. |
-| `art/House In a Forest Loop.ogg` | `binary_asset` | 본문을 source_text로 보내지 않는다. 경로, 크기, 확장자, 참조된 위치만 file_manifest_entry로 넘긴다. |
-| `art/House In a Forest Loop.ogg.import` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `art/enemyFlyingAlt_1.png` | `binary_asset` | 본문을 source_text로 보내지 않는다. 경로, 크기, 확장자, 참조된 위치만 file_manifest_entry로 넘긴다. |
-| `art/enemyFlyingAlt_1.png.import` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `art/enemyFlyingAlt_2.png` | `binary_asset` | 본문을 source_text로 보내지 않는다. 경로, 크기, 확장자, 참조된 위치만 file_manifest_entry로 넘긴다. |
-| `art/enemyFlyingAlt_2.png.import` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `art/enemySwimming_1.png` | `binary_asset` | 본문을 source_text로 보내지 않는다. 경로, 크기, 확장자, 참조된 위치만 file_manifest_entry로 넘긴다. |
-| `art/enemySwimming_1.png.import` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `art/enemySwimming_2.png` | `binary_asset` | 본문을 source_text로 보내지 않는다. 경로, 크기, 확장자, 참조된 위치만 file_manifest_entry로 넘긴다. |
-| `art/enemySwimming_2.png.import` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `art/enemyWalking_1.png` | `binary_asset` | 본문을 source_text로 보내지 않는다. 경로, 크기, 확장자, 참조된 위치만 file_manifest_entry로 넘긴다. |
-| `art/enemyWalking_1.png.import` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `art/enemyWalking_2.png` | `binary_asset` | 본문을 source_text로 보내지 않는다. 경로, 크기, 확장자, 참조된 위치만 file_manifest_entry로 넘긴다. |
-| `art/enemyWalking_2.png.import` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `art/gameover.wav` | `binary_asset` | 본문을 source_text로 보내지 않는다. 경로, 크기, 확장자, 참조된 위치만 file_manifest_entry로 넘긴다. |
-| `art/gameover.wav.import` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `art/playerGrey_up1.png` | `binary_asset` | 본문을 source_text로 보내지 않는다. 경로, 크기, 확장자, 참조된 위치만 file_manifest_entry로 넘긴다. |
-| `art/playerGrey_up1.png.import` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `art/playerGrey_up2.png` | `binary_asset` | 본문을 source_text로 보내지 않는다. 경로, 크기, 확장자, 참조된 위치만 file_manifest_entry로 넘긴다. |
-| `art/playerGrey_up2.png.import` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `art/playerGrey_walk1.png` | `binary_asset` | 본문을 source_text로 보내지 않는다. 경로, 크기, 확장자, 참조된 위치만 file_manifest_entry로 넘긴다. |
-| `art/playerGrey_walk1.png.import` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `art/playerGrey_walk2.png` | `binary_asset` | 본문을 source_text로 보내지 않는다. 경로, 크기, 확장자, 참조된 위치만 file_manifest_entry로 넘긴다. |
-| `art/playerGrey_walk2.png.import` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `fonts/FONTLOG.txt` | `text` | 텍스트 조각화로 보내 줄/문단 단위로 나눈다. |
-| `fonts/LICENSE.txt` | `text` | 텍스트 조각화로 보내 줄/문단 단위로 나눈다. |
-| `fonts/Xolonium-Regular.ttf` | `binary_asset` | 본문을 source_text로 보내지 않는다. 경로, 크기, 확장자, 참조된 위치만 file_manifest_entry로 넘긴다. |
-| `fonts/Xolonium-Regular.ttf.import` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `hud.gd` | `gdscript` | AST Parser로 보내 함수, signal, 변수, class extends, API call 조각으로 나눈다. |
-| `hud.gd.uid` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `hud.tscn` | `scene` | Scene 구조 파서로 보내 node, ext_resource, sub_resource, connection 조각으로 나눈다. |
-| `icon.webp` | `binary_asset` | 본문을 source_text로 보내지 않는다. 경로, 크기, 확장자, 참조된 위치만 file_manifest_entry로 넘긴다. |
-| `icon.webp.import` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `main.gd` | `gdscript` | AST Parser로 보내 함수, signal, 변수, class extends, API call 조각으로 나눈다. |
-| `main.gd.uid` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `main.tscn` | `scene` | Scene 구조 파서로 보내 node, ext_resource, sub_resource, connection 조각으로 나눈다. |
-| `mob.gd` | `gdscript` | AST Parser로 보내 함수, signal, 변수, class extends, API call 조각으로 나눈다. |
-| `mob.gd.uid` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `mob.tscn` | `scene` | Scene 구조 파서로 보내 node, ext_resource, sub_resource, connection 조각으로 나눈다. |
-| `player.gd` | `gdscript` | AST Parser로 보내 함수, signal, 변수, class extends, API call 조각으로 나눈다. |
-| `player.gd.uid` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `player.tscn` | `scene` | Scene 구조 파서로 보내 node, ext_resource, sub_resource, connection 조각으로 나눈다. |
-| `project.godot` | `project_config` | Config 구조 파서로 보내 section/key-value, main scene, feature, input map 조각으로 나눈다. |
-| `screenshots/.gdignore` | `metadata_text` | 메타데이터 텍스트로 보내 줄/key-value 단위로 나눈다. |
-| `screenshots/dodge.png` | `binary_asset` | 본문을 source_text로 보내지 않는다. 경로, 크기, 확장자, 참조된 위치만 file_manifest_entry로 넘긴다. |
+| `.gd` | AST Parser로 함수, signal, 변수, class extends, API call 조각을 만든다. | 각 AST 조각마다 Retriever를 호출하고, `프롬프트 + AST 조각 + 검색 결과`를 LLM에 보낸다. |
+| `project.godot` | section/key-value, main scene, feature, input map 조각을 만든다. | 각 config 조각마다 Retriever를 호출하고, `프롬프트 + config 조각 + 검색 결과`를 LLM에 보낸다. |
+| `.tscn`, `.tres` | node block, ext_resource, sub_resource, connection 조각을 만든다. | 각 scene/resource 조각마다 Retriever를 호출하고, `프롬프트 + scene/resource 조각 + 검색 결과`를 LLM에 보낸다. |
+| `.md`, `.txt`, `LICENSE` | heading, paragraph, list, line 조각을 만든다. | 각 문서 조각마다 Retriever를 호출하고, `프롬프트 + 문서 조각 + 검색 결과`를 LLM에 보낸다. |
+| `.import`, `.uid`, `.gitignore`, `.gdignore` | 줄 또는 key-value 조각을 만든다. | 각 메타데이터 조각마다 Retriever를 호출하고, `프롬프트 + 메타데이터 조각 + 검색 결과`를 LLM에 보낸다. |
+| 이미지, 오디오, 폰트 등 바이너리 | 원본 bytes를 LLM에 직접 보내지 않는다. 경로 자체를 파일 조각으로 만들고, scene/import 파일에서 읽힌 텍스트 조각과 함께 판단한다. | 바이너리 파일 자체를 해석시키는 것이 아니라, 해당 경로가 등장한 `.tscn`/`.import`/README 조각을 기준으로 LLM에 보낸다. |
 
-정리하면 `.gd`로 끝나는 파일은 AST Parser로 보낸다. `project.godot`, `.tscn`, `.tres`처럼 Godot 구조를 담은 텍스트는 구조 파서로 보낸다. README, LICENSE, `.import`, `.uid`, `.gitignore`, `.gdignore` 같은 텍스트 파일은 줄, 문단, heading, key-value 같은 단위로 조각화해서 보낸다. 이미지, 오디오, 폰트 같은 바이너리 에셋은 본문을 텍스트로 억지 변환하지 않고, 경로와 파일 메타데이터 및 scene/resource에서 참조된 위치를 넘긴다.
+따라서 `.gd`만 보내는 구조가 아니다. 레포지토리 전체 파일을 경로 순서대로 훑고, 파일 종류별로 읽을 수 있는 조각을 만든 뒤, 조각마다 다음 호출을 반복한다.
 
-따라서 `.gd`만 보내는 구조가 아니다. 레포지토리 전체 경로를 먼저 펼치고, 각 파일을 `source_kind`에 따라 서로 다른 조각화 경로로 보낸다.
+```text
+for each file in repository path order:
+  chunks = split_by_file_kind(file)
+  for each chunk in chunks:
+    retrieved = retrieve(prompt + chunk)
+    response = call_llm(prompt + chunk + retrieved)
+    validate(response)
+    save_chunk_result(response)
+```
+
+최종 LLM 입력 단위는 항상 다음 형태다.
+
+```text
+llm_judgment_request
+  user_prompt
+  project_id
+  source_file
+  chunk_id
+  chunk_kind
+  chunk_text
+  retrieved_evidence
+```
 
 이 프로젝트를 입력으로 받으면 먼저 사람이 확인 가능한 평문 묶음으로 펼친다. 아래 블록은 바이너리 에셋을 제외한 모든 텍스트 파일의 원문 전체다. 구현에서도 이 단계의 원문을 임의로 자르지 않는다.
 
@@ -1764,7 +1743,7 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 ```
 
-바이너리 에셋은 위 평문 본문에는 넣지 않지만, 레포지토리 전체 manifest에는 반드시 남긴다. 예를 들어 `main.tscn`이 `res://art/gameover.wav`를 참조하면, Retriever/LLM 판단에는 `main.tscn`의 connection/resource 조각과 `art/gameover.wav`의 file manifest entry가 함께 들어갈 수 있다.
+바이너리 에셋은 원본 bytes를 위 평문 본문에는 넣지 않지만, `repository path order`에는 반드시 남긴다. 예를 들어 `main.tscn`이 `res://art/gameover.wav`를 가리키면, LLM 판단 입력에는 `main.tscn`에서 나온 chunk, `art/gameover.wav`의 source chunk, Retriever 검색 결과, 사용자 프롬프트가 같은 요청 객체 안에 들어간다.
 
 ### 파일 단위 전달 예시
 
@@ -1962,7 +1941,7 @@ ast_parse_output
 retrieval_request
   project_id: "github:godotengine/godot-demo-projects/2d/dodge_the_creeps"
   source_file: "player.gd"
-  chunk_id: "<player.gd:_process chunk id>"
+  chunk_id: "player.gd:function:_process"
   prompt_intent: "version_check_and_explain"
   query_terms:
     - "Input.is_action_pressed"
