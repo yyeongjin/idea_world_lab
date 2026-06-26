@@ -1,0 +1,262 @@
+# 소스코드 입력을 AST 분석으로 넘기는 흐름
+
+작성일: 2026년 6월 26일
+
+## 목적
+
+이 문서는 `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md`의 앞단을 보강한다.
+
+기준 로드맵에서는 이미 다음 흐름을 정리했다.
+
+```text
+project source
+  -> AST/code chunks
+  -> official docs JSONL retrieval
+  -> on-demand LLM verification
+  -> score DB
+  -> classified filesystem
+```
+
+여기서는 사용자가 프롬프트와 소스코드를 넣었을 때, 그 입력을 AST Parser에 어떤 형태로 넘길지 정리한다.
+
+## 핵심 원칙
+
+프롬프트와 소스코드는 같은 입력 묶음에 들어오지만 역할은 다르다.
+
+| 입력 | 역할 |
+| --- | --- |
+| 사용자 프롬프트 | 분석 의도, 질문 유형, 기대 출력 방향 |
+| 소스코드 | AST Parser가 실제로 파싱할 대상 |
+| 파일 경로/프로젝트 정보 | 분석 단위 식별, 프로젝트 단위 분류를 위한 메타데이터 |
+
+AST Parser는 소스코드를 파싱한다. 프롬프트는 AST 문법 분석 대상이 아니다.
+
+다만 프롬프트는 이후 단계에서 어떤 조각을 우선 볼지, 어떤 Retriever를 사용할지, Qwen 3.6에 어떤 검증 요청을 만들지 결정하는 데 사용한다.
+
+## 입력 패키지
+
+사용자 입력은 먼저 하나의 분석 요청으로 묶는다.
+
+```text
+analysis_request
+  prompt
+  source
+  source_kind
+  project_id
+  source_file
+  source_origin
+```
+
+각 항목의 의미는 다음과 같다.
+
+| 항목 | 설명 |
+| --- | --- |
+| `prompt` | 사용자가 입력한 질문. 예: “이 코드가 뭔 뜻이야?”, “Godot 4로 변환 필요해?” |
+| `source` | 원본 소스코드 텍스트. 가능한 한 그대로 보존한다. |
+| `source_kind` | `gdscript`, `scene`, `resource`, `project_config`, `markdown`, `unknown` 등 입력 종류 |
+| `project_id` | GitHub repo 또는 로컬 프로젝트를 구분하기 위한 ID |
+| `source_file` | 프로젝트 안의 파일 경로. 단일 코드 붙여넣기라면 임시 경로를 둔다. |
+| `source_origin` | `github`, `local_directory`, `uploaded_file`, `pasted_snippet` 등 출처 |
+
+이 단계에서는 출력 JSONL 스키마나 score DB 컬럼을 확정하지 않는다. 목적은 AST Parser와 이후 Retriever/LLM 단계가 같은 입력을 같은 기준으로 추적할 수 있게 만드는 것이다.
+
+## 단일 소스코드 붙여넣기
+
+사용자가 웹 UI 또는 CLI에 프롬프트와 소스코드를 직접 넣는 경우다.
+
+예:
+
+```text
+prompt: 이거 Godot 4로 변환 필요해?
+source: extends KinematicBody2D ...
+```
+
+처리 흐름:
+
+1. 입력을 `analysis_request`로 묶는다.
+2. `source_origin`은 `pasted_snippet`으로 둔다.
+3. `source_file`은 실제 파일 경로가 없으므로 `pasted://snippet-<id>.gd` 같은 임시 식별자를 둔다.
+4. `source_kind`는 확장자 힌트, 코드 내용, 사용자가 지정한 언어를 기준으로 추정한다.
+5. AST Parser에는 `source`, `source_kind`, `source_file`을 넘긴다.
+6. 프롬프트는 Parser에 섞지 않고 `analysis_request.prompt`로 보관한다.
+
+## 프로젝트 디렉터리 입력
+
+GitHub repo 또는 로컬 폴더를 분석하는 경우다.
+
+처리 흐름:
+
+1. 프로젝트 루트를 `project_id`로 묶는다.
+2. 파일시스템을 훑어 Godot 관련 파일 후보를 찾는다.
+3. 각 파일을 하나의 `analysis_request` 또는 `source_file_request`로 만든다.
+4. 파일마다 원본 텍스트, 경로, 해시, 파일 종류를 보존한다.
+5. AST Parser는 파일 단위로 호출한다.
+6. Parser 출력은 프로젝트 단위 집계를 위해 다시 `project_id` 아래로 묶는다.
+
+초기 대상 파일은 기준 로드맵과 동일하다.
+
+| 파일 | AST/조각화 방향 |
+| --- | --- |
+| `.gd` | GDScript AST, 함수, 클래스, signal, 변수, API 호출 후보 |
+| `.tscn` | scene node type, script reference, resource reference, exported property |
+| `.tres` | resource type, script class, material/shader/resource 단서 |
+| `project.godot` | Godot 버전 힌트, autoload, renderer, feature, input map |
+| README/문서 | 프로젝트 설명, 버전 단서, 튜토리얼/샘플 여부 |
+
+## AST Parser에 넘기는 데이터
+
+AST Parser에는 프롬프트를 직접 넣지 않는다.
+
+Parser 입력은 다음처럼 최소화한다.
+
+```text
+ast_parse_input
+  project_id
+  source_file
+  source_kind
+  source_text
+  source_sha256
+```
+
+이렇게 분리하는 이유는 다음과 같다.
+
+- 같은 소스코드를 여러 프롬프트로 다시 분석할 수 있다.
+- 프롬프트가 바뀌어도 AST 파싱 결과는 재사용할 수 있다.
+- Parser가 “질문 의도” 때문에 소스 구조를 다르게 해석하지 않게 한다.
+- 이후 Retriever/LLM 단계에서만 프롬프트를 사용해 판단 방향을 바꿀 수 있다.
+
+## AST Parser 출력
+
+Parser는 소스 전체를 바로 LLM에 넘기기보다, 추적 가능한 조각 목록을 만든다.
+
+```text
+ast_parse_output
+  project_id
+  source_file
+  source_sha256
+  parse_status
+  chunks[]
+```
+
+각 chunk는 다음 정보를 가진다.
+
+```text
+chunk
+  chunk_id
+  source_file
+  span
+  node_kind
+  symbol_candidates
+  api_call_candidates
+  code_text
+  surrounding_context
+```
+
+| 항목 | 설명 |
+| --- | --- |
+| `chunk_id` | 프로젝트/파일/범위 기반의 결정적 ID |
+| `span` | line/column 또는 byte offset 범위 |
+| `node_kind` | function, class, call, signal, property, scene_node 등 |
+| `symbol_candidates` | 클래스명, 타입명, 메서드명 후보 |
+| `api_call_candidates` | Godot API 호출 후보 |
+| `code_text` | 해당 조각의 원문 코드 |
+| `surrounding_context` | 판단에 필요한 주변 코드. 전체 파일이 아니라 필요한 범위만 둔다. |
+
+## 프롬프트와 AST 조각 결합
+
+프롬프트는 Parser 뒤에서 다시 결합한다.
+
+```text
+analysis_request.prompt
++ ast chunk
++ project/file metadata
+-> retrieval_request
+```
+
+예:
+
+| 프롬프트 의도 | 우선 Retriever |
+| --- | --- |
+| “이 코드가 뭔 뜻이야?” | `docs_chunks` |
+| “Godot 4로 변환 필요해?” | `api_mapping`, `label_prototypes` |
+| “이 코드가 Godot 3이야 4야?” | `docs_chunks`, `api_mapping`, `label_prototypes` 모두 후보 |
+
+이 단계에서도 특정 테이블만 특별 취급하지 않는다. 프롬프트와 AST 조각의 성격에 따라 필요한 공식문서 JSONL 근거를 찾는다.
+
+## LLM에 넘기는 단위
+
+Qwen 3.6에는 원본 프로젝트 전체를 한 번에 넘기지 않는다.
+
+LLM 호출 단위는 다음 묶음이다.
+
+```text
+llm_judgment_request
+  prompt
+  project_id
+  source_file
+  chunk_id
+  chunk_code
+  surrounding_context
+  retrieved_evidence
+  requested_output_contract
+```
+
+여기서 `requested_output_contract`는 아직 최종 스키마가 아니다. 현재 단계에서는 LLM이 무엇을 판단해야 하는지 알려주는 요청 계약이다.
+
+예:
+
+```text
+판단할 것:
+- 이 코드 조각이 Godot 3 API를 쓰는지
+- Godot 4 기준으로 유효한지
+- 마이그레이션 근거가 있는지
+- 검색된 공식문서 근거가 실제 코드와 관련 있는지
+```
+
+## 재사용 경계
+
+같은 소스코드라도 프롬프트가 다르면 Retriever/LLM 판단은 달라질 수 있다.
+
+반대로 같은 소스코드라면 AST Parser 결과는 재사용할 수 있다.
+
+| 단계 | 재사용 기준 |
+| --- | --- |
+| AST parse | `source_sha256`, `source_kind`, Parser version |
+| chunk 생성 | `source_sha256`, chunking version |
+| Retriever 검색 | prompt intent, chunk symbols, retrieval version |
+| LLM 판단 | prompt, chunk, evidence, model, prompt version |
+
+이 경계를 지키면 “소스 구조 분석”과 “질문 의도에 따른 판단”이 섞이지 않는다.
+
+## 중단/재개 관점
+
+분석 요청이 길어질 수 있으므로 각 단계는 재개 가능해야 한다.
+
+최소 저장 단위:
+
+- 파일 스캔 완료 여부
+- 파일별 AST parse 상태
+- chunk 생성 상태
+- chunk별 Retriever 검색 상태
+- chunk별 LLM 판단 상태
+- Validator 통과 여부
+
+RunPod 또는 로컬 앱이 중간에 멈추면 처리 중이던 chunk만 다시 pending으로 되돌리고, 완료된 파일과 chunk는 재사용한다.
+
+## 현재 확정하지 않는 것
+
+이 문서에서는 다음을 확정하지 않는다.
+
+- score DB 컬럼
+- 최종 JSONL 응답 스키마
+- SFT/DPO 생성 규칙
+- 파일시스템 분류 라벨
+- AST Parser 구현체
+
+현재 확정하는 것은 하나다.
+
+```text
+프롬프트와 소스코드는 하나의 분석 요청으로 묶되,
+AST Parser에는 소스코드와 파일 메타데이터만 넘기고,
+프롬프트는 Parser 이후 Retriever/LLM 판단 단계에서 사용한다.
+```
