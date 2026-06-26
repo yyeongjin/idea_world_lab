@@ -2,7 +2,9 @@ name: '🧐 Qwen Pull Request Review'
 
 on:
   pull_request_target:
-    types: ['opened']
+    types: ['opened', 'reopened', 'synchronize']
+  issue_comment:
+    types: ['created']
   pull_request_review_comment:
     types: ['created']
   pull_request_review:
@@ -19,7 +21,9 @@ jobs:
     if: |-
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'pull_request_target' &&
-       github.event.action == 'opened' &&
+       (github.event.action == 'opened' ||
+        github.event.action == 'reopened' ||
+        github.event.action == 'synchronize') &&
        (github.event.pull_request.author_association == 'OWNER' ||
         github.event.pull_request.author_association == 'MEMBER' ||
         github.event.pull_request.author_association == 'COLLABORATOR')) ||
@@ -98,6 +102,7 @@ jobs:
           echo "EOF" >> "$GITHUB_OUTPUT"
 
       - name: 'Run Qwen PR Review'
+        id: 'qwen_review'
         uses: 'QwenLM/qwen-code-action@5fd6818d04d64e87d255ee4d5f77995e32fbf4c2'
         env:
           GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
@@ -135,9 +140,11 @@ jobs:
             If ADDITIONAL_INSTRUCTIONS contains text, prioritize those specific areas or focus points in your review.
             Common instruction examples: "focus on security", "check performance", "review error handling", "check for breaking changes"
 
-            Once you have the information, provide a comprehensive code review by:
-            1. Writing your review to a file: write_file("review.md", "<your detailed review feedback here>")
-            2. Posting the review: gh pr comment $PR_NUMBER --body-file review.md --repo $REPOSITORY
+            Return the review markdown text as your final answer.
+            Do not call write_file.
+            Do not call gh pr comment.
+            Do not output JSON tool-call instructions.
+            A later GitHub Actions step will post your final answer as a PR comment.
 
             Review Areas:
             - **Security**: Authentication, authorization, input validation, data sanitization
@@ -188,3 +195,19 @@ jobs:
             - Mention specific good practices or implementations
             - Acknowledge well-written code sections
             - Note improvements from previous versions
+
+      - name: 'Post Qwen PR Review'
+        if: |-
+          ${{ always() && steps.qwen_review.outputs.summary != '' }}
+        env:
+          GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
+          PR_NUMBER: '${{ steps.get_pr.outputs.pr_number || steps.get_pr_comment.outputs.pr_number }}'
+          REPOSITORY: '${{ github.repository }}'
+          QWEN_RESULT: '${{ steps.qwen_review.outputs.summary }}'
+        run: |-
+          {
+            echo "## Qwen PR Review"
+            echo
+            printf '%s\n' "$QWEN_RESULT"
+          } > qwen-review.md
+          gh pr comment "$PR_NUMBER" --body-file qwen-review.md --repo "$REPOSITORY"
