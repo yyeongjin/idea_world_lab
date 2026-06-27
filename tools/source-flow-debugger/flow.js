@@ -4,10 +4,6 @@ const GD_DECLARATION_RE =
   /^(?:@[\w.]+(?:\(.*\))?\s*)?(?:func|static\s+func|var|const|signal|enum|class_name|extends)\b/;
 const GD_FUNCTION_RE =
   /^(?:@[\w.]+(?:\(.*\))?\s*)?(?:static\s+func|func)\s+([A-Za-z_][A-Za-z0-9_]*)/;
-const IDENTIFIER_RE = /[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?/g;
-const CALL_RE = /([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?)\s*\(/g;
-const NODE_PATH_RE = /\$([A-Za-z_][A-Za-z0-9_./]*)/g;
-const RES_PATH_RE = /res:\/\/[A-Za-z0-9_./-]+/g;
 
 const TEXT_EXTENSIONS = new Set([
   '.gd',
@@ -36,60 +32,6 @@ const BINARY_EXTENSIONS = new Set([
   '.otf',
   '.zip',
   '.bin',
-]);
-
-const STOP_TERMS = new Set([
-  'and',
-  'as',
-  'class',
-  'class_name',
-  'const',
-  'delta',
-  'else',
-  'extends',
-  'false',
-  'for',
-  'func',
-  'if',
-  'in',
-  'null',
-  'pass',
-  'return',
-  'self',
-  'signal',
-  'static',
-  'true',
-  'var',
-  'void',
-  'while',
-]);
-
-const MIGRATION_HINTS = new Map([
-  ['KinematicBody', 'api_mapping'],
-  ['KinematicBody2D', 'api_mapping'],
-  ['KinematicBody3D', 'api_mapping'],
-  ['CharacterBody2D', 'docs_chunks'],
-  ['CharacterBody3D', 'docs_chunks'],
-  ['move_and_slide', 'label_prototypes'],
-  ['yield', 'label_prototypes'],
-  ['Color8', 'label_prototypes'],
-  ['Camera', 'api_mapping'],
-  ['Camera3D', 'docs_chunks'],
-  ['WorldEnvironment', 'api_mapping'],
-  ['CameraAttributes', 'api_mapping'],
-  ['AnimationPlayer', 'api_mapping'],
-  ['AnimationMixer', 'api_mapping'],
-  ['AnimationTree', 'api_mapping'],
-  ['AnimationNode', 'api_mapping'],
-  ['AudioEffect', 'api_mapping'],
-  ['AudioStream', 'docs_chunks'],
-  ['CanvasItem', 'api_mapping'],
-  ['draw_string', 'api_mapping'],
-  ['draw_rect', 'api_mapping'],
-  ['modulate', 'api_mapping'],
-  ['Array.sort', 'api_mapping'],
-  ['Array.has', 'api_mapping'],
-  ['AStarGrid2D', 'api_mapping'],
 ]);
 
 export const SAMPLE_INPUT = `# project.godot
@@ -257,7 +199,7 @@ export function analyzeFile(file, userPrompt) {
     excluded: false,
     includeReason: decision.reason,
     chunks: chunks.map((chunk, index) => {
-      const retrieverInput = buildRetrieverInput(chunk, userPrompt);
+      const retrieverInput = buildRetrieverInput(chunk);
       return {
         ...chunk,
         chunkOrder: index + 1,
@@ -329,36 +271,19 @@ export function chunkDirectTextFile(file) {
 }
 
 /**
- * Builds the exact payload preview that would be used to search the RAG tables.
+ * Builds the exact raw chunk payload that would be sent to the Retriever.
  *
  * @param {object} chunk
- * @param {string} userPrompt
  * @returns {object}
  */
-export function buildRetrieverInput(chunk, userPrompt) {
-  const apiCallCandidates = extractCallCandidates(chunk.text);
-  const symbolCandidates = extractSymbolCandidates(chunk.text);
-  const referenceCandidates = extractReferenceCandidates(chunk.text);
-  const promptTerms = extractPromptTerms(userPrompt);
-  const queryTerms = uniqueKeepOrder([
-    ...apiCallCandidates,
-    ...symbolCandidates,
-    ...referenceCandidates,
-    ...promptTerms,
-  ]).filter((term) => !STOP_TERMS.has(term));
-
+export function buildRetrieverInput(chunk) {
   return {
     fromFile: chunk.sourceFile,
     fromLines: chunk.lineRange,
+    chunkKind: chunk.chunkKind,
     chunkText: chunk.text,
-    apiCallCandidates,
-    symbolCandidates,
-    referenceCandidates,
-    promptTerms,
-    queryTerms,
-    queryText: queryTerms.join(' '),
-    embeddingText: [chunk.text, queryTerms.join(' ')].filter(Boolean).join('\n\n'),
-    expectedTables: inferExpectedTables(queryTerms, userPrompt),
+    searchText: chunk.text,
+    embeddingText: chunk.text,
   };
 }
 
@@ -379,12 +304,11 @@ export function buildLlmPromptPreview(chunk, retrieverInput, userPrompt) {
     '',
     chunk.text,
     '',
-    'Retriever 검색 단서:',
-    retrieverInput.queryTerms.length ? retrieverInput.queryTerms.join('\n') : '(검색 단서 없음)',
+    'Retriever 검색 입력:',
+    retrieverInput.searchText,
     '',
-    'Retriever 후보가 들어갈 위치:',
-    retrieverInput.expectedTables.map((table) => `- ${table}: 검색 결과 후보`).join('\n') ||
-      '- 후보 없음',
+    'Retriever 검색 결과가 들어갈 위치:',
+    '- 검색된 JSONL 후보',
   ].join('\n');
 }
 
@@ -635,96 +559,6 @@ function trimTrailingBlankLines(lines, startIndex, endIndex) {
     current -= 1;
   }
   return current;
-}
-
-function extractCallCandidates(text) {
-  const calls = [];
-  for (const match of text.matchAll(CALL_RE)) {
-    const value = match[1];
-    if (!STOP_TERMS.has(value)) {
-      calls.push(value);
-    }
-  }
-  return uniqueKeepOrder(calls);
-}
-
-function extractSymbolCandidates(text) {
-  const symbols = [];
-  for (const match of text.matchAll(IDENTIFIER_RE)) {
-    const value = match[0];
-    if (STOP_TERMS.has(value) || value.length < 2) {
-      continue;
-    }
-    if (value.includes('.') || /^[A-Z]/.test(value) || value.startsWith('_')) {
-      symbols.push(value);
-    }
-  }
-  for (const match of text.matchAll(NODE_PATH_RE)) {
-    const nodeName = match[1].split('/').at(-1);
-    if (nodeName) {
-      symbols.push(nodeName);
-    }
-  }
-  return uniqueKeepOrder(symbols);
-}
-
-function extractReferenceCandidates(text) {
-  return uniqueKeepOrder([...text.matchAll(RES_PATH_RE)].map((match) => match[0]));
-}
-
-function extractPromptTerms(userPrompt) {
-  const prompt = userPrompt.toLowerCase();
-  const terms = [];
-  if (prompt.includes('godot 3') || prompt.includes('godot3')) {
-    terms.push('Godot 3');
-  }
-  if (prompt.includes('godot 4') || prompt.includes('godot4')) {
-    terms.push('Godot 4');
-  }
-  if (isMigrationPrompt(userPrompt)) {
-    terms.push('migration', 'deprecated', 'renamed');
-  }
-  if (prompt.includes('explain') || userPrompt.includes('설명') || userPrompt.includes('무엇')) {
-    terms.push('description', 'usage');
-  }
-  return uniqueKeepOrder(terms);
-}
-
-function inferExpectedTables(queryTerms, userPrompt) {
-  const tables = ['docs_chunks'];
-  if (isMigrationPrompt(userPrompt)) {
-    tables.push('api_mapping');
-  }
-  for (const term of queryTerms) {
-    const table = MIGRATION_HINTS.get(term);
-    if (table) {
-      tables.push(table);
-    }
-  }
-  return uniqueKeepOrder(tables);
-}
-
-function isMigrationPrompt(userPrompt) {
-  const prompt = userPrompt.toLowerCase();
-  return (
-    prompt.includes('migration') ||
-    userPrompt.includes('마이그레이션') ||
-    userPrompt.includes('변환')
-  );
-}
-
-function uniqueKeepOrder(values) {
-  const seen = new Set();
-  const result = [];
-  for (const value of values) {
-    const normalized = String(value).trim();
-    if (!normalized || seen.has(normalized)) {
-      continue;
-    }
-    seen.add(normalized);
-    result.push(normalized);
-  }
-  return result;
 }
 
 function countIndent(text) {

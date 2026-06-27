@@ -11,19 +11,20 @@ test('parses expanded source headers without sending headers to file body', () =
   assert.equal(player.sourceText.includes('# player.gd'), false);
 });
 
-test('creates line-tracked GDScript chunks and retriever input', () => {
+test('creates line-tracked GDScript chunks and raw retriever input', () => {
   const result = analyzeSourceFlow({
     sourceText: SAMPLE_INPUT,
     userPrompt: 'Godot 3에서 Godot 4로 변환해야 하는지 확인해줘',
   });
   const processChunk = result.chunks.find((chunk) => chunk.text.includes('func _process(delta):'));
-  const enemyChunk = result.chunks.find((chunk) => chunk.text.includes('KinematicBody2D'));
 
   assert.ok(processChunk);
   assert.equal(processChunk.lineRange, 'L020-L034');
-  assert.ok(processChunk.retrieverInput.queryTerms.includes('Input.is_action_pressed'));
-  assert.ok(processChunk.retrieverInput.queryTerms.includes('Vector2.ZERO'));
-  assert.ok(enemyChunk.retrieverInput.expectedTables.includes('api_mapping'));
+  assert.equal(processChunk.retrieverInput.searchText, processChunk.text);
+  assert.equal(processChunk.retrieverInput.embeddingText, processChunk.text);
+  assert.equal(processChunk.retrieverInput.fromLines, processChunk.lineRange);
+  assert.equal('expectedTables' in processChunk.retrieverInput, false);
+  assert.equal('userPrompt' in processChunk.retrieverInput, false);
 });
 
 test('excludes markdown by default and direct-chunks scene files', () => {

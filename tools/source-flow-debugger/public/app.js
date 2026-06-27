@@ -155,23 +155,13 @@ function renderChunk(chunk) {
   node.querySelector('.chunk-meta').textContent = `${chunk.sourceFile} · ${chunk.lineRange}`;
   node.querySelector('.chunk-source').textContent = chunk.chunkSource;
   node.querySelector('.chunk-text').textContent = chunk.text;
-  node.querySelector('.llm-preview').textContent = chunk.llmPromptPreview;
-
-  const termList = node.querySelector('.term-list');
-  termList.replaceChildren(...chunk.retrieverInput.queryTerms.map((term) => pill(term, 'term')));
-
-  const tableList = node.querySelector('.table-list');
-  tableList.replaceChildren(
-    ...chunk.retrieverInput.expectedTables.map((table) => pill(table, 'table')),
+  node.querySelector('.retriever-input').textContent = JSON.stringify(
+    chunk.retrieverInput,
+    null,
+    2,
   );
+  node.querySelector('.llm-preview').textContent = chunk.llmPromptPreview;
   return node;
-}
-
-function pill(text, className) {
-  const span = document.createElement('span');
-  span.className = className;
-  span.textContent = text;
-  return span;
 }
 
 function shouldSkipUpload(path) {

@@ -247,28 +247,6 @@ pre {
   font-size: 0.86rem;
 }
 
-.term-list,
-.table-list {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.term,
-.table {
-  border-radius: 999px;
-  padding: 0.22rem 0.5rem;
-  background: #eaf7ef;
-  color: #1c6b3a;
-  font-size: 0.78rem;
-  font-weight: 650;
-}
-
-.table {
-  background: #fff4dc;
-  color: #805300;
-}
-
 details {
   border: 1px solid #dfe5ef;
   border-radius: 6px;
