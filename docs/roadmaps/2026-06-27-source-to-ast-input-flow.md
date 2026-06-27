@@ -166,6 +166,348 @@ script = ExtResource("1")
   "# <relative/path>"를 Retriever 검색어로 사용한다.
 ```
 
+## End-to-end 추적 예시
+
+이 문서에서 가장 중요한 부분은 실제로 어느 줄이 다음 단계로 넘어가는지 추적하는 것이다.
+
+예시 입력은 다음과 같다. 왼쪽의 `E###`은 설명용 라인 번호다. 실제 파일 본문에 들어가는 문자는 아니다.
+
+```text
+E001 # project.godot
+E002 config_version=5
+E003
+E004 [application]
+E005 config/name="Mini Dodge"
+E006 run/main_scene="res://player.tscn"
+E007
+E008 # player.gd
+E009 extends Area2D
+E010
+E011 signal hit
+E012
+E013 @export var speed = 400
+E014 var screen_size
+E015
+E016 func _ready():
+E017 	screen_size = get_viewport_rect().size
+E018 	hide()
+E019
+E020 func _process(delta):
+E021 	var velocity = Vector2.ZERO
+E022 	if Input.is_action_pressed(&"move_right"):
+E023 		velocity.x += 1
+E024 	if Input.is_action_pressed(&"move_left"):
+E025 		velocity.x -= 1
+E026
+E027 	if velocity.length() > 0:
+E028 		velocity = velocity.normalized() * speed
+E029 		$AnimatedSprite2D.play()
+E030 	else:
+E031 		$AnimatedSprite2D.stop()
+E032
+E033 	position += velocity * delta
+E034 	position = position.clamp(Vector2.ZERO, screen_size)
+E035
+E036 func start(pos):
+E037 	position = pos
+E038 	show()
+E039 	$CollisionShape2D.disabled = false
+E040
+E041 # player.tscn
+E042 [gd_scene load_steps=3 format=3 uid="uid://mini"]
+E043
+E044 [ext_resource type="Script" path="res://player.gd" id="1"]
+E045
+E046 [node name="Player" type="Area2D"]
+E047 script = ExtResource("1")
+```
+
+### 1. 파일 블록 분리
+
+먼저 `# <relative/path>` 헤더를 기준으로 파일 블록을 나눈다.
+
+```text
+file_block[0]
+  source_file: "project.godot"
+  header_line: E001
+  body_lines: E002-E006
+
+file_block[1]
+  source_file: "player.gd"
+  header_line: E008
+  body_lines: E009-E039
+
+file_block[2]
+  source_file: "player.tscn"
+  header_line: E041
+  body_lines: E042-E047
+```
+
+여기서 헤더 라인 `E008 # player.gd`는 추적용이다. AST Parser나 Retriever 검색어로 들어가지 않는다.
+
+### 2. AST Parser 입력
+
+`.gd` 파일이므로 `player.gd`의 body만 AST Parser로 들어간다.
+
+```text
+ast_parse_input
+  source_file: "player.gd"
+  source_body_from_expanded_lines: E009-E039
+  source_text: |
+    extends Area2D
+
+    signal hit
+
+    @export var speed = 400
+    var screen_size
+
+    func _ready():
+    	screen_size = get_viewport_rect().size
+    	hide()
+
+    func _process(delta):
+    	var velocity = Vector2.ZERO
+    	if Input.is_action_pressed(&"move_right"):
+    		velocity.x += 1
+    	if Input.is_action_pressed(&"move_left"):
+    		velocity.x -= 1
+
+    	if velocity.length() > 0:
+    		velocity = velocity.normalized() * speed
+    		$AnimatedSprite2D.play()
+    	else:
+    		$AnimatedSprite2D.stop()
+
+    	position += velocity * delta
+    	position = position.clamp(Vector2.ZERO, screen_size)
+
+    func start(pos):
+    	position = pos
+    	show()
+    	$CollisionShape2D.disabled = false
+```
+
+AST Parser 입력에는 `# player.gd` 헤더가 없다. 경로는 `source_file` 메타데이터로만 붙는다.
+
+### 3. AST Parser 출력
+
+AST Parser는 `source_text`에서 함수와 선언을 순서대로 잘라낸다.
+
+```text
+ast_parse_output
+  source_file: "player.gd"
+  chunks:
+    - chunk_id: "player.gd:class_extends:1"
+      chunk_order: 1
+      expanded_line_range: E009-E009
+      chunk_kind: "class_extends"
+      chunk_text: "extends Area2D"
+      symbol_candidates: ["Area2D"]
+      api_call_candidates: []
+
+    - chunk_id: "player.gd:signal:hit"
+      chunk_order: 2
+      expanded_line_range: E011-E011
+      chunk_kind: "signal"
+      chunk_text: "signal hit"
+      symbol_candidates: ["hit"]
+      api_call_candidates: []
+
+    - chunk_id: "player.gd:function:_ready"
+      chunk_order: 3
+      expanded_line_range: E016-E018
+      chunk_kind: "function"
+      chunk_text: |
+        func _ready():
+        	screen_size = get_viewport_rect().size
+        	hide()
+      symbol_candidates: []
+      api_call_candidates:
+        - "get_viewport_rect"
+        - "hide"
+
+    - chunk_id: "player.gd:function:_process"
+      chunk_order: 4
+      expanded_line_range: E020-E034
+      chunk_kind: "function"
+      chunk_text: |
+        func _process(delta):
+        	var velocity = Vector2.ZERO
+        	if Input.is_action_pressed(&"move_right"):
+        		velocity.x += 1
+        	if Input.is_action_pressed(&"move_left"):
+        		velocity.x -= 1
+
+        	if velocity.length() > 0:
+        		velocity = velocity.normalized() * speed
+        		$AnimatedSprite2D.play()
+        	else:
+        		$AnimatedSprite2D.stop()
+
+        	position += velocity * delta
+        	position = position.clamp(Vector2.ZERO, screen_size)
+      symbol_candidates:
+        - "Vector2"
+        - "AnimatedSprite2D"
+      api_call_candidates:
+        - "Input.is_action_pressed"
+        - "Vector2.ZERO"
+        - "velocity.normalized"
+        - "position.clamp"
+```
+
+### 4. Retriever 입력
+
+Retriever에는 `player.gd` 전체도, `# player.gd` 헤더도, `source_file`도 검색어로 들어가지 않는다.
+
+`player.gd:function:_process` chunk의 경우 Retriever 입력은 다음 조각이다.
+
+```text
+retriever_input_source
+  from_chunk_id: "player.gd:function:_process"
+  from_expanded_lines: E020-E034
+  chunk_text: |
+    func _process(delta):
+    	var velocity = Vector2.ZERO
+    	if Input.is_action_pressed(&"move_right"):
+    		velocity.x += 1
+    	if Input.is_action_pressed(&"move_left"):
+    		velocity.x -= 1
+
+    	if velocity.length() > 0:
+    		velocity = velocity.normalized() * speed
+    		$AnimatedSprite2D.play()
+    	else:
+    		$AnimatedSprite2D.stop()
+
+    	position += velocity * delta
+    	position = position.clamp(Vector2.ZERO, screen_size)
+  api_call_candidates:
+    - "Input.is_action_pressed"
+    - "Vector2.ZERO"
+    - "velocity.normalized"
+    - "position.clamp"
+  symbol_candidates:
+    - "Vector2"
+    - "AnimatedSprite2D"
+  prompt_terms:
+    - "Godot 3"
+    - "Godot 4"
+    - "migration"
+```
+
+이 입력으로 `RetrieverQuery`를 만든다.
+
+```text
+retriever_query
+  query_text: "Input.is_action_pressed Vector2.ZERO velocity.normalized position.clamp Vector2 AnimatedSprite2D _process Godot 3 Godot 4 migration"
+  embedding_text: |
+    func _process(delta):
+    	var velocity = Vector2.ZERO
+    	if Input.is_action_pressed(&"move_right"):
+    		velocity.x += 1
+    	if Input.is_action_pressed(&"move_left"):
+    		velocity.x -= 1
+
+    	if velocity.length() > 0:
+    		velocity = velocity.normalized() * speed
+    		$AnimatedSprite2D.play()
+    	else:
+    		$AnimatedSprite2D.stop()
+
+    	position += velocity * delta
+    	position = position.clamp(Vector2.ZERO, screen_size)
+
+    Input.is_action_pressed Vector2.ZERO velocity.normalized position.clamp
+    Vector2 AnimatedSprite2D
+    Godot 3 Godot 4 migration
+```
+
+`ChunkTrace`는 옆에 따로 들고만 있다.
+
+```text
+chunk_trace
+  source_file: "player.gd"
+  chunk_id: "player.gd:function:_process"
+  chunk_order: 4
+  expanded_line_range: E020-E034
+```
+
+### 5. Retriever JSONL 응답 예시
+
+Retriever는 `retriever_query.embedding_text`를 embedding해서 vector DB를 검색하고, `retriever_query.query_text`로 keyword/trigram 보조 검색을 한다.
+
+응답은 후보 근거 JSONL로 본다. 아래는 형식 예시다.
+
+```jsonl
+{"table":"docs_chunks","record_id":"docs:class:Input:is_action_pressed","score":0.91,"title":"Input.is_action_pressed","content":"Returns true while the named input action is pressed.","metadata":{"doc_version":"4.x","symbol":"Input.is_action_pressed","source_url":"https://docs.godotengine.org/..."}}
+{"table":"docs_chunks","record_id":"docs:class:Vector2:ZERO","score":0.86,"title":"Vector2.ZERO","content":"Zero vector constant used as a default 2D vector value.","metadata":{"doc_version":"4.x","symbol":"Vector2.ZERO","source_url":"https://docs.godotengine.org/..."}}
+{"table":"docs_chunks","record_id":"docs:class:Node2D:position","score":0.74,"title":"Node2D.position","content":"Position of the node, relative to its parent.","metadata":{"doc_version":"4.x","symbol":"position","source_url":"https://docs.godotengine.org/..."}}
+{"table":"label_prototypes","record_id":"prototype:godot4-input-polling","score":0.70,"title":"Godot 4 input polling example","content":"A function using Input.is_action_pressed with Vector2.ZERO is likely valid Godot 4 movement code when paired with typed strings or StringName actions.","metadata":{"label":"godot4_valid_api","needs_migration":false}}
+```
+
+이 JSONL은 정답이 아니다. LLM이 다시 관련성을 검증할 후보 근거다.
+
+### 6. LLM 판단 입력
+
+LLM에는 다음 조합이 들어간다.
+
+```text
+llm_judgment_request
+  user_prompt: "이 프로젝트가 Godot 3인지 Godot 4인지 확인하고, 필요한 경우 변환 근거를 찾아줘."
+  chunk_text: |
+    func _process(delta):
+    	var velocity = Vector2.ZERO
+    	if Input.is_action_pressed(&"move_right"):
+    		velocity.x += 1
+    	if Input.is_action_pressed(&"move_left"):
+    		velocity.x -= 1
+
+    	if velocity.length() > 0:
+    		velocity = velocity.normalized() * speed
+    		$AnimatedSprite2D.play()
+    	else:
+    		$AnimatedSprite2D.stop()
+
+    	position += velocity * delta
+    	position = position.clamp(Vector2.ZERO, screen_size)
+  retrieved_jsonl: |
+    {"table":"docs_chunks","record_id":"docs:class:Input:is_action_pressed","score":0.91,"title":"Input.is_action_pressed","content":"Returns true while the named input action is pressed.","metadata":{"doc_version":"4.x","symbol":"Input.is_action_pressed","source_url":"https://docs.godotengine.org/..."}}
+    {"table":"docs_chunks","record_id":"docs:class:Vector2:ZERO","score":0.86,"title":"Vector2.ZERO","content":"Zero vector constant used as a default 2D vector value.","metadata":{"doc_version":"4.x","symbol":"Vector2.ZERO","source_url":"https://docs.godotengine.org/..."}}
+    {"table":"label_prototypes","record_id":"prototype:godot4-input-polling","score":0.70,"title":"Godot 4 input polling example","content":"A function using Input.is_action_pressed with Vector2.ZERO is likely valid Godot 4 movement code when paired with typed strings or StringName actions.","metadata":{"label":"godot4_valid_api","needs_migration":false}}
+  debug_trace:
+    source_file: "player.gd"
+    chunk_id: "player.gd:function:_process"
+    expanded_line_range: E020-E034
+```
+
+LLM은 파일 경로를 보고 판단하는 것이 아니라, `chunk_text`와 `retrieved_jsonl`의 관련성을 검증한다.
+
+### 7. LLM JSONL 응답 예시
+
+LLM 응답도 JSONL 검증 대상으로 본다.
+
+```jsonl
+{"chunk_id":"player.gd:function:_process","detected_version":"godot4","needs_migration":false,"judgment":"valid_godot4_movement_code","accepted_evidence":["docs:class:Input:is_action_pressed","docs:class:Vector2:ZERO","prototype:godot4-input-polling"],"rejected_evidence":[],"reason":"The chunk uses Godot 4-compatible Input.is_action_pressed, Vector2.ZERO, and position.clamp patterns. No Godot 3-only migration pattern was found in the provided evidence."}
+```
+
+### 8. 누적 상태
+
+마지막으로 조각 단위 결과를 프로젝트 결과로 누적한다.
+
+```text
+chunk_result
+  source_file: "player.gd"
+  chunk_id: "player.gd:function:_process"
+  expanded_line_range: E020-E034
+  retriever_query_hash: "hash-of-query"
+  retrieved_jsonl_hash: "hash-of-retrieved-jsonl"
+  llm_response_hash: "hash-of-llm-jsonl"
+  status: "done"
+```
+
+중단되면 이 단위로 이어서 처리한다. 이미 완료된 chunk는 다시 검색하지 않고, 실패하거나 pending인 chunk만 재시도한다.
+
 ## 포함과 제외
 
 파일은 먼저 포함/제외 결정을 거친다.
