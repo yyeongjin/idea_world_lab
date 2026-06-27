@@ -85,6 +85,22 @@ button:hover,
   gap: 16px;
 }
 
+.feedback,
+.error-state {
+  border: 1px solid #f1c876;
+  border-radius: 6px;
+  background: #fff8e8;
+  color: #714b00;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+}
+
+.error-state {
+  border-color: #f0aaa4;
+  background: #fff1f0;
+  color: #8a2018;
+}
+
 .field {
   display: flex;
   flex-direction: column;

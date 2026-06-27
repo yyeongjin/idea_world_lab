@@ -37,3 +37,31 @@ test('excludes markdown by default and direct-chunks scene files', () => {
   assert.equal(result.chunks.length, 1);
   assert.equal(result.chunks[0].chunkSource, 'direct');
 });
+
+test('does not emit reversed line ranges for header-only files', () => {
+  const result = analyzeSourceFlow({
+    sourceText: '# empty.gd\n# next.gd\nfunc run():\n\tpass\n',
+    userPrompt: '분석해줘',
+  });
+  const emptyFile = result.files.find((file) => file.sourceFile === 'empty.gd');
+
+  assert.equal(emptyFile.lineRange, null);
+  assert.equal(emptyFile.excluded, true);
+});
+
+test('treats top-level comments as the next chunk boundary', () => {
+  const result = analyzeSourceFlow({
+    sourceText: `# player.gd
+func first():
+\tpass
+
+# describes second
+func second():
+\tpass
+`,
+    userPrompt: '분석해줘',
+  });
+  const first = result.chunks.find((chunk) => chunk.text.includes('func first'));
+
+  assert.equal(first.text.includes('describes second'), false);
+});

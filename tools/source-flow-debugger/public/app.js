@@ -5,27 +5,40 @@ const sampleButton = document.querySelector('#sampleButton');
 const analyzeButton = document.querySelector('#analyzeButton');
 const summary = document.querySelector('#summary');
 const debugOutput = document.querySelector('#debugOutput');
+const uploadFeedback = document.querySelector('#uploadFeedback');
 const metricTemplate = document.querySelector('#metricTemplate');
 const fileTemplate = document.querySelector('#fileTemplate');
 const chunkTemplate = document.querySelector('#chunkTemplate');
+const MAX_UPLOAD_FILE_SIZE = 2_000_000;
 
 sampleButton.addEventListener('click', async () => {
-  const response = await fetch('/api/sample');
-  const payload = await response.json();
-  sourceInput.value = payload.sourceText;
-  await analyze();
+  try {
+    const payload = await fetchJson('/api/sample');
+    sourceInput.value = payload.sourceText ?? '';
+    await analyze();
+  } catch (error) {
+    renderError(error.message);
+  }
 });
 
 analyzeButton.addEventListener('click', analyze);
 
 fileInput.addEventListener('change', async (event) => {
-  const files = [...event.target.files].filter((file) => file.size < 2_000_000);
+  const allFiles = [...event.target.files];
+  const oversizedFiles = allFiles.filter((file) => file.size >= MAX_UPLOAD_FILE_SIZE);
+  const readableFiles = allFiles.filter((file) => file.size < MAX_UPLOAD_FILE_SIZE);
+  const skippedPathFiles = readableFiles.filter((file) =>
+    shouldSkipUpload(file.webkitRelativePath || file.name),
+  );
+  const files = readableFiles.filter(
+    (file) => !shouldSkipUpload(file.webkitRelativePath || file.name),
+  );
+
+  renderUploadFeedback({ oversizedFiles, skippedPathFiles, includedFiles: files });
+
   const expandedFiles = await Promise.all(
     files.map(async (file) => {
       const relativePath = file.webkitRelativePath || file.name;
-      if (shouldSkipUpload(relativePath)) {
-        return null;
-      }
       const text = await file.text();
       return `# ${relativePath}\n${text}`;
     }),
@@ -35,21 +48,64 @@ fileInput.addEventListener('change', async (event) => {
 });
 
 async function analyze() {
-  const response = await fetch('/api/analyze', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      userPrompt: promptInput.value,
-      sourceText: sourceInput.value,
-    }),
-  });
-  const result = await response.json();
-  renderResult(result);
+  try {
+    const result = await fetchJson('/api/analyze', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        userPrompt: promptInput.value,
+        sourceText: sourceInput.value,
+      }),
+    });
+    if (!result.summary || !Array.isArray(result.files)) {
+      throw new Error('Malformed analysis response');
+    }
+    renderResult(result);
+  } catch (error) {
+    renderError(error.message);
+  }
+}
+
+async function fetchJson(url, options) {
+  const response = await fetch(url, options);
+  const text = await response.text();
+  let payload = {};
+  try {
+    payload = text ? JSON.parse(text) : {};
+  } catch {
+    throw new Error(`Invalid JSON response from ${url}`);
+  }
+  if (!response.ok) {
+    throw new Error(payload.error ?? `Request failed with ${response.status}`);
+  }
+  return payload;
+}
+
+function renderError(message) {
+  summary.replaceChildren();
+  const error = document.createElement('article');
+  error.className = 'error-state';
+  error.textContent = message;
+  debugOutput.replaceChildren(error);
 }
 
 function renderResult(result) {
   renderSummary(result.summary);
   debugOutput.replaceChildren(...result.files.map(renderFile));
+}
+
+function renderUploadFeedback({ oversizedFiles, skippedPathFiles, includedFiles }) {
+  const messages = [];
+  if (oversizedFiles.length) {
+    messages.push(`${oversizedFiles.length} file(s) skipped over the 2 MB upload limit.`);
+  }
+  if (skippedPathFiles.length) {
+    messages.push(`${skippedPathFiles.length} binary/generated file(s) skipped by path.`);
+  }
+  messages.push(`${includedFiles.length} file(s) prepared for analysis.`);
+
+  uploadFeedback.hidden = false;
+  uploadFeedback.textContent = messages.join(' ');
 }
 
 function renderSummary(metrics) {
@@ -76,7 +132,8 @@ function renderSummary(metrics) {
 function renderFile(file) {
   const node = fileTemplate.content.firstElementChild.cloneNode(true);
   node.querySelector('.file-name').textContent = file.sourceFile;
-  node.querySelector('.file-meta').textContent = `${file.sourceKind} · ${file.lineRange}`;
+  node.querySelector('.file-meta').textContent =
+    `${file.sourceKind} · ${file.lineRange ?? 'no body'}`;
   const status = node.querySelector('.file-status');
   status.textContent = file.excluded ? 'excluded' : 'included';
   status.classList.toggle('excluded', file.excluded);

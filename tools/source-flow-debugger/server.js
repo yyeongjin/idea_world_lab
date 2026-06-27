@@ -21,6 +21,13 @@ const contentTypes = new Map([
   ['.json', 'application/json; charset=utf-8'],
 ]);
 
+class HttpError extends Error {
+  constructor(message, statusCode) {
+    super(message);
+    this.statusCode = statusCode;
+  }
+}
+
 const server = createServer(async (request, response) => {
   try {
     if (request.method === 'GET' && request.url === '/api/sample') {
@@ -45,7 +52,7 @@ const server = createServer(async (request, response) => {
 
     sendJson(response, { error: 'method not allowed' }, 405);
   } catch (error) {
-    sendJson(response, { error: error.message }, 500);
+    sendJson(response, { error: error.message }, error.statusCode ?? 500);
   }
 });
 
@@ -56,9 +63,21 @@ server.listen(port, host, () => {
 async function serveStatic(request, response) {
   const url = new URL(request.url, `http://${request.headers.host}`);
   const pathname = url.pathname === '/' ? '/index.html' : url.pathname;
-  const filePath = path.normalize(path.join(publicDir, pathname));
+  let decodedPathname = '';
+  try {
+    decodedPathname = decodeURIComponent(pathname);
+  } catch {
+    sendJson(response, { error: 'not found' }, 404);
+    return;
+  }
+  if (decodedPathname.includes('\0')) {
+    sendJson(response, { error: 'not found' }, 404);
+    return;
+  }
+  const filePath = path.resolve(publicDir, `.${decodedPathname}`);
+  const relativePath = path.relative(publicDir, filePath);
 
-  if (!filePath.startsWith(publicDir)) {
+  if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
     sendJson(response, { error: 'not found' }, 404);
     return;
   }
@@ -77,21 +96,54 @@ async function serveStatic(request, response) {
 function readJsonBody(request) {
   return new Promise((resolve, reject) => {
     let data = '';
-    request.setEncoding('utf8');
-    request.on('data', (chunk) => {
+    let finished = false;
+    const limit = 5_000_000;
+
+    const finish = (callback, value) => {
+      if (finished) {
+        return;
+      }
+      finished = true;
+      request.off('data', onData);
+      request.off('end', onEnd);
+      request.off('error', onError);
+      callback(value);
+    };
+
+    const onData = (chunk) => {
+      if (finished) {
+        return;
+      }
       data += chunk;
-      if (data.length > 5_000_000) {
-        reject(new Error('request body too large'));
+      if (data.length > limit) {
+        data = '';
+        request.pause();
+        const error = new HttpError('request body too large', 413);
+        finish(reject, error);
+        request.on('error', () => {});
+        request.resume();
       }
-    });
-    request.on('end', () => {
+    };
+
+    const onEnd = () => {
+      if (finished) {
+        return;
+      }
       try {
-        resolve(data ? JSON.parse(data) : {});
-      } catch (error) {
-        reject(error);
+        finish(resolve, data ? JSON.parse(data) : {});
+      } catch {
+        finish(reject, new HttpError('invalid JSON body', 400));
       }
-    });
-    request.on('error', reject);
+    };
+
+    const onError = (error) => {
+      finish(reject, error);
+    };
+
+    request.setEncoding('utf8');
+    request.on('data', onData);
+    request.on('end', onEnd);
+    request.on('error', onError);
   });
 }
 

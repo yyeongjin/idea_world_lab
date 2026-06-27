@@ -149,6 +149,12 @@ func _physics_process(delta):
 script = ExtResource("1")
 `;
 
+/**
+ * Runs the full source-to-retriever preview flow for expanded repository text.
+ *
+ * @param {{ sourceText: string, userPrompt?: string }} input
+ * @returns {{ summary: object, files: object[], chunks: object[], excludedFiles: object[] }}
+ */
 export function analyzeSourceFlow({ sourceText, userPrompt = '' }) {
   const files = parseExpandedSource(sourceText);
   const fileResults = files.map((file) => analyzeFile(file, userPrompt));
@@ -173,6 +179,12 @@ export function analyzeSourceFlow({ sourceText, userPrompt = '' }) {
   };
 }
 
+/**
+ * Splits a `# relative/path` expanded source document back into file records.
+ *
+ * @param {string} sourceText
+ * @returns {object[]}
+ */
 export function parseExpandedSource(sourceText) {
   const sourceLines = normalizeLineEndings(sourceText).split('\n');
   const files = [];
@@ -210,12 +222,22 @@ export function parseExpandedSource(sourceText) {
 
   return files.map((file) => ({
     ...file,
-    lineRange: formatLineRange(file.bodyStartLine, file.bodyEndLine),
+    lineRange:
+      file.lines.length > 0
+        ? formatLineRange(file.lines[0].lineNumber, file.lines.at(-1).lineNumber)
+        : null,
     sourceKind: classifySourceKind(file.sourceFile),
     sourceText: file.lines.map((line) => line.text).join('\n'),
   }));
 }
 
+/**
+ * Decides whether a file should be analyzed and attaches retriever previews to each chunk.
+ *
+ * @param {object} file
+ * @param {string} userPrompt
+ * @returns {object}
+ */
 export function analyzeFile(file, userPrompt) {
   const decision = decideInclusion(file);
   if (!decision.include) {
@@ -246,6 +268,12 @@ export function analyzeFile(file, userPrompt) {
   };
 }
 
+/**
+ * Chunks a GDScript file by top-level declarations and loose top-level statements.
+ *
+ * @param {object} file
+ * @returns {object[]}
+ */
 export function chunkGdscriptFile(file) {
   const lines = file.lines;
   const chunks = [];
@@ -284,6 +312,12 @@ export function chunkGdscriptFile(file) {
   return chunks.map(({ endIndex: _endIndex, ...chunk }) => chunk);
 }
 
+/**
+ * Chunks non-GDScript text files without AST parsing.
+ *
+ * @param {object} file
+ * @returns {object[]}
+ */
 export function chunkDirectTextFile(file) {
   if (file.sourceKind === 'project_config') {
     return chunkBracketBlocks(file, 'project_section');
@@ -294,6 +328,13 @@ export function chunkDirectTextFile(file) {
   return chunkLineWindows(file, 40);
 }
 
+/**
+ * Builds the exact payload preview that would be used to search the RAG tables.
+ *
+ * @param {object} chunk
+ * @param {string} userPrompt
+ * @returns {object}
+ */
 export function buildRetrieverInput(chunk, userPrompt) {
   const apiCallCandidates = extractCallCandidates(chunk.text);
   const symbolCandidates = extractSymbolCandidates(chunk.text);
@@ -321,6 +362,14 @@ export function buildRetrieverInput(chunk, userPrompt) {
   };
 }
 
+/**
+ * Builds a human-readable preview of the later LLM prompt for the selected chunk.
+ *
+ * @param {object} chunk
+ * @param {object} retrieverInput
+ * @param {string} userPrompt
+ * @returns {string}
+ */
 export function buildLlmPromptPreview(chunk, retrieverInput, userPrompt) {
   return [
     '사용자 요청:',
@@ -479,7 +528,7 @@ function findLooseTopLevelBlockEnd(lines, startIndex) {
 
 function isBoundaryAfterBlock(text) {
   const trimmed = text.trim();
-  return GD_DECLARATION_RE.test(trimmed) || trimmed.startsWith('@');
+  return GD_DECLARATION_RE.test(trimmed) || trimmed.startsWith('@') || trimmed.startsWith('#');
 }
 
 function isVariableLikeDeclaration(text) {
@@ -632,11 +681,7 @@ function extractPromptTerms(userPrompt) {
   if (prompt.includes('godot 4') || prompt.includes('godot4')) {
     terms.push('Godot 4');
   }
-  if (
-    prompt.includes('migration') ||
-    userPrompt.includes('마이그레이션') ||
-    userPrompt.includes('변환')
-  ) {
+  if (isMigrationPrompt(userPrompt)) {
     terms.push('migration', 'deprecated', 'renamed');
   }
   if (prompt.includes('explain') || userPrompt.includes('설명') || userPrompt.includes('무엇')) {
@@ -647,12 +692,7 @@ function extractPromptTerms(userPrompt) {
 
 function inferExpectedTables(queryTerms, userPrompt) {
   const tables = ['docs_chunks'];
-  const prompt = userPrompt.toLowerCase();
-  if (
-    prompt.includes('migration') ||
-    userPrompt.includes('마이그레이션') ||
-    userPrompt.includes('변환')
-  ) {
+  if (isMigrationPrompt(userPrompt)) {
     tables.push('api_mapping');
   }
   for (const term of queryTerms) {
@@ -662,6 +702,15 @@ function inferExpectedTables(queryTerms, userPrompt) {
     }
   }
   return uniqueKeepOrder(tables);
+}
+
+function isMigrationPrompt(userPrompt) {
+  const prompt = userPrompt.toLowerCase();
+  return (
+    prompt.includes('migration') ||
+    userPrompt.includes('마이그레이션') ||
+    userPrompt.includes('변환')
+  );
 }
 
 function uniqueKeepOrder(values) {
