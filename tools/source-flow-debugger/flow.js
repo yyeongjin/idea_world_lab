@@ -204,7 +204,7 @@ export function analyzeFile(file, userPrompt) {
         ...chunk,
         chunkOrder: index + 1,
         retrieverInput,
-        llmPromptPreview: buildLlmPromptPreview(chunk, retrieverInput, userPrompt),
+        llmPromptPreview: buildLlmPromptPreview(chunk, userPrompt),
       };
     }),
   };
@@ -288,27 +288,23 @@ export function buildRetrieverInput(chunk) {
 }
 
 /**
- * Builds a human-readable preview of the later LLM prompt for the selected chunk.
+ * Builds a human-readable preview of the later Qwen request for the selected chunk.
  *
  * @param {object} chunk
- * @param {object} retrieverInput
  * @param {string} userPrompt
  * @returns {string}
  */
-export function buildLlmPromptPreview(chunk, retrieverInput, userPrompt) {
+export function buildLlmPromptPreview(chunk, userPrompt) {
   return [
-    '사용자 요청:',
-    userPrompt || '(비어 있음)',
+    'Qwen 요청 프롬프트:',
+    userPrompt || '(아직 입력되지 않음)',
     '',
-    `현재 코드 조각: ${chunk.sourceFile} ${chunk.lineRange}`,
+    `분석 대상 코드 조각: ${chunk.sourceFile} ${chunk.lineRange}`,
     '',
     chunk.text,
     '',
-    'Retriever 검색 입력:',
-    retrieverInput.searchText,
-    '',
-    'Retriever 검색 결과가 들어갈 위치:',
-    '- 검색된 JSONL 후보',
+    'Retriever 검색 결과(JSONL):',
+    '[여기에 코드 조각으로 검색한 JSONL 후보가 들어감]',
   ].join('\n');
 }
 

@@ -50,6 +50,14 @@ test('does not emit reversed line ranges for header-only files', () => {
   assert.equal(emptyFile.excluded, true);
 });
 
+test('does not inject a default Qwen prompt', () => {
+  const result = analyzeSourceFlow({ sourceText: SAMPLE_INPUT });
+  const chunk = result.chunks.find((item) => item.text.includes('func _process(delta):'));
+
+  assert.ok(chunk.llmPromptPreview.includes('(아직 입력되지 않음)'));
+  assert.equal(chunk.llmPromptPreview.includes('이 프로젝트가 Godot 3인지 Godot 4인지'), false);
+});
+
 test('treats top-level comments as the next chunk boundary', () => {
   const result = analyzeSourceFlow({
     sourceText: `# player.gd
