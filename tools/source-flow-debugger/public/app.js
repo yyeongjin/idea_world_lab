@@ -1,6 +1,11 @@
 const promptInput = document.querySelector('#promptInput');
 const sourceInput = document.querySelector('#sourceInput');
 const fileInput = document.querySelector('#fileInput');
+const dbEndpointInput = document.querySelector('#dbEndpointInput');
+const searchLimitInput = document.querySelector('#searchLimitInput');
+const qwenEndpointInput = document.querySelector('#qwenEndpointInput');
+const qwenModelInput = document.querySelector('#qwenModelInput');
+const qwenApiKeyInput = document.querySelector('#qwenApiKeyInput');
 const sampleButton = document.querySelector('#sampleButton');
 const analyzeButton = document.querySelector('#analyzeButton');
 const summary = document.querySelector('#summary');
@@ -161,7 +166,96 @@ function renderChunk(chunk) {
     2,
   );
   node.querySelector('.llm-preview').textContent = chunk.llmPromptPreview;
+  node
+    .querySelector('.retrieve-button')
+    .addEventListener('click', () => retrieveForChunk(chunk, node));
+  node
+    .querySelector('.validate-button')
+    .addEventListener('click', () => validateRetrievedJsonl(chunk, node));
   return node;
+}
+
+async function retrieveForChunk(chunk, node) {
+  const output = node.querySelector('.retrieval-output');
+  const validationOutput = node.querySelector('.validation-output');
+  output.textContent = 'Searching...';
+  validationOutput.textContent = '';
+
+  try {
+    const payload = await fetchJson('/api/retrieve', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        databaseUrl: dbEndpointInput.value,
+        tables: selectedTables(),
+        limit: searchLimitInput.value,
+        chunkText: chunk.retrieverInput.chunkText,
+      }),
+    });
+    node.retrievedJsonl = payload.jsonl;
+    output.textContent =
+      payload.jsonl ||
+      JSON.stringify(
+        {
+          resultCount: payload.resultCount,
+          tables: payload.results.map((result) => ({
+            table: result.table,
+            error: result.error,
+            rows: result.rows.length,
+          })),
+        },
+        null,
+        2,
+      );
+    return payload;
+  } catch (error) {
+    node.retrievedJsonl = '';
+    output.textContent = error.message;
+    throw error;
+  }
+}
+
+async function validateRetrievedJsonl(chunk, node) {
+  const output = node.querySelector('.validation-output');
+  output.textContent = 'Validating...';
+
+  try {
+    if (!node.retrievedJsonl) {
+      await retrieveForChunk(chunk, node);
+    }
+    if (!node.retrievedJsonl) {
+      throw new Error('No JSONL search result to validate');
+    }
+
+    const payload = await fetchJson('/api/validate-retrieval', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        qwenEndpoint: qwenEndpointInput.value,
+        qwenModel: qwenModelInput.value,
+        qwenApiKey: qwenApiKeyInput.value,
+        userPrompt: promptInput.value,
+        chunkText: chunk.retrieverInput.chunkText,
+        retrievedJsonl: node.retrievedJsonl,
+      }),
+    });
+
+    output.textContent = [
+      'Qwen content:',
+      payload.content,
+      '',
+      'Qwen request preview:',
+      JSON.stringify(payload.requestPreview, null, 2),
+    ].join('\n');
+  } catch (error) {
+    output.textContent = error.message;
+  }
+}
+
+function selectedTables() {
+  return [...document.querySelectorAll('input[name="ragTable"]:checked')].map(
+    (input) => input.value,
+  );
 }
 
 function shouldSkipUpload(path) {

@@ -22,6 +22,60 @@
         </div>
         <div id="uploadFeedback" class="feedback" hidden></div>
 
+        <section class="settings-panel">
+          <label class="field">
+            <span>DB Endpoint</span>
+            <input
+              id="dbEndpointInput"
+              type="password"
+              autocomplete="off"
+              placeholder="PostgreSQL connection URL"
+            />
+          </label>
+          <fieldset class="table-picker">
+            <legend>Search Tables</legend>
+            <label
+              ><input type="checkbox" name="ragTable" value="docs_chunks" checked />
+              docs_chunks</label
+            >
+            <label
+              ><input type="checkbox" name="ragTable" value="api_mapping" checked />
+              api_mapping</label
+            >
+            <label
+              ><input type="checkbox" name="ragTable" value="label_prototypes" checked />
+              label_prototypes</label
+            >
+          </fieldset>
+          <label class="field compact-field">
+            <span>Limit</span>
+            <input id="searchLimitInput" type="number" min="1" max="20" value="5" />
+          </label>
+        </section>
+
+        <details class="settings-panel qwen-panel">
+          <summary>Qwen Validation</summary>
+          <div class="qwen-settings">
+            <label class="field">
+              <span>Qwen Endpoint</span>
+              <input
+                id="qwenEndpointInput"
+                type="password"
+                autocomplete="off"
+                placeholder="OpenAI-compatible /v1/chat/completions URL"
+              />
+            </label>
+            <label class="field">
+              <span>Qwen Model</span>
+              <input id="qwenModelInput" type="text" autocomplete="off" placeholder="model name" />
+            </label>
+            <label class="field">
+              <span>Qwen API Key</span>
+              <input id="qwenApiKeyInput" type="password" autocomplete="off" />
+            </label>
+          </div>
+        </details>
+
         <div class="input-grid">
           <label class="field">
             <span>Qwen Prompt</span>
@@ -76,9 +130,19 @@
           <div class="chunk-debug">
             <h3>Retriever Input</h3>
             <pre class="retriever-input"></pre>
+            <div class="chunk-actions">
+              <button class="retrieve-button" type="button">Search DB</button>
+              <button class="validate-button" type="button">Validate JSONL</button>
+            </div>
+            <h3>DB Search Result JSONL</h3>
+            <pre class="retrieval-output"></pre>
             <details>
-              <summary>LLM Prompt Preview</summary>
+              <summary>Qwen Request Preview</summary>
               <pre class="llm-preview"></pre>
+            </details>
+            <details>
+              <summary>Qwen Validation Result</summary>
+              <pre class="validation-output"></pre>
             </details>
           </div>
         </div>
