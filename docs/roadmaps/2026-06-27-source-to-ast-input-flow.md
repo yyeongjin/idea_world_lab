@@ -315,7 +315,7 @@ ChunkTrace
   chunk_id: "player.gd:function:_process"
   chunk_order: 4
   chunk_kind: "function"
-  span: [10, 24]
+  span: (10, 24)
 ```
 
 `ChunkTrace`는 다음에 쓴다.
@@ -349,7 +349,7 @@ class RetrieverQuery:
     prompt_terms: list[str] = field(default_factory=list)
 
 
-IDENTIFIER_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)?")
+IDENTIFIER_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?")
 
 
 def unique_keep_order(values: list[str]) -> list[str]:
