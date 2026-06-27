@@ -7,10 +7,16 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --check .",
-    "format:fix": "prettier --write ."
+    "format:fix": "prettier --write .",
+    "source-flow:debug": "node tools/source-flow-debugger/server.js",
+    "source-flow:analyze": "node tools/source-flow-debugger/cli.js",
+    "test:source-flow": "node --test tools/source-flow-debugger/*.test.js"
   },
   "devDependencies": {
     "eslint": "^9.0.0",
     "prettier": "^3.0.0"
+  },
+  "dependencies": {
+    "pg": "^8.22.0"
   }
 }

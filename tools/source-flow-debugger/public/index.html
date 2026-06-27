@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Source Flow Debugger</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace">
+        <div class="toolbar">
+          <h1>Source Flow Debugger</h1>
+          <div class="toolbar-actions">
+            <label class="file-button">
+              <span>Upload</span>
+              <input id="fileInput" type="file" multiple webkitdirectory />
+            </label>
+            <button id="sampleButton" type="button">Sample</button>
+            <button id="analyzeButton" type="button">Analyze</button>
+          </div>
+        </div>
+        <div id="uploadFeedback" class="feedback" hidden></div>
+
+        <section class="settings-panel">
+          <label class="field">
+            <span>DB Endpoint</span>
+            <input
+              id="dbEndpointInput"
+              type="password"
+              autocomplete="off"
+              placeholder="PostgreSQL connection URL"
+            />
+          </label>
+          <label class="field compact-field">
+            <span>Limit</span>
+            <input id="searchLimitInput" type="number" min="1" max="20" value="5" />
+          </label>
+        </section>
+
+        <details class="settings-panel qwen-panel">
+          <summary>Qwen Validation</summary>
+          <div class="qwen-settings">
+            <label class="field">
+              <span>Qwen Endpoint</span>
+              <input
+                id="qwenEndpointInput"
+                type="password"
+                autocomplete="off"
+                placeholder="OpenAI-compatible /v1/chat/completions URL"
+              />
+            </label>
+            <label class="field">
+              <span>Qwen Model</span>
+              <input id="qwenModelInput" type="text" autocomplete="off" placeholder="model name" />
+            </label>
+            <label class="field">
+              <span>Qwen API Key</span>
+              <input id="qwenApiKeyInput" type="password" autocomplete="off" />
+            </label>
+          </div>
+        </details>
+
+        <div class="input-grid">
+          <label class="field">
+            <span>Qwen Prompt</span>
+            <textarea
+              id="promptInput"
+              spellcheck="false"
+              placeholder="Qwen 호출 단계에서 사용할 요청을 입력"
+            ></textarea>
+          </label>
+          <label class="field">
+            <span>Expanded Source</span>
+            <textarea id="sourceInput" spellcheck="false"></textarea>
+          </label>
+        </div>
+
+        <div id="summary" class="summary-grid"></div>
+        <div id="debugOutput" class="debug-output"></div>
+      </section>
+    </main>
+
+    <template id="metricTemplate">
+      <article class="metric">
+        <span class="metric-label"></span>
+        <strong class="metric-value"></strong>
+      </article>
+    </template>
+
+    <template id="fileTemplate">
+      <article class="file-row">
+        <header>
+          <div>
+            <strong class="file-name"></strong>
+            <span class="file-meta"></span>
+          </div>
+          <span class="file-status"></span>
+        </header>
+        <div class="chunk-list"></div>
+      </article>
+    </template>
+
+    <template id="chunkTemplate">
+      <section class="chunk-row">
+        <header>
+          <div>
+            <strong class="chunk-title"></strong>
+            <span class="chunk-meta"></span>
+          </div>
+          <span class="chunk-source"></span>
+        </header>
+        <div class="chunk-columns">
+          <pre class="chunk-text"></pre>
+          <div class="chunk-debug">
+            <h3>Retriever Input</h3>
+            <pre class="retriever-input"></pre>
+            <div class="chunk-actions">
+              <button class="table-search-button" type="button" data-table="docs_chunks">
+                docs_chunks 검색
+              </button>
+              <button class="table-search-button" type="button" data-table="api_mapping">
+                api_mapping 검색
+              </button>
+              <button class="table-search-button" type="button" data-table="label_prototypes">
+                label_prototypes 검색
+              </button>
+              <button class="validate-button" type="button">Validate JSONL</button>
+            </div>
+            <h3>DB Search Result JSONL</h3>
+            <pre class="retrieval-output"></pre>
+            <details>
+              <summary>Qwen Request Preview</summary>
+              <pre class="llm-preview"></pre>
+            </details>
+            <details>
+              <summary>Qwen Validation Result</summary>
+              <pre class="validation-output"></pre>
+            </details>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
