@@ -182,15 +182,17 @@ async function retrieveJsonl(body) {
     throw new HttpError('chunkText is required', 400);
   }
 
-  const { Client } = await loadPostgresClient();
-  const client = new Client({
-    connectionString: databaseUrl,
-    connectionTimeoutMillis: 5_000,
-    query_timeout: 10_000,
-    statement_timeout: 10_000,
-  });
-  await client.connect();
+  let client;
   try {
+    const { Client } = await loadPostgresClient();
+    client = new Client({
+      connectionString: databaseUrl,
+      connectionTimeoutMillis: 5_000,
+      query_timeout: 10_000,
+      statement_timeout: 10_000,
+    });
+    await client.connect();
+
     const tableResults = [];
     for (const table of tables) {
       tableResults.push(await searchTable(client, table, chunkText, limit));
@@ -215,7 +217,9 @@ async function retrieveJsonl(body) {
       jsonl,
     };
   } finally {
-    await client.end();
+    if (client) {
+      await client.end();
+    }
   }
 }
 
