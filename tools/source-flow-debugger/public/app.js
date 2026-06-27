@@ -166,19 +166,19 @@ function renderChunk(chunk) {
     2,
   );
   node.querySelector('.llm-preview').textContent = chunk.llmPromptPreview;
-  node
-    .querySelector('.retrieve-button')
-    .addEventListener('click', () => retrieveForChunk(chunk, node));
+  node.querySelectorAll('.table-search-button').forEach((button) => {
+    button.addEventListener('click', () => retrieveForChunk(chunk, node, button.dataset.table));
+  });
   node
     .querySelector('.validate-button')
     .addEventListener('click', () => validateRetrievedJsonl(chunk, node));
   return node;
 }
 
-async function retrieveForChunk(chunk, node) {
+async function retrieveForChunk(chunk, node, table) {
   const output = node.querySelector('.retrieval-output');
   const validationOutput = node.querySelector('.validation-output');
-  output.textContent = 'Searching...';
+  output.textContent = `Searching ${table}...`;
   validationOutput.textContent = '';
 
   try {
@@ -187,7 +187,7 @@ async function retrieveForChunk(chunk, node) {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         databaseUrl: dbEndpointInput.value,
-        tables: selectedTables(),
+        tables: [table],
         limit: searchLimitInput.value,
         chunkText: chunk.retrieverInput.chunkText,
       }),
@@ -221,7 +221,7 @@ async function validateRetrievedJsonl(chunk, node) {
 
   try {
     if (!node.retrievedJsonl) {
-      await retrieveForChunk(chunk, node);
+      throw new Error('Search one table first, then validate the returned JSONL');
     }
     if (!node.retrievedJsonl) {
       throw new Error('No JSONL search result to validate');
@@ -250,12 +250,6 @@ async function validateRetrievedJsonl(chunk, node) {
   } catch (error) {
     output.textContent = error.message;
   }
-}
-
-function selectedTables() {
-  return [...document.querySelectorAll('input[name="ragTable"]:checked')].map(
-    (input) => input.value,
-  );
 }
 
 function shouldSkipUpload(path) {

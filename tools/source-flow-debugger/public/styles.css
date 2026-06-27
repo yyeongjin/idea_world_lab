@@ -143,7 +143,7 @@ input[type='number'] {
 
 .settings-panel {
   display: grid;
-  grid-template-columns: minmax(320px, 1.2fr) minmax(280px, 1fr) minmax(92px, 0.25fr);
+  grid-template-columns: minmax(320px, 1fr) minmax(92px, 0.2fr);
   gap: 14px;
   align-items: end;
   border: 1px solid #d9dfeb;
@@ -170,28 +170,6 @@ input[type='number'] {
 
 .compact-field {
   max-width: 120px;
-}
-
-.table-picker {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-
-.table-picker legend {
-  flex: 0 0 100%;
-  font-weight: 650;
-}
-
-.table-picker label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.9rem;
 }
 
 .summary-grid {

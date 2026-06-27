@@ -233,6 +233,11 @@ async function searchTable(client, table, chunkText, limit) {
       error: `${tableName} does not exist`,
     };
   }
+  const [schemaName, relationName] = tableName.split('.');
+  const hasSearchTsv = await tableHasColumn(client, schemaName, relationName, 'search_tsv');
+  const searchExpression = hasSearchTsv
+    ? 'row_data.search_tsv'
+    : "to_tsvector('simple', to_jsonb(row_data)::text)";
 
   const result = await client.query(
     `
@@ -241,10 +246,10 @@ async function searchTable(client, table, chunkText, limit) {
       )
       select
         to_jsonb(row_data) as record,
-        ts_rank_cd(to_tsvector('simple', to_jsonb(row_data)::text), query.q) as score
+        ts_rank_cd(${searchExpression}, query.q) as score
       from ${tableName} as row_data, query
       where query.q::text <> ''
-        and to_tsvector('simple', to_jsonb(row_data)::text) @@ query.q
+        and ${searchExpression} @@ query.q
       order by score desc
       limit $2
     `,
@@ -258,6 +263,21 @@ async function searchTable(client, table, chunkText, limit) {
       record: row.record,
     })),
   };
+}
+
+async function tableHasColumn(client, schemaName, tableName, columnName) {
+  const result = await client.query(
+    `
+      select 1
+      from information_schema.columns
+      where table_schema = $1
+        and table_name = $2
+        and column_name = $3
+      limit 1
+    `,
+    [schemaName, tableName, columnName],
+  );
+  return result.rowCount > 0;
 }
 
 async function validateRetrievalWithQwen(body) {

@@ -32,21 +32,6 @@
               placeholder="PostgreSQL connection URL"
             />
           </label>
-          <fieldset class="table-picker">
-            <legend>Search Tables</legend>
-            <label
-              ><input type="checkbox" name="ragTable" value="docs_chunks" checked />
-              docs_chunks</label
-            >
-            <label
-              ><input type="checkbox" name="ragTable" value="api_mapping" checked />
-              api_mapping</label
-            >
-            <label
-              ><input type="checkbox" name="ragTable" value="label_prototypes" checked />
-              label_prototypes</label
-            >
-          </fieldset>
           <label class="field compact-field">
             <span>Limit</span>
             <input id="searchLimitInput" type="number" min="1" max="20" value="5" />
@@ -131,7 +116,15 @@
             <h3>Retriever Input</h3>
             <pre class="retriever-input"></pre>
             <div class="chunk-actions">
-              <button class="retrieve-button" type="button">Search DB</button>
+              <button class="table-search-button" type="button" data-table="docs_chunks">
+                docs_chunks 검색
+              </button>
+              <button class="table-search-button" type="button" data-table="api_mapping">
+                api_mapping 검색
+              </button>
+              <button class="table-search-button" type="button" data-table="label_prototypes">
+                label_prototypes 검색
+              </button>
               <button class="validate-button" type="button">Validate JSONL</button>
             </div>
             <h3>DB Search Result JSONL</h3>
