@@ -264,5 +264,3 @@ function shouldSkipUpload(path) {
     /\.(png|jpe?g|webp|gif|ogg|wav|mp3|ttf|otf|zip)$/i.test(path)
   );
 }
-
-sampleButton.click();
