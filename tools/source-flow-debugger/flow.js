@@ -278,12 +278,7 @@ export function chunkDirectTextFile(file) {
  */
 export function buildRetrieverInput(chunk) {
   return {
-    fromFile: chunk.sourceFile,
-    fromLines: chunk.lineRange,
-    chunkKind: chunk.chunkKind,
     chunkText: chunk.text,
-    searchText: chunk.text,
-    embeddingText: chunk.text,
   };
 }
 
@@ -296,15 +291,16 @@ export function buildRetrieverInput(chunk) {
  */
 export function buildLlmPromptPreview(chunk, userPrompt) {
   return [
-    'Qwen 요청 프롬프트:',
+    'Qwen 검증 요청 구조:',
+    '',
+    '프롬프트:',
     userPrompt || '(아직 입력되지 않음)',
     '',
-    `분석 대상 코드 조각: ${chunk.sourceFile} ${chunk.lineRange}`,
-    '',
+    '청크 텍스트:',
     chunk.text,
     '',
     'Retriever 검색 결과(JSONL):',
-    '[여기에 코드 조각으로 검색한 JSONL 후보가 들어감]',
+    '[여기에 chunkText로 검색해 가져온 JSONL 후보가 들어감]',
   ].join('\n');
 }
 

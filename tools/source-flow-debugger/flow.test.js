@@ -20,11 +20,12 @@ test('creates line-tracked GDScript chunks and raw retriever input', () => {
 
   assert.ok(processChunk);
   assert.equal(processChunk.lineRange, 'L020-L034');
-  assert.equal(processChunk.retrieverInput.searchText, processChunk.text);
-  assert.equal(processChunk.retrieverInput.embeddingText, processChunk.text);
-  assert.equal(processChunk.retrieverInput.fromLines, processChunk.lineRange);
+  assert.deepEqual(Object.keys(processChunk.retrieverInput), ['chunkText']);
+  assert.equal(processChunk.retrieverInput.chunkText, processChunk.text);
   assert.equal('expectedTables' in processChunk.retrieverInput, false);
   assert.equal('userPrompt' in processChunk.retrieverInput, false);
+  assert.equal('fromFile' in processChunk.retrieverInput, false);
+  assert.equal('fromLines' in processChunk.retrieverInput, false);
 });
 
 test('excludes markdown by default and direct-chunks scene files', () => {
