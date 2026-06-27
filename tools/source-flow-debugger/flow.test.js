@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { analyzeSourceFlow, parseExpandedSource, SAMPLE_INPUT } from './flow.js';
+
+test('parses expanded source headers without sending headers to file body', () => {
+  const files = parseExpandedSource(SAMPLE_INPUT);
+  const player = files.find((file) => file.sourceFile === 'player.gd');
+
+  assert.equal(player.sourceKind, 'gdscript');
+  assert.equal(player.lines[0].text, 'extends Area2D');
+  assert.equal(player.sourceText.includes('# player.gd'), false);
+});
+
+test('creates line-tracked GDScript chunks and retriever input', () => {
+  const result = analyzeSourceFlow({
+    sourceText: SAMPLE_INPUT,
+    userPrompt: 'Godot 3에서 Godot 4로 변환해야 하는지 확인해줘',
+  });
+  const processChunk = result.chunks.find((chunk) => chunk.text.includes('func _process(delta):'));
+  const enemyChunk = result.chunks.find((chunk) => chunk.text.includes('KinematicBody2D'));
+
+  assert.ok(processChunk);
+  assert.equal(processChunk.lineRange, 'L020-L034');
+  assert.ok(processChunk.retrieverInput.queryTerms.includes('Input.is_action_pressed'));
+  assert.ok(processChunk.retrieverInput.queryTerms.includes('Vector2.ZERO'));
+  assert.ok(enemyChunk.retrieverInput.expectedTables.includes('api_mapping'));
+});
+
+test('excludes markdown by default and direct-chunks scene files', () => {
+  const result = analyzeSourceFlow({
+    sourceText: `# README.md\n# Title\n\nbody\n\n# scene.tscn\n[node name="Player" type="Area2D"]\nscript = ExtResource("1")\n`,
+    userPrompt: '설명해줘',
+  });
+
+  assert.equal(result.excludedFiles.length, 1);
+  assert.equal(result.excludedFiles[0].sourceFile, 'README.md');
+  assert.equal(result.chunks.length, 1);
+  assert.equal(result.chunks[0].chunkSource, 'direct');
+});

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Source Flow Debugger</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace">
+        <div class="toolbar">
+          <h1>Source Flow Debugger</h1>
+          <div class="toolbar-actions">
+            <label class="file-button">
+              <span>Upload</span>
+              <input id="fileInput" type="file" multiple webkitdirectory />
+            </label>
+            <button id="sampleButton" type="button">Sample</button>
+            <button id="analyzeButton" type="button">Analyze</button>
+          </div>
+        </div>
+
+        <div class="input-grid">
+          <label class="field">
+            <span>Prompt</span>
+            <textarea id="promptInput" spellcheck="false">
+이 프로젝트가 Godot 3인지 Godot 4인지 확인하고, 필요한 경우 변환 근거를 찾아줘.</textarea
+            >
+          </label>
+          <label class="field">
+            <span>Expanded Source</span>
+            <textarea id="sourceInput" spellcheck="false"></textarea>
+          </label>
+        </div>
+
+        <div id="summary" class="summary-grid"></div>
+        <div id="debugOutput" class="debug-output"></div>
+      </section>
+    </main>
+
+    <template id="metricTemplate">
+      <article class="metric">
+        <span class="metric-label"></span>
+        <strong class="metric-value"></strong>
+      </article>
+    </template>
+
+    <template id="fileTemplate">
+      <article class="file-row">
+        <header>
+          <div>
+            <strong class="file-name"></strong>
+            <span class="file-meta"></span>
+          </div>
+          <span class="file-status"></span>
+        </header>
+        <div class="chunk-list"></div>
+      </article>
+    </template>
+
+    <template id="chunkTemplate">
+      <section class="chunk-row">
+        <header>
+          <div>
+            <strong class="chunk-title"></strong>
+            <span class="chunk-meta"></span>
+          </div>
+          <span class="chunk-source"></span>
+        </header>
+        <div class="chunk-columns">
+          <pre class="chunk-text"></pre>
+          <div class="chunk-debug">
+            <h3>Retriever Input</h3>
+            <div class="term-list"></div>
+            <h3>Expected Tables</h3>
+            <div class="table-list"></div>
+            <details>
+              <summary>LLM Prompt Preview</summary>
+              <pre class="llm-preview"></pre>
+            </details>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
