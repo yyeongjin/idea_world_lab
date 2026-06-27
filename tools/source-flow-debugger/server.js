@@ -107,6 +107,7 @@ async function serveStatic(request, response) {
     const content = await readFile(filePath);
     response.writeHead(200, {
       'content-type': contentTypes.get(path.extname(filePath)) ?? 'application/octet-stream',
+      'cache-control': 'no-store',
     });
     response.end(request.method === 'HEAD' ? undefined : content);
   } catch {

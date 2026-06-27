@@ -28,6 +28,10 @@ sampleButton.addEventListener('click', async () => {
 
 analyzeButton.addEventListener('click', analyze);
 
+fileInput.addEventListener('click', () => {
+  fileInput.value = '';
+});
+
 fileInput.addEventListener('change', async (event) => {
   const allFiles = [...event.target.files];
   const oversizedFiles = allFiles.filter((file) => file.size >= MAX_UPLOAD_FILE_SIZE);
