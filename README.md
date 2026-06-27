@@ -71,6 +71,12 @@
 - 지금 기준으로 청크 단위 분해는 어느 정도 성공한 것으로 보고, 다음에 볼 핵심은 DB 검색을 실제로 어떻게 수행할지로 잡음
   - `chunkText`만으로 `docs_chunks`, `api_mapping`, `label_prototypes`에서 어떤 JSONL 후보가 돌아오는지 확인해야 함
   - 검색된 JSONL이 현재 chunk와 관련 있는지 Qwen 검증 단계에서 어떻게 판단하고 폐기할지 확인해야 함
+- DB 검색을 붙이기 전에 GPT로 데모용 Godot chunk와 관련/무관 JSONL을 만들어 근거 매칭 프롬프트를 실험함
+  - 처음에는 “이 JSONL이 소스코드에 해당하는 내용을 담고 있냐, 예/아니오만 답하라” 정도로 물었더니 관련 JSONL과 무관 JSONL이 모두 `예`로 나오는 문제가 있었음
+  - 이후 `source_api`, `source_pattern`, `match_terms`, `required_when_seen_in_code`, `before_code` 중 하나가 실제 SOURCE_CODE 문자열/API 호출과 직접 일치해야만 `예`라고 제한함
+  - 넓은 단어 유사성이나 LLM의 Godot 사전 지식으로 판단하지 말고, JSONL에 적힌 문자열 근거만 보게 하자 관련 JSONL은 `예`, 무관 JSONL은 `아니오`로 갈라지는 것을 확인함
+  - 이 실험을 통해 DB 검색 뒤 Qwen 검증 단계는 “그럴듯한 의미 유사도”가 아니라 “검색된 JSONL 안에 현재 chunk와 직접 맞는 문자열 근거가 있는가”를 먼저 판정해야 한다는 기준을 얻음
+  - 관찰일지: [JSONL 근거 매칭 프롬프트 관찰](docs/observations/2026-06-27-jsonl-evidence-matching-prompt-observation.md)
 
 ### 2026 년 6 월 26 일
 
