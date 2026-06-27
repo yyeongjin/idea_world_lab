@@ -77,6 +77,7 @@
   - 넓은 단어 유사성이나 LLM의 Godot 사전 지식으로 판단하지 말고, JSONL에 적힌 문자열 근거만 보게 하자 관련 JSONL은 `예`, 무관 JSONL은 `아니오`로 갈라지는 것을 확인함
   - 이 실험을 통해 DB 검색 뒤 Qwen 검증 단계는 “그럴듯한 의미 유사도”가 아니라 “검색된 JSONL 안에 현재 chunk와 직접 맞는 문자열 근거가 있는가”를 먼저 판정해야 한다는 기준을 얻음
   - 관찰일지: [JSONL 근거 매칭 프롬프트 관찰](docs/observations/2026-06-27-jsonl-evidence-matching-prompt-observation.md)
+- 내일은 Godot chunk와 관련/무관 JSONL 데모 셋을 여러 개 만들어서, Qwen이 어떤 근거로 `예`/`아니오`를 도출하는지 반복 테스트할 예정임
 
 ### 2026 년 6 월 26 일
 
