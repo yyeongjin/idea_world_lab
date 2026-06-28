@@ -55,6 +55,10 @@
   - 이 결과를 나중에 F1-score 같은 분류 지표로 정리하려면 모든 케이스의 true/false 결과를 수기로 남겨야 함
   - 그래서 50개를 하루 안에 전부 끝내기는 불가능하다고 판단했고, 오늘 목표는 `5개`로 줄여 진행하기로 함
   - 5개를 채운 뒤에는 단순히 테스트 개수를 더 늘리기보다, 지금까지의 `예`/`아니오` 응답 패턴을 먼저 분석하는 방향으로 전환하기로 함
+  - 실제로 50개 중 5개를 진행함
+  - 5개만 진행했는데도 Godot 3 기준으로 만든 JSONL과 Godot 4 기준으로 만든 JSONL의 응답 흐름이 달라지는 현상이 보였음
+  - 특히 버전 차이가 있는 코드에서는 Godot 3 기준 JSONL로 Godot 4 코드를 검사했을 때도 공통 문자열이나 migration 근거 때문에 `예`가 나올 수 있고, 반대로 Godot 4 기준 JSONL로 Godot 3 코드를 검사했을 때도 source/target 문자열이 섞여 있으면 결과가 애매해질 수 있다고 봄
+  - 그래서 다음 테스트부터는 단순히 6개 응답이 `예/아니오`로 맞는지만 보지 않고, 공통문법인지 버전 차이인지 먼저 나눈 뒤 `JSONL 생성 기준 버전`과 `검사 코드 버전`을 분리해서 원시 응답을 기록하는 전략으로 바꿔야 할 것 같음
   - 테스트 기록 문서: [Qwen Godot 코드 JSONL 근거 매칭 테스트 체크리스트](docs/observations/2026-06-28-qwen-godot-code-jsonl-test-checklist.md)
   - 조사 메모: [Retriever 검색 대안 ChatGPT 메모](docs/observations/2026-06-28-retrieval-alternatives-chatgpt-note.md)
   - 보기용 분해 문서: [Retriever 검색 대안 분해 문서](docs/observations/2026-06-28-retrieval-alternatives/README.md)
