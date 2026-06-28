@@ -48,6 +48,12 @@
   - 다음 검증은 Qwen으로 `docs_chunks`, `api_mapping`, `label_prototypes`를 각 테이블마다 50개씩 테스트하는 방식으로 잡음
   - 각 테이블에서 총 50개 수준의 샘플을 관련 있는 케이스와 관련 없는 케이스로 나눠 넣어보고, `예`가 나와야 하는 케이스는 제대로 성공하는지, `아니오`가 나와야 하는 케이스는 제대로 실패하는지 확인할 예정임
   - 이 테스트는 검색이 잘 되는지만 보는 것이 아니라, 검색된 JSONL을 Qwen direct-evidence validator가 실제 코드 chunk와 직접 맞는 근거로 인정하거나 폐기하는지 확인하는 단계임
+  - 수기로 진행하다 보니 실제 테스트할 양이 생각보다 매우 많음
+  - Godot 테스트 항목 50개를 만들었고, 각 항목마다 `docs_chunks`, `api_mapping`, `label_prototypes` 세 테이블을 모두 확인해야 함
+  - 공통 함수/문법이면 Godot 코드 chunk를 하나 만들고, `docs_chunks` 성공/실패 데이터, `api_mapping` 성공/실패 데이터, `label_prototypes` 성공/실패 데이터를 만든 뒤, 프롬프트 + 테스트 코드 + 6개 데이터를 넣어 성공/실패가 제대로 갈리는지 확인해야 함
+  - 공통 함수가 아니면 Godot 3용 코드와 Godot 4용 코드를 따로 만들어야 해서 사실상 작업량이 두 배가 됨
+  - 이 결과를 나중에 F1-score처럼 성공/실패 판정 기준으로 정리하려면 모든 케이스의 true/false 결과를 수기로 남겨야 함
+  - 그래서 50개를 하루 안에 전부 끝내기는 불가능하다고 판단했고, 오늘 목표는 `15/50`으로 줄여 진행하기로 함
   - 테스트 기록 문서: [Qwen Godot 코드 JSONL 근거 매칭 테스트 체크리스트](docs/observations/2026-06-28-qwen-godot-code-jsonl-test-checklist.md)
   - 조사 메모: [Retriever 검색 대안 ChatGPT 메모](docs/observations/2026-06-28-retrieval-alternatives-chatgpt-note.md)
   - 보기용 분해 문서: [Retriever 검색 대안 분해 문서](docs/observations/2026-06-28-retrieval-alternatives/README.md)
