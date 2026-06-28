@@ -170,7 +170,7 @@ SOURCE_CODE:
 | 2 | `_process(delta)` 프레임별 업데이트 루프 | 공통문법 | 관련 JSONL `예` 성공 | 무관 JSONL `아니오` 성공 | `_process(delta)`, `position.x +=`, `speed * delta`가 있는 docs_chunks 설명 근거는 `예`; `Vector2.lerp` 설명 JSONL은 `아니오`로 판정됨 |
 | 3 | 플레이어 이동 입력 처리 (WASD 또는 화살표 키) | 공통문법 | 관련 JSONL `예` 성공 | 무관 JSONL `아니오` 성공 | `Input.is_action_pressed`, `Vector2.ZERO`, `direction.normalized()`, `velocity`, `move_and_slide()`가 있는 docs_chunks 설명 근거는 `예`; `TileMapLayer.set_cell()` 설명 JSONL은 `아니오`로 판정됨 |
 | 4 | 플레이어 이동 속도 및 가속도 적용 | 버전 차이 | Godot 3 기준/4 기준 양방향 관련 JSONL `예` 성공 | Godot 3/4 모두 무관 JSONL `아니오` 성공 | `KinematicBody`/`CharacterBody3D`, `move_toward`, `velocity`, `move_and_slide`, `is_on_floor` 기준. Godot 4 기준 역방향도 `예/아니오` 순서로 기대대로 판정됨 |
-| 5 | 플레이어의 최대 속도 제한 |  |  |  |  |
+| 5 | 플레이어의 최대 속도 제한 | 버전 차이 | Godot 3 코드 기준 JSONL 1차: Godot 3/4 코드 모두 관련 JSONL `예` 성공 | Godot 3/4 코드 모두 무관 JSONL `아니오` 성공 | `CharacterBody2D`, `max_speed`, `velocity = input_vector * max_speed`, `move_and_slide()` 기준. Godot 4 기준 JSONL을 새로 만들어 역방향 테스트 필요 |
 | 6 | 마우스 클릭 시 발사체 생성 및 발사 |  |  |  |  |
 | 7 | 발사체의 이동 및 수명(time-to-live) 관리 |  |  |  |  |
 | 8 | 적(Enemy)의 플레이어 추적(AI) 로직 |  |  |  |  |
@@ -227,7 +227,7 @@ Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌�
 | 2 | `_process(delta)` 프레임별 업데이트 루프 | 공통문법 | 관련 JSONL `예` 성공 | 무관 JSONL `아니오` 성공 | `position.x`, `delta`, `_process`가 있는 stable mapping은 `예`; `get_node("Sprite2D")` mapping은 `아니오`로 판정됨 |
 | 3 | 플레이어 이동 입력 처리 (WASD 또는 화살표 키) | 공통문법 | 관련 JSONL `예` 성공 | 무관 JSONL `아니오` 성공 | `CharacterBody2D.move_and_slide`, `velocity`, `Vector2`가 있는 mapping은 `예`; `Node.connect`/signal connect mapping은 `아니오`로 판정됨 |
 | 4 | 플레이어 이동 속도 및 가속도 적용 | 버전 차이 | Godot 3 기준/4 기준 양방향 관련 JSONL `예` 성공 | Godot 3/4 모두 무관 JSONL `아니오` 성공 | `move_and_slide`, `CharacterBody3D`, `move_toward`, `velocity.x`, `velocity.z`, `target_velocity` mapping이 양방향 테스트에서 기대대로 판정됨 |
-| 5 | 플레이어의 최대 속도 제한 |  |  |  |  |
+| 5 | 플레이어의 최대 속도 제한 | 버전 차이 | Godot 3 코드 기준 JSONL 1차: Godot 3/4 코드 모두 관련 JSONL `예` 성공 | Godot 3/4 코드 모두 무관 JSONL `아니오` 성공 | `move_and_slide`, `velocity = input_vector * max_speed`, `Input.is_action_pressed`, `ui_right`, `ui_left` mapping은 통과. Godot 4 기준 JSONL을 새로 만들어 역방향 테스트 필요 |
 | 6 | 마우스 클릭 시 발사체 생성 및 발사 |  |  |  |  |
 | 7 | 발사체의 이동 및 수명(time-to-live) 관리 |  |  |  |  |
 | 8 | 적(Enemy)의 플레이어 추적(AI) 로직 |  |  |  |  |
@@ -284,7 +284,7 @@ Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌�
 | 2 | `_process(delta)` 프레임별 업데이트 루프 | 공통문법 | 관련 JSONL `예` 성공 | 무관 JSONL `아니오` 성공 | `func _process(delta)`와 `position.x += move_speed * delta` prototype은 `예`; `_input(event)`/`event.is_action_pressed` prototype은 `아니오`로 판정됨 |
 | 3 | 플레이어 이동 입력 처리 (WASD 또는 화살표 키) | 공통문법 | 관련 JSONL `예` 성공 | 무관 JSONL `아니오` 성공 | `Input.is_action_pressed`, `velocity = direction * move_speed`, `move_and_slide()` prototype은 `예`; `@onready`/node path access prototype은 `아니오`로 판정됨 |
 | 4 | 플레이어 이동 속도 및 가속도 적용 | 버전 차이 | Godot 3 기준/4 기준 양방향 관련 JSONL `예` 성공 | Godot 3/4 모두 무관 JSONL `아니오` 성공 | 축별 `move_toward(velocity.x/velocity.z)`, `move_and_slide()`, `CharacterBody3D` prototype이 양방향 테스트에서 기대대로 판정됨 |
-| 5 | 플레이어의 최대 속도 제한 |  |  |  |  |
+| 5 | 플레이어의 최대 속도 제한 | 버전 차이 | Godot 3 코드 기준 JSONL 1차: Godot 3/4 코드 모두 관련 JSONL `예` 성공 | Godot 3/4 코드 모두 무관 JSONL `아니오` 성공 | `@export var acceleration`, `velocity = input_vector * max_speed`, `move_and_slide()` prototype은 통과. Godot 4 기준 JSONL을 새로 만들어 역방향 테스트 필요 |
 | 6 | 마우스 클릭 시 발사체 생성 및 발사 |  |  |  |  |
 | 7 | 발사체의 이동 및 수명(time-to-live) 관리 |  |  |  |  |
 | 8 | 적(Enemy)의 플레이어 추적(AI) 로직 |  |  |  |  |
@@ -363,15 +363,15 @@ Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌�
 
 | 항목 | docs_chunks | api_mapping | label_prototypes | 합계 |
 | --- | --- | --- | --- | --- |
-| 오늘 목표 진행률 | 4/5 | 4/5 | 4/5 | 4/5 |
+| 오늘 목표 진행률 | 4/5 통과, 5번 1차 | 4/5 통과, 5번 1차 | 4/5 통과, 5번 1차 | 4/5 통과, 5번 역방향 필요 |
 | 최종 목표 진행률 | 4/50 | 4/50 | 4/50 | 4/50 |
-| 테스트한 코드 chunk 수 | 4/50 | 4/50 | 4/50 | 4/50 |
+| 테스트한 코드 chunk 수 | 5/50 중 5번 역방향 필요 | 5/50 중 5번 역방향 필요 | 5/50 중 5번 역방향 필요 | 5/50 중 5번 역방향 필요 |
 | 공통문법 샘플 수 | 3 | 3 | 3 | 3 |
-| 버전 차이 샘플 수 | 1 | 1 | 1 | 1 |
-| 관련 JSONL `예` 성공 | 4 | 4 | 4 | 12 |
+| 버전 차이 샘플 수 | 2 | 2 | 2 | 2 |
+| 관련 JSONL `예` 성공 | 5 | 5 | 5 | 15 |
 | 관련 JSONL `아니오` 실패 | 0 | 0 | 0 | 0 |
-| 무관 JSONL `아니오` 성공 | 4 | 4 | 4 | 12 |
+| 무관 JSONL `아니오` 성공 | 5 | 5 | 5 | 15 |
 | 무관 JSONL `예` 실패 | 0 | 0 | 0 | 0 |
 | 응답 형식 위반 | 0 | 0 | 0 | 0 |
-| 재테스트 필요 | 0 | 0 | 0 | 0 |
-| 최종 통과 여부 | 4번까지 통과, 5번 진행 전 | 4번까지 통과, 5번 진행 전 | 4번까지 통과, 5번 진행 전 | 4/50 통과, 5개 완료 후 패턴 분석 예정 |
+| 재테스트 필요 | 1 | 1 | 1 | 1 |
+| 최종 통과 여부 | 4번까지 통과, 5번 역방향 필요 | 4번까지 통과, 5번 역방향 필요 | 4번까지 통과, 5번 역방향 필요 | 4/50 통과, 5번 Godot 4 기준 역방향 필요 |
