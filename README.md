@@ -45,6 +45,9 @@
   - 이후 대안별 시뮬레이션과 종합 비교표를 기준으로 F 전략을 우선 채택하기로 함
   - F 전략은 `BM25 + embedding + reranker + Qwen direct-evidence validator`를 연결하는 방식임
   - 즉, `chunkText`를 그대로 검색 입력으로 두고, BM25와 embedding으로 후보를 넓게 모은 뒤, reranker로 재정렬하고, 마지막에는 Qwen이 검색된 JSONL이 현재 코드 chunk와 직접 맞는 근거인지 검증하는 흐름으로 본다
+  - 다음 검증은 Qwen으로 `docs_chunks`, `api_mapping`, `label_prototypes`를 각 테이블마다 50개씩 테스트하는 방식으로 잡음
+  - 각 테이블에서 총 50개 수준의 샘플을 관련 있는 케이스와 관련 없는 케이스로 나눠 넣어보고, `예`가 나와야 하는 케이스는 제대로 성공하는지, `아니오`가 나와야 하는 케이스는 제대로 실패하는지 확인할 예정임
+  - 이 테스트는 검색이 잘 되는지만 보는 것이 아니라, 검색된 JSONL을 Qwen direct-evidence validator가 실제 코드 chunk와 직접 맞는 근거로 인정하거나 폐기하는지 확인하는 단계임
   - 조사 메모: [Retriever 검색 대안 ChatGPT 메모](docs/observations/2026-06-28-retrieval-alternatives-chatgpt-note.md)
   - 보기용 분해 문서: [Retriever 검색 대안 분해 문서](docs/observations/2026-06-28-retrieval-alternatives/README.md)
 
