@@ -22,9 +22,81 @@ Qwen으로 Godot 3 코드 chunk 50개를 생성하고, 어제 진행한 JSONL �
 각 테스트는 다음 입력 묶음으로 본다.
 
 ```text
-SOURCE_CODE
 JSONL
 Qwen direct-evidence validator prompt
+SOURCE_CODE chunk
+```
+
+실제 검증 요청은 `JSONL + 프롬프트 + chunk`를 같이 던졌을 때 Qwen이 `예` 또는 `아니오`만 반환하는지 확인하는 방식이다.
+
+## 반복 생성 루프
+
+테스트는 아래 흐름을 50번 반복하면서 데이터를 만든다.
+
+```text
+1. Qwen에게 테스트할 Godot 기능 하나를 준다.
+2. 해당 기능에 맞는 Godot 3 코드 chunk 하나를 생성하게 한다.
+3. 같은 기능에 맞는 Godot 4 코드 chunk 하나를 생성하게 한다.
+4. 대상 테이블 컬럼에 맞는 정답 JSONL을 생성하게 한다.
+5. 같은 컬럼 구조이지만 현재 코드 chunk와 직접 관련 없는 오답 JSONL을 생성하게 한다.
+6. 검증 프롬프트에 JSONL + SOURCE_CODE chunk를 넣고 `예`/`아니오`를 확인한다.
+7. 기대 응답과 실제 응답이 일치하는지 기록한다.
+```
+
+핵심은 코드 생성 품질이 아니라, JSONL 근거 매칭 판정이 안정적인지 보는 것이다. 그래서 정답 JSONL은 `예`가 나와야 하고, 오답 JSONL은 `아니오`가 나와야 한다.
+
+## 생성 요청 예시
+
+아래는 첫 번째 기능인 `_ready()` 함수 초기화 및 뷰포트 크기 설정을 테스트할 때의 요청 예시다.
+
+```text
+_ready() 함수 초기화 및 뷰포트 크기 설정에 맞는 godot3 청크 하나,
+godot4 청크 하나 제공해줘.
+
+그리고 아래 docs_chunks 테이블 컬럼에 맞는 정답 JSONL과
+정답이 아닌 JSONL을 제공해줘.
+```
+
+기준 테이블 예시는 다음과 같다.
+
+```sql
+CREATE TABLE IF NOT EXISTS docs_chunks (
+  id bigserial PRIMARY KEY,
+  chunk_id text UNIQUE NOT NULL,
+  doc_version text NOT NULL,
+  source_url text NOT NULL,
+  source_file text NOT NULL,
+  source_sha256 text NOT NULL,
+  doc_type text NOT NULL,
+  symbol text,
+  section_path jsonb NOT NULL,
+  heading text,
+  content text NOT NULL,
+  code_blocks jsonb NOT NULL DEFAULT '[]'::jsonb,
+  language_tags text[] NOT NULL DEFAULT '{}'::text[],
+  godot_version_tags text[] NOT NULL DEFAULT '{}'::text[],
+  api_symbols text[] NOT NULL DEFAULT '{}'::text[],
+  token_count integer,
+  metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
+  embedding vector,
+  search_tsv tsvector,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+```
+
+이 예시는 `docs_chunks` 기준이다. `api_mapping`, `label_prototypes`도 같은 방식으로 테이블 컬럼에 맞는 정답 JSONL과 오답 JSONL을 만들고, 같은 검증 프롬프트로 `예`/`아니오`를 확인한다.
+
+검증 입력은 최종적으로 아래처럼 된다.
+
+```text
+JSONL:
+<정답 또는 오답 JSONL 한 줄>
+
+PROMPT:
+<direct-evidence validator prompt>
+
+SOURCE_CODE:
+<Godot 3 또는 Godot 4 코드 chunk>
 ```
 
 프롬프트는 어제 테스트한 직접근거 판정 프롬프트를 기준으로 한다.
