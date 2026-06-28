@@ -67,6 +67,10 @@ Godot 3과 Godot 4에서 같은 형태로 유지되는 문법은 버전 분류 �
 
 아래는 첫 번째 기능인 `_ready()` 함수 초기화 및 뷰포트 크기 설정을 테스트할 때의 요청 예시다.
 
+JSONL 형식과 각 JSONL별 용도는 별도 문서로 분리했다.
+
+- [Qwen 테스트용 JSONL 스키마와 용도](2026-06-28-qwen-jsonl-schema-reference.md)
+
 ```text
 _ready() 함수 초기화 및 뷰포트 크기 설정에 맞는 godot3 청크 하나,
 godot4 청크 하나 제공해줘.
@@ -74,38 +78,11 @@ godot4 청크 하나 제공해줘.
 단, 이 기능이 godot3과 godot4에서 공통문법인지 먼저 표시해줘.
 공통문법이라면 같은 코드 하나를 기준으로 테스트해도 된다고 표시해줘.
 
-그리고 아래 docs_chunks 테이블 컬럼에 맞는 정답 JSONL과
+그리고 docs_chunks JSONL 형식에 맞는 정답 JSONL과
 정답이 아닌 JSONL을 제공해줘.
 ```
 
-기준 테이블 예시는 다음과 같다.
-
-```sql
-CREATE TABLE IF NOT EXISTS docs_chunks (
-  id bigserial PRIMARY KEY,
-  chunk_id text UNIQUE NOT NULL,
-  doc_version text NOT NULL,
-  source_url text NOT NULL,
-  source_file text NOT NULL,
-  source_sha256 text NOT NULL,
-  doc_type text NOT NULL,
-  symbol text,
-  section_path jsonb NOT NULL,
-  heading text,
-  content text NOT NULL,
-  code_blocks jsonb NOT NULL DEFAULT '[]'::jsonb,
-  language_tags text[] NOT NULL DEFAULT '{}'::text[],
-  godot_version_tags text[] NOT NULL DEFAULT '{}'::text[],
-  api_symbols text[] NOT NULL DEFAULT '{}'::text[],
-  token_count integer,
-  metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
-  embedding vector,
-  search_tsv tsvector,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-```
-
-이 예시는 `docs_chunks` 기준이다. `api_mapping`, `label_prototypes`도 같은 방식으로 테이블 컬럼에 맞는 정답 JSONL과 오답 JSONL을 만들고, 같은 검증 프롬프트로 `예`/`아니오`를 확인한다.
+이 예시는 `docs_chunks` 기준이다. `api_mapping`, `label_prototypes`도 같은 방식으로 각 JSONL 형식과 용도에 맞는 정답 JSONL과 오답 JSONL을 만들고, 같은 검증 프롬프트로 `예`/`아니오`를 확인한다.
 
 검증 입력은 최종적으로 아래처럼 된다.
 
