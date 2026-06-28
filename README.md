@@ -37,6 +37,15 @@
 
 ## 개발 일지
 
+### 2026 년 6 월 28 일
+
+- 오늘은 여러 가지 검색/검증 대안 중 어떤 흐름을 선택할지 정하는 것을 목표로 둠
+  - `chunkText`를 그대로 입력으로 유지한 상태에서, BM25, PostgreSQL full-text search, embedding, reranker, Qwen direct-evidence validator를 어떻게 조합할지 판단해야 함
+  - 아직 확정 설계가 아니라, ChatGPT를 통해 얻은 검색 방식별 장단점과 실패/성공 흐름을 판단 재료로 모아둔 상태임
+  - 이후 이 메모를 기반으로 직접 비교하고, 실제 프로젝트에 맞는 방식을 선택할 예정임
+  - 조사 메모: [Retriever 검색 대안 ChatGPT 메모](docs/observations/2026-06-28-retrieval-alternatives-chatgpt-note.md)
+  - 보기용 분해 문서: [Retriever 검색 대안 분해 문서](docs/observations/2026-06-28-retrieval-alternatives/README.md)
+
 ### 2026 년 6 월 27 일
 
 - 26일에 작성했던 `docs/roadmaps/2026-06-26-source-to-ast-input-flow.md`를 다시 읽고, 문서 전체의 일관성이 부족하다고 판단함
