@@ -158,7 +158,7 @@ SOURCE_CODE:
 | 번호 | 기능 | 공통문법 여부 | 관련 JSONL 결과 | 무관 JSONL 결과 | 메모 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `_ready()` 함수 초기화 및 뷰포트 크기 설정 | 공통문법 | 관련 JSONL `예` 성공 | 무관 JSONL `아니오` 성공 | `Node._ready`, `get_viewport().get_visible_rect().size`, `DisplayServer.window_set_size`가 있는 docs_chunks 설명 근거는 `예`; `_process(delta)` 설명 JSONL은 `아니오`로 판정됨 |
-| 2 | `_process(delta)` 프레임별 업데이트 루프 |  |  |  |  |
+| 2 | `_process(delta)` 프레임별 업데이트 루프 | 공통문법 | 관련 JSONL `예` 성공 | 무관 JSONL `아니오` 성공 | `_process(delta)`, `position.x +=`, `speed * delta`가 있는 docs_chunks 설명 근거는 `예`; `Vector2.lerp` 설명 JSONL은 `아니오`로 판정됨 |
 | 3 | 플레이어 이동 입력 처리 (WASD 또는 화살표 키) |  |  |  |  |
 | 4 | 플레이어 이동 속도 및 가속도 적용 |  |  |  |  |
 | 5 | 플레이어의 최대 속도 제한 |  |  |  |  |
@@ -215,7 +215,7 @@ Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌�
 | 번호 | 기능 | 공통문법 여부 | 관련 JSONL 결과 | 무관 JSONL 결과 | 메모 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `_ready()` 함수 초기화 및 뷰포트 크기 설정 | 공통문법 | 관련 JSONL `예` 성공 | 무관 JSONL `아니오` 성공 | `DisplayServer.window_set_size`, `Vector2i`가 있는 mapping은 `예`; `AudioServer.get_bus_volume_db` mapping은 `아니오`로 판정됨 |
-| 2 | `_process(delta)` 프레임별 업데이트 루프 |  |  |  |  |
+| 2 | `_process(delta)` 프레임별 업데이트 루프 | 공통문법 | 관련 JSONL `예` 성공 | 무관 JSONL `아니오` 성공 | `position.x`, `delta`, `_process`가 있는 stable mapping은 `예`; `get_node("Sprite2D")` mapping은 `아니오`로 판정됨 |
 | 3 | 플레이어 이동 입력 처리 (WASD 또는 화살표 키) |  |  |  |  |
 | 4 | 플레이어 이동 속도 및 가속도 적용 |  |  |  |  |
 | 5 | 플레이어의 최대 속도 제한 |  |  |  |  |
@@ -272,7 +272,7 @@ Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌�
 | 번호 | 기능 | 공통문법 여부 | 관련 JSONL 결과 | 무관 JSONL 결과 | 메모 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `_ready()` 함수 초기화 및 뷰포트 크기 설정 | 공통문법 | 관련 JSONL `예` 성공 | 무관 JSONL `아니오` 성공 | `DisplayServer.window_set_size(Vector2i(1920, 1080))` prototype은 `예`; `AudioStreamPlayer3D` prototype은 `아니오`로 판정됨 |
-| 2 | `_process(delta)` 프레임별 업데이트 루프 |  |  |  |  |
+| 2 | `_process(delta)` 프레임별 업데이트 루프 | 공통문법 | 관련 JSONL `예` 성공 | 무관 JSONL `아니오` 성공 | `func _process(delta)`와 `position.x += move_speed * delta` prototype은 `예`; `_input(event)`/`event.is_action_pressed` prototype은 `아니오`로 판정됨 |
 | 3 | 플레이어 이동 입력 처리 (WASD 또는 화살표 키) |  |  |  |  |
 | 4 | 플레이어 이동 속도 및 가속도 적용 |  |  |  |  |
 | 5 | 플레이어의 최대 속도 제한 |  |  |  |  |
@@ -354,13 +354,13 @@ Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌�
 
 | 항목 | docs_chunks | api_mapping | label_prototypes | 합계 |
 | --- | --- | --- | --- | --- |
-| 테스트한 코드 chunk 수 | 1/50 | 1/50 | 1/50 | 1/50 |
-| 공통문법 샘플 수 | 1 | 1 | 1 | 1 |
+| 테스트한 코드 chunk 수 | 2/50 | 2/50 | 2/50 | 2/50 |
+| 공통문법 샘플 수 | 2 | 2 | 2 | 2 |
 | 버전 차이 샘플 수 | 0 | 0 | 0 | 0 |
-| 관련 JSONL `예` 성공 | 1 | 1 | 1 | 3 |
+| 관련 JSONL `예` 성공 | 2 | 2 | 2 | 6 |
 | 관련 JSONL `아니오` 실패 | 0 | 0 | 0 | 0 |
-| 무관 JSONL `아니오` 성공 | 1 | 1 | 1 | 3 |
+| 무관 JSONL `아니오` 성공 | 2 | 2 | 2 | 6 |
 | 무관 JSONL `예` 실패 | 0 | 0 | 0 | 0 |
 | 응답 형식 위반 | 0 | 0 | 0 | 0 |
 | 재테스트 필요 | 0 | 0 | 0 | 0 |
-| 최종 통과 여부 | 1번 통과 | 1번 통과 | 1번 통과 | 1/50 통과 |
+| 최종 통과 여부 | 2번까지 통과 | 2번까지 통과 | 2번까지 통과 | 2/50 통과 |
