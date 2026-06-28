@@ -59,6 +59,9 @@
   - 5개만 진행했는데도 Godot 3 기준으로 만든 JSONL과 Godot 4 기준으로 만든 JSONL의 응답 흐름이 달라지는 현상이 보였음
   - 특히 버전 차이가 있는 코드에서는 Godot 3 기준 JSONL로 Godot 4 코드를 검사했을 때도 공통 문자열이나 migration 근거 때문에 `예`가 나올 수 있고, 반대로 Godot 4 기준 JSONL로 Godot 3 코드를 검사했을 때도 source/target 문자열이 섞여 있으면 결과가 애매해질 수 있다고 봄
   - 그래서 다음 테스트부터는 단순히 6개 응답이 `예/아니오`로 맞는지만 보지 않고, 공통문법인지 버전 차이인지 먼저 나눈 뒤 `JSONL 생성 기준 버전`과 `검사 코드 버전`을 분리해서 원시 응답을 기록하는 전략으로 바꿔야 할 것 같음
+  - 이 과정에서 단순히 검증 프롬프트만 고치는 문제가 아니라, 프롬프팅 전략과 데이터셋 수집 전략도 같이 바꿔야 할 필요성을 느끼게 됨
+  - 앞으로는 JSONL을 만들 때부터 공통문법, Godot 3 전용 근거, Godot 4 전용 근거, migration 양방향 근거가 섞이지 않도록 수집/생성 기준을 더 분리해서 잡아야 할 것 같음
+  - 한편 공식문서 Markdown -> JSONL 변환도 계속 진행되어, 오늘 기준으로 전체 1,570개 Markdown 중 약 600개가 JSONL로 변환됨
   - 테스트 기록 문서: [Qwen Godot 코드 JSONL 근거 매칭 테스트 체크리스트](docs/observations/2026-06-28-qwen-godot-code-jsonl-test-checklist.md)
   - 조사 메모: [Retriever 검색 대안 ChatGPT 메모](docs/observations/2026-06-28-retrieval-alternatives-chatgpt-note.md)
   - 보기용 분해 문서: [Retriever 검색 대안 분해 문서](docs/observations/2026-06-28-retrieval-alternatives/README.md)
