@@ -53,7 +53,8 @@
   - 공통 함수/문법이면 Godot 코드 chunk를 하나 만들고, `docs_chunks` 성공/실패 데이터, `api_mapping` 성공/실패 데이터, `label_prototypes` 성공/실패 데이터를 만든 뒤, 프롬프트 + 테스트 코드 + 6개 데이터를 넣어 성공/실패가 제대로 갈리는지 확인해야 함
   - 공통 함수가 아니면 Godot 3용 코드와 Godot 4용 코드를 따로 만들어야 해서 사실상 작업량이 두 배가 됨
   - 이 결과를 나중에 F1-score처럼 성공/실패 판정 기준으로 정리하려면 모든 케이스의 true/false 결과를 수기로 남겨야 함
-  - 그래서 50개를 하루 안에 전부 끝내기는 불가능하다고 판단했고, 오늘 목표는 `15/50`으로 줄여 진행하기로 함
+  - 그래서 50개를 하루 안에 전부 끝내기는 불가능하다고 판단했고, 오늘 목표는 `5개`로 줄여 진행하기로 함
+  - 5개를 채운 뒤에는 단순히 테스트 개수를 더 늘리기보다, 지금까지의 성공/실패 패턴을 먼저 분석하는 방향으로 전환하기로 함
   - 테스트 기록 문서: [Qwen Godot 코드 JSONL 근거 매칭 테스트 체크리스트](docs/observations/2026-06-28-qwen-godot-code-jsonl-test-checklist.md)
   - 조사 메모: [Retriever 검색 대안 ChatGPT 메모](docs/observations/2026-06-28-retrieval-alternatives-chatgpt-note.md)
   - 보기용 분해 문서: [Retriever 검색 대안 분해 문서](docs/observations/2026-06-28-retrieval-alternatives/README.md)
