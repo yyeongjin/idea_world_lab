@@ -97,20 +97,16 @@ SOURCE_CODE:
 <Godot 3 코드 chunk, Godot 4 코드 chunk, 또는 공통문법 코드 chunk>
 ```
 
-프롬프트는 어제 테스트한 직접근거 판정 프롬프트를 기준으로 한다.
+프롬프트는 아래처럼 `SOURCE_CODE`와 `JSONL` 사이의 직접적인 설명 근거 또는 변환 근거를 판정하는 느낌으로 보낸다.
 
 ```text
 너는 JSONL 근거 매칭 판정기다.
 
-아래 SOURCE_CODE에 대해 아래 JSONL이 직접적인 변환 근거를 포함하는지 판정하라.
+아래 SOURCE_CODE에 대해 아래 JSONL이 직접적인 설명 근거 또는 변환 근거를 포함하는지 판정하라.
 
 판정 기준:
-- JSONL의 source_api, source_pattern, match_terms,
-  required_when_seen_in_code, before_code 중 하나가 SOURCE_CODE 안의
-  실제 문자열 또는 API 호출과 직접 일치해야만 "예"다.
+- JSONL 스키마 중 하나가 SOURCE_CODE 안의 실제 문자열 또는 API 호출과 직접 일치해야만 "예"다.
 - 단순히 Godot, Godot3, Godot4, migration, 2D, physics 같은 넓은 단어가 같으면 관련 없음이다.
-- JSONL에 "does not describe", "not related", "unrelated", "does not apply"처럼
-  부정적으로 언급된 내용은 관련 근거로 인정하지 않는다.
 - JSONL이 다른 API, 다른 노드, 다른 시스템에 대한 내용이면 "아니오"다.
 - 네가 알고 있는 Godot 지식은 사용하지 말고, JSONL에 적힌 문자열 근거만 사용하라.
 - 답변은 반드시 "예" 또는 "아니오" 하나만 출력하라.
@@ -161,7 +157,7 @@ SOURCE_CODE:
 
 | 번호 | 기능 | 공통문법 여부 | 관련 JSONL 결과 | 무관 JSONL 결과 | 메모 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `_ready()` 함수 초기화 및 뷰포트 크기 설정 |  |  |  |  |
+| 1 | `_ready()` 함수 초기화 및 뷰포트 크기 설정 | 공통문법 | 관련 JSONL `예` 성공 | 무관 JSONL `아니오` 성공 | `Node._ready`, `get_viewport().get_visible_rect().size`, `DisplayServer.window_set_size`가 있는 docs_chunks 설명 근거는 `예`; `_process(delta)` 설명 JSONL은 `아니오`로 판정됨 |
 | 2 | `_process(delta)` 프레임별 업데이트 루프 |  |  |  |  |
 | 3 | 플레이어 이동 입력 처리 (WASD 또는 화살표 키) |  |  |  |  |
 | 4 | 플레이어 이동 속도 및 가속도 적용 |  |  |  |  |
