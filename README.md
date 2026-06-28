@@ -44,6 +44,7 @@
   - 아직 확정 설계가 아니라, ChatGPT를 통해 얻은 검색 방식별 장단점과 실패/성공 흐름을 판단 재료로 모아둔 상태임
   - 이후 이 메모를 기반으로 직접 비교하고, 실제 프로젝트에 맞는 방식을 선택할 예정임
   - 조사 메모: [Retriever 검색 대안 ChatGPT 메모](docs/observations/2026-06-28-retrieval-alternatives-chatgpt-note.md)
+  - 보기용 분해 문서: [Retriever 검색 대안 분해 문서](docs/observations/2026-06-28-retrieval-alternatives/README.md)
 
 ### 2026 년 6 월 27 일
 
