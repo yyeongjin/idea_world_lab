@@ -204,6 +204,7 @@ Godot 3과 Godot 4에서 같은 문법이면 버전 차이로 판단하지 않�
 
 | 상황 | 사용할 JSONL | 판정 기준 |
 | --- | --- | --- |
-| `_ready()`, `_process(delta)`, `print()`처럼 공통으로 쓰이는 코드 | 주로 `docs_chunks` | 문서 설명/코드블록과 직접 맞는지 |
+| `_ready()`, `_process(delta)`, `print()`처럼 공통으로 쓰이는 코드 | 해당 코드/함수 JSONL 1개 + 전혀 다른 함수 JSONL 1개 | 같은 코드 chunk 기준으로 직접근거가 있으면 `예`, 전혀 다른 함수면 `아니오` |
 | 공통문법 코드에 관련 없는 migration JSONL을 붙임 | `api_mapping` 또는 `label_prototypes` 오답 | 실제 API/패턴이 없으면 `아니오` |
-| Godot 3 특이 API가 등장함 | `api_mapping`, `label_prototypes` | source API 또는 before pattern이 직접 맞는지 |
+| Godot 3 특이 API가 등장함 | Godot 3 전용 JSONL + Godot 4 전용 JSONL | SOURCE_CODE의 Godot 3 문자열/패턴과 직접 맞는 JSONL은 `예` |
+| Godot 4 특이 API가 등장함 | Godot 4 전용 JSONL + Godot 3 전용 JSONL | SOURCE_CODE의 Godot 4 문자열/패턴과 직접 맞는 JSONL은 `예` |
