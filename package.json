@@ -10,7 +10,9 @@
     "format:fix": "prettier --write .",
     "source-flow:debug": "node tools/source-flow-debugger/server.js",
     "source-flow:analyze": "node tools/source-flow-debugger/cli.js",
-    "test:source-flow": "node --test tools/source-flow-debugger/*.test.js"
+    "test:source-flow": "node --test tools/source-flow-debugger/*.test.js",
+    "validation-debug:debug": "node tools/qwen-validation-debugger/server.js",
+    "test:validation-debug": "node --test tools/qwen-validation-debugger/*.test.js"
   },
   "devDependencies": {
     "eslint": "^9.0.0",
