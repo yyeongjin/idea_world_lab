@@ -4,8 +4,9 @@ import {
   buildClassificationPrompt,
   buildJsonlPrompt,
   buildVerificationPrompt,
-  expectedAnswerForExpectation,
+  expectedAnswerForSlot,
   extractJsonObject,
+  getSlotCase,
   makeSampleItems,
   normalizeClassification,
   normalizeGeneratedCode,
@@ -32,6 +33,7 @@ test('jsonl prompt includes table purpose and source code', () => {
     itemTitle: '_ready() 함수 초기화',
     tableName: 'docs_chunks',
     expectation: 'positive',
+    versionKey: 'common',
     versionLabel: '공통 코드',
     sourceCode: 'func _ready():\n\tprint("ready")',
   });
@@ -43,6 +45,7 @@ test('jsonl prompt includes table purpose and source code', () => {
 test('verification prompt requires yes or no only', () => {
   const prompt = buildVerificationPrompt({
     tableName: 'api_mapping',
+    versionKey: 'godot4',
     sourceCode: 'move_and_slide(velocity)',
     jsonlText: '{"source_api":"move_and_slide"}',
   });
@@ -70,10 +73,59 @@ test('normalizers reject malformed model output', () => {
   assert.throws(() => normalizeGeneratedCode({ source_code: '' }));
 });
 
-test('yes no parser and expected answer helper', () => {
+test('slot cases separate docs matches from migration-needed matches', () => {
+  assert.equal(
+    getSlotCase({
+      tableName: 'docs_chunks',
+      versionKey: 'common',
+      expectation: 'positive',
+    }).expectedAnswer,
+    '예',
+  );
+  assert.equal(
+    getSlotCase({
+      tableName: 'api_mapping',
+      versionKey: 'godot3',
+      expectation: 'positive',
+    }).expectedAnswer,
+    '예',
+  );
+  assert.equal(
+    getSlotCase({
+      tableName: 'api_mapping',
+      versionKey: 'godot4',
+      expectation: 'positive',
+    }).expectedAnswer,
+    '아니오',
+  );
+  assert.match(
+    getSlotCase({
+      tableName: 'label_prototypes',
+      versionKey: 'common',
+      expectation: 'positive',
+    }).label,
+    /공통\/불필요/,
+  );
+});
+
+test('yes no parser and slot expected answer helper', () => {
   assert.equal(normalizeYesNo('예'), '예');
   assert.equal(normalizeYesNo('아니오\n근거 없음'), '아니오');
   assert.equal(normalizeYesNo('maybe'), '');
-  assert.equal(expectedAnswerForExpectation('positive'), '예');
-  assert.equal(expectedAnswerForExpectation('negative'), '아니오');
+  assert.equal(
+    expectedAnswerForSlot({
+      tableName: 'docs_chunks',
+      versionKey: 'common',
+      expectation: 'positive',
+    }),
+    '예',
+  );
+  assert.equal(
+    expectedAnswerForSlot({
+      tableName: 'label_prototypes',
+      versionKey: 'godot4',
+      expectation: 'positive',
+    }),
+    '아니오',
+  );
 });

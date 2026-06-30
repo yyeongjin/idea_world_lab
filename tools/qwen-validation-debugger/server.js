@@ -10,8 +10,8 @@ import {
   buildCodePrompt,
   buildJsonlPrompt,
   buildVerificationPrompt,
-  expectedAnswerForExpectation,
   extractJsonObject,
+  expectedAnswerForSlot,
   makeSampleItems,
   normalizeClassification,
   normalizeGeneratedCode,
@@ -90,6 +90,7 @@ const server = createServer(async (request, response) => {
         itemTitle: readRequiredString(body, 'itemTitle'),
         tableName,
         expectation,
+        versionKey: readRequiredString(body, 'versionKey'),
         versionLabel: readRequiredString(body, 'versionLabel'),
         sourceCode: readRequiredString(body, 'sourceCode'),
       });
@@ -100,7 +101,11 @@ const server = createServer(async (request, response) => {
         rawResponse,
         jsonl: parsed,
         jsonlText: JSON.stringify(parsed),
-        expectedAnswer: expectedAnswerForExpectation(expectation),
+        expectedAnswer: expectedAnswerForSlot({
+          tableName,
+          versionKey: readRequiredString(body, 'versionKey'),
+          expectation,
+        }),
       });
       return;
     }
@@ -108,14 +113,17 @@ const server = createServer(async (request, response) => {
     if (request.method === 'POST' && request.url === '/api/verify-jsonl') {
       const body = await readJsonBody(request);
       const expectation = readExpectation(body);
+      const tableName = readTableName(body);
+      const versionKey = readRequiredString(body, 'versionKey');
       const prompt = buildVerificationPrompt({
-        tableName: readTableName(body),
+        tableName,
+        versionKey,
         sourceCode: readRequiredString(body, 'sourceCode'),
         jsonlText: readRequiredString(body, 'jsonlText'),
       });
       const rawResponse = await callQwen(body, prompt);
       const answer = normalizeYesNo(rawResponse);
-      const expectedAnswer = expectedAnswerForExpectation(expectation);
+      const expectedAnswer = expectedAnswerForSlot({ tableName, versionKey, expectation });
       sendJson(response, {
         prompt,
         rawResponse,

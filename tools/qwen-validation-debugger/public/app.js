@@ -34,15 +34,6 @@ const versionLabels = {
   godot3: 'Godot 3 코드',
   godot4: 'Godot 4 코드',
 };
-const expectationLabels = {
-  positive: '정답 JSONL',
-  negative: '오답 JSONL',
-};
-const expectedAnswerLabels = {
-  positive: '예',
-  negative: '아니오',
-};
-
 const qwenEndpointInput = document.querySelector('#qwenEndpointInput');
 const qwenModelInput = document.querySelector('#qwenModelInput');
 const qwenApiKeyInput = document.querySelector('#qwenApiKeyInput');
@@ -249,6 +240,7 @@ async function generateJsonl(itemId, slotId) {
         ...collectQwenSettings(),
         itemTitle: item.title,
         versionLabel: versionLabels[slot.versionKey],
+        versionKey: slot.versionKey,
         tableName: slot.tableName,
         expectation: slot.expectation,
         sourceCode,
@@ -296,6 +288,7 @@ async function verifyJsonl(itemId, slotId) {
       body: JSON.stringify({
         ...collectQwenSettings(),
         tableName: slot.tableName,
+        versionKey: slot.versionKey,
         expectation: slot.expectation,
         sourceCode,
         jsonlText: slot.jsonlText,
@@ -525,12 +518,12 @@ function renderSlots(item, detail) {
 function renderSlot(item, detail, slot) {
   const node = slotTemplate.content.firstElementChild.cloneNode(true);
   const table = tableDefinitions[slot.tableName];
+  const slotCase = getSlotCase(slot);
   const sourceCode = detail.codes[slot.versionKey]?.sourceCode ?? '';
   node.querySelector('.slot-title').textContent =
-    `${versionLabels[slot.versionKey]} · ${table.label} · ${expectationLabels[slot.expectation]}`;
+    `${versionLabels[slot.versionKey]} · ${table.label} · ${slotCase.label}`;
   node.querySelector('.slot-purpose').textContent = table.purpose;
-  node.querySelector('.slot-expected').textContent =
-    `기대 응답: ${expectedAnswerLabels[slot.expectation]}`;
+  node.querySelector('.slot-expected').textContent = `기대 응답: ${slotCase.expectedAnswer}`;
 
   const generateButton = node.querySelector('.jsonl-generate-button');
   generateButton.textContent = slot.generating ? '생성 중' : 'JSONL 생성';
@@ -554,6 +547,7 @@ function renderSlot(item, detail, slot) {
     itemTitle: item.title,
     tableName: slot.tableName,
     expectation: slot.expectation,
+    versionKey: slot.versionKey,
     versionLabel: versionLabels[slot.versionKey],
     sourceCode,
   });
@@ -746,16 +740,20 @@ async function fetchJson(url, options) {
   return payload;
 }
 
-function buildJsonlPromptPreview({ itemTitle, tableName, expectation, versionLabel, sourceCode }) {
+function buildJsonlPromptPreview({
+  itemTitle,
+  tableName,
+  expectation,
+  versionKey,
+  versionLabel,
+  sourceCode,
+}) {
   const table = tableDefinitions[tableName];
-  const expectationText =
-    expectation === 'positive'
-      ? 'SOURCE_CODE와 직접 맞는 정답 JSONL'
-      : 'SOURCE_CODE와 직접 맞지 않는 오답 JSONL';
+  const slotCase = getSlotCase({ tableName, expectation, versionKey });
   return [
     '너는 Godot RAG 테스트용 JSONL 생성기다.',
     '',
-    `목표: ${expectationText}을 만든다.`,
+    `목표: ${slotCase.goal}`,
     `대상 테이블: ${table.label}`,
     `테이블 용도: ${table.purpose}`,
     `직접 매칭 필드: ${table.directFields.join(', ')}`,
@@ -766,6 +764,47 @@ function buildJsonlPromptPreview({ itemTitle, tableName, expectation, versionLab
     'SOURCE_CODE:',
     sourceCode || '(코드 생성 후 자동 기입)',
   ].join('\n');
+}
+
+function getSlotCase({ tableName, versionKey, expectation }) {
+  if (tableName === 'docs_chunks') {
+    return expectation === 'positive'
+      ? {
+          label: '설명 근거 JSONL',
+          expectedAnswer: '예',
+          goal: 'SOURCE_CODE를 직접 설명하는 공식문서형 JSONL을 만든다.',
+        }
+      : {
+          label: '무관 설명 JSONL',
+          expectedAnswer: '아니오',
+          goal: 'SOURCE_CODE를 직접 설명하지 않는 공식문서형 JSONL을 만든다.',
+        };
+  }
+
+  if (expectation === 'negative') {
+    return {
+      label: '무관 변환 JSONL',
+      expectedAnswer: '아니오',
+      goal: 'SOURCE_CODE에 적용하면 안 되는 무관한 변환/패턴 JSONL을 만든다.',
+    };
+  }
+
+  if (versionKey === 'godot3') {
+    return {
+      label: '변환 필요 JSONL',
+      expectedAnswer: '예',
+      goal: 'SOURCE_CODE 안의 Godot 3/source-side API나 호출 패턴을 Godot 4로 바꿔야 함을 보여주는 JSONL을 만든다.',
+    };
+  }
+
+  return {
+    label: versionKey === 'godot4' ? '이미 적용 JSONL' : '공통/불필요 JSONL',
+    expectedAnswer: '아니오',
+    goal:
+      versionKey === 'godot4'
+        ? 'SOURCE_CODE가 이미 Godot 4 target 형태라서 추가 마이그레이션 근거로 판정되면 안 되는 JSONL을 만든다.'
+        : 'SOURCE_CODE가 공통문법이라서 api_mapping 또는 label_prototypes 마이그레이션 근거로 판정되면 안 되는 JSONL을 만든다.',
+  };
 }
 
 function formatDebug(payload) {

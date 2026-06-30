@@ -124,6 +124,57 @@ export const TABLE_DEFINITIONS = {
 
 export const TABLE_ORDER = ['docs_chunks', 'api_mapping', 'label_prototypes'];
 
+export function getSlotCase({ tableName, versionKey, expectation }) {
+  if (tableName === 'docs_chunks') {
+    return expectation === 'positive'
+      ? {
+          label: '설명 근거 JSONL',
+          expectedAnswer: '예',
+          goal: 'SOURCE_CODE를 직접 설명하는 공식문서형 JSONL을 만든다.',
+          generationRule:
+            'JSONL의 설명/코드/심볼 필드 중 하나 이상이 SOURCE_CODE 안의 실제 문자열/API 호출과 직접 일치해야 한다.',
+        }
+      : {
+          label: '무관 설명 JSONL',
+          expectedAnswer: '아니오',
+          goal: 'SOURCE_CODE를 직접 설명하지 않는 공식문서형 JSONL을 만든다.',
+          generationRule:
+            'JSONL은 그럴듯해 보여도 SOURCE_CODE 안의 실제 문자열/API 호출과 직접 일치하면 안 된다.',
+        };
+  }
+
+  if (expectation === 'negative') {
+    return {
+      label: '무관 변환 JSONL',
+      expectedAnswer: '아니오',
+      goal: 'SOURCE_CODE에 적용하면 안 되는 무관한 변환/패턴 JSONL을 만든다.',
+      generationRule:
+        'JSONL은 다른 API, 다른 노드, 다른 호출 패턴을 다뤄야 하며 SOURCE_CODE의 변환 source 근거가 되면 안 된다.',
+    };
+  }
+
+  if (versionKey === 'godot3') {
+    return {
+      label: '변환 필요 JSONL',
+      expectedAnswer: '예',
+      goal: 'SOURCE_CODE 안의 Godot 3/source-side API나 호출 패턴을 Godot 4로 바꿔야 함을 보여주는 JSONL을 만든다.',
+      generationRule:
+        'JSONL의 source_api, source_pattern, match_terms, input_pattern, before_code, required_when_seen_in_code 중 하나 이상이 SOURCE_CODE 안의 실제 변환 source 문자열/API 호출과 직접 일치해야 한다.',
+    };
+  }
+
+  return {
+    label: versionKey === 'godot4' ? '이미 적용 JSONL' : '공통/불필요 JSONL',
+    expectedAnswer: '아니오',
+    goal:
+      versionKey === 'godot4'
+        ? 'SOURCE_CODE가 이미 Godot 4 target 형태라서 추가 마이그레이션 근거로 판정되면 안 되는 JSONL을 만든다.'
+        : 'SOURCE_CODE가 공통문법이라서 api_mapping 또는 label_prototypes 마이그레이션 근거로 판정되면 안 되는 JSONL을 만든다.',
+    generationRule:
+      'JSONL은 target_api, after_code, signature_stable, no_change, common syntax처럼 이미 적용됐거나 변환이 필요 없다는 방향을 담아야 하며, SOURCE_CODE를 변환 source로 판정하게 만들면 안 된다.',
+  };
+}
+
 export function makeSampleItems() {
   return SAMPLE_ITEMS.map((title, index) => ({
     id: `sample-${String(index + 1).padStart(2, '0')}`,
@@ -185,21 +236,21 @@ TEST_ITEM:
 ${itemTitle}`;
 }
 
-export function buildJsonlPrompt({ itemTitle, tableName, expectation, versionLabel, sourceCode }) {
+export function buildJsonlPrompt({
+  itemTitle,
+  tableName,
+  expectation,
+  versionKey,
+  versionLabel,
+  sourceCode,
+}) {
   const table = TABLE_DEFINITIONS[tableName];
-  const expectationText =
-    expectation === 'positive'
-      ? 'SOURCE_CODE와 직접 맞는 정답 JSONL을 만든다.'
-      : 'SOURCE_CODE와 직접 맞지 않는 오답 JSONL을 만든다.';
-  const relationRule =
-    expectation === 'positive'
-      ? 'JSONL의 직접 매칭 필드 중 하나 이상이 SOURCE_CODE 안의 실제 문자열/API 호출과 일치해야 한다.'
-      : 'JSONL은 그럴듯해 보여도 SOURCE_CODE 안의 실제 문자열/API 호출과 직접 일치하면 안 된다.';
+  const slotCase = getSlotCase({ tableName, versionKey, expectation });
 
   return `너는 Godot RAG 테스트용 JSONL 생성기다.
 
 목표:
-${expectationText}
+${slotCase.goal}
 
 대상 테이블:
 ${table.label}
@@ -216,7 +267,9 @@ ${table.directFields.map((field) => `- ${field}`).join('\n')}
 생성 규칙:
 - 답변은 반드시 JSON 객체 하나만 출력한다.
 - Markdown code fence를 쓰지 않는다.
-- ${relationRule}
+- ${slotCase.generationRule}
+- docs_chunks는 설명 근거 매칭이고, api_mapping과 label_prototypes는 마이그레이션 source 근거 매칭이다.
+- 이미 Godot 4 target 형태로 적용된 코드나 공통문법 코드는 api_mapping/label_prototypes의 "변환 필요" 근거가 아니다.
 - 넓은 주제어만 맞추지 말고, 실제 문자열/API 호출 기준으로 관련/무관이 갈리게 만든다.
 - 테이블 용도에서 벗어난 필드를 임의로 늘리지 않는다.
 - source_url, source_file, *_id 값은 테스트용으로 자연스럽게 작성한다.
@@ -231,11 +284,26 @@ SOURCE_CODE:
 ${sourceCode}`;
 }
 
-export function buildVerificationPrompt({ tableName, sourceCode, jsonlText }) {
+export function buildVerificationPrompt({ tableName, versionKey, sourceCode, jsonlText }) {
   const table = TABLE_DEFINITIONS[tableName];
+  const question =
+    tableName === 'docs_chunks'
+      ? '아래 JSONL이 SOURCE_CODE를 직접 설명하는 공식문서형 근거인지 판정하라.'
+      : '아래 JSONL이 SOURCE_CODE 안의 Godot 3/source-side API 또는 호출 패턴을 Godot 4로 바꿔야 하는 마이그레이션 근거인지 판정하라.';
+  const tableRules =
+    tableName === 'docs_chunks'
+      ? [
+          'docs_chunks에서는 content, code_blocks, api_symbols, heading, symbol이 SOURCE_CODE의 실제 문자열/API 호출을 직접 설명하면 "예"다.',
+        ]
+      : [
+          'api_mapping과 label_prototypes에서는 SOURCE_CODE 안에 source_api, source_pattern, input_pattern, before_code, required_when_seen_in_code 같은 변환 source 근거가 직접 있어야만 "예"다.',
+          'target_api, after_code, recommended target 형태만 SOURCE_CODE와 일치하면 이미 적용된 상태이므로 "아니오"다.',
+          'change_type이 signature_stable, no_change, common처럼 변환이 필요 없음을 뜻하면 "아니오"다.',
+          'Godot 4 코드 또는 공통문법 코드에 마이그레이션 JSONL이 붙어도, 추가 변환이 필요하지 않으면 "아니오"다.',
+        ];
   return `너는 JSONL 근거 매칭 판정기다.
 
-아래 SOURCE_CODE에 대해 아래 JSONL이 직접적인 근거를 포함하는지 판정하라.
+${question}
 
 테이블:
 ${table.label}
@@ -246,11 +314,15 @@ ${table.purpose}
 판정 기준:
 - JSONL의 직접 매칭 필드 중 하나가 SOURCE_CODE 안의 실제 문자열 또는 API 호출과 직접 일치해야만 "예"다.
 - 직접 매칭 필드는 다음을 우선한다: ${table.directFields.join(', ')}
+- ${tableRules.join('\n- ')}
 - 단순히 Godot, Godot3, Godot4, migration, 2D, physics 같은 넓은 단어가 같으면 관련 없음이다.
 - JSONL에 "does not describe", "not related", "unrelated", "does not apply"처럼 부정적으로 언급된 내용은 관련 근거로 인정하지 않는다.
 - JSONL이 다른 API, 다른 노드, 다른 시스템에 대한 내용이면 "아니오"다.
 - 네가 알고 있는 Godot 지식은 사용하지 말고, JSONL에 적힌 문자열 근거만 사용하라.
 - 답변은 반드시 "예" 또는 "아니오" 하나만 출력하라.
+
+CODE_VERSION:
+${versionKey}
 
 SOURCE_CODE:
 ${sourceCode}
@@ -337,8 +409,8 @@ export function normalizeYesNo(text) {
   return '';
 }
 
-export function expectedAnswerForExpectation(expectation) {
-  return expectation === 'positive' ? '예' : '아니오';
+export function expectedAnswerForSlot({ tableName, versionKey, expectation }) {
+  return getSlotCase({ tableName, versionKey, expectation }).expectedAnswer;
 }
 
 function findFirstBalancedObject(source) {
