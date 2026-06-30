@@ -114,6 +114,8 @@ test('slot cases separate docs matches from migration-needed matches', () => {
 
 test('yes no parser and slot expected answer helper', () => {
   assert.equal(normalizeYesNo('예'), '예');
+  assert.equal(normalizeYesNo('```예```'), '예');
+  assert.equal(normalizeYesNo('```text\nno\n```'), '아니오');
   assert.equal(normalizeYesNo('아니오\n근거 없음'), '아니오');
   assert.equal(normalizeYesNo('maybe'), '');
   assert.equal(

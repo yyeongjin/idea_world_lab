@@ -13,7 +13,7 @@
           <h1>Qwen Validation Debugger</h1>
           <p>Godot code chunk와 JSONL 매칭 판정을 수기로 추적하는 별도 도구</p>
         </div>
-        <div id="saveState" class="save-state">idle</div>
+        <div id="saveState" class="save-state" role="status" aria-live="polite">idle</div>
       </header>
 
       <section class="settings-band" aria-label="Qwen settings">
@@ -114,7 +114,7 @@
           <span>JSONL</span>
           <textarea class="jsonl-output" spellcheck="false"></textarea>
         </label>
-        <div class="verify-result"></div>
+        <div class="verify-result" role="status" aria-live="polite"></div>
         <details>
           <summary>JSONL 생성 프롬프트</summary>
           <pre class="jsonl-prompt-preview"></pre>

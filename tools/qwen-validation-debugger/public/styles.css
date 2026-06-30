@@ -163,7 +163,7 @@ textarea:focus {
 
 .item-panel,
 .detail-panel {
-  min-height: calc(100vh - 175px);
+  min-height: 0;
   overflow: auto;
 }
 

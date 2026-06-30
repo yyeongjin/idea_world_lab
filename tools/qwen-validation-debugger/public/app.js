@@ -205,6 +205,7 @@ async function generateCode(itemId, versionKey) {
       prompt: payload.prompt,
       rawResponse: payload.rawResponse,
     };
+    resetVersionSlots(detail, versionKey);
     ensureSlots(detail);
   } catch (error) {
     detail.codeError = error.message;
@@ -484,12 +485,17 @@ function renderCodeBlock(item, detail, versionKey) {
   button.disabled = Boolean(detail.codeGenerating);
   button.addEventListener('click', () => generateCode(item.id, versionKey));
   const output = node.querySelector('.code-output');
+  const title = node.querySelector('.code-title');
+  const titleId = `code-title-${item.id}-${versionKey}`;
+  title.id = titleId;
+  output.setAttribute('aria-labelledby', titleId);
   output.value = generated?.sourceCode ?? '';
   output.addEventListener('input', () => {
     detail.codes[versionKey] = {
       ...(detail.codes[versionKey] ?? {}),
       sourceCode: output.value,
     };
+    resetVersionSlots(detail, versionKey);
     ensureSlots(detail);
     persist();
   });
@@ -679,6 +685,22 @@ function ensureSlot(detail, slotId) {
     detail.slots[slotId].verify = null;
   }
   return detail.slots[slotId];
+}
+
+function resetVersionSlots(detail, versionKey) {
+  Object.values(detail.slots ?? {}).forEach((slot) => {
+    if (slot.versionKey !== versionKey) {
+      return;
+    }
+    slot.jsonlText = '';
+    slot.prompt = '';
+    slot.rawResponse = '';
+    slot.verify = null;
+    slot.verifications = {};
+    slot.error = '';
+    slot.generating = false;
+    slot.verifyingTarget = '';
+  });
 }
 
 function getVisibleSlots(detail) {
@@ -875,7 +897,11 @@ function findItem(itemId) {
 }
 
 function persist() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(makePersistableState(state)));
+  } catch {
+    saveState.textContent = 'local save failed';
+  }
 }
 
 function loadState() {
@@ -894,6 +920,34 @@ function loadState() {
   };
 }
 
+function makePersistableState(sourceState) {
+  return {
+    items: sourceState.items,
+    selectedItemId: sourceState.selectedItemId,
+    details: Object.fromEntries(
+      Object.entries(sourceState.details ?? {}).map(([itemId, detail]) => [
+        itemId,
+        {
+          classification: detail.classification ?? null,
+          classificationError: detail.classificationError ?? '',
+          codes: Object.fromEntries(
+            Object.entries(detail.codes ?? {}).map(([versionKey, code]) => [
+              versionKey,
+              {
+                godotVersion: code.godotVersion ?? '',
+                syntaxScope: code.syntaxScope ?? '',
+                sourceCode: code.sourceCode ?? '',
+                notes: code.notes ?? '',
+              },
+            ]),
+          ),
+          slots: {},
+        },
+      ]),
+    ),
+  };
+}
+
 function createId() {
   if (crypto.randomUUID) {
     return crypto.randomUUID();
@@ -903,7 +957,14 @@ function createId() {
 
 function readHashItemId() {
   const match = window.location.hash.match(/^#item=(.+)$/);
-  return match ? decodeURIComponent(match[1]) : '';
+  if (!match) {
+    return '';
+  }
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return '';
+  }
 }
 
 function writeHashItemId(itemId) {

@@ -399,9 +399,9 @@ export function normalizeGeneratedCode(parsed) {
 }
 
 export function normalizeYesNo(text) {
-  const compact = String(text ?? '')
-    .replace(/```[\s\S]*?```/g, '')
-    .trim();
+  const raw = String(text ?? '').trim();
+  const fenced = raw.match(/```(?:\w+)?\s*([\s\S]*?)```/);
+  const compact = (fenced ? fenced[1] : raw).trim();
   if (compact === '예' || compact.toLowerCase() === 'yes') {
     return '예';
   }
