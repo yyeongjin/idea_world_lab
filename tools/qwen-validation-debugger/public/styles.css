@@ -411,6 +411,14 @@ textarea:focus {
 
 .slot-actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.verify-actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -427,6 +435,11 @@ textarea:focus {
   background: #f8fafc;
   font-size: 13px;
   font-weight: 800;
+}
+
+.verify-result-list {
+  display: grid;
+  gap: 6px;
 }
 
 .result-pill.pass {

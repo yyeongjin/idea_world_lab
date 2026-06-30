@@ -5,6 +5,7 @@ import {
   buildJsonlPrompt,
   buildVerificationPrompt,
   expectedAnswerForSlot,
+  expectedAnswerForVerification,
   extractJsonObject,
   getSlotCase,
   makeSampleItems,
@@ -45,12 +46,15 @@ test('jsonl prompt includes table purpose and source code', () => {
 test('verification prompt requires yes or no only', () => {
   const prompt = buildVerificationPrompt({
     tableName: 'api_mapping',
-    versionKey: 'godot4',
+    sourceVersionKey: 'godot3',
+    targetVersionKey: 'godot4',
     sourceCode: 'move_and_slide(velocity)',
     jsonlText: '{"source_api":"move_and_slide"}',
   });
   assert.match(prompt, /예/);
   assert.match(prompt, /아니오/);
+  assert.match(prompt, /JSONL_GENERATED_FROM_CODE_VERSION/);
+  assert.match(prompt, /VERIFY_TARGET_CODE_VERSION/);
   assert.match(prompt, /네가 알고 있는 Godot 지식은 사용하지 말고/);
 });
 
@@ -124,6 +128,54 @@ test('yes no parser and slot expected answer helper', () => {
     expectedAnswerForSlot({
       tableName: 'label_prototypes',
       versionKey: 'godot4',
+      expectation: 'positive',
+    }),
+    '아니오',
+  );
+});
+
+test('verification expected answers compare generated version and target version', () => {
+  assert.equal(
+    expectedAnswerForVerification({
+      tableName: 'docs_chunks',
+      sourceVersionKey: 'godot3',
+      targetVersionKey: 'godot3',
+      expectation: 'positive',
+    }),
+    '예',
+  );
+  assert.equal(
+    expectedAnswerForVerification({
+      tableName: 'docs_chunks',
+      sourceVersionKey: 'godot3',
+      targetVersionKey: 'godot4',
+      expectation: 'positive',
+    }),
+    '아니오',
+  );
+  assert.equal(
+    expectedAnswerForVerification({
+      tableName: 'api_mapping',
+      sourceVersionKey: 'godot3',
+      targetVersionKey: 'godot3',
+      expectation: 'positive',
+    }),
+    '예',
+  );
+  assert.equal(
+    expectedAnswerForVerification({
+      tableName: 'api_mapping',
+      sourceVersionKey: 'godot3',
+      targetVersionKey: 'godot4',
+      expectation: 'positive',
+    }),
+    '아니오',
+  );
+  assert.equal(
+    expectedAnswerForVerification({
+      tableName: 'label_prototypes',
+      sourceVersionKey: 'godot4',
+      targetVersionKey: 'godot4',
       expectation: 'positive',
     }),
     '아니오',

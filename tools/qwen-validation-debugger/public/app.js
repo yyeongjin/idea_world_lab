@@ -250,6 +250,7 @@ async function generateJsonl(itemId, slotId) {
     slot.rawResponse = payload.rawResponse;
     slot.jsonlText = JSON.stringify(payload.jsonl, null, 2);
     slot.verify = null;
+    slot.verifications = {};
   } catch (error) {
     slot.error = error.message;
   } finally {
@@ -259,12 +260,12 @@ async function generateJsonl(itemId, slotId) {
   }
 }
 
-async function verifyJsonl(itemId, slotId) {
+async function verifyJsonl(itemId, slotId, targetVersionKey) {
   const detail = ensureDetail(itemId);
   const slot = ensureSlot(detail, slotId);
-  const sourceCode = detail.codes[slot.versionKey]?.sourceCode ?? '';
+  const sourceCode = detail.codes[targetVersionKey]?.sourceCode ?? '';
   if (!sourceCode.trim()) {
-    slot.error = `${versionLabels[slot.versionKey]}를 먼저 생성하세요.`;
+    slot.error = `${versionLabels[targetVersionKey]}를 먼저 생성하세요.`;
     persist();
     render();
     return;
@@ -276,7 +277,7 @@ async function verifyJsonl(itemId, slotId) {
     return;
   }
 
-  slot.verifying = true;
+  slot.verifyingTarget = targetVersionKey;
   slot.error = '';
   persist();
   render();
@@ -288,17 +289,20 @@ async function verifyJsonl(itemId, slotId) {
       body: JSON.stringify({
         ...collectQwenSettings(),
         tableName: slot.tableName,
-        versionKey: slot.versionKey,
+        sourceVersionKey: slot.versionKey,
+        targetVersionKey,
         expectation: slot.expectation,
         sourceCode,
         jsonlText: slot.jsonlText,
       }),
     });
-    slot.verify = payload;
+    slot.verifications ??= {};
+    slot.verifications[targetVersionKey] = payload;
+    slot.verify = null;
   } catch (error) {
     slot.error = error.message;
   } finally {
-    slot.verifying = false;
+    slot.verifyingTarget = '';
     persist();
     render();
   }
@@ -319,7 +323,9 @@ async function verifyVisibleJsonl(itemId) {
   const detail = ensureDetail(itemId);
   const visibleSlots = getVisibleSlots(detail).filter((slot) => slot.jsonlText?.trim());
   for (const slot of visibleSlots) {
-    await verifyJsonl(itemId, slot.id);
+    for (const targetVersionKey of getVerificationKeys(detail)) {
+      await verifyJsonl(itemId, slot.id, targetVersionKey);
+    }
   }
 }
 
@@ -502,7 +508,7 @@ function renderSlots(item, detail) {
   section.append(
     renderSectionTitle(
       `JSONL 슬롯 ${slotCount}개`,
-      '각 슬롯은 정답/오답 JSONL 생성과 예/아니오 검증을 따로 기록합니다.',
+      '각 슬롯은 JSONL 생성 기준 코드와 검증 대상 코드를 분리해서 기록합니다.',
     ),
   );
 
@@ -523,23 +529,37 @@ function renderSlot(item, detail, slot) {
   node.querySelector('.slot-title').textContent =
     `${versionLabels[slot.versionKey]} · ${table.label} · ${slotCase.label}`;
   node.querySelector('.slot-purpose').textContent = table.purpose;
-  node.querySelector('.slot-expected').textContent = `기대 응답: ${slotCase.expectedAnswer}`;
+  node.querySelector('.slot-expected').textContent = `생성 기준 기대: ${slotCase.expectedAnswer}`;
 
   const generateButton = node.querySelector('.jsonl-generate-button');
   generateButton.textContent = slot.generating ? '생성 중' : 'JSONL 생성';
   generateButton.disabled = slot.generating || !sourceCode.trim();
   generateButton.addEventListener('click', () => generateJsonl(item.id, slot.id));
 
-  const verifyButton = node.querySelector('.verify-button');
-  verifyButton.textContent = slot.verifying ? '검증 중' : '검증';
-  verifyButton.disabled = slot.verifying || !slot.jsonlText?.trim() || !sourceCode.trim();
-  verifyButton.addEventListener('click', () => verifyJsonl(item.id, slot.id));
+  const verifyActions = node.querySelector('.verify-actions');
+  verifyActions.replaceChildren(
+    ...getVerificationKeys(detail).map((targetVersionKey) => {
+      const targetSourceCode = detail.codes[targetVersionKey]?.sourceCode ?? '';
+      const isVerifying = slot.verifyingTarget === targetVersionKey;
+      return makeButton(
+        isVerifying
+          ? `${versionLabels[targetVersionKey]} 검증 중`
+          : `${versionLabels[targetVersionKey]} 검증`,
+        () => verifyJsonl(item.id, slot.id, targetVersionKey),
+        {
+          disabled:
+            Boolean(slot.verifyingTarget) || !slot.jsonlText?.trim() || !targetSourceCode.trim(),
+        },
+      );
+    }),
+  );
 
   const output = node.querySelector('.jsonl-output');
   output.value = slot.jsonlText ?? '';
   output.addEventListener('input', () => {
     slot.jsonlText = output.value;
     slot.verify = null;
+    slot.verifications = {};
     persist();
   });
 
@@ -553,8 +573,8 @@ function renderSlot(item, detail, slot) {
   });
 
   const verifyResult = node.querySelector('.verify-result');
-  verifyResult.replaceChildren(renderVerifyResult(slot));
-  node.querySelector('.verify-debug').textContent = formatDebug(slot.verify);
+  verifyResult.replaceChildren(renderVerifyResults(detail, slot));
+  node.querySelector('.verify-debug').textContent = formatDebug(slot.verifications ?? {});
 
   if (slot.error) {
     node.append(renderNotice(slot.error, 'error'));
@@ -562,19 +582,29 @@ function renderSlot(item, detail, slot) {
   return node;
 }
 
-function renderVerifyResult(slot) {
+function renderVerifyResults(detail, slot) {
+  const wrap = document.createElement('div');
+  wrap.className = 'verify-result-list';
+  getVerificationKeys(detail).forEach((targetVersionKey) => {
+    wrap.append(renderVerifyResult(slot, targetVersionKey));
+  });
+  return wrap;
+}
+
+function renderVerifyResult(slot, targetVersionKey) {
   const result = document.createElement('div');
   result.className = 'result-pill';
-  if (!slot.verify) {
-    result.textContent = '검증 전';
+  const payload = slot.verifications?.[targetVersionKey] ?? null;
+  if (!payload) {
+    result.textContent = `${versionLabels[targetVersionKey]} 검증 전`;
     return result;
   }
-  result.classList.toggle('pass', slot.verify.passed);
-  result.classList.toggle('fail', !slot.verify.passed);
-  const answer = slot.verify.answer || '판정 불가';
-  result.textContent = `응답 ${answer} · 기대 ${slot.verify.expectedAnswer} · ${
-    slot.verify.passed ? '일치' : '불일치'
-  }`;
+  result.classList.toggle('pass', payload.passed);
+  result.classList.toggle('fail', !payload.passed);
+  const answer = payload.answer || '판정 불가';
+  result.textContent = `${versionLabels[targetVersionKey]}: 응답 ${answer} · 기대 ${
+    payload.expectedAnswer
+  } · ${payload.passed ? '일치' : '불일치'}`;
   return result;
 }
 
@@ -641,7 +671,13 @@ function ensureSlot(detail, slotId) {
     expectation,
     jsonlText: '',
     verify: null,
+    verifications: {},
   };
+  detail.slots[slotId].verifications ??= {};
+  if (detail.slots[slotId].verify && !Object.keys(detail.slots[slotId].verifications).length) {
+    detail.slots[slotId].verifications[versionKey] = detail.slots[slotId].verify;
+    detail.slots[slotId].verify = null;
+  }
   return detail.slots[slotId];
 }
 
@@ -668,6 +704,10 @@ function getVersionKeys(detail) {
     return ['godot3', 'godot4'];
   }
   return [];
+}
+
+function getVerificationKeys(detail) {
+  return getVersionKeys(detail);
 }
 
 function getClassificationLabel(detail) {
@@ -701,7 +741,10 @@ function getClassificationText(detail) {
 
 function getItemStatus(detail) {
   const slots = Object.values(detail.slots ?? {});
-  const verifiedCount = slots.filter((slot) => slot.verify).length;
+  const verifiedCount = slots.reduce(
+    (sum, slot) => sum + Object.keys(slot.verifications ?? {}).length + (slot.verify ? 1 : 0),
+    0,
+  );
   const codeCount = Object.keys(detail.codes ?? {}).filter((versionKey) =>
     detail.codes[versionKey]?.sourceCode?.trim(),
   ).length;

@@ -1,0 +1,301 @@
+# Qwen Validation Debugger 전략과 구현 기록
+
+작성일: 2026 년 6 월 30 일
+
+## 목적
+
+이 문서는 `tools/qwen-validation-debugger`를 만든 이유와 실제 동작 흐름을 기록한다.
+
+6월 28일에는 Qwen으로 Godot 코드 chunk와 JSONL을 수기로 만들고, `프롬프트 + 코드 chunk + JSONL`을 직접 붙여 `예`/`아니오`가 어떻게 나오는지 확인했다. 이 방식은 방향을 잡는 데는 좋았지만, 항목이 늘어날수록 손으로 복사하고, 생성 기준을 기억하고, 결과를 비교하는 비용이 너무 컸다.
+
+그래서 6월 30일에는 이 과정을 별도 웹 도구로 만들었다. 이 도구의 목표는 최종 모델 학습이 아니라, Qwen이 만든 테스트 코드와 JSONL이 서로 어떤 관계인지 눈으로 추적하고, 잘못된 `예`/`아니오` 판정을 빠르게 발견하는 것이다.
+
+## 현재 화면
+
+현재 도구는 `http://localhost:8520/`에서 실행한다.
+
+![Qwen Validation Debugger 현재 화면](images/2026-06-30-validation-debugger-current-separate-view.png)
+
+화면은 크게 세 영역으로 나뉜다.
+
+- 왼쪽: 50개 Godot 테스트 항목 체크리스트
+- 가운데/오른쪽 상단: 선택한 항목의 AI 라벨과 Godot 코드 생성 결과
+- 하단: `docs_chunks`, `api_mapping`, `label_prototypes` JSONL 생성/검증 슬롯
+
+## 왜 별도 도구가 필요했나
+
+원래는 Qwen 챗봇에 직접 다음을 요청했다.
+
+```text
+Godot 코드 chunk를 하나 만들고,
+docs_chunks/api_mapping/label_prototypes 형식에 맞는 정답 JSONL과 오답 JSONL을 만들어줘.
+그리고 SOURCE_CODE와 JSONL을 붙였을 때 예/아니오가 맞게 나오는지 확인할 거야.
+```
+
+하지만 수동 테스트를 해보니 실제로 확인해야 하는 축이 생각보다 많았다.
+
+| 축          | 확인해야 하는 것                                                        |
+| ----------- | ----------------------------------------------------------------------- |
+| 테스트 항목 | `_ready()`, `_process(delta)`, 이동, 충돌, UI, 저장/로드 등 50개        |
+| 문법 범위   | Godot 3/4 공통인지, 버전별로 분리해야 하는지                            |
+| 코드 기준   | 공통 코드 1개 또는 Godot 3 코드 + Godot 4 코드                          |
+| 테이블      | `docs_chunks`, `api_mapping`, `label_prototypes`                        |
+| JSONL 성격  | 설명 근거, 무관 설명, 변환 필요, 이미 적용, 공통/불필요, 무관 변환      |
+| 검증 대상   | JSONL을 만든 코드와 같은 코드에 검증하는지, 반대 버전 코드에 검증하는지 |
+
+공통 문법이면 슬롯이 6개다.
+
+```text
+공통 코드
+  docs_chunks       설명 근거 / 무관 설명
+  api_mapping       공통/불필요 / 무관 변환
+  label_prototypes  공통/불필요 / 무관 변환
+```
+
+버전 분리 문법이면 슬롯이 12개다.
+
+```text
+Godot 3 코드
+  docs_chunks       설명 근거 / 무관 설명
+  api_mapping       변환 필요 / 무관 변환
+  label_prototypes  변환 필요 / 무관 변환
+
+Godot 4 코드
+  docs_chunks       설명 근거 / 무관 설명
+  api_mapping       이미 적용 / 무관 변환
+  label_prototypes  이미 적용 / 무관 변환
+```
+
+이걸 손으로 계속 만들면, 테스트 자체보다 복사/붙여넣기와 결과 정리에 더 많은 시간이 들어간다. 그래서 GUI로 항목, 코드, JSONL, 검증 결과를 한 화면에 묶었다.
+
+## 전체 흐름
+
+```mermaid
+flowchart TD
+  A["50개 테스트 항목"] --> B["항목 선택"]
+  B --> C["Qwen 라벨링"]
+  C --> D{"공통문법인가?"}
+  D -->|"common"| E["공통 코드 생성"]
+  D -->|"separate"| F["Godot 3 코드 생성"]
+  D -->|"separate"| G["Godot 4 코드 생성"]
+  E --> H["JSONL 슬롯 6개"]
+  F --> I["Godot 3 기준 JSONL 6개"]
+  G --> J["Godot 4 기준 JSONL 6개"]
+  I --> K["Godot 3 코드 검증"]
+  I --> L["Godot 4 코드 검증"]
+  J --> K
+  J --> L
+  H --> M["공통 코드 검증"]
+```
+
+도구는 Qwen을 세 번의 역할로 나눠 호출한다.
+
+| 단계       | Qwen에게 시키는 일                                       | 저장되는 것             |
+| ---------- | -------------------------------------------------------- | ----------------------- |
+| 라벨링     | 테스트 항목이 공통문법인지 버전 분리인지 판정            | `classification`        |
+| 코드 생성  | 공통 코드 또는 Godot 3/4 코드를 생성                     | `codes`                 |
+| JSONL 생성 | 테이블과 슬롯 성격에 맞는 JSONL 생성                     | `slots[].jsonlText`     |
+| 검증       | `SOURCE_CODE + JSONL`이 직접 근거인지 `예`/`아니오` 판정 | `slots[].verifications` |
+
+## 라벨링 단계
+
+항목을 클릭하면 먼저 Qwen이 공통문법인지 버전 분리인지 판단한다.
+
+![라벨링 중 화면](images/2026-06-30-validation-debugger-labeling-state.png)
+
+예를 들어 `_process(delta)`는 Godot 3과 Godot 4에서 모두 프레임 업데이트 함수로 쓰이므로 공통문법으로 볼 수 있다.
+
+![공통 코드 슬롯 화면](images/2026-06-30-validation-debugger-common-slots.png)
+
+반대로 `플레이어 이동 속도 및 가속도 적용`은 물리 바디와 `move_and_slide()` 호출 방식이 버전별로 달라질 수 있으므로 Godot 3 코드와 Godot 4 코드를 따로 만든다.
+
+![버전 분리 슬롯 화면](images/2026-06-30-validation-debugger-separate-slots.png)
+
+## JSONL 슬롯 설계
+
+처음에는 슬롯을 단순히 `정답 JSONL`과 `오답 JSONL`로만 나누었다. 그런데 이 기준은 너무 뭉툭했다.
+
+`docs_chunks`는 설명 근거다. 따라서 코드와 직접 맞는 설명이면 `예`, 무관 설명이면 `아니오`가 자연스럽다.
+
+하지만 `api_mapping`과 `label_prototypes`는 단순 설명이 아니라 Godot 3에서 Godot 4로 넘어갈 때의 변환 근거다. 그래서 이미 Godot 4로 작성된 코드에 `api_mapping`이나 `label_prototypes`가 `예`로 붙으면, “이미 Godot 4인데 또 마이그레이션하라”는 식으로 읽힐 수 있다.
+
+그래서 슬롯 이름을 다음처럼 바꿨다.
+
+| 테이블             | 코드 기준            | 슬롯 의미         | 생성 기준 기대 |
+| ------------------ | -------------------- | ----------------- | -------------- |
+| `docs_chunks`      | 공통/Godot 3/Godot 4 | 설명 근거 JSONL   | 예             |
+| `docs_chunks`      | 공통/Godot 3/Godot 4 | 무관 설명 JSONL   | 아니오         |
+| `api_mapping`      | Godot 3              | 변환 필요 JSONL   | 예             |
+| `api_mapping`      | Godot 4              | 이미 적용 JSONL   | 아니오         |
+| `api_mapping`      | 공통                 | 공통/불필요 JSONL | 아니오         |
+| `api_mapping`      | 모든 코드            | 무관 변환 JSONL   | 아니오         |
+| `label_prototypes` | Godot 3              | 변환 필요 JSONL   | 예             |
+| `label_prototypes` | Godot 4              | 이미 적용 JSONL   | 아니오         |
+| `label_prototypes` | 공통                 | 공통/불필요 JSONL | 아니오         |
+| `label_prototypes` | 모든 코드            | 무관 변환 JSONL   | 아니오         |
+
+이 기준 덕분에 `예/아니오`가 단순 관련성 판정이 아니라, 테이블 용도에 맞는 판정으로 바뀌었다.
+
+## 생성 기준 코드와 검증 대상 코드 분리
+
+오늘 가장 중요하게 바뀐 부분은 이 지점이다.
+
+처음 구현에서는 한 슬롯이 자기 코드에 대해서만 검증됐다.
+
+```text
+Godot 3 코드로 만든 JSONL
+  -> Godot 3 코드에만 검증
+
+Godot 4 코드로 만든 JSONL
+  -> Godot 4 코드에만 검증
+```
+
+하지만 실제로 필요한 검증은 이것보다 넓다.
+
+Godot 3 코드로 만든 JSONL이 Godot 4 코드에 붙었을 때도 `아니오`가 나와야 한다. 반대로 Godot 4 코드로 만든 JSONL이 Godot 3 코드에 붙었을 때 어떤 결과가 나오는지도 봐야 한다. 그래야 source/target 문자열이 섞여서 잘못 `예`가 나오는 문제를 찾을 수 있다.
+
+그래서 버튼을 하나에서 둘로 나눴다.
+
+![Godot 3/4 검증 버튼 분리](images/2026-06-30-validation-debugger-dual-target-verification.png)
+
+이제 버전 분리 항목의 각 슬롯은 다음 검증을 모두 수행할 수 있다.
+
+```text
+Godot 3 코드로 생성한 JSONL
+  -> Godot 3 코드 검증
+  -> Godot 4 코드 검증
+
+Godot 4 코드로 생성한 JSONL
+  -> Godot 3 코드 검증
+  -> Godot 4 코드 검증
+```
+
+도구 내부에서는 이를 다음처럼 분리한다.
+
+| 값                          | 의미                                       |
+| --------------------------- | ------------------------------------------ |
+| `slot.versionKey`           | JSONL을 만들 때 사용한 코드 버전           |
+| `sourceVersionKey`          | 검증 API에 전달하는 JSONL 생성 기준 버전   |
+| `targetVersionKey`          | 실제 검증에 사용할 코드 버전               |
+| `slot.verifications.godot3` | 이 JSONL을 Godot 3 코드에 붙여 검증한 결과 |
+| `slot.verifications.godot4` | 이 JSONL을 Godot 4 코드에 붙여 검증한 결과 |
+
+## 기대 응답 계산 기준
+
+검증 결과는 여전히 Qwen에게 `예` 또는 `아니오`로 받는다. 다만 기대 응답은 이제 슬롯 하나만 보고 계산하지 않고, `테이블 + JSONL 생성 기준 버전 + 검증 대상 버전 + 슬롯 성격`을 같이 본다.
+
+| 케이스                                                                              | 기대 응답 |
+| ----------------------------------------------------------------------------------- | --------- |
+| `docs_chunks` 설명 근거 JSONL을 같은 버전 코드에 검증                               | 예        |
+| `docs_chunks` 설명 근거 JSONL을 반대 버전 코드에 검증                               | 아니오    |
+| `docs_chunks` 무관 설명 JSONL                                                       | 아니오    |
+| Godot 3 기준 `api_mapping`/`label_prototypes` 변환 필요 JSONL을 Godot 3 코드에 검증 | 예        |
+| Godot 3 기준 `api_mapping`/`label_prototypes` 변환 필요 JSONL을 Godot 4 코드에 검증 | 아니오    |
+| Godot 4 기준 `api_mapping`/`label_prototypes` 이미 적용 JSONL                       | 아니오    |
+| 공통 코드 기준 `api_mapping`/`label_prototypes` 공통/불필요 JSONL                   | 아니오    |
+| 무관 변환 JSONL                                                                     | 아니오    |
+
+이 기준은 완성된 최종 평가 기준이라기보다, 지금 단계에서 Qwen의 근거 매칭이 어디서 흔들리는지 보기 위한 디버깅 기준이다.
+
+## 검증 프롬프트의 변화
+
+검증 프롬프트에는 이제 두 가지 버전 정보가 들어간다.
+
+```text
+JSONL_GENERATED_FROM_CODE_VERSION:
+godot3
+
+VERIFY_TARGET_CODE_VERSION:
+godot4
+```
+
+이렇게 넣는 이유는 Qwen이 단순히 JSONL 안의 `target_api`가 현재 코드와 맞는다고 해서 `예`라고 답하지 않게 하기 위해서다.
+
+`api_mapping`과 `label_prototypes`에서는 다음 기준이 중요하다.
+
+- `source_api`, `source_pattern`, `input_pattern`, `before_code`, `required_when_seen_in_code`가 현재 코드에 직접 있어야 `예`
+- `target_api`, `after_code`, recommended target 형태만 현재 코드와 맞으면 이미 적용된 상태이므로 `아니오`
+- `signature_stable`, `no_change`, `common`처럼 변환이 필요 없음을 뜻하면 `아니오`
+- Godot 4 코드 또는 공통문법 코드에 마이그레이션 JSONL이 붙어도 추가 변환이 필요하지 않으면 `아니오`
+
+## 검증 결과 확인
+
+검증 결과는 각 슬롯 아래에 버전별로 따로 표시된다.
+
+![검증 결과 화면](images/2026-06-30-validation-debugger-verification-result.png)
+
+이 방식으로 한 슬롯 안에서 다음을 바로 볼 수 있다.
+
+```text
+Godot 3 코드 검증 전 / 응답 / 기대 / 일치 여부
+Godot 4 코드 검증 전 / 응답 / 기대 / 일치 여부
+```
+
+이전에는 “이 JSONL이 맞다/틀리다”만 보였다. 이제는 “어떤 코드에 붙였을 때 맞다/틀리다”를 볼 수 있다.
+
+## 현재 도구가 해결한 문제
+
+| 이전 방식                             | 현재 방식                                                                   |
+| ------------------------------------- | --------------------------------------------------------------------------- |
+| Qwen 챗봇에 직접 코드와 JSONL을 요청  | 웹 UI에서 항목별로 라벨, 코드, JSONL, 검증 결과를 누적                      |
+| 정답/오답 JSONL만 구분                | 설명 근거, 무관 설명, 변환 필요, 이미 적용, 공통/불필요, 무관 변환으로 분리 |
+| Godot 3 JSONL은 Godot 3 코드에만 검증 | Godot 3/4 양쪽 코드에 모두 검증 가능                                        |
+| 결과를 수기로 복사해 기억             | 슬롯별로 raw response, prompt, 검증 결과 저장                               |
+| 실패 원인 추적이 어려움               | 어떤 슬롯, 어떤 검증 대상에서 틀렸는지 바로 확인                            |
+| 50개 항목 테스트가 사실상 손작업      | 샘플 로드, 항목 추가/삭제, 전체 생성/전체 검증 버튼 제공                    |
+
+## 개발 생산성 변화
+
+도구를 만들기 전에는 테스트 하나를 하려면 다음 일을 손으로 했다.
+
+```text
+1. Qwen에게 테스트 항목 설명
+2. Godot 3 코드 요청
+3. Godot 4 코드 요청
+4. docs_chunks 정답/오답 JSONL 요청
+5. api_mapping 정답/오답 JSONL 요청
+6. label_prototypes 정답/오답 JSONL 요청
+7. 각 JSONL을 다시 SOURCE_CODE와 붙여 검증
+8. 예/아니오 결과를 손으로 기록
+9. 기대값이 맞는지 머릿속으로 비교
+```
+
+지금은 같은 흐름이 화면 안에 고정됐다.
+
+```text
+1. 항목 클릭
+2. AI 라벨 생성
+3. 공통 또는 Godot 3/4 코드 생성
+4. JSONL 슬롯별 생성
+5. Godot 3 코드 검증 / Godot 4 코드 검증
+6. 결과와 프롬프트/응답 확인
+```
+
+특히 생산성이 좋아진 부분은 “빠르게 많이 만든다”보다 “헷갈리지 않는다”에 가깝다. 이 작업은 단순 생성량보다 판정 기준이 흔들리지 않는 것이 중요하다. 도구가 생기면서 다음이 쉬워졌다.
+
+- 공통문법인지 버전 분리인지 먼저 고정
+- 테이블별 JSONL 용도를 화면에서 계속 확인
+- 생성 기준 기대와 실제 검증 결과를 분리
+- 같은 JSONL을 Godot 3/4 코드에 교차 검증
+- 실패한 슬롯의 프롬프트와 raw response를 바로 확인
+- 50개 항목을 반복할 때 사람이 기억해야 하는 상태를 줄임
+
+## 아직 열어둔 문제
+
+이 도구는 아직 최종 평가기가 아니다. 지금은 디버깅 도구다.
+
+열어둔 문제는 다음과 같다.
+
+- `docs_chunks` 설명 근거가 버전이 달라도 공통 설명으로 인정될 수 있는 경우가 있다.
+- `api_mapping`에서 source/target 문자열이 모두 JSONL에 들어가면 Qwen이 target 문자열만 보고 `예`라고 할 수 있다.
+- `label_prototypes`는 단순 문자열 일치보다 before/after 패턴 구분이 더 중요할 수 있다.
+- 현재 기대 응답 계산은 디버깅 기준이므로, 나중에 실제 score/F1 계산 기준은 따로 다듬어야 한다.
+- Qwen이 생성한 JSONL 자체가 틀렸을 때는 검증 결과만으로 원인을 분리하기 어렵다.
+
+## 현재 결론
+
+6월 28일에는 “50개 테스트를 수기로 해보자”는 느낌이었다. 실제로 해보니 테스트해야 할 축이 너무 많았고, 공통문법과 버전 분리, 생성 기준 버전과 검증 대상 버전이 섞이면 금방 헷갈렸다.
+
+6월 30일 도구를 만들면서 이 문제가 꽤 많이 정리됐다. 이제는 Qwen이 만든 JSONL을 단순히 맞다/틀리다로 보는 것이 아니라, 어떤 코드에서 생성했고 어떤 코드에 검증했는지까지 볼 수 있다.
+
+이 도구는 이후 `docs_chunks`, `api_mapping`, `label_prototypes`의 실제 검색 결과를 붙였을 때도 같은 방식으로 쓸 수 있다. 즉, 수동 데모 데이터뿐 아니라 DB 검색 결과 검증에도 이어질 수 있는 기반 도구가 됐다.

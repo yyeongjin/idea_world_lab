@@ -12,6 +12,7 @@ import {
   buildVerificationPrompt,
   extractJsonObject,
   expectedAnswerForSlot,
+  expectedAnswerForVerification,
   makeSampleItems,
   normalizeClassification,
   normalizeGeneratedCode,
@@ -114,19 +115,28 @@ const server = createServer(async (request, response) => {
       const body = await readJsonBody(request);
       const expectation = readExpectation(body);
       const tableName = readTableName(body);
-      const versionKey = readRequiredString(body, 'versionKey');
+      const sourceVersionKey = readRequiredString(body, 'sourceVersionKey');
+      const targetVersionKey = readRequiredString(body, 'targetVersionKey');
       const prompt = buildVerificationPrompt({
         tableName,
-        versionKey,
+        sourceVersionKey,
+        targetVersionKey,
         sourceCode: readRequiredString(body, 'sourceCode'),
         jsonlText: readRequiredString(body, 'jsonlText'),
       });
       const rawResponse = await callQwen(body, prompt);
       const answer = normalizeYesNo(rawResponse);
-      const expectedAnswer = expectedAnswerForSlot({ tableName, versionKey, expectation });
+      const expectedAnswer = expectedAnswerForVerification({
+        tableName,
+        sourceVersionKey,
+        targetVersionKey,
+        expectation,
+      });
       sendJson(response, {
         prompt,
         rawResponse,
+        sourceVersionKey,
+        targetVersionKey,
         answer,
         expectedAnswer,
         passed: answer ? answer === expectedAnswer : false,

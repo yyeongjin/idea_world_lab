@@ -41,6 +41,15 @@ infra/postgres/init/
 docs/retrospectives/2026-06-22.md
 ```
 
+## 2026-06-30 Qwen Validation Debugger
+
+```text
+tools/qwen-validation-debugger/
+docs/roadmaps/2026-06-30-validation-debug-strategy.md
+docs/roadmaps/images/2026-06-30-validation-debugger-current-separate-view.png
+docs/roadmaps/images/2026-06-30-validation-debugger-dual-target-verification.png
+```
+
 ## 작성 기준
 
 - `research-notes`: 아직 확정되지 않은 설계, 조사 결과, 대안 비교를 적는다.

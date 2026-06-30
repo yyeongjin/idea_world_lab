@@ -284,7 +284,13 @@ SOURCE_CODE:
 ${sourceCode}`;
 }
 
-export function buildVerificationPrompt({ tableName, versionKey, sourceCode, jsonlText }) {
+export function buildVerificationPrompt({
+  tableName,
+  sourceVersionKey,
+  targetVersionKey,
+  sourceCode,
+  jsonlText,
+}) {
   const table = TABLE_DEFINITIONS[tableName];
   const question =
     tableName === 'docs_chunks'
@@ -321,8 +327,11 @@ ${table.purpose}
 - 네가 알고 있는 Godot 지식은 사용하지 말고, JSONL에 적힌 문자열 근거만 사용하라.
 - 답변은 반드시 "예" 또는 "아니오" 하나만 출력하라.
 
-CODE_VERSION:
-${versionKey}
+JSONL_GENERATED_FROM_CODE_VERSION:
+${sourceVersionKey}
+
+VERIFY_TARGET_CODE_VERSION:
+${targetVersionKey}
 
 SOURCE_CODE:
 ${sourceCode}
@@ -411,6 +420,24 @@ export function normalizeYesNo(text) {
 
 export function expectedAnswerForSlot({ tableName, versionKey, expectation }) {
   return getSlotCase({ tableName, versionKey, expectation }).expectedAnswer;
+}
+
+export function expectedAnswerForVerification({
+  tableName,
+  sourceVersionKey,
+  targetVersionKey,
+  expectation,
+}) {
+  if (expectation === 'negative') {
+    return '아니오';
+  }
+  if (tableName === 'docs_chunks') {
+    return sourceVersionKey === targetVersionKey ? '예' : '아니오';
+  }
+  if (tableName === 'api_mapping' || tableName === 'label_prototypes') {
+    return sourceVersionKey === 'godot3' && targetVersionKey === 'godot3' ? '예' : '아니오';
+  }
+  return '아니오';
 }
 
 function findFirstBalancedObject(source) {
