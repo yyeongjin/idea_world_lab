@@ -46,6 +46,7 @@ docs/retrospectives/2026-06-22.md
 ```text
 tools/qwen-validation-debugger/
 docs/roadmaps/2026-06-30-validation-debug-strategy.md
+docs/retrospectives/2026-06-30.md
 docs/roadmaps/images/2026-06-30-validation-debugger-current-separate-view.png
 docs/roadmaps/images/2026-06-30-validation-debugger-dual-target-verification.png
 ```
