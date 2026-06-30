@@ -1,0 +1,453 @@
+export const SAMPLE_ITEMS = [
+  '_ready() 함수 초기화 및 뷰포트 크기 설정',
+  '_process(delta) 프레임별 업데이트 루프',
+  '플레이어 이동 입력 처리 (WASD 또는 화살표 키)',
+  '플레이어 이동 속도 및 가속도 적용',
+  '플레이어의 최대 속도 제한',
+  '마우스 클릭 시 발사체 생성 및 발사',
+  '발사체의 이동 및 수명(time-to-live) 관리',
+  '적(Enemy)의 플레이어 추적(AI) 로직',
+  '적의 이동 속도 및 회전 로직',
+  '플레이어가 화면 밖으로 나가면 사라지기',
+  '충돌 감지 (Area2D or PhysicsBody)',
+  '충돌 시 데미지 계산 및 적용',
+  '플레이어 체력 감소 로직',
+  '플레이어 체력이 0이 되면 게임 오버 처리',
+  '적 체력 감소 로직',
+  '적이 체력 0이 되면 제거 및 점수 추가',
+  '점수(Score) 변수 업데이트',
+  '점수 텍스트(Label) 갱신 함수',
+  '배경음악(BGM) 재생 및 볼륨 조절',
+  '효과음(SFX) 재생 함수',
+  '화면 진동(Screen Shake) 효과 구현',
+  '파티클 시스템 생성 및 위치 매칭',
+  '씬 전환(Scene Change) 함수',
+  '메인 메뉴 씬 로딩 및 표시',
+  '게임 일시정지(Pause) 기능 토글',
+  '키보드 입력 상태 확인 (Input.is_key_pressed)',
+  '마우스 위치(커서) 좌표 가져오기',
+  '랜덤 숫자 생성 함수',
+  '특정 시간마다 적 스폰(Spawn)',
+  '스폰된 적의 위치 랜덤 분포',
+  '플레이어 애니메이션 상태 전환 (Idle, Run, Jump)',
+  '애니메이션 재생 시간 제어',
+  '충돌 영역 크기 조정',
+  '물리 중력(Gravity) 적용',
+  '점프(Jump) 힘 적용 및 착지 감지',
+  '벽 충돌 시 미끄러짐(Slide) 처리',
+  '플레이어 방향 전환 (Facing Left/Right)',
+  '탄창(Ammo) 카운트 감소',
+  '탄창이 비었을 때 재장전(Reload) 상태 전환',
+  'UI 버튼 클릭 이벤트 연결',
+  '설정(Settings) 메뉴 오픈/닫기 토글',
+  '언어(Language) 변경 시 텍스트 업데이트',
+  '저장 데이터(Save Game) JSON 직렬화',
+  '로드 데이터(Load Game) JSON 역직렬화',
+  '파일 읽기/쓰기 오류 처리',
+  '네트워크 연결 상태 체크',
+  '원격 함수(RPC) 호출을 통한 동기화',
+  '씬 리소스 동적 로딩',
+  '메모리 할당 해제 및 리소스 언로드',
+  '디버깅 로그 출력 (print 또는 print_debug)',
+];
+
+export const TABLE_DEFINITIONS = {
+  docs_chunks: {
+    label: 'docs_chunks',
+    purpose: '공식문서 설명형 근거가 코드 chunk와 직접 맞는지 확인한다.',
+    schema: [
+      'chunk_id',
+      'doc_version',
+      'source_url',
+      'source_file',
+      'source_sha256',
+      'doc_type',
+      'symbol',
+      'section_path',
+      'heading',
+      'content',
+      'code_blocks',
+      'language_tags',
+      'godot_version_tags',
+      'api_symbols',
+      'token_count',
+      'metadata',
+    ],
+    directFields: ['content', 'code_blocks', 'api_symbols', 'heading', 'symbol'],
+  },
+  api_mapping: {
+    label: 'api_mapping',
+    purpose:
+      'Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌는지에 대한 근거가 코드 chunk와 직접 맞는지 확인한다.',
+    schema: [
+      'mapping_id',
+      'source_api',
+      'target_api',
+      'change_type',
+      'godot_from',
+      'godot_to',
+      'confidence',
+      'evidence_chunk_ids',
+      'match_terms',
+      'notes',
+      'negative_patterns',
+    ],
+    directFields: ['source_api', 'target_api', 'match_terms', 'negative_patterns', 'notes'],
+  },
+  label_prototypes: {
+    label: 'label_prototypes',
+    purpose:
+      '단순 이름 변경이 아니라 함수 사용 방식, 인자 구성, 호출 패턴이 통째로 바뀌는 예시 근거가 코드 chunk와 직접 맞는지 확인한다.',
+    schema: [
+      'prototype_id',
+      'label',
+      'task_type',
+      'input_pattern',
+      'expected_finding',
+      'recommended_action',
+      'evidence_mapping_ids',
+      'evidence_chunk_ids',
+      'severity',
+      'validator_rules',
+    ],
+    directFields: [
+      'input_pattern',
+      'expected_finding',
+      'recommended_action',
+      'validator_rules.required_when_seen_in_code',
+      'validator_rules.before_code',
+      'validator_rules.after_code',
+      'validator_rules.reject_when_seen_in_code',
+    ],
+  },
+};
+
+export const TABLE_ORDER = ['docs_chunks', 'api_mapping', 'label_prototypes'];
+
+export function getSlotCase({ tableName, versionKey, expectation }) {
+  if (tableName === 'docs_chunks') {
+    return expectation === 'positive'
+      ? {
+          label: '설명 근거 JSONL',
+          expectedAnswer: '예',
+          goal: 'SOURCE_CODE를 직접 설명하는 공식문서형 JSONL을 만든다.',
+          generationRule:
+            'JSONL의 설명/코드/심볼 필드 중 하나 이상이 SOURCE_CODE 안의 실제 문자열/API 호출과 직접 일치해야 한다.',
+        }
+      : {
+          label: '무관 설명 JSONL',
+          expectedAnswer: '아니오',
+          goal: 'SOURCE_CODE를 직접 설명하지 않는 공식문서형 JSONL을 만든다.',
+          generationRule:
+            'JSONL은 그럴듯해 보여도 SOURCE_CODE 안의 실제 문자열/API 호출과 직접 일치하면 안 된다.',
+        };
+  }
+
+  if (expectation === 'negative') {
+    return {
+      label: '무관 변환 JSONL',
+      expectedAnswer: '아니오',
+      goal: 'SOURCE_CODE에 적용하면 안 되는 무관한 변환/패턴 JSONL을 만든다.',
+      generationRule:
+        'JSONL은 다른 API, 다른 노드, 다른 호출 패턴을 다뤄야 하며 SOURCE_CODE의 변환 source 근거가 되면 안 된다.',
+    };
+  }
+
+  if (versionKey === 'godot3') {
+    return {
+      label: '변환 필요 JSONL',
+      expectedAnswer: '예',
+      goal: 'SOURCE_CODE 안의 Godot 3/source-side API나 호출 패턴을 Godot 4로 바꿔야 함을 보여주는 JSONL을 만든다.',
+      generationRule:
+        'JSONL의 source_api, source_pattern, match_terms, input_pattern, before_code, required_when_seen_in_code 중 하나 이상이 SOURCE_CODE 안의 실제 변환 source 문자열/API 호출과 직접 일치해야 한다.',
+    };
+  }
+
+  return {
+    label: versionKey === 'godot4' ? '이미 적용 JSONL' : '공통/불필요 JSONL',
+    expectedAnswer: '아니오',
+    goal:
+      versionKey === 'godot4'
+        ? 'SOURCE_CODE가 이미 Godot 4 target 형태라서 추가 마이그레이션 근거로 판정되면 안 되는 JSONL을 만든다.'
+        : 'SOURCE_CODE가 공통문법이라서 api_mapping 또는 label_prototypes 마이그레이션 근거로 판정되면 안 되는 JSONL을 만든다.',
+    generationRule:
+      'JSONL은 target_api, after_code, signature_stable, no_change, common syntax처럼 이미 적용됐거나 변환이 필요 없다는 방향을 담아야 하며, SOURCE_CODE를 변환 source로 판정하게 만들면 안 된다.',
+  };
+}
+
+export function makeSampleItems() {
+  return SAMPLE_ITEMS.map((title, index) => ({
+    id: `sample-${String(index + 1).padStart(2, '0')}`,
+    order: index + 1,
+    title,
+  }));
+}
+
+export function buildClassificationPrompt({ itemTitle }) {
+  return `너는 Godot 코드 테스트 항목 분류기다.
+
+아래 TEST_ITEM이 Godot 3과 Godot 4에서 같은 문법/같은 코드 chunk로 테스트해도 되는지, 아니면 Godot 3용 코드와 Godot 4용 코드를 따로 만들어야 하는지 판정하라.
+
+판정 기준:
+- 같은 GDScript 문법과 같은 API 호출로 Godot 3/4 모두에서 자연스럽게 설명 가능한 항목이면 "common"이다.
+- 클래스명, 함수명, 시그니처, 노드명, 이동/물리 호출 방식, signal/await/yield, export 문법처럼 버전 차이를 분리해야 하면 "separate"다.
+- 애매하면 "separate"로 둔다. 테스트를 안전하게 더 많이 만드는 쪽이 낫다.
+- 답변은 반드시 JSON 객체 하나만 출력한다.
+
+JSON 형식:
+{
+  "syntax_scope": "common 또는 separate",
+  "label": "짧은 한국어 라벨",
+  "reason": "왜 그렇게 봤는지 한두 문장",
+  "godot3_focus": "Godot 3 코드 생성 시 볼 포인트",
+  "godot4_focus": "Godot 4 코드 생성 시 볼 포인트"
+}
+
+TEST_ITEM:
+${itemTitle}`;
+}
+
+export function buildCodePrompt({ itemTitle, syntaxScope, targetVersion }) {
+  const versionInstruction =
+    targetVersion === 'common'
+      ? 'Godot 3과 Godot 4에서 공통으로 볼 수 있는 GDScript 코드 chunk를 하나 작성하라.'
+      : `${targetVersion === 'godot3' ? 'Godot 3.x' : 'Godot 4.x'} 전용 차이가 드러나는 GDScript 코드 chunk를 하나 작성하라.`;
+
+  return `너는 Godot 테스트용 코드 chunk 생성기다.
+
+${versionInstruction}
+
+요구사항:
+- 전체 프로젝트가 아니라 함수 단위 또는 작은 코드 블록 단위로 작성한다.
+- 테스트 항목과 직접 관련 있는 코드만 작성한다.
+- 코드 안에 버전 판단에 필요한 API/문법이 드러나야 한다.
+- 답변은 반드시 JSON 객체 하나만 출력한다.
+- Markdown code fence를 쓰지 않는다.
+
+JSON 형식:
+{
+  "godot_version": "${targetVersion}",
+  "syntax_scope": "${syntaxScope}",
+  "source_code": "GDScript 코드 chunk",
+  "notes": "코드에서 확인해야 할 핵심 포인트"
+}
+
+TEST_ITEM:
+${itemTitle}`;
+}
+
+export function buildJsonlPrompt({
+  itemTitle,
+  tableName,
+  expectation,
+  versionKey,
+  versionLabel,
+  sourceCode,
+}) {
+  const table = TABLE_DEFINITIONS[tableName];
+  const slotCase = getSlotCase({ tableName, versionKey, expectation });
+
+  return `너는 Godot RAG 테스트용 JSONL 생성기다.
+
+목표:
+${slotCase.goal}
+
+대상 테이블:
+${table.label}
+
+테이블 용도:
+${table.purpose}
+
+필드 목록:
+${table.schema.map((field) => `- ${field}`).join('\n')}
+
+직접 매칭 판단에 중요한 필드:
+${table.directFields.map((field) => `- ${field}`).join('\n')}
+
+생성 규칙:
+- 답변은 반드시 JSON 객체 하나만 출력한다.
+- Markdown code fence를 쓰지 않는다.
+- ${slotCase.generationRule}
+- docs_chunks는 설명 근거 매칭이고, api_mapping과 label_prototypes는 마이그레이션 source 근거 매칭이다.
+- 이미 Godot 4 target 형태로 적용된 코드나 공통문법 코드는 api_mapping/label_prototypes의 "변환 필요" 근거가 아니다.
+- 넓은 주제어만 맞추지 말고, 실제 문자열/API 호출 기준으로 관련/무관이 갈리게 만든다.
+- 테이블 용도에서 벗어난 필드를 임의로 늘리지 않는다.
+- source_url, source_file, *_id 값은 테스트용으로 자연스럽게 작성한다.
+
+TEST_ITEM:
+${itemTitle}
+
+CODE_VERSION:
+${versionLabel}
+
+SOURCE_CODE:
+${sourceCode}`;
+}
+
+export function buildVerificationPrompt({ tableName, versionKey, sourceCode, jsonlText }) {
+  const table = TABLE_DEFINITIONS[tableName];
+  const question =
+    tableName === 'docs_chunks'
+      ? '아래 JSONL이 SOURCE_CODE를 직접 설명하는 공식문서형 근거인지 판정하라.'
+      : '아래 JSONL이 SOURCE_CODE 안의 Godot 3/source-side API 또는 호출 패턴을 Godot 4로 바꿔야 하는 마이그레이션 근거인지 판정하라.';
+  const tableRules =
+    tableName === 'docs_chunks'
+      ? [
+          'docs_chunks에서는 content, code_blocks, api_symbols, heading, symbol이 SOURCE_CODE의 실제 문자열/API 호출을 직접 설명하면 "예"다.',
+        ]
+      : [
+          'api_mapping과 label_prototypes에서는 SOURCE_CODE 안에 source_api, source_pattern, input_pattern, before_code, required_when_seen_in_code 같은 변환 source 근거가 직접 있어야만 "예"다.',
+          'target_api, after_code, recommended target 형태만 SOURCE_CODE와 일치하면 이미 적용된 상태이므로 "아니오"다.',
+          'change_type이 signature_stable, no_change, common처럼 변환이 필요 없음을 뜻하면 "아니오"다.',
+          'Godot 4 코드 또는 공통문법 코드에 마이그레이션 JSONL이 붙어도, 추가 변환이 필요하지 않으면 "아니오"다.',
+        ];
+  return `너는 JSONL 근거 매칭 판정기다.
+
+${question}
+
+테이블:
+${table.label}
+
+테이블 용도:
+${table.purpose}
+
+판정 기준:
+- JSONL의 직접 매칭 필드 중 하나가 SOURCE_CODE 안의 실제 문자열 또는 API 호출과 직접 일치해야만 "예"다.
+- 직접 매칭 필드는 다음을 우선한다: ${table.directFields.join(', ')}
+- ${tableRules.join('\n- ')}
+- 단순히 Godot, Godot3, Godot4, migration, 2D, physics 같은 넓은 단어가 같으면 관련 없음이다.
+- JSONL에 "does not describe", "not related", "unrelated", "does not apply"처럼 부정적으로 언급된 내용은 관련 근거로 인정하지 않는다.
+- JSONL이 다른 API, 다른 노드, 다른 시스템에 대한 내용이면 "아니오"다.
+- 네가 알고 있는 Godot 지식은 사용하지 말고, JSONL에 적힌 문자열 근거만 사용하라.
+- 답변은 반드시 "예" 또는 "아니오" 하나만 출력하라.
+
+CODE_VERSION:
+${versionKey}
+
+SOURCE_CODE:
+${sourceCode}
+
+JSONL:
+${jsonlText}`;
+}
+
+export function extractJsonObject(text) {
+  const source = String(text ?? '').trim();
+  if (!source) {
+    throw new Error('empty response');
+  }
+
+  try {
+    return JSON.parse(source);
+  } catch {
+    // Continue to fenced or balanced-object extraction.
+  }
+
+  const fenced = source.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenced) {
+    const fencedText = fenced[1].trim();
+    try {
+      return JSON.parse(fencedText);
+    } catch {
+      // Continue to balanced-object extraction.
+    }
+  }
+
+  const objectText = findFirstBalancedObject(source);
+  if (!objectText) {
+    throw new Error('response did not contain a JSON object');
+  }
+  return JSON.parse(objectText);
+}
+
+export function normalizeClassification(parsed) {
+  const syntaxScope = String(parsed.syntax_scope ?? '')
+    .trim()
+    .toLowerCase();
+  if (!['common', 'separate'].includes(syntaxScope)) {
+    throw new Error('classification syntax_scope must be common or separate');
+  }
+  return {
+    syntaxScope,
+    label: String(parsed.label ?? (syntaxScope === 'common' ? '공통 문법' : '버전 분리')),
+    reason: String(parsed.reason ?? ''),
+    godot3Focus: String(parsed.godot3_focus ?? ''),
+    godot4Focus: String(parsed.godot4_focus ?? ''),
+  };
+}
+
+export function normalizeGeneratedCode(parsed) {
+  const sourceCode = String(parsed.source_code ?? '').trim();
+  if (!sourceCode) {
+    throw new Error('generated code response needs source_code');
+  }
+  return {
+    godotVersion: String(parsed.godot_version ?? ''),
+    syntaxScope: String(parsed.syntax_scope ?? ''),
+    sourceCode,
+    notes: String(parsed.notes ?? ''),
+  };
+}
+
+export function normalizeYesNo(text) {
+  const compact = String(text ?? '')
+    .replace(/```[\s\S]*?```/g, '')
+    .trim();
+  if (compact === '예' || compact.toLowerCase() === 'yes') {
+    return '예';
+  }
+  if (compact === '아니오' || compact.toLowerCase() === 'no') {
+    return '아니오';
+  }
+  const firstLine = compact.split(/\r?\n/)[0]?.trim();
+  if (firstLine === '예' || firstLine?.toLowerCase() === 'yes') {
+    return '예';
+  }
+  if (firstLine === '아니오' || firstLine?.toLowerCase() === 'no') {
+    return '아니오';
+  }
+  return '';
+}
+
+export function expectedAnswerForSlot({ tableName, versionKey, expectation }) {
+  return getSlotCase({ tableName, versionKey, expectation }).expectedAnswer;
+}
+
+function findFirstBalancedObject(source) {
+  const start = source.indexOf('{');
+  if (start === -1) {
+    return '';
+  }
+
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let index = start; index < source.length; index += 1) {
+    const char = source[index];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (char === '\\') {
+      escaped = true;
+      continue;
+    }
+    if (char === '"') {
+      inString = !inString;
+      continue;
+    }
+    if (inString) {
+      continue;
+    }
+    if (char === '{') {
+      depth += 1;
+    }
+    if (char === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        return source.slice(start, index + 1);
+      }
+    }
+  }
+  return '';
+}
