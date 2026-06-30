@@ -1,5 +1,3 @@
-#!/usr/bin/env node
-
 /* eslint-disable no-console */
 
 import { createServer } from 'node:http';
@@ -158,7 +156,8 @@ async function serveStatic(request, response) {
     return;
   }
 
-  const filePath = path.resolve(publicDir, `.${decodedPathname}`);
+  const normalizedPathname = path.normalize(decodedPathname).replace(/^(\.\.(\/|\\|$))+/, '');
+  const filePath = path.resolve(publicDir, `.${normalizedPathname}`);
   const relativePath = path.relative(publicDir, filePath);
   if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
     sendJson(response, { error: 'not found' }, 404);
@@ -178,7 +177,7 @@ async function serveStatic(request, response) {
 }
 
 async function callQwen(body, prompt) {
-  const endpoint = readRequiredString(body, 'qwenEndpoint');
+  const endpoint = readEndpoint(body);
   const model = readRequiredString(body, 'qwenModel');
   const apiKey = String(body.qwenApiKey ?? '').trim();
   const controller = new AbortController();
@@ -200,22 +199,25 @@ async function callQwen(body, prompt) {
     });
     const text = await response.text();
     if (!response.ok) {
-      throw new HttpError(`Qwen request failed (${response.status}): ${truncate(text, 800)}`, 502);
+      throw new HttpError(`Qwen request failed (${response.status}): ${text}`, 502);
     }
 
     let payload;
     try {
       payload = text ? JSON.parse(text) : {};
     } catch {
-      return text;
+      throw new HttpError(`Qwen response was not OpenAI-compatible JSON: ${text}`, 502);
     }
 
-    return (
-      payload.choices?.[0]?.message?.content ??
-      payload.choices?.[0]?.text ??
-      payload.content ??
-      text
-    );
+    const content =
+      payload.choices?.[0]?.message?.content ?? payload.choices?.[0]?.text ?? payload.content;
+    if (typeof content !== 'string') {
+      throw new HttpError(
+        `Qwen response did not include text content: ${JSON.stringify(payload)}`,
+        502,
+      );
+    }
+    return content;
   } catch (error) {
     if (error.name === 'AbortError') {
       throw new HttpError('Qwen request timed out', 504);
@@ -230,7 +232,6 @@ function readJsonBody(request) {
   return new Promise((resolve, reject) => {
     let data = '';
     let finished = false;
-    const limit = 10_000_000;
 
     const finish = (callback, value) => {
       if (finished) {
@@ -248,13 +249,6 @@ function readJsonBody(request) {
         return;
       }
       data += chunk;
-      if (data.length > limit) {
-        data = '';
-        request.pause();
-        finish(reject, new HttpError('request body too large', 413));
-        request.on('error', () => {});
-        request.resume();
-      }
     };
 
     const onEnd = () => {
@@ -295,6 +289,20 @@ function readRequiredString(body, fieldName) {
   return value;
 }
 
+function readEndpoint(body) {
+  const endpoint = readRequiredString(body, 'qwenEndpoint');
+  let parsed;
+  try {
+    parsed = new URL(endpoint);
+  } catch {
+    throw new HttpError('qwenEndpoint must be a valid URL', 400);
+  }
+  if (!['http:', 'https:'].includes(parsed.protocol)) {
+    throw new HttpError('qwenEndpoint must use http or https', 400);
+  }
+  return parsed.toString();
+}
+
 function readTableName(body) {
   const tableName = readRequiredString(body, 'tableName');
   if (!TABLE_DEFINITIONS[tableName]) {
@@ -309,9 +317,4 @@ function readExpectation(body) {
     throw new HttpError('expectation must be positive or negative', 400);
   }
   return expectation;
-}
-
-function truncate(text, maxLength) {
-  const source = String(text ?? '');
-  return source.length > maxLength ? `${source.slice(0, maxLength)}...` : source;
 }

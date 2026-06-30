@@ -356,8 +356,9 @@ function renderItems() {
 function renderDetail() {
   const item = state.items.find((candidate) => candidate.id === state.selectedItemId);
   if (!item) {
-    detailPanel.innerHTML =
-      '<div class="empty-state"><h2>항목을 선택하세요</h2><p>샘플을 로드하거나 항목을 추가하세요.</p></div>';
+    detailPanel.replaceChildren(
+      renderEmptyState('항목을 선택하세요', '샘플을 로드하거나 항목을 추가하세요.'),
+    );
     return;
   }
 
@@ -368,13 +369,16 @@ function renderDetail() {
 
   const header = document.createElement('header');
   header.className = 'detail-header';
-  header.innerHTML = `
-    <div>
-      <p class="eyebrow">Item ${item.order}</p>
-      <h2>${escapeHtml(item.title)}</h2>
-      <p>${escapeHtml(getClassificationText(detail))}</p>
-    </div>
-  `;
+  const headerText = document.createElement('div');
+  const eyebrow = document.createElement('p');
+  eyebrow.className = 'eyebrow';
+  eyebrow.textContent = `Item ${item.order}`;
+  const heading = document.createElement('h2');
+  heading.textContent = item.title;
+  const description = document.createElement('p');
+  description.textContent = getClassificationText(detail);
+  headerText.append(eyebrow, heading, description);
+  header.append(headerText);
   const headerActions = document.createElement('div');
   headerActions.className = 'detail-actions';
   headerActions.append(
@@ -412,13 +416,15 @@ function renderClassificationDebug(detail) {
   const classification = detail.classification;
   const box = document.createElement('section');
   box.className = 'classification-box';
-  box.innerHTML = `
-    <div>
-      <strong>${classification.syntaxScope === 'common' ? '공통문법' : '버전 분리'}</strong>
-      <span>${escapeHtml(classification.label)}</span>
-    </div>
-    <p>${escapeHtml(classification.reason)}</p>
-  `;
+  const summaryRow = document.createElement('div');
+  const scope = document.createElement('strong');
+  scope.textContent = classification.syntaxScope === 'common' ? '공통문법' : '버전 분리';
+  const label = document.createElement('span');
+  label.textContent = classification.label;
+  summaryRow.append(scope, label);
+  const reason = document.createElement('p');
+  reason.textContent = classification.reason;
+  box.append(summaryRow, reason);
   if (classification.godot3Focus || classification.godot4Focus) {
     const focus = document.createElement('pre');
     focus.textContent = [
@@ -430,7 +436,9 @@ function renderClassificationDebug(detail) {
     box.append(focus);
   }
   const details = document.createElement('details');
-  details.innerHTML = '<summary>라벨 프롬프트/응답</summary>';
+  const summary = document.createElement('summary');
+  summary.textContent = '라벨 프롬프트/응답';
+  details.append(summary);
   const debug = document.createElement('pre');
   debug.textContent = formatDebug({
     prompt: detail.classificationPrompt,
@@ -444,11 +452,12 @@ function renderClassificationDebug(detail) {
 function renderCodeArea(item, detail) {
   const section = document.createElement('section');
   section.className = 'code-area';
-  const title = document.createElement('div');
-  title.className = 'section-title';
-  title.innerHTML =
-    '<h3>코드 생성</h3><p>라벨 결과에 따라 공통은 1개, 버전 분리는 2개 코드 버튼을 사용합니다.</p>';
-  section.append(title);
+  section.append(
+    renderSectionTitle(
+      '코드 생성',
+      '라벨 결과에 따라 공통은 1개, 버전 분리는 2개 코드 버튼을 사용합니다.',
+    ),
+  );
 
   const columns = document.createElement('div');
   columns.className = 'code-grid';
@@ -497,10 +506,12 @@ function renderSlots(item, detail) {
   const section = document.createElement('section');
   section.className = 'slot-area';
   const slotCount = getVisibleSlots(detail).length;
-  const title = document.createElement('div');
-  title.className = 'section-title';
-  title.innerHTML = `<h3>JSONL 슬롯 ${slotCount}개</h3><p>각 슬롯은 정답/오답 JSONL 생성과 예/아니오 검증을 따로 기록합니다.</p>`;
-  section.append(title);
+  section.append(
+    renderSectionTitle(
+      `JSONL 슬롯 ${slotCount}개`,
+      '각 슬롯은 정답/오답 JSONL 생성과 예/아니오 검증을 따로 기록합니다.',
+    ),
+  );
 
   const grid = document.createElement('div');
   grid.className = 'slot-grid';
@@ -582,6 +593,28 @@ function renderNotice(message, kind) {
 
 function renderGlobalError(message) {
   detailPanel.replaceChildren(renderNotice(message, 'error'));
+}
+
+function renderEmptyState(title, message) {
+  const node = document.createElement('div');
+  node.className = 'empty-state';
+  const heading = document.createElement('h2');
+  heading.textContent = title;
+  const description = document.createElement('p');
+  description.textContent = message;
+  node.append(heading, description);
+  return node;
+}
+
+function renderSectionTitle(title, message) {
+  const node = document.createElement('div');
+  node.className = 'section-title';
+  const heading = document.createElement('h3');
+  heading.textContent = title;
+  const description = document.createElement('p');
+  description.textContent = message;
+  node.append(heading, description);
+  return node;
 }
 
 function ensureDetail(itemId) {
@@ -797,13 +830,4 @@ function writeHashItemId(itemId) {
     return;
   }
   window.history.replaceState(null, '', `#item=${encodeURIComponent(itemId)}`);
-}
-
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;');
 }
