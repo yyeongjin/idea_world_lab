@@ -10,7 +10,7 @@ const tableDefinitions = {
     label: 'api_mapping',
     purpose:
       'Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌는지에 대한 근거가 코드 chunk와 직접 맞는지 확인한다.',
-    directFields: ['source_api', 'target_api', 'match_terms', 'negative_patterns', 'notes'],
+    directFields: ['source_api', 'target_api', 'match_terms', 'notes'],
   },
   label_prototypes: {
     label: 'label_prototypes',
@@ -23,7 +23,6 @@ const tableDefinitions = {
       'validator_rules.required_when_seen_in_code',
       'validator_rules.before_code',
       'validator_rules.after_code',
-      'validator_rules.reject_when_seen_in_code',
     ],
   },
 };

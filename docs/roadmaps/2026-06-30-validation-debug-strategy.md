@@ -247,6 +247,118 @@ func _ready():
 - 프론트 UI의 슬롯 라벨과 미리보기 문구도 같은 기준으로 맞춤
 - 해당 기준이 프롬프트에 유지되는지 `core.test.js`에 테스트를 추가함
 
+### 2/50 `_process(delta)` 프레임별 업데이트 루프
+
+7월 3일에 2번 항목을 검증했다. 이 항목은 Qwen이 공통 코드로 라벨링했다.
+
+라벨링 요약:
+
+```text
+syntax_scope: common
+label: _process(delta) 프레임별 업데이트
+reason: Godot 3과 4 모두에서 _process(delta) 함수의 시그니처와 호출 방식이 동일하며, 프레임 단위 로직 작성에 문법적 차이가 없다.
+```
+
+검증 결과는 6개 슬롯 모두 기대 응답과 일치했다.
+
+| 항목 | 값 |
+| --- | --- |
+| 슬롯 수 | 6 |
+| 통과 | 6 |
+| 불일치 | 0 |
+
+이번 항목은 공통문법에서 `docs_chunks`는 설명 근거로 `예`, `api_mapping`과 `label_prototypes`는 공통/불필요 또는 무관 변환으로 `아니오`가 나오는 흐름이 정상적으로 동작한 사례로 기록한다.
+
+### 3/50 플레이어 이동 입력 처리
+
+3번 항목은 Qwen이 버전 분리 코드로 라벨링했다.
+
+라벨링 요약:
+
+```text
+syntax_scope: separate
+label: 플레이어 이동 입력 처리
+reason: 입력 체크 자체는 유사하지만, Godot 4에서 도입된 Input.get_vector()와 CharacterBody2D의 move_and_slide() 시그니처 변경으로 인해 코드 구조를 분리해야 한다.
+godot3_focus: KinematicBody2D 상속, 수동으로 velocity.x/y 계산 및 move_and_slide(up_direction) 호출
+godot4_focus: CharacterBody2D 상속, Input.get_vector()로 대각선 이동 간소화 및 move_and_slide() 파라미터 제거 적용
+```
+
+검증 결과:
+
+| 항목 | 값 |
+| --- | --- |
+| 슬롯 수 | 12 |
+| 검증 수 | 24 |
+| 통과 | 20 |
+| 불일치 | 4 |
+
+불일치:
+
+| 슬롯 | 검증 대상 | 기대 | 응답 | 관찰 |
+| --- | --- | --- | --- | --- |
+| `godot3:api_mapping:positive` | Godot 4 코드 | 아니오 | 예 | Godot 3 기준 변환 JSONL을 Godot 4 코드에 붙였는데, `target_api` 또는 넓은 `match_terms` 쪽을 보고 `예`로 판단한 것으로 보인다. |
+| `godot3:label_prototypes:positive` | Godot 4 코드 | 아니오 | 예 | 변환 source 근거가 아니라 target 형태 또는 recommended action을 긍정 근거처럼 사용한 것으로 보인다. |
+| `godot3:label_prototypes:negative` | Godot 4 코드 | 아니오 | 예 | 무관 변환 JSONL인데도 `move_and_slide`, `CharacterBody2D` 같은 주변 단서가 겹치자 `예`로 새었다. |
+| `godot4:label_prototypes:negative` | Godot 3 코드 | 아니오 | 예 | `reject_when_seen_in_code` 또는 무관 변환 설명에 들어간 문자열을 거절 조건이 아니라 직접 근거처럼 읽은 것으로 보인다. |
+
+프롬프트 관찰:
+
+기존 검증 프롬프트는 `api_mapping`과 `label_prototypes`에서 source-side 근거를 요구하고 있었지만, `target_api`, `after_code`, `recommended_action`, `negative_patterns`, `validator_rules.reject_when_seen_in_code`처럼 서로 다른 성격의 필드가 한 문맥에 섞여 있었다.
+
+특히 3번에서는 다음 문제가 드러났다.
+
+- `move_and_slide`처럼 Godot 3/4 양쪽에 모두 등장할 수 있는 함수명이 단독으로 매칭되면 Qwen이 `예`로 기울 수 있다.
+- Godot 3 기준 JSONL을 Godot 4 코드에 붙였을 때, target-side 문자열이 현재 코드에 존재한다는 이유만으로 `예`가 나오면 안 된다.
+- `negative_patterns`와 `reject_when_seen_in_code`는 거절 조건인데, 프롬프트가 “직접 매칭에 중요한 필드”로 함께 보여주면 Qwen이 긍정 근거로 오해할 수 있다.
+
+따라서 프롬프트 기준을 다음처럼 고쳤다.
+
+- `negative_patterns`와 `validator_rules.reject_when_seen_in_code`를 긍정 직접 매칭 필드에서 제외한다.
+- 두 필드는 거절 조건이며, 이 필드만 SOURCE_CODE와 일치하면 `예`가 아니라 `아니오`라고 명시한다.
+- source_api와 target_api가 같은 이름을 공유하거나 match_terms에 source/target 용어가 함께 들어갈 수 있으므로, 단일 함수명이나 넓은 match_terms만 일치하면 `예`가 아니라고 명시한다.
+- 함수명이 같아도 호출 인자, 반환값 처리, 상속 노드, 주변 코드 구조처럼 JSONL이 말하는 source-side 변경 전 패턴이 SOURCE_CODE에 직접 남아 있어야만 `예`라고 명시한다.
+- `JSONL_GENERATED_FROM_CODE_VERSION`과 `VERIFY_TARGET_CODE_VERSION`이 다르면, target-side 코드에 남아 있는 `target_api`, `after_code`, `recommended_action` 일치는 `예` 근거가 아니라고 명시한다.
+
+### 4/50 플레이어 이동 속도 및 가속도 적용
+
+4번 항목도 Qwen이 버전 분리 코드로 라벨링했다.
+
+라벨링 요약:
+
+```text
+syntax_scope: separate
+label: 플레이어 이동 속도 및 가속도 적용
+reason: Godot 4에서 물리 노드가 KinematicBody에서 CharacterBody로 변경되었고, move_and_slide() 시그니처가 인자 전달 방식으로 바뀌어 코드 구조가 달라진다.
+godot3_focus: velocity 프로퍼티에 속도 할당 후 move_and_slide() 호출, KinematicBody2D/3D 사용
+godot4_focus: move_and_slide(velocity)로 인자 전달, CharacterBody2D/3D 사용, 가속도 적용 시 lerp() 또는 move_toward() 활용
+```
+
+검증 결과:
+
+| 항목 | 값 |
+| --- | --- |
+| 슬롯 수 | 12 |
+| 검증 수 | 24 |
+| 통과 | 23 |
+| 불일치 | 1 |
+
+불일치:
+
+| 슬롯 | 검증 대상 | 기대 | 응답 | 관찰 |
+| --- | --- | --- | --- | --- |
+| `godot3:api_mapping:positive` | Godot 4 코드 | 아니오 | 예 | Godot 3 기준 `move_and_slide` 변환 JSONL을 Godot 4 코드에 붙였을 때도 `예`가 나왔다. 함수명이 source/target 양쪽에서 같거나 유사하게 남는 변경에서는 단순 API 이름 일치만으로 판정하면 안 된다는 점이 다시 드러났다. |
+
+프롬프트 관찰:
+
+4번의 불일치는 3번보다 적었지만, 원인은 같다. `api_mapping`에서 source와 target 함수명이 같거나 비슷하면 Qwen이 “이 JSONL이 해당 함수 변경을 설명한다”는 넓은 판단으로 `예`를 줄 수 있다.
+
+따라서 4번까지의 관찰을 기준으로, 검증 프롬프트는 단순 API 이름 일치가 아니라 다음을 함께 보도록 강화했다.
+
+- 현재 코드가 JSONL의 source-side 변경 전 패턴을 실제로 포함하는지
+- 같은 함수명이라도 호출 인자와 반환값 처리 방식이 JSONL의 source-side 설명과 맞는지
+- 검증 대상 코드가 이미 target-side 형태이면, 마이그레이션 근거로는 `아니오`인지
+- rejection 필드가 긍정 근거로 쓰이지 않는지
+
 ## 검증 결과 확인
 
 검증 결과는 각 슬롯 아래에 버전별로 따로 표시된다.

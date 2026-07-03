@@ -92,7 +92,7 @@ export const TABLE_DEFINITIONS = {
       'notes',
       'negative_patterns',
     ],
-    directFields: ['source_api', 'target_api', 'match_terms', 'negative_patterns', 'notes'],
+    directFields: ['source_api', 'target_api', 'match_terms', 'notes'],
   },
   label_prototypes: {
     label: 'label_prototypes',
@@ -117,7 +117,6 @@ export const TABLE_DEFINITIONS = {
       'validator_rules.required_when_seen_in_code',
       'validator_rules.before_code',
       'validator_rules.after_code',
-      'validator_rules.reject_when_seen_in_code',
     ],
   },
 };
@@ -270,6 +269,7 @@ ${table.directFields.map((field) => `- ${field}`).join('\n')}
 - ${slotCase.generationRule}
 - docs_chunks는 설명 근거 매칭이고, api_mapping과 label_prototypes는 마이그레이션 source 근거 매칭이다.
 - 이미 Godot 4 target 형태로 적용된 코드나 공통문법 코드는 api_mapping/label_prototypes의 "변환 필요" 근거가 아니다.
+- negative_patterns와 reject_when_seen_in_code는 거절 조건이다. 이 필드에 들어간 문자열은 "예" 근거가 아니라 "아니오" 근거로 해석되어야 한다.
 - 넓은 주제어만 맞추지 말고, 실제 문자열/API 호출 기준으로 관련/무관이 갈리게 만든다.
 - 테이블 용도에서 벗어난 필드를 임의로 늘리지 않는다.
 - source_url, source_file, *_id 값은 테스트용으로 자연스럽게 작성한다.
@@ -308,7 +308,11 @@ export function buildVerificationPrompt({
         ]
       : [
           'api_mapping과 label_prototypes에서는 SOURCE_CODE 안에 source_api, source_pattern, input_pattern, before_code, required_when_seen_in_code 같은 변환 source 근거가 직접 있어야만 "예"다.',
+          'negative_patterns와 reject_when_seen_in_code는 거절 조건이다. 이 필드만 SOURCE_CODE와 일치하면 "예"가 아니라 "아니오"다.',
           'target_api, after_code, recommended target 형태만 SOURCE_CODE와 일치하면 이미 적용된 상태이므로 "아니오"다.',
+          'source_api와 target_api가 같은 이름을 공유하거나 match_terms에 source/target 용어가 함께 들어갈 수 있다. 이때 단일 함수명이나 넓은 match_terms만 일치하면 "예"가 아니다.',
+          '함수명이 같아도 호출 인자, 반환값 처리, 상속 노드, 주변 코드 구조처럼 JSONL이 말하는 source-side 변경 전 패턴이 SOURCE_CODE에 직접 남아 있어야만 "예"다.',
+          'JSONL_GENERATED_FROM_CODE_VERSION과 VERIFY_TARGET_CODE_VERSION이 다르면, target-side 코드에 남아 있는 target_api/after_code/recommended_action 일치는 "예" 근거가 아니다. 반대 버전 코드에 source-side 패턴이 실제로 남아 있는지 따로 확인하라.',
           'change_type이 signature_stable, no_change, common처럼 변환이 필요 없음을 뜻하면 "아니오"다.',
           'Godot 4 코드 또는 공통문법 코드에 마이그레이션 JSONL이 붙어도, 추가 변환이 필요하지 않으면 "아니오"다.',
         ];
