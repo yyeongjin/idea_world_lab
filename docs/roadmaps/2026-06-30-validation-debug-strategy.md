@@ -40,14 +40,14 @@ docs_chunks/api_mapping/label_prototypes 형식에 맞는 정답 JSONL과 오답
 | 문법 범위   | Godot 3/4 공통인지, 버전별로 분리해야 하는지                            |
 | 코드 기준   | 공통 코드 1개 또는 Godot 3 코드 + Godot 4 코드                          |
 | 테이블      | `docs_chunks`, `api_mapping`, `label_prototypes`                        |
-| JSONL 성격  | 설명 근거, 무관 설명, 변환 필요, 이미 적용, 공통/불필요, 무관 변환      |
+| JSONL 성격  | 설명 근거, 다른 코드 설명, 변환 필요, 이미 적용, 공통/불필요, 무관 변환 |
 | 검증 대상   | JSONL을 만든 코드와 같은 코드에 검증하는지, 반대 버전 코드에 검증하는지 |
 
 공통 문법이면 슬롯이 6개다.
 
 ```text
 공통 코드
-  docs_chunks       설명 근거 / 무관 설명
+  docs_chunks       설명 근거 / 다른 코드 설명
   api_mapping       공통/불필요 / 무관 변환
   label_prototypes  공통/불필요 / 무관 변환
 ```
@@ -56,12 +56,12 @@ docs_chunks/api_mapping/label_prototypes 형식에 맞는 정답 JSONL과 오답
 
 ```text
 Godot 3 코드
-  docs_chunks       설명 근거 / 무관 설명
+  docs_chunks       설명 근거 / 다른 코드 설명
   api_mapping       변환 필요 / 무관 변환
   label_prototypes  변환 필요 / 무관 변환
 
 Godot 4 코드
-  docs_chunks       설명 근거 / 무관 설명
+  docs_chunks       설명 근거 / 다른 코드 설명
   api_mapping       이미 적용 / 무관 변환
   label_prototypes  이미 적용 / 무관 변환
 ```
@@ -115,7 +115,7 @@ flowchart TD
 
 처음에는 슬롯을 단순히 `정답 JSONL`과 `오답 JSONL`로만 나누었다. 그런데 이 기준은 너무 뭉툭했다.
 
-`docs_chunks`는 설명 근거다. 따라서 코드와 직접 맞는 설명이면 `예`, 무관 설명이면 `아니오`가 자연스럽다.
+`docs_chunks`는 설명 근거다. 따라서 코드와 직접 맞는 설명이면 `예`, 다른 코드 동작을 설명하는 문서이면 `아니오`가 자연스럽다.
 
 하지만 `api_mapping`과 `label_prototypes`는 단순 설명이 아니라 Godot 3에서 Godot 4로 넘어갈 때의 변환 근거다. 그래서 이미 Godot 4로 작성된 코드에 `api_mapping`이나 `label_prototypes`가 `예`로 붙으면, “이미 Godot 4인데 또 마이그레이션하라”는 식으로 읽힐 수 있다.
 
@@ -124,7 +124,7 @@ flowchart TD
 | 테이블             | 코드 기준            | 슬롯 의미         | 생성 기준 기대 |
 | ------------------ | -------------------- | ----------------- | -------------- |
 | `docs_chunks`      | 공통/Godot 3/Godot 4 | 설명 근거 JSONL   | 예             |
-| `docs_chunks`      | 공통/Godot 3/Godot 4 | 무관 설명 JSONL   | 아니오         |
+| `docs_chunks`      | 공통/Godot 3/Godot 4 | 다른 코드 설명 JSONL | 아니오      |
 | `api_mapping`      | Godot 3              | 변환 필요 JSONL   | 예             |
 | `api_mapping`      | Godot 4              | 이미 적용 JSONL   | 아니오         |
 | `api_mapping`      | 공통                 | 공통/불필요 JSONL | 아니오         |
@@ -188,7 +188,7 @@ Godot 4 코드로 생성한 JSONL
 | ----------------------------------------------------------------------------------- | --------- |
 | `docs_chunks` 설명 근거 JSONL을 같은 버전 코드에 검증                               | 예        |
 | `docs_chunks` 설명 근거 JSONL을 반대 버전 코드에 검증                               | 아니오    |
-| `docs_chunks` 무관 설명 JSONL                                                       | 아니오    |
+| `docs_chunks` 다른 코드 설명 JSONL                                                  | 아니오    |
 | Godot 3 기준 `api_mapping`/`label_prototypes` 변환 필요 JSONL을 Godot 3 코드에 검증 | 예        |
 | Godot 3 기준 `api_mapping`/`label_prototypes` 변환 필요 JSONL을 Godot 4 코드에 검증 | 아니오    |
 | Godot 4 기준 `api_mapping`/`label_prototypes` 이미 적용 JSONL                       | 아니오    |
@@ -218,6 +218,35 @@ godot4
 - `signature_stable`, `no_change`, `common`처럼 변환이 필요 없음을 뜻하면 `아니오`
 - Godot 4 코드 또는 공통문법 코드에 마이그레이션 JSONL이 붙어도 추가 변환이 필요하지 않으면 `아니오`
 
+## 50개 항목 테스트 기록
+
+### 1/50 `_ready()` 함수 초기화 및 뷰포트 크기 설정
+
+7월 3일에 50개 테스트 항목 중 1번 항목을 먼저 검증했다. 이 항목은 공통 코드로 라벨링했고, 기준 코드는 다음과 같았다.
+
+```gdscript
+func _ready():
+    var vp_size = get_viewport().get_visible_rect().size
+    position = Vector2(vp_size.x / 2, vp_size.y / 2)
+```
+
+처음에는 `docs_chunks`의 오답 슬롯을 `무관 설명 JSONL`로 불렀다. 그런데 실제 테스트를 해보니 이 이름이 부정확했다. 이 슬롯은 일부러 이상하거나 틀린 JSONL을 만드는 자리가 아니라, Retriever가 검색 후보로 가져올 수 있는 다른 공식문서 설명을 넣고 Qwen이 최종 검증에서 걸러내는지 보는 자리다.
+
+따라서 이 슬롯의 의미를 `다른 코드 설명 JSONL`로 정리했다.
+
+이 테스트에서 문제 된 JSONL은 `Viewport.get_visible_rect`와 `_ready()`를 설명하고 있었지만, 실제 내용은 safe area, UI scaling, `$Label`, `$Button.rect_position` 같은 다른 코드 동작에 대한 설명이었다. SOURCE_CODE는 뷰포트 크기를 읽어 현재 노드의 `position`을 화면 중앙으로 옮기는 코드이므로, 일부 API가 겹쳐도 직접 근거는 아니라고 봐야 한다.
+
+기대 응답은 `아니오`였지만 Qwen은 `예`를 반환했다. 원인은 검증 프롬프트가 `실제 문자열/API 호출과 직접 일치`를 너무 넓게 해석하도록 되어 있어서, 같은 API가 포함된 다른 문서 설명까지 직접 근거로 받아들인 점이었다.
+
+수정내역:
+
+- `docs_chunks` 오답 슬롯 이름을 `무관 설명 JSONL`에서 `다른 코드 설명 JSONL`로 바꿈
+- JSONL 생성 프롬프트에서 이 슬롯을 “검색 후보처럼 일부 API/주제가 겹칠 수 있지만 실제로는 다른 코드 동작을 설명하는 공식문서형 JSONL”로 정의함
+- 검증 프롬프트에서 `docs_chunks`의 `예` 기준을 단순 API 문자열 일치가 아니라 코드의 핵심 목적, 대상 객체, 최종 동작/결과가 직접 맞는지로 강화함
+- 같은 API나 같은 메서드가 등장해도 JSONL이 다른 목적, 다른 대상 객체, 다른 결과를 설명하면 검색 후보일 뿐 직접 근거가 아니므로 `아니오`라고 명시함
+- 프론트 UI의 슬롯 라벨과 미리보기 문구도 같은 기준으로 맞춤
+- 해당 기준이 프롬프트에 유지되는지 `core.test.js`에 테스트를 추가함
+
 ## 검증 결과 확인
 
 검증 결과는 각 슬롯 아래에 버전별로 따로 표시된다.
@@ -238,7 +267,7 @@ Godot 4 코드 검증 전 / 응답 / 기대 / 일치 여부
 | 이전 방식                             | 현재 방식                                                                   |
 | ------------------------------------- | --------------------------------------------------------------------------- |
 | Qwen 챗봇에 직접 코드와 JSONL을 요청  | 웹 UI에서 항목별로 라벨, 코드, JSONL, 검증 결과를 누적                      |
-| 정답/오답 JSONL만 구분                | 설명 근거, 무관 설명, 변환 필요, 이미 적용, 공통/불필요, 무관 변환으로 분리 |
+| 정답/오답 JSONL만 구분                | 설명 근거, 다른 코드 설명, 변환 필요, 이미 적용, 공통/불필요, 무관 변환으로 분리 |
 | Godot 3 JSONL은 Godot 3 코드에만 검증 | Godot 3/4 양쪽 코드에 모두 검증 가능                                        |
 | 결과를 수기로 복사해 기억             | 슬롯별로 raw response, prompt, 검증 결과 저장                               |
 | 실패 원인 추적이 어려움               | 어떤 슬롯, 어떤 검증 대상에서 틀렸는지 바로 확인                            |

@@ -58,6 +58,23 @@ test('verification prompt requires yes or no only', () => {
   assert.match(prompt, /네가 알고 있는 Godot 지식은 사용하지 말고/);
 });
 
+test('docs verification prompt rejects similar API evidence for different code behavior', () => {
+  const prompt = buildVerificationPrompt({
+    tableName: 'docs_chunks',
+    sourceVersionKey: 'common',
+    targetVersionKey: 'common',
+    sourceCode:
+      'func _ready():\n\tvar vp_size = get_viewport().get_visible_rect().size\n\tposition = Vector2(vp_size.x / 2, vp_size.y / 2)',
+    jsonlText: '{"api_symbols":["Node.get_viewport_rect","Node._ready","Vector2"]}',
+  });
+  assert.match(prompt, /핵심 동작/);
+  assert.match(prompt, /무엇을 계산하고, 어떤 대상에 적용하며/);
+  assert.match(prompt, /다른 목적, 다른 대상 객체, 다른 결과/);
+  assert.match(prompt, /검색 후보일 뿐 직접 근거가 아니므로/);
+  assert.match(prompt, /주변 단서만 맞는 것은 직접 근거가 아니다/);
+  assert.match(prompt, /다른 예제 코드를 설명/);
+});
+
 test('extractJsonObject accepts raw and fenced JSON', () => {
   assert.deepEqual(extractJsonObject('{"a":1}'), { a: 1 });
   assert.deepEqual(extractJsonObject('```json\n{"a":2}\n```'), { a: 2 });

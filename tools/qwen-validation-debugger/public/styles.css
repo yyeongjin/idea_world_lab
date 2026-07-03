@@ -105,7 +105,7 @@ button:disabled {
 }
 
 .settings-band {
-  grid-template-columns: minmax(360px, 1fr) minmax(220px, 0.4fr) minmax(240px, 0.45fr);
+  grid-template-columns: minmax(360px, 1fr) minmax(220px, 0.4fr) minmax(240px, 0.45fr) 132px;
 }
 
 .item-toolbar {
@@ -136,6 +136,10 @@ textarea {
 input {
   height: 38px;
   padding: 0 10px;
+}
+
+.settings-save-button {
+  align-self: end;
 }
 
 textarea {

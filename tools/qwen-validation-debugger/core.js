@@ -135,11 +135,11 @@ export function getSlotCase({ tableName, versionKey, expectation }) {
             'JSONL의 설명/코드/심볼 필드 중 하나 이상이 SOURCE_CODE 안의 실제 문자열/API 호출과 직접 일치해야 한다.',
         }
       : {
-          label: '무관 설명 JSONL',
+          label: '다른 코드 설명 JSONL',
           expectedAnswer: '아니오',
-          goal: 'SOURCE_CODE를 직접 설명하지 않는 공식문서형 JSONL을 만든다.',
+          goal: 'SOURCE_CODE와 일부 API/주제가 겹쳐 검색 후보처럼 보일 수 있지만, 실제로는 다른 코드 동작을 설명하는 공식문서형 JSONL을 만든다.',
           generationRule:
-            'JSONL은 그럴듯해 보여도 SOURCE_CODE 안의 실제 문자열/API 호출과 직접 일치하면 안 된다.',
+            'JSONL은 검색 후보처럼 일부 API나 주제가 겹쳐도 된다. 다만 SOURCE_CODE의 핵심 목적, 대상 객체, 최종 동작/결과를 직접 설명하지 않아야 한다.',
         };
   }
 
@@ -299,7 +299,12 @@ export function buildVerificationPrompt({
   const tableRules =
     tableName === 'docs_chunks'
       ? [
-          'docs_chunks에서는 content, code_blocks, api_symbols, heading, symbol이 SOURCE_CODE의 실제 문자열/API 호출을 직접 설명하면 "예"다.',
+          'docs_chunks에서 "예"는 JSONL이 SOURCE_CODE의 핵심 동작을 직접 설명할 때만 허용한다.',
+          '핵심 동작은 단순 API 이름이 아니라 코드가 무엇을 계산하고, 어떤 대상에 적용하며, 최종적으로 어떤 상태/결과를 만드는지까지 포함한다.',
+          '같은 API나 같은 메서드가 등장해도 JSONL이 다른 목적, 다른 대상 객체, 다른 결과를 설명하면 검색 후보일 뿐 직접 근거가 아니므로 "아니오"다.',
+          '라이프사이클 함수, 공통 타입, 일반 속성명처럼 여러 코드에서 반복되는 주변 단서만 맞는 것은 직접 근거가 아니다.',
+          'JSONL의 code_blocks가 SOURCE_CODE와 다른 예제 코드를 설명하고 있다면, 일부 API가 같아도 "아니오"다.',
+          '비슷한 의미의 다른 API나 비슷한 사용 사례를 네 지식으로 동등하다고 추론하지 않는다. JSONL에 현재 SOURCE_CODE의 목적/대상/결과가 직접 드러나야 한다.',
         ]
       : [
           'api_mapping과 label_prototypes에서는 SOURCE_CODE 안에 source_api, source_pattern, input_pattern, before_code, required_when_seen_in_code 같은 변환 source 근거가 직접 있어야만 "예"다.',
