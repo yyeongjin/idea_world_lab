@@ -73,6 +73,8 @@ test('docs verification prompt rejects similar API evidence for different code b
   assert.match(prompt, /검색 후보일 뿐 직접 근거가 아니므로/);
   assert.match(prompt, /주변 단서만 맞는 것은 직접 근거가 아니다/);
   assert.match(prompt, /다른 예제 코드를 설명/);
+  assert.match(prompt, /현재 검증 대상 버전의 코드 동작까지 설명하는지 먼저 확인/);
+  assert.match(prompt, /공통 API\/공통 동작을 명시적으로 설명하면 "예"일 수 있지만/);
 });
 
 test('migration verification prompt asks whether the current code needs migration', () => {
@@ -87,6 +89,8 @@ test('migration verification prompt asks whether the current code needs migratio
   });
   assert.match(prompt, /현재 SOURCE_CODE에 마이그레이션을 적용해야 하는지/);
   assert.match(prompt, /JSONL과 코드가 조금이라도 관련 있나/);
+  assert.match(prompt, /변경 전 코드, 이미 변경 후 코드, 무관한 코드, 변환 불필요 코드/);
+  assert.match(prompt, /변경 전 코드이고, JSONL이 말하는 변환을 지금 적용해야 할 때만/);
   assert.match(prompt, /이미 Godot 4 target 형태라면/);
   assert.match(prompt, /이미 적용됨/);
   assert.match(prompt, /현재 SOURCE_CODE에 적용할 변환이 아니면 "아니오"/);

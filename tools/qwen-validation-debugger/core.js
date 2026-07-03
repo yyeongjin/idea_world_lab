@@ -309,9 +309,13 @@ export function buildVerificationPrompt({
           '라이프사이클 함수, 공통 타입, 일반 속성명처럼 여러 코드에서 반복되는 주변 단서만 맞는 것은 직접 근거가 아니다.',
           'JSONL의 code_blocks가 SOURCE_CODE와 다른 예제 코드를 설명하고 있다면, 일부 API가 같아도 "아니오"다.',
           '비슷한 의미의 다른 API나 비슷한 사용 사례를 네 지식으로 동등하다고 추론하지 않는다. JSONL에 현재 SOURCE_CODE의 목적/대상/결과가 직접 드러나야 한다.',
+          'JSONL_GENERATED_FROM_CODE_VERSION과 VERIFY_TARGET_CODE_VERSION이 다르면, JSONL이 현재 검증 대상 버전의 코드 동작까지 설명하는지 먼저 확인한다.',
+          '버전이 달라도 공통 API/공통 동작을 명시적으로 설명하면 "예"일 수 있지만, 버전별 코드 구조나 노드/API 차이를 설명하는 후보라면 현재 SOURCE_CODE와 같은 동작인지 따로 확인해야 한다.',
         ]
       : [
           'api_mapping과 label_prototypes의 질문은 "JSONL과 코드가 조금이라도 관련 있나"가 아니라 "이 JSONL을 근거로 현재 SOURCE_CODE를 지금 바꿔야 하나"이다.',
+          '먼저 현재 SOURCE_CODE를 JSONL 기준으로 변경 전 코드, 이미 변경 후 코드, 무관한 코드, 변환 불필요 코드 중 어디에 해당하는지 판정하라.',
+          '"예"는 현재 SOURCE_CODE가 변경 전 코드이고, JSONL이 말하는 변환을 지금 적용해야 할 때만 허용한다.',
           '현재 SOURCE_CODE가 이미 Godot 4 target 형태라면, JSONL이 마이그레이션 설명과 관련 있어 보여도 "이미 적용됨"이므로 "아니오"다.',
           'label_prototypes의 "변환 필요" 판단은 현재 SOURCE_CODE가 변경 전 사용 방식, 인자 구성, 호출 패턴을 실제로 담고 있을 때만 "예"다.',
           '무관 변환 JSONL은 검증 대상이 Godot 3 코드여도 현재 SOURCE_CODE에 적용할 변환이 아니면 "아니오"다.',
