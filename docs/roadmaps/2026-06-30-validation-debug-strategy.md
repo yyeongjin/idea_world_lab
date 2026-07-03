@@ -303,7 +303,7 @@ godot4_focus: CharacterBody2D 상속, Input.get_vector()로 대각선 이동 간
 
 프롬프트 관찰:
 
-JSONL 자체가 문제였던 것은 아니다. 불일치는 검증 프롬프트가 “현재 코드에 이 변환을 적용해야 하는가”를 충분히 강하게 묻지 못해서 생겼다. 그 결과 Qwen이 `api_mapping`과 `label_prototypes`를 마이그레이션 필요 여부가 아니라 넓은 관련성 매칭처럼 해석했다.
+하이브리드 서치에서는 코드 chunk와 비슷한 JSONL 후보가 함께 올라오는 것이 자연스럽다. 따라서 검증 프롬프트는 검색 후보를 현재 SOURCE_CODE에 실제로 적용해야 하는 근거인지 판정해야 한다. 3번의 불일치는 이 질문이 충분히 고정되지 않아 Qwen이 `api_mapping`과 `label_prototypes`를 마이그레이션 필요 여부가 아니라 넓은 관련성 매칭처럼 해석한 사례다.
 
 특히 3번에서는 다음 문제가 드러났다.
 
@@ -362,6 +362,50 @@ godot4_focus: move_and_slide(velocity)로 인자 전달, CharacterBody2D/3D 사�
 - 같은 함수명이라도 호출 인자와 반환값 처리 방식이 변경 전 코드와 맞는지
 - 검증 대상 코드가 이미 변경 후 형태이면, 마이그레이션 필요 여부는 `아니오`인지
 - 무관 변환 JSONL이 단순 관련성 때문에 `예`로 올라오지 않는지
+
+### 5/50 플레이어의 최대 속도 제한
+
+5번 항목은 Qwen이 버전 분리 코드로 라벨링했다.
+
+라벨링 요약:
+
+```text
+syntax_scope: separate
+label: 플레이어 최대 속도 제한
+reason: Godot 3의 KinematicBody2D와 Godot 4의 CharacterBody2D 간 클래스명 변경, move_and_slide() 메서드 시그니처 및 velocity 전달 방식 차이로 별도 코드가 필요하다.
+godot3_focus: KinematicBody2D 상속, self.velocity에 속도 할당 후 move_and_slide() 호출, limit_length()로 속도 제한
+godot4_focus: CharacterBody2D 상속, velocity 변수에 속도 할당 후 move_and_slide(velocity)로 명시적 전달, limit_length() 적용
+```
+
+생성된 코드 흐름:
+
+| 버전 | 핵심 코드 흐름 |
+| --- | --- |
+| Godot 3 | `Input.get_action_strength()`로 입력 벡터를 만들고, `velocity = move_and_slide()`처럼 반환값을 다시 할당한 뒤 `velocity.length() > max_speed`이면 정규화해서 최대 속도를 제한한다. |
+| Godot 4 | `extends CharacterBody2D`, `Input.get_vector()`, `velocity = direction * max_speed`, `velocity = velocity.limit_length(max_speed)`, `move_and_slide()` 흐름으로 작성됐다. |
+
+검증 결과:
+
+| 항목 | 값 |
+| --- | --- |
+| 슬롯 수 | 12 |
+| 검증 수 | 24 |
+| 통과 | 23 |
+| 불일치 | 1 |
+
+불일치:
+
+| 슬롯 | 검증 대상 | 기대 | 응답 | 관찰 |
+| --- | --- | --- | --- | --- |
+| `godot3:docs_chunks:negative` | Godot 3 코드 | 아니오 | 예 | 다른 코드 설명용 `docs_chunks` 후보가 Godot 3 코드에 붙었을 때 `예`가 나왔다. 같은 Godot 3 계열, `move_and_slide`, 속도/충돌 처리 같은 단서가 겹치면서 Qwen이 검색 후보를 직접 설명 근거처럼 판단한 것으로 보인다. |
+
+프롬프트 관찰:
+
+5번은 하이브리드 서치에서 실제로 생길 수 있는 상황에 가깝다. 나중에 DB에서 검색하면 완전히 엉뚱한 JSONL만 올라오는 것이 아니라, 같은 API나 같은 이동/속도 처리 계열의 비슷한 후보가 함께 올라올 수 있다. 이때 검증 프롬프트는 “비슷한 검색 후보인가”가 아니라 “이 JSONL이 현재 SOURCE_CODE의 실제 동작을 직접 설명하는가”를 봐야 한다.
+
+이번 5번에서 `api_mapping`과 `label_prototypes`는 Godot 3/4 양쪽 검증에서 기대값대로 동작했다. 특히 Godot 4 코드에 이미 적용된 형태나 `no_change`, `pattern_validation` 성격의 JSONL이 붙었을 때 `아니오`로 떨어진 점은 이전 3번/4번에서 보였던 마이그레이션 판정 문제를 어느 정도 완화한 신호로 볼 수 있다.
+
+반대로 `docs_chunks`는 아직 더 살펴봐야 한다. `docs_chunks`는 마이그레이션 적용 여부가 아니라 설명 근거 매칭이므로, 같은 API 이름이나 같은 버전 단서만으로 `예`가 되면 하이브리드 서치 후보 검증 단계에서 노이즈가 남는다. 따라서 이후 검증 프롬프트에서는 `docs_chunks`에 대해 SOURCE_CODE의 목적, 대상 객체, 결과 상태가 JSONL의 설명과 실제로 같은지 더 강하게 확인해야 한다.
 
 ## 검증 결과 확인
 
@@ -435,7 +479,7 @@ Godot 4 코드 검증 전 / 응답 / 기대 / 일치 여부
 - `api_mapping`에서 source/target 문자열이 모두 JSONL에 들어가면 Qwen이 target 문자열만 보고 `예`라고 할 수 있다.
 - `label_prototypes`는 단순 문자열 일치보다 before/after 패턴 구분이 더 중요할 수 있다.
 - 현재 기대 응답 계산은 디버깅 기준이므로, 나중에 실제 score/F1 계산 기준은 따로 다듬어야 한다.
-- Qwen이 생성한 JSONL 자체가 틀렸을 때는 검증 결과만으로 원인을 분리하기 어렵다.
+- 검색 후보 선정 문제와 검증 프롬프트 판정 문제는 결과만 보고 바로 분리하기 어렵다.
 
 ## 현재 결론
 
