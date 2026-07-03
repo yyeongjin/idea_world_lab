@@ -163,3 +163,34 @@ Material or its use.
 Commercial permission, dual licensing, paid use, closed-source use, or any use
 outside this license requires prior explicit written permission from the
 copyright holder.
+
+13. Original Selection, Arrangement, and Provenance Record
+
+This project is not merely a generic RAG example or a scrape of Godot
+documentation. The protected Material includes the copyright holder's original
+selection, arrangement, documentation structure, table role separation,
+evidence-matching flow, validator/debugger flow, failure-recording process,
+retrospective narrative, diagrams, screenshots, teaching-oriented ordering, and
+the overall expressed end-to-end production record for building a
+domain-specific model pipeline.
+
+This license does not claim ownership over abstract ideas, general RAG concepts,
+Godot documentation, Godot Engine material, or third-party assets. Those remain
+available under their own rights and licenses. However, the concrete expression
+of the workflow in this repository, including its sequencing, role separation,
+debugging narrative, provenance notes, explanatory layout, and teaching-style
+composition, is protected Material where owned by the copyright holder.
+
+Changing the target language, renaming tables, splitting or merging tables,
+redrawing diagrams, rewriting headings, or otherwise restating this repository's
+concrete structure and flow in a substantially similar way does not avoid this
+license. Any such derivative use of the protected Material requires compliance
+with this license and may not be used commercially without prior explicit
+written permission.
+
+This repository is maintained as an authorship and provenance base for future
+lectures, videos, educational material, datasets, and domain-specific model
+development material. Unauthorized reuse, repackaging, close structural
+imitation, or copying of the diagrams, screenshots, document flow, validation
+flow, or teaching sequence may be reviewed manually or by automated monitoring
+systems.
