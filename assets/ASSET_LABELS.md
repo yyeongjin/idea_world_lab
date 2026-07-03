@@ -11,6 +11,35 @@ This catalog is written for coding agents that need to pick game assets without 
 - The `https___img.craftpix.net_2025_11_discord_welcome_1.png` files are CraftPix community banner images, not gameplay sprites. Do not use them as in-game art.
 - Contact-sheet previews were generated in `idea_world/docs/asset_contact_sheets/` for quick visual scanning.
 
+## Rights Tracking
+
+This file describes what each asset appears to be useful for. It does not override the original asset license. External assets remain under their upstream licenses or terms, as summarized in `THIRD_PARTY_NOTICES.md`.
+
+Before using any external asset in a release, paid material, model training dataset, public redistribution bundle, or tutorial/course content, track the following fields:
+
+| Field | Meaning |
+| --- | --- |
+| `source_url` | Original asset page or download URL |
+| `creator` | Original author, studio, or uploader |
+| `license` | Exact upstream license or terms label |
+| `license_url` | URL to the license or asset terms |
+| `attribution_required` | Whether attribution is required by upstream |
+| `redistribution_allowed` | Whether the asset can be redistributed in this repo or a release bundle |
+| `commercial_allowed_by_upstream` | Whether upstream permits commercial use |
+| `changes_made` | Renames, crops, previews, contact sheets, format changes, or edits |
+| `verification_status` | `verified`, `needs_review`, or `remove_before_public_release` |
+
+Current source groups:
+
+| Source group | Likely local paths | License / terms status | Action |
+| --- | --- | --- | --- |
+| Kenney | Any Kenney-origin files if present | Kenney asset pages are described by Kenney as CC0 | Keep source URL per file before release reuse |
+| SpriteCook | `assets/tiles/farm/index.json` and any SpriteCook-origin assets | SpriteCook free assets are listed as CC0-1.0 on GitHub | Keep source URL per file before release reuse |
+| OpenGameArt | Any OpenGameArt-origin files | License varies per asset page | Verify each file separately |
+| Sprout Lands / Cup Nooble / itch.io | `assets/ui/Sprout Lands - UI Pack - Basic pack/`, `assets/characters/free_character_spritesheet_by-cupnooble.png`, and related files | License varies by creator/page | Verify each file separately |
+| CraftPix | `assets/**/craftpix-*/https___img.craftpix.net_2025_11_discord_welcome_1.png` | Page-specific terms; current files appear to be banners, not gameplay sprites | Keep out of gameplay usage unless source/terms are confirmed |
+| CC-BY-SA top-down tileset | `assets/tiles/topdown_tileset/pixel_art_top_down_tileset/` | Adjacent `CC-BY-SA-4.0.txt` exists | Preserve attribution/share-alike requirements |
+
 ## Characters
 
 | Path | Size | English label / description |
@@ -185,4 +214,3 @@ This catalog is written for coding agents that need to pick game assets without 
 | Buildings | `tiles/Wooden House.png`, `wooden_house_roof.png`, `wooden_house_walls.png`, `chicken_house.png` |
 | Inventory / furniture | `basic_furniture.png`, `new Wooden Furniture items.png`, `*_Chest.png`, `basic_tools_and_materials.png` |
 | Menu and HUD | `basic_ui_sprites.png`, `Sprite sheet for Basic Pack.png`, `UI Big Play Button.png`, `All Icons.png`, dialog box sheets |
-

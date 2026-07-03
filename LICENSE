@@ -9,10 +9,22 @@ is not released under a permissive open source license.
 
 1. Definitions
 
-"Material" means everything in this repository, including source code,
-documentation, roadmaps, retrospectives, prompts, diagrams, screenshots,
+"Material" means the original work in this repository that is owned by the
+copyright holder, including source code, documentation, roadmaps,
+retrospectives, prompts, diagrams, screenshots created by the copyright holder,
 database schemas, JSONL records, datasets, workflows, scripts, notes, and any
-other files or text.
+other original files or text owned by the copyright holder.
+
+"Material" does not include third-party material, externally licensed material,
+or material for which the copyright holder does not own the rights. Third-party
+material includes, without limitation, Godot documentation, Godot Engine
+materials, third-party game assets, third-party screenshots, third-party source
+code, third-party model outputs where rights are not owned by the copyright
+holder, and any files listed in THIRD_PARTY_NOTICES.md or otherwise marked as
+externally licensed. Such material remains under its original license or terms.
+
+If a file contains both original author-owned work and third-party material,
+this license applies only to the author-owned portions.
 
 "Derivative Work" means any copy, modification, adaptation, translation,
 summary, dataset, model artifact, training corpus, fine-tuning corpus,
@@ -114,6 +126,18 @@ materials may belong to third parties and may be subject to their own licenses
 or terms. This license does not grant rights to third-party material that the
 copyright holder does not own.
 
+This license does not relicense third-party material under the Idea World
+Non-Commercial Copyleft License. Third-party material is excluded from the
+definition of Material and remains governed by its original license, copyright,
+and attribution requirements. See THIRD_PARTY_NOTICES.md for the current notice
+inventory.
+
+Nothing in this license imposes additional restrictions on third-party material
+where doing so would conflict with that material's original license. However,
+the copyright holder's original surrounding work, notes, prompts, code,
+selection, arrangement, analysis, and documentation remain protected under this
+license unless separately stated.
+
 9. GitHub Public Repository Notice
 
 Making this repository public permits viewing and forking only as allowed by
@@ -139,4 +163,3 @@ Material or its use.
 Commercial permission, dual licensing, paid use, closed-source use, or any use
 outside this license requires prior explicit written permission from the
 copyright holder.
-
