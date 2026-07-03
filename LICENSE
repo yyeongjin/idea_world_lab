@@ -1,0 +1,142 @@
+Idea World Non-Commercial Copyleft License 1.0
+
+Copyright (c) 2026 Jo Yeongjin / yyeongjin.
+All rights reserved except for the limited permissions expressly granted below.
+
+This repository is made public for reading, personal learning, non-commercial
+research, and public record keeping. It is not released as public domain, and it
+is not released under a permissive open source license.
+
+1. Definitions
+
+"Material" means everything in this repository, including source code,
+documentation, roadmaps, retrospectives, prompts, diagrams, screenshots,
+database schemas, JSONL records, datasets, workflows, scripts, notes, and any
+other files or text.
+
+"Derivative Work" means any copy, modification, adaptation, translation,
+summary, dataset, model artifact, training corpus, fine-tuning corpus,
+evaluation set, tutorial, course material, service, product, or other work based
+on or using the Material.
+
+"Commercial Use" means any use that is primarily intended for or directed toward
+commercial advantage, monetary compensation, business operations, product
+development, paid service delivery, paid education, paid consulting, paid
+content, advertising, fundraising, venture-backed product development, internal
+corporate use, or model/product development for an organization.
+
+"Non-Commercial Use" means personal study, private experimentation, academic or
+independent research, review, commentary, and other uses that are not intended
+for commercial advantage or monetary compensation.
+
+2. Permissions
+
+You may read, clone, fork through GitHub functionality, and study the Material
+for Non-Commercial Use.
+
+You may make private modifications for Non-Commercial Use.
+
+You may publicly share a Derivative Work only if all of the following conditions
+are met:
+
+- the use is Non-Commercial;
+- the Derivative Work is licensed under this same license;
+- the complete corresponding source, prompts, data, schemas, scripts, and
+  documentation needed to understand and reproduce the Derivative Work are made
+  publicly available under this same license;
+- clear attribution is provided to "Jo Yeongjin / yyeongjin" and this
+  repository;
+- this LICENSE file and copyright notice are preserved.
+
+3. Commercial Use Is Prohibited
+
+You may not use the Material or any Derivative Work for Commercial Use without
+prior explicit written permission from the copyright holder.
+
+Prohibited Commercial Use includes, without limitation:
+
+- selling, licensing, renting, or monetizing the Material or a Derivative Work;
+- using the Material in a paid product, paid SaaS, paid API, paid plugin,
+  internal company tool, consulting engagement, or client deliverable;
+- using the Material to create, improve, train, fine-tune, distill, evaluate, or
+  benchmark a commercial AI model, dataset, agent, retriever, validator, or
+  machine learning system;
+- using the Material in paid lectures, paid classes, paid bootcamps, paid
+  tutorials, paid books, paid videos, paid newsletters, paywalled content, or
+  commercial education material;
+- incorporating the Material into proprietary or closed-source products,
+  services, datasets, model weights, prompts, workflows, or documentation;
+- using the Material to compete commercially with the author or to offer a
+  substantially similar paid service, dataset, course, model, or tool.
+
+4. Copyleft / Share-Alike Requirement
+
+If you distribute, publish, host, demonstrate, provide access to, or otherwise
+make available any Derivative Work, you must release the whole Derivative Work
+under this same license.
+
+You may not place additional restrictions on recipients. You may not relicense a
+Derivative Work under a more permissive license. You may not keep modifications,
+generated datasets, prompts, processing scripts, schemas, or related source
+materials private while publicly using or distributing the Derivative Work.
+
+5. No Private Commercial Deployment
+
+Network access counts as making the work available. If you use the Material in a
+web service, hosted tool, API, bot, internal dashboard, model service, or similar
+network-accessible system, that use must be Non-Commercial and the complete
+corresponding source, prompts, data, schemas, scripts, and documentation for the
+system must be publicly released under this same license.
+
+6. AI Training, Dataset, and Model Restrictions
+
+Non-Commercial research use of the Material for AI experiments is allowed only
+when the resulting prompts, datasets, evaluation data, model changes, and
+related scripts are also shared under this same license if they are published or
+made available to others.
+
+Commercial AI training, fine-tuning, distillation, synthetic data generation,
+benchmarking, evaluation, retrieval augmentation, or model/product development
+using the Material is prohibited without prior explicit written permission.
+
+7. Attribution
+
+Any permitted copy, quotation, excerpt, public discussion, or Derivative Work
+must provide reasonable attribution to:
+
+Jo Yeongjin / yyeongjin
+Repository: https://github.com/yyeongjin/idea_world
+
+8. Third-Party Material
+
+Some referenced names, tools, libraries, assets, models, screenshots, or source
+materials may belong to third parties and may be subject to their own licenses
+or terms. This license does not grant rights to third-party material that the
+copyright holder does not own.
+
+9. GitHub Public Repository Notice
+
+Making this repository public permits viewing and forking only as allowed by
+GitHub's Terms of Service and GitHub functionality. It does not grant any
+additional right to commercialize, sublicense, scrape, package, sell, train on,
+or otherwise exploit the Material outside the permissions in this license.
+
+10. Termination
+
+Any violation of this license automatically terminates the permissions granted
+to you. After termination, you must stop using the Material and destroy or remove
+all unauthorized copies, Derivative Works, datasets, model artifacts, and
+services based on the Material.
+
+11. No Warranty
+
+The Material is provided "as is", without warranty of any kind. The copyright
+holder is not liable for any claim, damage, or other liability arising from the
+Material or its use.
+
+12. Commercial Permission
+
+Commercial permission, dual licensing, paid use, closed-source use, or any use
+outside this license requires prior explicit written permission from the
+copyright holder.
+
