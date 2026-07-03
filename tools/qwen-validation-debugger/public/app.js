@@ -10,7 +10,7 @@ const tableDefinitions = {
     label: 'api_mapping',
     purpose:
       'Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌는지에 대한 근거가 코드 chunk와 직접 맞는지 확인한다.',
-    directFields: ['source_api', 'target_api', 'match_terms', 'negative_patterns', 'notes'],
+    directFields: ['source_api', 'target_api', 'match_terms', 'notes'],
   },
   label_prototypes: {
     label: 'label_prototypes',
@@ -23,7 +23,6 @@ const tableDefinitions = {
       'validator_rules.required_when_seen_in_code',
       'validator_rules.before_code',
       'validator_rules.after_code',
-      'validator_rules.reject_when_seen_in_code',
     ],
   },
 };
@@ -37,6 +36,7 @@ const versionLabels = {
 const qwenEndpointInput = document.querySelector('#qwenEndpointInput');
 const qwenModelInput = document.querySelector('#qwenModelInput');
 const qwenApiKeyInput = document.querySelector('#qwenApiKeyInput');
+const saveSettingsButton = document.querySelector('#saveSettingsButton');
 const loadSampleButton = document.querySelector('#loadSampleButton');
 const newItemInput = document.querySelector('#newItemInput');
 const addItemButton = document.querySelector('#addItemButton');
@@ -51,7 +51,14 @@ const codeBlockTemplate = document.querySelector('#codeBlockTemplate');
 const slotTemplate = document.querySelector('#slotTemplate');
 
 let state = loadState();
+hydrateSettingsInputs();
 
+qwenEndpointInput.addEventListener('input', saveSettingsFromInputs);
+qwenModelInput.addEventListener('input', saveSettingsFromInputs);
+saveSettingsButton.addEventListener('click', () => {
+  saveSettingsFromInputs();
+  render();
+});
 loadSampleButton.addEventListener('click', loadSampleItems);
 addItemButton.addEventListener('click', addItem);
 removeItemButton.addEventListener('click', removeSelectedItem);
@@ -128,7 +135,7 @@ function resetState() {
   if (!window.confirm('모든 항목과 결과를 초기화할까요?')) {
     return;
   }
-  state = { items: [], selectedItemId: null, details: {} };
+  state = createEmptyState({ settings: { ...(state.settings ?? {}) } });
   window.location.hash = '';
   persist();
   render();
@@ -333,7 +340,7 @@ async function verifyVisibleJsonl(itemId) {
 function render() {
   renderItems();
   renderDetail();
-  saveState.textContent = state.items.length ? 'saved locally' : 'idle';
+  updateSaveStateLabel();
 }
 
 function renderItems() {
@@ -790,6 +797,21 @@ function collectQwenSettings() {
   };
 }
 
+function hydrateSettingsInputs() {
+  const settings = state.settings ?? {};
+  qwenEndpointInput.value = settings.qwenEndpoint ?? '';
+  qwenModelInput.value = settings.qwenModel ?? '';
+}
+
+function saveSettingsFromInputs() {
+  state.settings = {
+    qwenEndpoint: qwenEndpointInput.value.trim(),
+    qwenModel: qwenModelInput.value.trim(),
+  };
+  persist();
+  updateSaveStateLabel();
+}
+
 async function fetchJson(url, options) {
   const response = await fetch(url, options);
   const text = await response.text();
@@ -840,9 +862,9 @@ function getSlotCase({ tableName, versionKey, expectation }) {
           goal: 'SOURCE_CODE를 직접 설명하는 공식문서형 JSONL을 만든다.',
         }
       : {
-          label: '무관 설명 JSONL',
+          label: '다른 코드 설명 JSONL',
           expectedAnswer: '아니오',
-          goal: 'SOURCE_CODE를 직접 설명하지 않는 공식문서형 JSONL을 만든다.',
+          goal: 'SOURCE_CODE와 일부 API/주제가 겹쳐 검색 후보처럼 보일 수 있지만, 실제로는 다른 코드 동작을 설명하는 공식문서형 JSONL을 만든다.',
         };
   }
 
@@ -908,15 +930,24 @@ function loadState() {
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '');
     if (Array.isArray(parsed.items) && parsed.details && typeof parsed.details === 'object') {
-      return parsed;
+      return normalizeLoadedState(parsed);
     }
   } catch {
     // Ignore invalid local state.
   }
+  return createEmptyState();
+}
+
+function createEmptyState(overrides = {}) {
   return {
     items: [],
     selectedItemId: null,
     details: {},
+    settings: {
+      qwenEndpoint: '',
+      qwenModel: '',
+    },
+    ...overrides,
   };
 }
 
@@ -924,12 +955,18 @@ function makePersistableState(sourceState) {
   return {
     items: sourceState.items,
     selectedItemId: sourceState.selectedItemId,
+    settings: {
+      qwenEndpoint: sourceState.settings?.qwenEndpoint ?? '',
+      qwenModel: sourceState.settings?.qwenModel ?? '',
+    },
     details: Object.fromEntries(
       Object.entries(sourceState.details ?? {}).map(([itemId, detail]) => [
         itemId,
         {
           classification: detail.classification ?? null,
           classificationError: detail.classificationError ?? '',
+          classificationPrompt: detail.classificationPrompt ?? '',
+          classificationRawResponse: detail.classificationRawResponse ?? '',
           codes: Object.fromEntries(
             Object.entries(detail.codes ?? {}).map(([versionKey, code]) => [
               versionKey,
@@ -938,14 +975,67 @@ function makePersistableState(sourceState) {
                 syntaxScope: code.syntaxScope ?? '',
                 sourceCode: code.sourceCode ?? '',
                 notes: code.notes ?? '',
+                prompt: code.prompt ?? '',
+                rawResponse: code.rawResponse ?? '',
               },
             ]),
           ),
-          slots: {},
+          slots: Object.fromEntries(
+            Object.entries(detail.slots ?? {}).map(([slotId, slot]) => [
+              slotId,
+              {
+                id: slot.id ?? slotId,
+                versionKey: slot.versionKey ?? '',
+                tableName: slot.tableName ?? '',
+                expectation: slot.expectation ?? '',
+                jsonlText: slot.jsonlText ?? '',
+                prompt: slot.prompt ?? '',
+                rawResponse: slot.rawResponse ?? '',
+                verifications: sanitizeVerifications(slot.verifications ?? {}),
+                error: slot.error ?? '',
+              },
+            ]),
+          ),
         },
       ]),
     ),
   };
+}
+
+function normalizeLoadedState(parsed) {
+  return {
+    items: Array.isArray(parsed.items) ? parsed.items : [],
+    selectedItemId: parsed.selectedItemId ?? null,
+    settings: {
+      qwenEndpoint: parsed.settings?.qwenEndpoint ?? '',
+      qwenModel: parsed.settings?.qwenModel ?? '',
+    },
+    details: parsed.details && typeof parsed.details === 'object' ? parsed.details : {},
+  };
+}
+
+function sanitizeVerifications(verifications) {
+  return Object.fromEntries(
+    Object.entries(verifications)
+      .filter(([, payload]) => payload && typeof payload === 'object')
+      .map(([targetVersionKey, payload]) => [
+        targetVersionKey,
+        {
+          prompt: payload.prompt ?? '',
+          rawResponse: payload.rawResponse ?? '',
+          sourceVersionKey: payload.sourceVersionKey ?? '',
+          targetVersionKey: payload.targetVersionKey ?? targetVersionKey,
+          answer: payload.answer ?? '',
+          expectedAnswer: payload.expectedAnswer ?? '',
+          passed: Boolean(payload.passed),
+        },
+      ]),
+  );
+}
+
+function updateSaveStateLabel() {
+  const hasSettings = Boolean(state.settings?.qwenEndpoint || state.settings?.qwenModel);
+  saveState.textContent = state.items.length || hasSettings ? 'saved locally' : 'idle';
 }
 
 function createId() {

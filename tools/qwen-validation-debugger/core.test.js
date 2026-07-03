@@ -58,6 +58,49 @@ test('verification prompt requires yes or no only', () => {
   assert.match(prompt, /네가 알고 있는 Godot 지식은 사용하지 말고/);
 });
 
+test('docs verification prompt rejects similar API evidence for different code behavior', () => {
+  const prompt = buildVerificationPrompt({
+    tableName: 'docs_chunks',
+    sourceVersionKey: 'common',
+    targetVersionKey: 'common',
+    sourceCode:
+      'func _ready():\n\tvar vp_size = get_viewport().get_visible_rect().size\n\tposition = Vector2(vp_size.x / 2, vp_size.y / 2)',
+    jsonlText: '{"api_symbols":["Node.get_viewport_rect","Node._ready","Vector2"]}',
+  });
+  assert.match(prompt, /핵심 동작/);
+  assert.match(prompt, /무엇을 계산하고, 어떤 대상에 적용하며/);
+  assert.match(prompt, /다른 목적, 다른 대상 객체, 다른 결과/);
+  assert.match(prompt, /검색 후보일 뿐 직접 근거가 아니므로/);
+  assert.match(prompt, /주변 단서만 맞는 것은 직접 근거가 아니다/);
+  assert.match(prompt, /다른 예제 코드를 설명/);
+  assert.match(prompt, /현재 검증 대상 버전의 코드 동작까지 설명하는지 먼저 확인/);
+  assert.match(prompt, /공통 API\/공통 동작을 명시적으로 설명하면 "예"일 수 있지만/);
+});
+
+test('migration verification prompt asks whether the current code needs migration', () => {
+  const prompt = buildVerificationPrompt({
+    tableName: 'label_prototypes',
+    sourceVersionKey: 'godot3',
+    targetVersionKey: 'godot4',
+    sourceCode:
+      'extends CharacterBody2D\n\nfunc _physics_process(delta):\n\tvelocity = move_and_slide(velocity)',
+    jsonlText:
+      '{"input_pattern":"move_and_slide()","validator_rules":{"reject_when_seen_in_code":["CharacterBody2D"]},"recommended_action":"use CharacterBody2D"}',
+  });
+  assert.match(prompt, /현재 SOURCE_CODE에 마이그레이션을 적용해야 하는지/);
+  assert.match(prompt, /JSONL과 코드가 조금이라도 관련 있나/);
+  assert.match(prompt, /변경 전 코드, 이미 변경 후 코드, 무관한 코드, 변환 불필요 코드/);
+  assert.match(prompt, /변경 전 코드이고, JSONL이 말하는 변환을 지금 적용해야 할 때만/);
+  assert.match(prompt, /이미 Godot 4 target 형태라면/);
+  assert.match(prompt, /이미 적용됨/);
+  assert.match(prompt, /현재 SOURCE_CODE에 적용할 변환이 아니면 "아니오"/);
+  assert.match(prompt, /source\/before\/required 계열 내용은 변경 전 코드 근거/);
+  assert.match(prompt, /단일 함수명이나 넓은 match_terms만 일치하면 "예"가 아니다/);
+  assert.match(prompt, /호출 인자, 반환값 처리, 상속 노드, 주변 코드 구조/);
+  assert.match(prompt, /JSONL_GENERATED_FROM_CODE_VERSION과 VERIFY_TARGET_CODE_VERSION이 다르면/);
+  assert.match(prompt, /변경 전 코드인지 이미 변경 후 코드인지 먼저 구분/);
+});
+
 test('extractJsonObject accepts raw and fenced JSON', () => {
   assert.deepEqual(extractJsonObject('{"a":1}'), { a: 1 });
   assert.deepEqual(extractJsonObject('```json\n{"a":2}\n```'), { a: 2 });
