@@ -75,7 +75,7 @@ test('docs verification prompt rejects similar API evidence for different code b
   assert.match(prompt, /다른 예제 코드를 설명/);
 });
 
-test('migration verification prompt separates source evidence from target and rejection fields', () => {
+test('migration verification prompt asks whether the current code needs migration', () => {
   const prompt = buildVerificationPrompt({
     tableName: 'label_prototypes',
     sourceVersionKey: 'godot3',
@@ -85,12 +85,16 @@ test('migration verification prompt separates source evidence from target and re
     jsonlText:
       '{"input_pattern":"move_and_slide()","validator_rules":{"reject_when_seen_in_code":["CharacterBody2D"]},"recommended_action":"use CharacterBody2D"}',
   });
-  assert.match(prompt, /negative_patterns와 reject_when_seen_in_code는 거절 조건/);
-  assert.match(prompt, /이 필드만 SOURCE_CODE와 일치하면 "예"가 아니라 "아니오"/);
+  assert.match(prompt, /현재 SOURCE_CODE에 마이그레이션을 적용해야 하는지/);
+  assert.match(prompt, /JSONL과 코드가 조금이라도 관련 있나/);
+  assert.match(prompt, /이미 Godot 4 target 형태라면/);
+  assert.match(prompt, /이미 적용됨/);
+  assert.match(prompt, /현재 SOURCE_CODE에 적용할 변환이 아니면 "아니오"/);
+  assert.match(prompt, /source\/before\/required 계열 내용은 변경 전 코드 근거/);
   assert.match(prompt, /단일 함수명이나 넓은 match_terms만 일치하면 "예"가 아니다/);
   assert.match(prompt, /호출 인자, 반환값 처리, 상속 노드, 주변 코드 구조/);
   assert.match(prompt, /JSONL_GENERATED_FROM_CODE_VERSION과 VERIFY_TARGET_CODE_VERSION이 다르면/);
-  assert.match(prompt, /target_api\/after_code\/recommended_action 일치는 "예" 근거가 아니다/);
+  assert.match(prompt, /변경 전 코드인지 이미 변경 후 코드인지 먼저 구분/);
 });
 
 test('extractJsonObject accepts raw and fenced JSON', () => {

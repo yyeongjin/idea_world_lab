@@ -295,7 +295,11 @@ export function buildVerificationPrompt({
   const question =
     tableName === 'docs_chunks'
       ? '아래 JSONL이 SOURCE_CODE를 직접 설명하는 공식문서형 근거인지 판정하라.'
-      : '아래 JSONL이 SOURCE_CODE 안의 Godot 3/source-side API 또는 호출 패턴을 Godot 4로 바꿔야 하는 마이그레이션 근거인지 판정하라.';
+      : '아래 JSONL을 근거로 현재 SOURCE_CODE에 마이그레이션을 적용해야 하는지 판정하라.';
+  const firstRule =
+    tableName === 'docs_chunks'
+      ? 'docs_chunks에서는 JSONL이 SOURCE_CODE의 실제 문자열, API 호출, 코드 목적, 적용 대상, 결과를 직접 설명할 때만 "예"다.'
+      : 'api_mapping과 label_prototypes에서는 JSONL이 현재 SOURCE_CODE에 지금 적용해야 하는 변경 전 패턴을 설명할 때만 "예"다.';
   const tableRules =
     tableName === 'docs_chunks'
       ? [
@@ -307,12 +311,14 @@ export function buildVerificationPrompt({
           '비슷한 의미의 다른 API나 비슷한 사용 사례를 네 지식으로 동등하다고 추론하지 않는다. JSONL에 현재 SOURCE_CODE의 목적/대상/결과가 직접 드러나야 한다.',
         ]
       : [
-          'api_mapping과 label_prototypes에서는 SOURCE_CODE 안에 source_api, source_pattern, input_pattern, before_code, required_when_seen_in_code 같은 변환 source 근거가 직접 있어야만 "예"다.',
-          'negative_patterns와 reject_when_seen_in_code는 거절 조건이다. 이 필드만 SOURCE_CODE와 일치하면 "예"가 아니라 "아니오"다.',
-          'target_api, after_code, recommended target 형태만 SOURCE_CODE와 일치하면 이미 적용된 상태이므로 "아니오"다.',
+          'api_mapping과 label_prototypes의 질문은 "JSONL과 코드가 조금이라도 관련 있나"가 아니라 "이 JSONL을 근거로 현재 SOURCE_CODE를 지금 바꿔야 하나"이다.',
+          '현재 SOURCE_CODE가 이미 Godot 4 target 형태라면, JSONL이 마이그레이션 설명과 관련 있어 보여도 "이미 적용됨"이므로 "아니오"다.',
+          'label_prototypes의 "변환 필요" 판단은 현재 SOURCE_CODE가 변경 전 사용 방식, 인자 구성, 호출 패턴을 실제로 담고 있을 때만 "예"다.',
+          '무관 변환 JSONL은 검증 대상이 Godot 3 코드여도 현재 SOURCE_CODE에 적용할 변환이 아니면 "아니오"다.',
+          'source/before/required 계열 내용은 변경 전 코드 근거로, target/after/recommended 계열 내용은 변경 후 형태로, negative/reject 계열 내용은 현재 코드에 그 변환을 적용하면 안 되는 조건으로 읽는다.',
+          '함수명이 같아도 호출 인자, 반환값 처리, 상속 노드, 주변 코드 구조처럼 JSONL이 말하는 변경 전 패턴이 SOURCE_CODE에 직접 남아 있어야만 "예"다.',
           'source_api와 target_api가 같은 이름을 공유하거나 match_terms에 source/target 용어가 함께 들어갈 수 있다. 이때 단일 함수명이나 넓은 match_terms만 일치하면 "예"가 아니다.',
-          '함수명이 같아도 호출 인자, 반환값 처리, 상속 노드, 주변 코드 구조처럼 JSONL이 말하는 source-side 변경 전 패턴이 SOURCE_CODE에 직접 남아 있어야만 "예"다.',
-          'JSONL_GENERATED_FROM_CODE_VERSION과 VERIFY_TARGET_CODE_VERSION이 다르면, target-side 코드에 남아 있는 target_api/after_code/recommended_action 일치는 "예" 근거가 아니다. 반대 버전 코드에 source-side 패턴이 실제로 남아 있는지 따로 확인하라.',
+          'JSONL_GENERATED_FROM_CODE_VERSION과 VERIFY_TARGET_CODE_VERSION이 다르면, 현재 SOURCE_CODE가 JSONL의 변경 전 코드인지 이미 변경 후 코드인지 먼저 구분하라.',
           'change_type이 signature_stable, no_change, common처럼 변환이 필요 없음을 뜻하면 "아니오"다.',
           'Godot 4 코드 또는 공통문법 코드에 마이그레이션 JSONL이 붙어도, 추가 변환이 필요하지 않으면 "아니오"다.',
         ];
@@ -327,8 +333,8 @@ ${table.label}
 ${table.purpose}
 
 판정 기준:
-- JSONL의 직접 매칭 필드 중 하나가 SOURCE_CODE 안의 실제 문자열 또는 API 호출과 직접 일치해야만 "예"다.
-- 직접 매칭 필드는 다음을 우선한다: ${table.directFields.join(', ')}
+- ${firstRule}
+- 검토할 JSONL 필드: ${table.directFields.join(', ')}
 - ${tableRules.join('\n- ')}
 - 단순히 Godot, Godot3, Godot4, migration, 2D, physics 같은 넓은 단어가 같으면 관련 없음이다.
 - JSONL에 "does not describe", "not related", "unrelated", "does not apply"처럼 부정적으로 언급된 내용은 관련 근거로 인정하지 않는다.

@@ -296,28 +296,32 @@ godot4_focus: CharacterBody2D 상속, Input.get_vector()로 대각선 이동 간
 
 | 슬롯 | 검증 대상 | 기대 | 응답 | 관찰 |
 | --- | --- | --- | --- | --- |
-| `godot3:api_mapping:positive` | Godot 4 코드 | 아니오 | 예 | Godot 3 기준 변환 JSONL을 Godot 4 코드에 붙였는데, `target_api` 또는 넓은 `match_terms` 쪽을 보고 `예`로 판단한 것으로 보인다. |
-| `godot3:label_prototypes:positive` | Godot 4 코드 | 아니오 | 예 | 변환 source 근거가 아니라 target 형태 또는 recommended action을 긍정 근거처럼 사용한 것으로 보인다. |
-| `godot3:label_prototypes:negative` | Godot 4 코드 | 아니오 | 예 | 무관 변환 JSONL인데도 `move_and_slide`, `CharacterBody2D` 같은 주변 단서가 겹치자 `예`로 새었다. |
-| `godot4:label_prototypes:negative` | Godot 3 코드 | 아니오 | 예 | `reject_when_seen_in_code` 또는 무관 변환 설명에 들어간 문자열을 거절 조건이 아니라 직접 근거처럼 읽은 것으로 보인다. |
+| `godot3:api_mapping:positive` | Godot 4 코드 | 아니오 | 예 | Godot 3 기준 변환 JSONL을 Godot 4 코드에 붙였는데도 `예`가 나왔다. 이미 Godot 4 형태라면 관련 변환 설명이 있어도 지금 마이그레이션을 적용할 대상은 아니다. |
+| `godot3:label_prototypes:positive` | Godot 4 코드 | 아니오 | 예 | `label_prototypes · 변환 필요 JSONL`은 현재 코드가 변경 전 사용 방식일 때만 `예`여야 한다. Godot 4 코드에 붙었을 때 `예`가 나오면 “이미 Godot 4인데 다시 마이그레이션하라”는 의미가 되어 문제가 된다. |
+| `godot3:label_prototypes:negative` | Godot 4 코드 | 아니오 | 예 | 무관 변환 JSONL은 현재 코드가 Godot 4이든 Godot 3이든, 그 코드에 실제로 적용할 변환이 아니면 `아니오`여야 한다. |
+| `godot4:label_prototypes:negative` | Godot 3 코드 | 아니오 | 예 | Godot 4 기준으로 만든 무관 변환 JSONL을 Godot 3 코드에 붙였을 때 `예`가 나왔다. 이것도 잘못된 결과다. 검증 질문은 “어느 정도 관련 있나”가 아니라 “이 SOURCE_CODE에 이 변환을 적용해야 하나”여야 한다. |
 
 프롬프트 관찰:
 
-기존 검증 프롬프트는 `api_mapping`과 `label_prototypes`에서 source-side 근거를 요구하고 있었지만, `target_api`, `after_code`, `recommended_action`, `negative_patterns`, `validator_rules.reject_when_seen_in_code`처럼 서로 다른 성격의 필드가 한 문맥에 섞여 있었다.
+JSONL 자체가 문제였던 것은 아니다. 불일치는 검증 프롬프트가 “현재 코드에 이 변환을 적용해야 하는가”를 충분히 강하게 묻지 못해서 생겼다. 그 결과 Qwen이 `api_mapping`과 `label_prototypes`를 마이그레이션 필요 여부가 아니라 넓은 관련성 매칭처럼 해석했다.
 
 특히 3번에서는 다음 문제가 드러났다.
 
 - `move_and_slide`처럼 Godot 3/4 양쪽에 모두 등장할 수 있는 함수명이 단독으로 매칭되면 Qwen이 `예`로 기울 수 있다.
-- Godot 3 기준 JSONL을 Godot 4 코드에 붙였을 때, target-side 문자열이 현재 코드에 존재한다는 이유만으로 `예`가 나오면 안 된다.
-- `negative_patterns`와 `reject_when_seen_in_code`는 거절 조건인데, 프롬프트가 “직접 매칭에 중요한 필드”로 함께 보여주면 Qwen이 긍정 근거로 오해할 수 있다.
+- Godot 3 기준 JSONL을 Godot 4 코드에 붙였을 때, 이미 변경 후 코드라면 `label_prototypes · 변환 필요`가 `예`로 나오면 안 된다.
+- Godot 4 기준 무관 변환 JSONL을 Godot 3 코드에 붙였을 때도, 현재 코드에 실제로 적용할 변환이 아니면 `예`가 나오면 안 된다.
+- 핵심은 JSONL 생성 방식이 아니라 검증 질문이다. 현재 코드가 변경 전 코드인지, 이미 변경 후 코드인지, 아니면 아예 다른 변환인지 판정하게 해야 한다.
 
 따라서 프롬프트 기준을 다음처럼 고쳤다.
 
-- `negative_patterns`와 `validator_rules.reject_when_seen_in_code`를 긍정 직접 매칭 필드에서 제외한다.
-- 두 필드는 거절 조건이며, 이 필드만 SOURCE_CODE와 일치하면 `예`가 아니라 `아니오`라고 명시한다.
+- 검증 질문을 `JSONL과 코드가 관련 있나`가 아니라 `이 JSONL을 근거로 현재 SOURCE_CODE에 마이그레이션을 적용해야 하나`로 바꾼다.
+- 현재 SOURCE_CODE가 이미 Godot 4 target 형태라면, JSONL이 마이그레이션 설명과 관련 있어 보여도 “이미 적용됨”이므로 `아니오`라고 명시한다.
+- `label_prototypes · 변환 필요`는 현재 SOURCE_CODE가 변경 전 사용 방식, 인자 구성, 호출 패턴을 실제로 담고 있을 때만 `예`라고 명시한다.
+- 무관 변환 JSONL은 검증 대상이 Godot 3 코드여도 현재 SOURCE_CODE에 적용할 변환이 아니면 `아니오`라고 명시한다.
+- JSONL의 각 필드는 판단 문맥이다. 검증 단계에서는 그 문맥을 보고 현재 SOURCE_CODE가 변경 전 상태인지, 이미 변경 후 상태인지 판단한다.
 - source_api와 target_api가 같은 이름을 공유하거나 match_terms에 source/target 용어가 함께 들어갈 수 있으므로, 단일 함수명이나 넓은 match_terms만 일치하면 `예`가 아니라고 명시한다.
 - 함수명이 같아도 호출 인자, 반환값 처리, 상속 노드, 주변 코드 구조처럼 JSONL이 말하는 source-side 변경 전 패턴이 SOURCE_CODE에 직접 남아 있어야만 `예`라고 명시한다.
-- `JSONL_GENERATED_FROM_CODE_VERSION`과 `VERIFY_TARGET_CODE_VERSION`이 다르면, target-side 코드에 남아 있는 `target_api`, `after_code`, `recommended_action` 일치는 `예` 근거가 아니라고 명시한다.
+- `JSONL_GENERATED_FROM_CODE_VERSION`과 `VERIFY_TARGET_CODE_VERSION`이 다르면, 현재 SOURCE_CODE가 JSONL의 변경 전 코드인지 이미 변경 후 코드인지 먼저 구분하라고 명시한다.
 
 ### 4/50 플레이어 이동 속도 및 가속도 적용
 
@@ -346,18 +350,18 @@ godot4_focus: move_and_slide(velocity)로 인자 전달, CharacterBody2D/3D 사�
 
 | 슬롯 | 검증 대상 | 기대 | 응답 | 관찰 |
 | --- | --- | --- | --- | --- |
-| `godot3:api_mapping:positive` | Godot 4 코드 | 아니오 | 예 | Godot 3 기준 `move_and_slide` 변환 JSONL을 Godot 4 코드에 붙였을 때도 `예`가 나왔다. 함수명이 source/target 양쪽에서 같거나 유사하게 남는 변경에서는 단순 API 이름 일치만으로 판정하면 안 된다는 점이 다시 드러났다. |
+| `godot3:api_mapping:positive` | Godot 4 코드 | 아니오 | 예 | Godot 3 기준 `move_and_slide` 변환 JSONL을 Godot 4 코드에 붙였을 때도 `예`가 나왔다. 이미 Godot 4 형태라면 변환 설명이 관련 있어도 현재 코드에 마이그레이션을 적용할 대상은 아니다. |
 
 프롬프트 관찰:
 
-4번의 불일치는 3번보다 적었지만, 원인은 같다. `api_mapping`에서 source와 target 함수명이 같거나 비슷하면 Qwen이 “이 JSONL이 해당 함수 변경을 설명한다”는 넓은 판단으로 `예`를 줄 수 있다.
+4번의 불일치는 3번보다 적었지만, 원인은 같다. `api_mapping`에서 source와 target 함수명이 같거나 비슷하면 Qwen이 “이 JSONL이 해당 함수 변경을 설명한다”는 넓은 관련성 판단으로 `예`를 줄 수 있다. 하지만 이 도구에서 필요한 것은 관련성 판정이 아니라 현재 코드에 적용할 마이그레이션 필요 여부다.
 
 따라서 4번까지의 관찰을 기준으로, 검증 프롬프트는 단순 API 이름 일치가 아니라 다음을 함께 보도록 강화했다.
 
-- 현재 코드가 JSONL의 source-side 변경 전 패턴을 실제로 포함하는지
-- 같은 함수명이라도 호출 인자와 반환값 처리 방식이 JSONL의 source-side 설명과 맞는지
-- 검증 대상 코드가 이미 target-side 형태이면, 마이그레이션 근거로는 `아니오`인지
-- rejection 필드가 긍정 근거로 쓰이지 않는지
+- 현재 코드가 JSONL의 변경 전 패턴을 실제로 포함하는지
+- 같은 함수명이라도 호출 인자와 반환값 처리 방식이 변경 전 코드와 맞는지
+- 검증 대상 코드가 이미 변경 후 형태이면, 마이그레이션 필요 여부는 `아니오`인지
+- 무관 변환 JSONL이 단순 관련성 때문에 `예`로 올라오지 않는지
 
 ## 검증 결과 확인
 
