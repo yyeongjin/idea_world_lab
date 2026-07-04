@@ -68,7 +68,7 @@
 ### 2026 년 7 월 4 일
 
 - 내 작업물에 대한 애착이 강해서, 저장소의 코드/문서/데이터를 보호하기 위한 라이선스 파일을 생성함
-- 루트 라이선스는 내 원본 작업물에 적용하고, Godot 문서와 외부 에셋은 각자의 원 라이선스를 따르도록 `THIRD_PARTY_NOTICES.md`에 분리 고지를 추가함
+- 루트 라이선스는 내 원본 작업물에 적용하고, Godot 문서와 외부 에셋은 각자의 원 라이선스를 따르도록 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 분리 고지를 추가함
 - 나중에 내 작업물을 기반으로 유료 강의, 영상, 데이터셋, 모델, 레포지토리, 서비스가 무단 생성되는지 감지하는 추적/모니터링 파이프라인도 구축할 예정임
 - 앞으로 쌓인 로드맵, 회고, 관찰일지, 구현 기록을 한 번에 정리하는 문서 대량 정리를 진행할 예정임
 - GitHub 공식 문서 번역 흐름을 참고해 README 다국어 링크 후보를 9개 언어로 임시 배치함
@@ -178,9 +178,9 @@
 
 ### 2026 년 6 월 27 일
 
-- 26일에 작성했던 `docs/roadmaps/2026-06-26-source-to-ast-input-flow.md`를 다시 읽고, 문서 전체의 일관성이 부족하다고 판단함
+- 26일에 작성했던 [docs/roadmaps/2026-06-26-source-to-ast-input-flow.md](docs/roadmaps/2026-06-26-source-to-ast-input-flow.md)를 다시 읽고, 문서 전체의 일관성이 부족하다고 판단함
   - 새로 내용을 덧붙이는 방식이 아니라, 27일 기준으로 같은 주제를 다시 정리한 문서가 필요하다고 봄
-  - 그래서 `docs/roadmaps/2026-06-27-source-to-ast-input-flow.md`를 새로 작성함
+  - 그래서 [docs/roadmaps/2026-06-27-source-to-ast-input-flow.md](docs/roadmaps/2026-06-27-source-to-ast-input-flow.md)를 새로 작성함
 - 처음 작성된 27일 문서는 객체 설명과 구조 설명이 많아, 실제로 입력이 어떻게 흘러가는지 추적하기 어려웠음
   - 이후 PR 피드백을 기준으로 문서 방향을 다시 잡음
   - `# <상대경로>`로 펼쳐진 입력에서 어느 파일의 어느 라인이 AST Parser로 들어가는지 구체적으로 적는 형태로 수정함
@@ -193,7 +193,7 @@
   - 로컬에서 `http://127.0.0.1:8010/`으로 실행해 Godot 프로젝트 입력을 직접 확인함
   - `# <상대경로>`로 펼쳐진 프로젝트 입력을 파일 단위로 다시 나누고, `.gd`는 AST 성격의 chunk로, `.godot`과 `.tscn`은 direct chunk로 분해함
   - 작은 Godot 프로젝트를 넣어 `5 files`, `14 chunks`, `AST 9`, `Direct 5`로 분해되는 것을 확인함
-  - `README.md` 같은 문서 파일은 source-analysis 모드에서 제외하고, 제외된 사실과 이유가 화면에 남도록 함
+  - [README.md](README.md) 같은 문서 파일은 source-analysis 모드에서 제외하고, 제외된 사실과 이유가 화면에 남도록 함
 - chunk별 디버깅 UI를 붙임
   - 각 chunk 아래에 `docs_chunks 검색`, `api_mapping 검색`, `label_prototypes 검색`, `Validate JSONL` 버튼을 배치함
   - 전역 테이블 체크박스가 아니라, 현재 chunk 바로 아래에서 테이블별 검색을 수행하는 형태로 정리함
@@ -222,7 +222,7 @@
 
 ### 2026 년 6 월 26 일
 
-- `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md`를 기준으로, 프롬프트와 소스코드 입력을 AST Parser에 넘기는 흐름을 정리함
+- [docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md](docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md)를 기준으로, 프롬프트와 소스코드 입력을 AST Parser에 넘기는 흐름을 정리함
   - 프롬프트는 AST 문법 분석 대상이 아니라 분석 의도와 Retriever/LLM 판단 방향으로 분리
   - AST Parser에는 소스코드, 파일 경로, 파일 종류, 원본 해시 같은 소스 메타데이터를 넘기는 방향으로 정리
   - Retriever는 파일 경로가 아니라 코드 조각에서 뽑은 API, 심볼, 식별자, 프롬프트 의도어를 기반으로 vector DB를 검색해야 한다고 정리
@@ -246,10 +246,10 @@
   - Markdown -> JSONL 변환 중 RunPod 서버가 예기치 않게 멈춘 뒤 Streamlit 앱을 다시 띄웠을 때, 기존 진행 상태가 초기화되지 않고 이어지는지 관찰함
   - 앱 재시작 후 처리 중이던 파일은 `pending`으로 되돌아갔고, 다시 시작하면 기존 분류 결과를 재사용해 같은 파일부터 이어서 처리되는 것을 확인함
   - 장시간 변환 작업에서는 RunPod 서버 종료/응답 불가 상태를 조기에 알 수 있는 알림 설정이 필요하다고 정리함
-  - 로드맵: `docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md`
-  - 로드맵: `docs/roadmaps/2026-06-25-markdown-jsonl-llm-classification.md`
-  - 로드맵: `docs/roadmaps/2026-06-25-qwen-pr-review-workflow.md`
-  - 관찰일지: `docs/observations/2026-06-25-qwen-markdown-classification-observation.md`
+  - 로드맵: [docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md](docs/roadmaps/2026-06-25-source-analysis-scoring-architecture.md)
+  - 로드맵: [docs/roadmaps/2026-06-25-markdown-jsonl-llm-classification.md](docs/roadmaps/2026-06-25-markdown-jsonl-llm-classification.md)
+  - 로드맵: [docs/roadmaps/2026-06-25-qwen-pr-review-workflow.md](docs/roadmaps/2026-06-25-qwen-pr-review-workflow.md)
+  - 관찰일지: [docs/observations/2026-06-25-qwen-markdown-classification-observation.md](docs/observations/2026-06-25-qwen-markdown-classification-observation.md)
   - 회고: [docs/retrospectives/2026-06-25-source-analysis-scoring.md](docs/retrospectives/2026-06-25-source-analysis-scoring.md)
 
 ### 2026 년 6 월 22 일
@@ -259,7 +259,7 @@
   - DB payload 컬럼은 `docs_chunks.jsonl`, `api_mapping.jsonl`, `label_prototypes.jsonl`의 필드명과 맞추는 방향으로 정리
   - `docs_chunks`, `api_mapping`, `label_prototypes`, `ingest_reports` 테이블과 keyword/exact 검색용 인덱스를 정의
   - embedding 컬럼은 열어두고, 실제 vector index는 임베딩 모델 차원 확정 후 별도 migration으로 만들기로 정리
-  - DB 세팅 문서: `docs/database/2026-06-22-local-postgres-setup.md`
+  - DB 세팅 문서: [docs/database/2026-06-22-local-postgres-setup.md](docs/database/2026-06-22-local-postgres-setup.md)
 - Markdown -> JSONL 변환기와 로컬 DB 주입 준비 과정을 회고로 기록함
   - 공식문서 Markdown을 바로 DB에 넣지 않고 JSONL 중간 산출물로 변환해서 미리보기/검증하는 흐름을 정리
   - 변환 결과를 `docs_chunks`, `api_mapping`, `label_prototypes`로 나누고, 로컬 PostgreSQL에 넣기 쉬운 구조로 잡은 이유를 기록
@@ -274,7 +274,7 @@
   - 평균 속도는 파일 1개당 약 1.6분이며, 전체 1,570개 변환에는 계산상 약 42시간이 걸릴 것으로 예상
 - 내일과 모레는 시간이 안 될 가능성이 높아, 이후 이어서 할 검증 계획을 정리함
   - 이미 생성된 JSONL을 로컬 PostgreSQL에 주입하고, 검색 가능한 상태인지 확인할 예정
-  - `docs/roadmaps/2026-06-21-initial-rag-classifier-architecture.md`의 workflow대로 Python 스크립트에서 source code -> AST Parser -> Retriever -> evidence JSONL -> Qwen 3.6 API 호출 흐름을 작게 검증할 예정
+  - [docs/roadmaps/2026-06-21-initial-rag-classifier-architecture.md](docs/roadmaps/2026-06-21-initial-rag-classifier-architecture.md)의 workflow대로 Python 스크립트에서 source code -> AST Parser -> Retriever -> evidence JSONL -> Qwen 3.6 API 호출 흐름을 작게 검증할 예정
   - 중간중간 Qwen 3.6이 Retriever 근거를 바탕으로 어떻게 응답하는지 확인할 계획
 
 ### 2026 년 6 월 21 일
@@ -287,7 +287,7 @@
   - `outputs/godot_docs_full/pages`의 Markdown 원본을 JSONL로 변환하는 기준을 정의
   - `docs_chunks`, `api_mapping`, `label_prototypes` PostgreSQL 테이블 초안과 index 전략을 문서화
   - AST Parser, Retriever, Validator, Qwen 3.6의 책임 분리와 주입 순서를 기록
-  - 로드맵: `docs/roadmaps/2026-06-21-initial-rag-classifier-architecture.md`
+  - 로드맵: [docs/roadmaps/2026-06-21-initial-rag-classifier-architecture.md](docs/roadmaps/2026-06-21-initial-rag-classifier-architecture.md)
 - Qwen에게 Markdown -> JSONL 변환기 구현 방향을 질문한 내용을 회고로 기록함
   - 단순 CLI 변환기를 넘어서 웹 업로드, API key 입력, 변환 diff 확인, 스키마 검증, 다중 테이블 라우팅이 필요하다고 정리
   - 한 Markdown 파일이 `docs_chunks`, `api_mapping`, `label_prototypes`에 동시에 매핑될 수 있음을 명시
@@ -354,10 +354,10 @@
   - `main` 히스토리의 author/committer를 `yyeongjin <appsky1888@gmail.com>`으로 통일하고 원격에 반영
   - 재작성 전 상태는 로컬 백업 브랜치 `backup/before-author-email-rewrite-2026-06-17`에 보관
 - 기록 문서
-  - 연구 메모: `docs/research-notes/2026-06-17-swe-agent-trajectory-keywords.md`
-  - 연구 메모: `docs/research-notes/2026-06-17-godot-rag-labeler-data-generation.md`
-  - 연구 메모: `docs/research-notes/2026-06-17-godot-rag-to-qwen-coding-model-flow.md`
-  - 로드맵: `docs/roadmaps/2026-06-17-godot-llm-roadmap.md`
+  - 연구 메모: [docs/research-notes/2026-06-17-swe-agent-trajectory-keywords.md](docs/research-notes/2026-06-17-swe-agent-trajectory-keywords.md)
+  - 연구 메모: [docs/research-notes/2026-06-17-godot-rag-labeler-data-generation.md](docs/research-notes/2026-06-17-godot-rag-labeler-data-generation.md)
+  - 연구 메모: [docs/research-notes/2026-06-17-godot-rag-to-qwen-coding-model-flow.md](docs/research-notes/2026-06-17-godot-rag-to-qwen-coding-model-flow.md)
+  - 로드맵: [docs/roadmaps/2026-06-17-godot-llm-roadmap.md](docs/roadmaps/2026-06-17-godot-llm-roadmap.md)
   - 개발 회고: [docs/retrospectives/2026-06-17-godot-rag-judge.md](docs/retrospectives/2026-06-17-godot-rag-judge.md)
 
 ### 2026 년 6 월 14 일
@@ -392,7 +392,7 @@
 - Godot 특화 모델 학습을 위해 먼저 데이터셋 수집 방식을 조사
   - Hugging Face의 [`wallstoneai/godot-gdscript-dataset`](https://huggingface.co/datasets/wallstoneai/godot-gdscript-dataset)을 참고 데이터셋으로 확인
   - Gemini를 통해 해당 데이터셋이 어떤 방식으로 만들어졌는지 분석
-  - 핵심은 GitHub 레포지토리 단위로 `README.md`, `.gd` 파일, 프로젝트 구조를 하나의 텍스트로 병합하고, `project.godot` 설정 파일과 GDScript 문법 차이를 이용해 Godot 3/4 버전을 분류하는 방식이었음
+  - 핵심은 GitHub 레포지토리 단위로 [README.md](README.md), `.gd` 파일, 프로젝트 구조를 하나의 텍스트로 병합하고, `project.godot` 설정 파일과 GDScript 문법 차이를 이용해 Godot 3/4 버전을 분류하는 방식이었음
   - 특히 `config_version`, `config/features`, `onready var`, `@onready`, `KinematicBody`, `CharacterBody3D` 같은 버전별 단서를 활용하면 JSON 기반 의존성 파일이 없는 비주류 언어도 버전 필터링이 가능하다는 인사이트를 얻음
 - 파인튜닝 흐름을 이해하기 위해 OPL이라는 고전 프로그래밍 언어를 대상으로 한 파인튜닝 영상을 참고
   - 참고: https://www.youtube.com/watch?v=5wGD92ktQL4
@@ -442,7 +442,7 @@
 
 - Godot 작업 보조 모델로 [`bekoozkan/godot-qwen2.5-coder-7b-instruct-bnb-4bit`](https://huggingface.co/bekoozkan/godot-qwen2.5-coder-7b-instruct-bnb-4bit)를 새로 시도하기로 함
   - 다만 해당 모델은 이미지 해석 능력이 부족하므로, Codex가 에셋 이미지를 직접 확인하고 해석하는 보조 역할을 맡는 방향으로 정리
-  - Codex가 `assets/ASSET_LABELS.md`에 에셋 경로, 픽셀 크기, 용도, 중복 여부, 주의사항을 영어 설명으로 저장
+  - Codex가 [assets/ASSET_LABELS.md](assets/ASSET_LABELS.md)에 에셋 경로, 픽셀 크기, 용도, 중복 여부, 주의사항을 영어 설명으로 저장
   - Qwen이 Godot 코딩 중 에셋을 선택할 때 PNG를 직접 열기보다 문서화된 에셋 설명을 참고하도록 할 계획
 - Qwen에서 `web-search-mcp`를 통해 Reddit MCP 후보를 조사하고 [`karanb192/reddit-mcp-buddy`](https://github.com/karanb192/reddit-mcp-buddy)를 추가
   - Reddit 검색/조사 흐름을 MCP로 붙여 커뮤니티 사례나 Godot 관련 문제 해결 자료를 더 쉽게 찾는 방향을 실험
@@ -481,9 +481,12 @@
   - 이 분야는 나와 잘 맞지 않는 것 같다는 생각을 남김
   - 내일부터는 필요한 Godot 작업 패턴을 직접 모아 파인튜닝을 시도해야겠다고 판단
 - 개발 회고: [docs/retrospectives/2026-06-01.md](docs/retrospectives/2026-06-01.md)
-- 회의록: `docs/meetings/2026-06-01.md`
+- 회의록: [docs/meetings/2026-06-01.md](docs/meetings/2026-06-01.md)
 
 </details>
+
+<details>
+<summary>2026년 5월</summary>
 
 ### 2026 년 5 월 29 일
 
@@ -529,6 +532,8 @@
 - LLM: Qwen 3.6 35B (RunPod) 로 개발 진행
 - 개발 회고: [docs/retrospectives/2026-05-28.md](docs/retrospectives/2026-05-28.md)
 
+</details>
+
 ## 에셋 구조
 
 ```
@@ -547,14 +552,12 @@ Godot 3/4 판별기와 향후 Qwen 기반 Godot 코딩 모델 학습을 위해 �
 
 관련 문서는 다음 위치에 모은다.
 
-```text
-docs/README.md       문서 디렉토리 인덱스
-docs/research-notes/   설계 메모와 데이터 생성 구조
-docs/roadmaps/         전체 개발 로드맵
-docs/retrospectives/   날짜별 회고
-work/godot_rag/        현재 비움. RAG 청킹/후처리 산출물은 제거됨
-outputs/godot_docs_full/ Godot 공식문서 크롤링 결과
-```
+- [docs/README.md](docs/README.md): 문서 디렉토리 인덱스
+- `docs/research-notes/`: 설계 메모와 데이터 생성 구조
+- `docs/roadmaps/`: 전체 개발 로드맵
+- `docs/retrospectives/`: 날짜별 회고
+- `work/godot_rag/`: 현재 비움. RAG 청킹/후처리 산출물은 제거됨
+- `outputs/godot_docs_full/`: Godot 공식문서 크롤링 결과
 
 관련 회고:
 
