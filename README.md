@@ -60,6 +60,9 @@
 
 ## 개발 일지
 
+<details open>
+<summary>2026년 7월</summary>
+
 ### 2026 년 7 월 4 일
 
 - 내 작업물에 대한 애착이 강해서, 저장소의 코드/문서/데이터를 보호하기 위한 라이선스 파일을 생성함
@@ -84,7 +87,7 @@
   - 3번, 4번, 7번에서는 Godot 3 기준 마이그레이션 근거가 이미 Godot 4 형태의 코드에도 `예`로 붙는 문제가 보임
   - 8번에서는 비슷한 주제의 `docs_chunks` 후보가 실제 코드 동작과 다름에도 `예`로 올라오는 문제가 보임
   - 특정 문자열을 막는 방식이 아니라, 검증 프롬프트가 현재 코드와 JSONL 후보의 관계를 더 정확히 판정하도록 다듬는 방향으로 기록함
-- 회고: `docs/retrospectives/2026-07-03.md`
+- 회고: [docs/retrospectives/2026-07-03.md](docs/retrospectives/2026-07-03.md)
 
 ### 2026 년 7 월 2 일
 
@@ -92,6 +95,11 @@
 - Markdown -> JSONL Converter로 공식문서 JSONL 변환 수집량을 655개에서 737개까지 진행함
 - 당분간은 큰 구현보다 이런 식으로 매일 수집 기록만 짧게 올릴 생각임
 - 수집은 RunPod를 가동할 때만 진행함
+
+</details>
+
+<details>
+<summary>2026년 6월</summary>
 
 ### 2026 년 6 월 30 일
 
@@ -128,6 +136,7 @@
   - 프롬프트 때문에 실패한 케이스가 있더라도, 사용된 프롬프트가 화면에 남아 있어 이후 프롬프팅을 수정하기 쉬워짐
 - 도구를 어느 정도 만들었으니 앞으로는 템포를 조금 늦추고, 무리해서 양을 늘리기보다 검증 기준을 천천히 다듬는 방향으로 진행할 계획
 - 기록 문서: [Qwen Validation Debugger 전략과 구현 기록](docs/roadmaps/2026-06-30-validation-debug-strategy.md)
+- 회고: [docs/retrospectives/2026-06-30.md](docs/retrospectives/2026-06-30.md)
 
 ### 2026 년 6 월 28 일
 
@@ -155,8 +164,11 @@
   - 앞으로는 JSONL을 만들 때부터 공통문법, Godot 3 전용 근거, Godot 4 전용 근거, migration 양방향 근거가 섞이지 않도록 수집/생성 기준을 더 분리해서 잡아야 할 것 같음
   - 한편 공식문서 Markdown -> JSONL 변환도 계속 진행되어, 오늘 기준으로 전체 1,570개 Markdown 중 약 600개가 JSONL로 변환됨
   - 테스트 기록 문서: [Qwen Godot 코드 JSONL 근거 매칭 테스트 체크리스트](docs/observations/2026-06-28-qwen-godot-code-jsonl-test-checklist.md)
+  - 스키마 참고: [Qwen 테스트용 JSONL 스키마와 용도](docs/observations/2026-06-28-qwen-jsonl-schema-reference.md)
   - 조사 메모: [Retriever 검색 대안 ChatGPT 메모](docs/observations/2026-06-28-retrieval-alternatives-chatgpt-note.md)
   - 보기용 분해 문서: [Retriever 검색 대안 분해 문서](docs/observations/2026-06-28-retrieval-alternatives/README.md)
+  - 대안별 세부 문서: [A 현재 full-text](docs/observations/2026-06-28-retrieval-alternatives/02-option-a-current-full-text.md), [B BM25 only](docs/observations/2026-06-28-retrieval-alternatives/03-option-b-bm25-only.md), [C embedding only](docs/observations/2026-06-28-retrieval-alternatives/04-option-c-embedding-only.md), [D BM25 + embedding](docs/observations/2026-06-28-retrieval-alternatives/05-option-d-bm25-embedding.md), [E Qwen query profile](docs/observations/2026-06-28-retrieval-alternatives/06-option-e-qwen-query-profile.md), [F reranker + validator](docs/observations/2026-06-28-retrieval-alternatives/07-option-f-reranker-validator.md)
+  - 회고: [docs/retrospectives/2026-06-28.md](docs/retrospectives/2026-06-28.md)
 
 ### 2026 년 6 월 27 일
 
@@ -197,7 +209,9 @@
   - 이후 `source_api`, `source_pattern`, `match_terms`, `required_when_seen_in_code`, `before_code` 중 하나가 실제 SOURCE_CODE 문자열/API 호출과 직접 일치해야만 `예`라고 제한함
   - 넓은 단어 유사성이나 LLM의 Godot 사전 지식으로 판단하지 말고, JSONL에 적힌 문자열 근거만 보게 하자 관련 JSONL은 `예`, 무관 JSONL은 `아니오`로 갈라지는 것을 확인함
   - 이 실험을 통해 DB 검색 뒤 Qwen 검증 단계는 “그럴듯한 의미 유사도”가 아니라 “검색된 JSONL 안에 현재 chunk와 직접 맞는 문자열 근거가 있는가”를 먼저 판정해야 한다는 기준을 얻음
+  - 관찰일지: [JSONL 수집 현황 기반 테스트 레포지토리 선정 관찰일지](docs/observations/2026-06-27-jsonl-repository-selection-observation.md)
   - 관찰일지: [JSONL 근거 매칭 프롬프트 관찰](docs/observations/2026-06-27-jsonl-evidence-matching-prompt-observation.md)
+  - 회고: [docs/retrospectives/2026-06-27.md](docs/retrospectives/2026-06-27.md)
 - 내일은 Godot chunk와 관련/무관 JSONL 데모 셋을 여러 개 만들어서, Qwen이 어떤 근거로 `예`/`아니오`를 도출하는지 반복 테스트할 예정임
 
 ### 2026 년 6 월 26 일
@@ -208,6 +222,7 @@
   - Retriever는 파일 경로가 아니라 코드 조각에서 뽑은 API, 심볼, 식별자, 프롬프트 의도어를 기반으로 vector DB를 검색해야 한다고 정리
   - 오늘 작성한 문서는 내일 다시 한 번 재검토할 필요가 있음. 특히 AST 조각, direct chunk, Retriever query, trace metadata의 경계가 문서 안에서 일관되게 유지되는지 확인해야 함
   - 로드맵: [소스코드 입력을 AST 분석으로 넘기는 흐름](docs/roadmaps/2026-06-26-source-to-ast-input-flow.md)
+  - 회고: [docs/retrospectives/2026-06-26.md](docs/retrospectives/2026-06-26.md)
 
 ### 2026 년 6 월 25 일
 
@@ -229,7 +244,7 @@
   - 로드맵: `docs/roadmaps/2026-06-25-markdown-jsonl-llm-classification.md`
   - 로드맵: `docs/roadmaps/2026-06-25-qwen-pr-review-workflow.md`
   - 관찰일지: `docs/observations/2026-06-25-qwen-markdown-classification-observation.md`
-  - 회고: `docs/retrospectives/2026-06-25-source-analysis-scoring.md`
+  - 회고: [docs/retrospectives/2026-06-25-source-analysis-scoring.md](docs/retrospectives/2026-06-25-source-analysis-scoring.md)
 
 ### 2026 년 6 월 22 일
 
@@ -242,7 +257,7 @@
 - Markdown -> JSONL 변환기와 로컬 DB 주입 준비 과정을 회고로 기록함
   - 공식문서 Markdown을 바로 DB에 넣지 않고 JSONL 중간 산출물로 변환해서 미리보기/검증하는 흐름을 정리
   - 변환 결과를 `docs_chunks`, `api_mapping`, `label_prototypes`로 나누고, 로컬 PostgreSQL에 넣기 쉬운 구조로 잡은 이유를 기록
-  - 회고: `docs/retrospectives/2026-06-22.md`
+  - 회고: [docs/retrospectives/2026-06-22.md](docs/retrospectives/2026-06-22.md)
 - 레포지토리를 공개했다가 다시 비공개로 전환한 이유와 공개에 대한 고민을 회고로 정리함
   - 현재 실력에 대한 불안 때문에 공개가 부담스러웠지만, 기록을 공유하는 것이 누군가의 발판이 되고 나 자신의 성장 속도도 높일 수 있다고 판단
   - Oracle Cloud 24GB VRAM 환경에 로컬 LLM endpoint를 띄워 GitHub workflow/PR 리뷰 자동화에 붙이려던 계획도 함께 정리
@@ -270,7 +285,7 @@
 - Qwen에게 Markdown -> JSONL 변환기 구현 방향을 질문한 내용을 회고로 기록함
   - 단순 CLI 변환기를 넘어서 웹 업로드, API key 입력, 변환 diff 확인, 스키마 검증, 다중 테이블 라우팅이 필요하다고 정리
   - 한 Markdown 파일이 `docs_chunks`, `api_mapping`, `label_prototypes`에 동시에 매핑될 수 있음을 명시
-  - 회고: `docs/retrospectives/2026-06-21.md`
+  - 회고: [docs/retrospectives/2026-06-21.md](docs/retrospectives/2026-06-21.md)
 
 ### 2026 년 6 월 20 일
 
@@ -304,7 +319,7 @@
   - class reference, migration, tutorial 문서가 각각 어떤 Markdown 구조를 갖는지 확인해야 함
   - Godot 공식문서 구조에 맞춰 페이지 단위, 섹션 단위, API 멤버 단위 중 어떤 청크 단위를 쓸지 다시 설계해야 함
   - 청킹 전에 검증 리포트 기준을 먼저 정의해야 한다고 정리
-- 개발 회고: `docs/retrospectives/2026-06-18-godot-rag-reset.md`
+- 개발 회고: [docs/retrospectives/2026-06-18-godot-rag-reset.md](docs/retrospectives/2026-06-18-godot-rag-reset.md)
 
 ### 2026 년 6 월 17 일
 
@@ -337,7 +352,7 @@
   - 연구 메모: `docs/research-notes/2026-06-17-godot-rag-labeler-data-generation.md`
   - 연구 메모: `docs/research-notes/2026-06-17-godot-rag-to-qwen-coding-model-flow.md`
   - 로드맵: `docs/roadmaps/2026-06-17-godot-llm-roadmap.md`
-  - 개발 회고: `docs/retrospectives/2026-06-17-godot-rag-judge.md`
+  - 개발 회고: [docs/retrospectives/2026-06-17-godot-rag-judge.md](docs/retrospectives/2026-06-17-godot-rag-judge.md)
 
 ### 2026 년 6 월 14 일
 
@@ -358,7 +373,7 @@
   - RAG나 크롤링 자체가 해결책은 아니며, 중요한 것은 모델이 실제 요청에서 어떤 문맥을 읽고 어떤 판단을 하게 만들지 설계하는 것
   - 프로젝트 컨텍스트를 파일/역할/의존성 기준으로 나누고, instruction 데이터에는 최종 답변뿐 아니라 필요한 경우 탐색과 판단 흐름도 포함하는 방향을 검토하기로 함
   - Godot 4 문맥이 추론 과정에서 희석되지 않도록 프롬프트, 태그, 필터링, 선호 데이터 기준을 더 강하게 설계할 필요가 있음
-- 개발 회고: `docs/retrospectives/2026-06-14.md`
+- 개발 회고: [docs/retrospectives/2026-06-14.md](docs/retrospectives/2026-06-14.md)
 
 ### 2026 년 6 월 12 일
 
@@ -415,7 +430,7 @@
   - 지난 10일 동안 완성된 결과물만 남기려는 생각 때문에 오히려 과정을 기록하지 못했음
   - 하지만 실패한 실험, 막혔던 지점, 중간에 바뀐 판단이야말로 다음 방향을 잡는 데 중요한 기록이라는 것을 느낌
   - 앞으로는 완벽한 결과만 남기려 하기보다, 시도와 판단의 흐름을 꾸준히 남기면서 발전해나가기로 함
-- 개발 회고: `docs/retrospectives/2026-06-12.md`
+- 개발 회고: [docs/retrospectives/2026-06-12.md](docs/retrospectives/2026-06-12.md)
 
 ### 2026 년 6 월 2 일
 
@@ -435,7 +450,7 @@
   - 현재 모델/서빙 조합은 전체 프로젝트 맥락을 잡아 고치는 능력이 부족했지만, 이를 포기하지 않고 Godot 코딩 도구로 만들기 위한 파인튜닝/환경 정렬 과제로 보기로 함
   - 목표는 Qwen을 제한적 보조 도구가 아니라 실제 코드 수정까지 수행하는 코딩 에이전트로 만드는 것
 - 코치님께서 알려주신 AlphaEvolve에 대해 추가 인사이트를 찾아보고, 필요하다면 프로젝트의 실험/최적화 흐름에 도입할지 판단하기로 함
-- 개발 회고: `docs/retrospectives/2026-06-02.md`
+- 개발 회고: [docs/retrospectives/2026-06-02.md](docs/retrospectives/2026-06-02.md)
 
 ### 2026 년 6 월 1 일
 
@@ -459,8 +474,10 @@
   - Godot 작업은 실제 실행 화면 검증 없이는 완료로 보기 어려움
   - 이 분야는 나와 잘 맞지 않는 것 같다는 생각을 남김
   - 내일부터는 필요한 Godot 작업 패턴을 직접 모아 파인튜닝을 시도해야겠다고 판단
-- 개발 회고: `docs/retrospectives/2026-06-01.md`
+- 개발 회고: [docs/retrospectives/2026-06-01.md](docs/retrospectives/2026-06-01.md)
 - 회의록: `docs/meetings/2026-06-01.md`
+
+</details>
 
 ### 2026 년 5 월 29 일
 
@@ -486,7 +503,7 @@
   - 단순한 디렉터리 동기화 작업일수록 원본/대상 diff 검증을 먼저 해야 한다는 점을 확인
   - 웹 검색 결과를 찾는 능력은 좋아졌지만, 검색 결과를 코드 작업 맥락에 맞게 해석하는 능력은 별도 검증이 필요
 - 오후 2시 이후 인터넷 장애로 RunPod Qwen 서버가 끊겨 추가 자동화 검증이 중단됨
-- 개발 회고: `docs/retrospectives/2026-05-29.md`
+- 개발 회고: [docs/retrospectives/2026-05-29.md](docs/retrospectives/2026-05-29.md)
 
 ### 2026 년 5 월 28 일
 
@@ -504,7 +521,7 @@
   - CodeFactor 연동 완료 — 코드 점수 (A~F) 자동 평가
 - AI 도구 연동: CodeRabbit + Qwen Code (RunPod self-hosted)
 - LLM: Qwen 3.6 35B (RunPod) 로 개발 진행
-- 개발 회고: `docs/retrospectives/2026-05-28.md`
+- 개발 회고: [docs/retrospectives/2026-05-28.md](docs/retrospectives/2026-05-28.md)
 
 ## 에셋 구조
 
@@ -535,10 +552,8 @@ outputs/godot_docs_full/ Godot 공식문서 크롤링 결과
 
 관련 회고:
 
-```text
-docs/retrospectives/2026-06-17-godot-rag-judge.md
-docs/retrospectives/2026-06-18-godot-rag-reset.md
-```
+- [docs/retrospectives/2026-06-17-godot-rag-judge.md](docs/retrospectives/2026-06-17-godot-rag-judge.md)
+- [docs/retrospectives/2026-06-18-godot-rag-reset.md](docs/retrospectives/2026-06-18-godot-rag-reset.md)
 
 ### Source Data
 
