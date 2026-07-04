@@ -1,11 +1,12 @@
-Idea World Non-Commercial Copyleft License 1.0
+Idea World Lab Non-Commercial Share-Alike License 1.0
 
 Copyright (c) 2026 Jo Yeongjin / yyeongjin.
 All rights reserved except for the limited permissions expressly granted below.
 
 This repository is made public for reading, personal learning, non-commercial
-research, and public record keeping. It is not released as public domain, and it
-is not released under a permissive open source license.
+research, and public record keeping. It is not public domain. It is shared with
+the intent that attribution, third-party license boundaries, and project context
+remain clear.
 
 1. Definitions
 
@@ -60,12 +61,12 @@ are met:
   repository;
 - this LICENSE file and copyright notice are preserved.
 
-3. Commercial Use Is Prohibited
+3. Commercial Use Requires Permission
 
-You may not use the Material or any Derivative Work for Commercial Use without
-prior explicit written permission from the copyright holder.
+Commercial Use of the Material or a Derivative Work requires prior explicit
+written permission from the copyright holder.
 
-Prohibited Commercial Use includes, without limitation:
+Examples of uses that require permission include:
 
 - selling, licensing, renting, or monetizing the Material or a Derivative Work;
 - using the Material in a paid product, paid SaaS, paid API, paid plugin,
@@ -78,8 +79,6 @@ Prohibited Commercial Use includes, without limitation:
   commercial education material;
 - incorporating the Material into proprietary or closed-source products,
   services, datasets, model weights, prompts, workflows, or documentation;
-- using the Material to compete commercially with the author or to offer a
-  substantially similar paid service, dataset, course, model, or tool.
 
 4. Copyleft / Share-Alike Requirement
 
@@ -92,13 +91,13 @@ Derivative Work under a more permissive license. You may not keep modifications,
 generated datasets, prompts, processing scripts, schemas, or related source
 materials private while publicly using or distributing the Derivative Work.
 
-5. No Private Commercial Deployment
+5. Hosted or Organizational Use
 
-Network access counts as making the work available. If you use the Material in a
-web service, hosted tool, API, bot, internal dashboard, model service, or similar
-network-accessible system, that use must be Non-Commercial and the complete
-corresponding source, prompts, data, schemas, scripts, and documentation for the
-system must be publicly released under this same license.
+If you use the Material in a web service, hosted tool, API, bot, dashboard,
+model service, or similar network-accessible system, keep the use
+Non-Commercial unless separate permission has been granted. If that system is
+publicly shared and based on the Material, attribution and the share-alike
+requirements above still apply.
 
 6. AI Training, Dataset, and Model Restrictions
 
@@ -126,8 +125,8 @@ materials may belong to third parties and may be subject to their own licenses
 or terms. This license does not grant rights to third-party material that the
 copyright holder does not own.
 
-This license does not relicense third-party material under the Idea World
-Non-Commercial Copyleft License. Third-party material is excluded from the
+This license does not relicense third-party material under the Idea World Lab
+Non-Commercial Share-Alike License. Third-party material is excluded from the
 definition of Material and remains governed by its original license, copyright,
 and attribution requirements. See THIRD_PARTY_NOTICES.md for the current notice
 inventory.
@@ -164,33 +163,20 @@ Commercial permission, dual licensing, paid use, closed-source use, or any use
 outside this license requires prior explicit written permission from the
 copyright holder.
 
-13. Original Selection, Arrangement, and Provenance Record
+13. Project Context and Attribution Notice
 
 This project is not merely a generic RAG example or a scrape of Godot
-documentation. The protected Material includes the copyright holder's original
-selection, arrangement, documentation structure, table role separation,
-evidence-matching flow, validator/debugger flow, failure-recording process,
-retrospective narrative, diagrams, screenshots, teaching-oriented ordering, and
-the overall expressed end-to-end production record for building a
-domain-specific model pipeline.
+documentation. It records the copyright holder's original process of collecting
+materials, separating table roles, matching evidence, validating failures,
+building debugging tools, and reflecting on those steps over time.
 
 This license does not claim ownership over abstract ideas, general RAG concepts,
 Godot documentation, Godot Engine material, or third-party assets. Those remain
-available under their own rights and licenses. However, the concrete expression
-of the workflow in this repository, including its sequencing, role separation,
-debugging narrative, provenance notes, explanatory layout, and teaching-style
-composition, is protected Material where owned by the copyright holder.
+available under their own rights and licenses. For the copyright holder's own
+writing, diagrams, screenshots, prompts, scripts, schemas, and documentation,
+please preserve attribution and avoid presenting close copies or repackaged
+versions as independent original work.
 
-Changing the target language, renaming tables, splitting or merging tables,
-redrawing diagrams, rewriting headings, or otherwise restating this repository's
-concrete structure and flow in a substantially similar way does not avoid this
-license. Any such derivative use of the protected Material requires compliance
-with this license and may not be used commercially without prior explicit
-written permission.
-
-This repository is maintained as an authorship and provenance base for future
-lectures, videos, educational material, datasets, and domain-specific model
-development material. Unauthorized reuse, repackaging, close structural
-imitation, or copying of the diagrams, screenshots, document flow, validation
-flow, or teaching sequence may be reviewed manually or by automated monitoring
-systems.
+The purpose of this notice is to keep authorship, attribution, and third-party
+license boundaries clear while allowing non-commercial learning, review, and
+discussion.

@@ -2,13 +2,13 @@
 
 This repository contains original work by Jo Yeongjin / yyeongjin together with references to, copies of, or previews of third-party material.
 
-The root `LICENSE` applies only to original work owned by Jo Yeongjin / yyeongjin. Third-party material remains under its original license or terms. This file is a notice inventory so that external material is not accidentally relicensed under the repository's non-commercial copyleft license.
+The root `LICENSE` applies only to original work owned by Jo Yeongjin / yyeongjin. Third-party material remains under its original license or terms. This file is a notice inventory so that external material is not accidentally relicensed under the repository's non-commercial share-alike license.
 
 ## License Split
 
 | Scope | Applies to | License / terms |
 | --- | --- | --- |
-| Original Idea World work | Original README text, retrospectives, roadmaps, architecture notes, prompts, scripts, schemas, original diagrams, original screenshots of local tools, original JSONL experiments, and original documentation | `Idea World Non-Commercial Copyleft License 1.0` |
+| Original Idea World Lab work | Original README text, retrospectives, roadmaps, architecture notes, prompts, scripts, schemas, original diagrams, original screenshots of local tools, original JSONL experiments, and original documentation | `Idea World Lab Non-Commercial Share-Alike License 1.0` |
 | Third-party material | Godot documentation, Godot Engine material, external game assets, external asset previews/contact sheets, third-party screenshots, third-party examples, third-party model/provider names | Original upstream license or terms only |
 | Mixed files | Files that combine original notes with external material references or previews | Original notes are under the root license; embedded/referenced third-party material remains under its own license |
 
@@ -45,7 +45,7 @@ For every external asset kept in this repository, track the following fields in 
 
 ## Current Policy
 
-- The root `LICENSE` protects original Idea World work and does not override upstream third-party licenses.
+- The root `LICENSE` applies to original Idea World Lab work and does not override upstream third-party licenses.
 - External assets without clear source/license evidence should be treated as `needs_review`.
 - External assets marked `needs_review` should not be used in releases, paid content, model training datasets, or public redistribution bundles until their source and license are confirmed.
 - CC-BY and CC-BY-SA material must keep attribution, source URL, license notice, and change notices.
