@@ -58,6 +58,7 @@
 - `idea_world`를 취미 저장소처럼 작성했으나, 강한 경고문과 저장소의 성격이 맞지 않는 것 같다는 생각이 듦
 - 이번 계기로 스스로 돌아보고자 회고를 작성함
 - Markdown -> JSONL Converter로 공식문서 JSONL 변환 수집량을 850개에서 950개까지 진행함
+- NVIDIA 무료 엔드포인트 모델들은 대부분 응답 `max_tokens`가 4096 정도가 한도인 듯해 번역 파이프라인 테스트에서 제약을 확인함
 - 회고: [docs/retrospectives/2026-07-05.md](docs/retrospectives/2026-07-05.md)
 
 ### 2026 년 7 월 4 일
