@@ -55,7 +55,8 @@
 ### 2026 년 7 월 6 일
 
 - Godot 모델을 만들고, 그걸 기반으로 게임 등을 만들 예정이니 매일매일의 키워드를 [docs/story/README.md](docs/story/README.md)에 남기기로 함
-- Markdown -> JSONL Converter로 공식문서 JSONL 변환 수집량을 950개에서 ?개까지 진행함
+- Markdown -> JSONL Converter로 공식문서 JSONL 변환 수집량을 950개에서 1040개까지 진행함
+- `Qwen Validation Debugger`로 기존 10번 이후 이어서 11번부터 22번까지 기록함
 - GitHub workflow로 번역 시스템을 돌리려 했으나 한도 초과와 긴 처리 시간 문제가 있어, 맥북 로컬 실행으로 전환했고 잘 동작해서 오늘 도입 예정임
 
 ### 2026 년 7 월 5 일
