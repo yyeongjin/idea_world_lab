@@ -52,6 +52,12 @@
 <details open>
 <summary>2026년 7월</summary>
 
+### 2026 년 7 월 6 일
+
+- Godot 모델을 만들고, 그걸 기반으로 게임 등을 만들 예정이니 매일매일의 키워드를 [docs/story/README.md](docs/story/README.md)에 남기기로 함
+- Markdown -> JSONL Converter로 공식문서 JSONL 변환 수집량을 950개에서 ?개까지 진행함
+- GitHub workflow로 번역 시스템을 돌리려 했으나 한도 초과와 긴 처리 시간 문제가 있어, 맥북 로컬 실행으로 전환했고 잘 동작해서 오늘 도입 예정임
+
 ### 2026 년 7 월 5 일
 
 - 7월 4일에 라이선스를 강하게 걸고 나서, 이후 수면을 취하고 마음이 편하지 않아 생각을 정리해봄
