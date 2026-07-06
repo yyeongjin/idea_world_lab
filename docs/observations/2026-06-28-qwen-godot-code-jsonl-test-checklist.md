@@ -190,23 +190,23 @@ SOURCE_CODE:
 | 3 | 플레이어 이동 입력 처리 (WASD 또는 화살표 키) | 공통문법 | 관련 JSONL `예` 관찰 | 무관 JSONL `아니오` 관찰 | `Input.is_action_pressed`, `Vector2.ZERO`, `direction.normalized()`, `velocity`, `move_and_slide()`가 있는 docs_chunks 설명 근거는 `예`; `TileMapLayer.set_cell()` 설명 JSONL은 `아니오`로 판정됨 |
 | 4 | 플레이어 이동 속도 및 가속도 적용 | 버전 차이 | 기존 양방향 `예` 기록은 확정 판정에서 제외 | Godot 3 검사에서 docs 쪽 `아니오/아니오`가 나온 흐름이 있어 재검토 | `아니오`, `아니오`, `예`, `아니오`, `예`, `아니오` 원시 응답 때문에 기준 재정의 필요 |
 | 5 | 플레이어의 최대 속도 제한 | 버전 차이 | Godot 3 기준 1차 관찰. Godot 4 기준 역방향 원시 응답: Godot 4 코드 `예/예`, Godot 3 코드 `예/예` | Godot 4 기준 역방향에서 docs 후보가 모두 `예`로 잡힘 | `CharacterBody2D`, `max_speed`, `velocity = input_vector * max_speed`, `move_and_slide()`, `Input.is_action_pressed`가 직접 문자열로 겹친다. 기능 범위를 좁혀야 하는지 패턴 분석 필요 |
-| 6 | 마우스 클릭 시 발사체 생성 및 발사 |  |  |  |  |
-| 7 | 발사체의 이동 및 수명(time-to-live) 관리 |  |  |  |  |
-| 8 | 적(Enemy)의 플레이어 추적(AI) 로직 |  |  |  |  |
-| 9 | 적의 이동 속도 및 회전 로직 |  |  |  |  |
-| 10 | 플레이어가 화면 밖으로 나가면 사라지기 |  |  |  |  |
-| 11 | 충돌 감지 (Area2D or PhysicsBody) | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-11`에서 기록함 |
-| 12 | 충돌 시 데미지 계산 및 적용 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-12`에서 기록함 |
-| 13 | 플레이어 체력 감소 로직 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-13`에서 기록함 |
-| 14 | 플레이어 체력이 0이 되면 게임 오버 처리 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-14`에서 기록함 |
-| 15 | 적 체력 감소 로직 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-15`에서 기록함 |
-| 16 | 적이 체력 0이 되면 제거 및 점수 추가 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-16`에서 기록함 |
-| 17 | 점수(Score) 변수 업데이트 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-17`에서 기록함 |
-| 18 | 점수 텍스트(Label) 갱신 함수 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-18`에서 기록함 |
-| 19 | 배경음악(BGM) 재생 및 볼륨 조절 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-19`에서 기록함 |
-| 20 | 효과음(SFX) 재생 함수 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-20`에서 기록함 |
-| 21 | 화면 진동(Screen Shake) 효과 구현 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-21`에서 기록함 |
-| 22 | 파티클 시스템 생성 및 위치 매칭 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-22`에서 기록함 |
+| 6 | 마우스 클릭 시 발사체 생성 및 발사 | 버전 차이 | Godot 3/4 설명 근거가 각각 코드 기준과 맞아 `24/24` 전체 통과 흐름에 포함됨 | 다른 코드 설명 JSONL도 기대대로 폐기됨 | `PackedScene.instance()`와 `instantiate()`, 마우스 입력 처리 차이가 코드 기준으로 분리되어 docs 후보가 잘 갈림 |
+| 7 | 발사체의 이동 및 수명(time-to-live) 관리 | 버전 차이 | docs_chunks 쪽 설명 근거는 발사체 이동/TTL 코드와 맞는지 확인됨 | docs_chunks 무관 설명 후보는 기대대로 폐기됨 | 전체 `22/24` 중 불일치는 api_mapping/label_prototypes의 Godot 3 변환 근거가 Godot 4 코드에도 `예`로 붙은 쪽에서 발생함 |
+| 8 | 적(Enemy)의 플레이어 추적(AI) 로직 | 버전 차이 | Godot 4 docs 설명 후보가 Godot 3 코드에도 `예`로 붙는 false positive 관찰 | 다른 코드 설명 후보도 Godot 3/4 코드에서 `예`로 붙은 케이스가 있어 재검토 필요 | 전체 `21/24`; docs_chunks가 같은 추적/이동 주제나 비슷한 API 단서를 직접 설명 근거처럼 넓게 잡은 사례 |
+| 9 | 적의 이동 속도 및 회전 로직 | 버전 차이 | 이동 속도와 회전 처리 docs 근거가 코드별로 기대대로 매칭됨 | 무관 docs 후보도 기대대로 폐기됨 | `24/24` 통과. 이동/회전 목적과 최종 동작이 비교적 분명해서 docs 후보가 안정적으로 갈림 |
+| 10 | 플레이어가 화면 밖으로 나가면 사라지기 | 공통문법 | 화면 밖 이탈, `global_position`, `get_viewport_rect().size`, `hide()` 설명 근거가 `예`로 정리됨 | 다른 코드 설명 후보는 `아니오`로 정리됨 | 공통문법 `6/6` 통과. docs 설명 근거와 migration 계열 후보가 잘 분리됨 |
+| 11 | 충돌 감지 (Area2D or PhysicsBody) | 버전 차이 | 충돌 이벤트, 감지 대상, 충돌 콜백/물리 바디 관계를 설명하는 docs 후보를 코드 chunk와 대조 | 데미지 계산이나 체력 처리처럼 충돌 이후 로직을 설명하는 후보와 구분 | `sample-11`에서 충돌을 “감지”하는 근거와 충돌 후 “처리” 근거가 섞이지 않는지 확인하는 항목 |
+| 12 | 충돌 시 데미지 계산 및 적용 | 공통문법 | 충돌 결과로 데미지 값을 계산하고 대상 체력에 적용하는 설명 근거를 코드 chunk와 대조 | 단순 충돌 감지, 점수 갱신, 게임 오버 설명 후보와 구분 | `sample-12`는 충돌 자체보다 데미지 산식/적용 흐름이 docs 설명 근거의 핵심인지 확인 |
+| 13 | 플레이어 체력 감소 로직 | 공통문법 | 플레이어 체력 변수 감소, 피격 처리, 하한값 처리 설명 근거를 코드 chunk와 대조 | 적 체력 감소나 점수 증가 후보와 구분 | `sample-13`은 같은 `health` 문자열이 있어도 플레이어 대상인지 적 대상인지 구분해야 하는 항목 |
+| 14 | 플레이어 체력이 0이 되면 게임 오버 처리 | 공통문법 | `health <= 0`, 게임 오버 상태 전환, 씬 전환/정지 흐름 설명 근거를 코드 chunk와 대조 | 단순 체력 감소나 적 제거 후보와 구분 | `sample-14`는 체력 감소가 아니라 0 도달 이후 결과 상태가 docs 근거와 맞는지 확인 |
+| 15 | 적 체력 감소 로직 | 공통문법 | 적 체력 변수 감소와 피격 처리 설명 근거를 코드 chunk와 대조 | 플레이어 체력 감소나 게임 오버 후보와 구분 | `sample-15`는 대상 객체가 enemy인지 player인지가 직접 설명 근거 판정의 핵심 |
+| 16 | 적이 체력 0이 되면 제거 및 점수 추가 | 공통문법 | 적 제거, `queue_free()`/비활성화, 점수 증가 흐름 설명 근거를 코드 chunk와 대조 | 단순 체력 감소나 점수 표시 후보와 구분 | `sample-16`은 제거와 점수 추가가 함께 있는 최종 동작을 설명하는지 확인 |
+| 17 | 점수(Score) 변수 업데이트 | 공통문법 | 점수 변수 증가/감소, 누적 값 갱신 설명 근거를 코드 chunk와 대조 | Label 표시 갱신이나 UI 렌더링 설명 후보와 구분 | `sample-17`은 데이터 값 갱신과 화면 표시 갱신을 분리해서 보는 항목 |
+| 18 | 점수 텍스트(Label) 갱신 함수 | 공통문법 | `Label.text`/문자열 포맷팅으로 점수를 화면에 반영하는 설명 근거를 코드 chunk와 대조 | 점수 변수만 갱신하는 후보와 구분 | `sample-18`은 score 값 자체보다 UI 텍스트 반영이 직접 근거인지 확인 |
+| 19 | 배경음악(BGM) 재생 및 볼륨 조절 | 공통문법 | BGM 재생 노드, bus volume, loop/volume 조절 설명 근거를 코드 chunk와 대조 | 효과음 단발 재생 후보와 구분 | `sample-19`는 지속 재생 BGM과 짧은 SFX 호출을 분리해서 검증하는 항목 |
+| 20 | 효과음(SFX) 재생 함수 | 공통문법 | 효과음 플레이어 생성/호출, 단발 재생 설명 근거를 코드 chunk와 대조 | 배경음악 루프/볼륨 조절 후보와 구분 | `sample-20`은 Audio 관련 공통 단어만으로 BGM 근거가 붙지 않는지 확인 |
+| 21 | 화면 진동(Screen Shake) 효과 구현 | 버전 차이 | 카메라 오프셋, 흔들림 강도/시간, Tween 또는 랜덤 오프셋 설명 근거를 코드 chunk와 대조 | 적 이동, 카메라 추적, UI 애니메이션 후보와 구분 | `sample-21`은 “카메라” 단어가 같아도 화면 흔들림 결과를 직접 설명하는지 확인 |
+| 22 | 파티클 시스템 생성 및 위치 매칭 | 버전 차이 | 파티클 노드 생성, 위치 동기화, 방출 시작 설명 근거를 코드 chunk와 대조 | 일반 노드 생성, 발사체 생성, 애니메이션 후보와 구분 | `sample-22`는 생성 대상이 particle인지, 위치 매칭과 emission 흐름이 들어있는지 확인 |
 | 23 | 씬 전환(Scene Change) 함수 |  |  |  |  |
 | 24 | 메인 메뉴 씬 로딩 및 표시 |  |  |  |  |
 | 25 | 게임 일시정지(Pause) 기능 토글 |  |  |  |  |
@@ -247,23 +247,23 @@ Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌�
 | 3 | 플레이어 이동 입력 처리 (WASD 또는 화살표 키) | 공통문법 | 관련 JSONL `예` 관찰 | 무관 JSONL `아니오` 관찰 | `CharacterBody2D.move_and_slide`, `velocity`, `Vector2`가 있는 mapping은 `예`; `Node.connect`/signal connect mapping은 `아니오`로 판정됨 |
 | 4 | 플레이어 이동 속도 및 가속도 적용 | 버전 차이 | 기존 양방향 `예` 기록은 확정 판정에서 제외 | Godot 3 검사에서 api_mapping 쪽은 `예/아니오`로 갈림 | `move_and_slide`, `CharacterBody3D`, `move_toward`, `velocity.x`, `velocity.z`, `target_velocity` mapping이 코드 버전에 따라 어떻게 반응하는지 재검토 필요 |
 | 5 | 플레이어의 최대 속도 제한 | 버전 차이 | Godot 3 기준 1차 관찰. Godot 4 기준 역방향 원시 응답: Godot 4 코드 `예/예`, Godot 3 코드 `아니오/아니오` | Godot 4 코드에서는 mapping 후보 2개가 모두 `예`, Godot 3 코드에서는 모두 `아니오` | `move_and_slide`, `velocity`, `limit_speed`, collision normal 반환 차이 기준. Godot 4 문법과 Godot 3 문법을 어떻게 기대값으로 나눌지 패턴 분석 필요 |
-| 6 | 마우스 클릭 시 발사체 생성 및 발사 |  |  |  |  |
-| 7 | 발사체의 이동 및 수명(time-to-live) 관리 |  |  |  |  |
-| 8 | 적(Enemy)의 플레이어 추적(AI) 로직 |  |  |  |  |
-| 9 | 적의 이동 속도 및 회전 로직 |  |  |  |  |
-| 10 | 플레이어가 화면 밖으로 나가면 사라지기 |  |  |  |  |
-| 11 | 충돌 감지 (Area2D or PhysicsBody) | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-11`에서 기록함 |
-| 12 | 충돌 시 데미지 계산 및 적용 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-12`에서 기록함 |
-| 13 | 플레이어 체력 감소 로직 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-13`에서 기록함 |
-| 14 | 플레이어 체력이 0이 되면 게임 오버 처리 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-14`에서 기록함 |
-| 15 | 적 체력 감소 로직 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-15`에서 기록함 |
-| 16 | 적이 체력 0이 되면 제거 및 점수 추가 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-16`에서 기록함 |
-| 17 | 점수(Score) 변수 업데이트 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-17`에서 기록함 |
-| 18 | 점수 텍스트(Label) 갱신 함수 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-18`에서 기록함 |
-| 19 | 배경음악(BGM) 재생 및 볼륨 조절 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-19`에서 기록함 |
-| 20 | 효과음(SFX) 재생 함수 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-20`에서 기록함 |
-| 21 | 화면 진동(Screen Shake) 효과 구현 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-21`에서 기록함 |
-| 22 | 파티클 시스템 생성 및 위치 매칭 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-22`에서 기록함 |
+| 6 | 마우스 클릭 시 발사체 생성 및 발사 | 버전 차이 | Godot 3/4 발사체 생성 API 차이와 입력 처리 mapping이 기대대로 매칭됨 | 무관 mapping 후보도 폐기됨 | `PackedScene.instance()`와 `instantiate()`처럼 source/target 형태가 분리되어 `24/24` 통과 흐름에 포함됨 |
+| 7 | 발사체의 이동 및 수명(time-to-live) 관리 | 버전 차이 | Godot 3 기준 변환 mapping이 Godot 3 코드에서는 `예`로 잡힘 | 같은 mapping이 Godot 4 코드에도 `예`로 붙은 불일치 관찰 | 전체 `22/24`; 이미 Godot 4 코드라면 변환 적용 대상이 아니므로 검증 프롬프트에서 source-side 여부를 더 분명히 봐야 함 |
+| 8 | 적(Enemy)의 플레이어 추적(AI) 로직 | 버전 차이 | api_mapping 쪽은 8번 불일치의 직접 원인은 아니었음 | 무관 mapping 후보는 기대대로 폐기되는 흐름 | 전체 불일치는 docs_chunks에서 발생. mapping은 추적 AI 코드의 버전별 API 변경 여부를 확인하는 보조 축으로 기록 |
+| 9 | 적의 이동 속도 및 회전 로직 | 버전 차이 | 회전/이동 관련 mapping이 코드 기준과 맞게 매칭됨 | 무관 mapping 후보도 기대대로 폐기됨 | `24/24` 통과. 이동 속도와 회전 API 차이가 비교적 잘 분리됨 |
+| 10 | 플레이어가 화면 밖으로 나가면 사라지기 | 공통문법 | 공통 코드라 api_mapping 관련 JSONL은 변환 필요로 보지 않음 | 무관 변환 후보도 `아니오` 흐름 | `6/6` 통과. 공통문법에서는 migration 테이블이 굳이 붙지 않는 흐름이 확인됨 |
+| 11 | 충돌 감지 (Area2D or PhysicsBody) | 버전 차이 | Area2D/PhysicsBody 충돌 감지 API나 signal 연결 변화가 현재 코드에 필요한 mapping인지 확인 | 데미지 적용이나 체력 처리 mapping과 구분 | `sample-11`은 감지 API 자체와 후속 처리 로직을 분리하는 mapping 판정 항목 |
+| 12 | 충돌 시 데미지 계산 및 적용 | 공통문법 | 데미지 적용 방식에서 버전별 API 변경이 실제 코드에 있는지 확인 | 충돌 감지 signal만 설명하는 mapping과 구분 | `sample-12`는 mapping이 필요한 변경인지, 단순 게임 로직 설명인지 나누는 항목 |
+| 13 | 플레이어 체력 감소 로직 | 공통문법 | 플레이어 체력 감소 코드에 버전별 API 변경 근거가 실제로 필요한지 확인 | 적 체력/점수/게임오버 mapping 후보와 구분 | `sample-13`은 대부분 게임 로직 성격이 강하므로 migration 근거가 과도하게 붙는지 관찰 |
+| 14 | 플레이어 체력이 0이 되면 게임 오버 처리 | 공통문법 | 게임 오버 처리에서 씬 전환, pause, tree API 변화가 코드에 직접 있는지 확인 | 단순 체력 감소 mapping 후보와 구분 | `sample-14`는 결과 상태 전환 API가 mapping 근거인지 확인 |
+| 15 | 적 체력 감소 로직 | 공통문법 | 적 체력 감소 로직에 실제 Godot 3->4 API 변경 근거가 필요한지 확인 | 플레이어 체력 처리나 점수 처리 mapping과 구분 | `sample-15`는 대상 객체가 다르면 mapping 후보가 검색되어도 `아니오`로 떨어져야 하는 항목 |
+| 16 | 적이 체력 0이 되면 제거 및 점수 추가 | 공통문법 | 제거 API, score 갱신 API, scene tree 조작 차이가 현재 코드에 있는지 확인 | 단순 damage mapping이나 Label 갱신 mapping과 구분 | `sample-16`은 제거와 점수 추가 중 어떤 부분이 mapping 근거인지 분리해서 봄 |
+| 17 | 점수(Score) 변수 업데이트 | 공통문법 | 점수 변수 갱신에 실제 API 변경 근거가 필요한지 확인 | UI 텍스트 갱신이나 저장/로드 mapping과 구분 | `sample-17`은 단순 변수 연산을 migration 근거로 과대 판정하지 않는지 보는 항목 |
+| 18 | 점수 텍스트(Label) 갱신 함수 | 공통문법 | Label 텍스트 접근 방식이나 노드 참조 방식 변화가 현재 코드에 필요한지 확인 | 점수 값 계산 mapping과 구분 | `sample-18`은 `Label.text` 계열 표현이 공통인지, 버전별 변경이 있는지 확인 |
+| 19 | 배경음악(BGM) 재생 및 볼륨 조절 | 공통문법 | AudioServer, AudioStreamPlayer, bus volume 관련 변경 근거가 코드에 직접 필요한지 확인 | SFX 단발 재생 mapping과 구분 | `sample-19`는 오디오 관련 넓은 단어만으로 mapping이 붙지 않게 보는 항목 |
+| 20 | 효과음(SFX) 재생 함수 | 공통문법 | 효과음 재생 API나 노드 생성 방식 변화가 코드에 직접 있는지 확인 | BGM 루프/볼륨 조절 mapping과 구분 | `sample-20`은 SFX와 BGM이 같은 Audio 계열이라도 변환 근거를 분리해서 봄 |
+| 21 | 화면 진동(Screen Shake) 효과 구현 | 버전 차이 | Tween, Camera2D, offset/random shake 구현에서 버전별 API 변화가 있는지 확인 | 카메라 추적이나 일반 이동 mapping과 구분 | `sample-21`은 카메라 관련 후보가 화면 흔들림 변환 근거인지 검증 |
+| 22 | 파티클 시스템 생성 및 위치 매칭 | 버전 차이 | Particles2D/GPUParticles2D, emitting, position/global_position 관련 변경 근거가 코드에 직접 있는지 확인 | 발사체 생성이나 일반 노드 생성 mapping과 구분 | `sample-22`는 파티클 시스템 전용 API 변화와 일반 생성 로직을 분리해서 봄 |
 | 23 | 씬 전환(Scene Change) 함수 |  |  |  |  |
 | 24 | 메인 메뉴 씬 로딩 및 표시 |  |  |  |  |
 | 25 | 게임 일시정지(Pause) 기능 토글 |  |  |  |  |
@@ -304,23 +304,23 @@ Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌�
 | 3 | 플레이어 이동 입력 처리 (WASD 또는 화살표 키) | 공통문법 | 관련 JSONL `예` 관찰 | 무관 JSONL `아니오` 관찰 | `Input.is_action_pressed`, `velocity = direction * move_speed`, `move_and_slide()` prototype은 `예`; `@onready`/node path access prototype은 `아니오`로 판정됨 |
 | 4 | 플레이어 이동 속도 및 가속도 적용 | 버전 차이 | 기존 양방향 `예` 기록은 확정 판정에서 제외 | Godot 3 검사에서 label_prototypes 쪽은 `예/아니오`로 갈림 | 축별 `move_toward(velocity.x/velocity.z)`, `move_and_slide()`, `CharacterBody3D` prototype이 버전 전용 근거인지 공통 문자열 근거인지 재검토 필요 |
 | 5 | 플레이어의 최대 속도 제한 | 버전 차이 | Godot 3 기준 1차 관찰. Godot 4 기준 역방향 원시 응답: Godot 4 코드 `예/아니오`, Godot 3 코드 `예/아니오` | Tween prototype은 양쪽 모두 `아니오`로 폐기됨 | `CharacterBody2D`, `move_and_slide()`, `velocity`가 양쪽 코드에 모두 있어 관련 prototype은 둘 다 `예`로 잡힘. 버전 전용 근거와 공통 문자열 근거를 분리해야 함 |
-| 6 | 마우스 클릭 시 발사체 생성 및 발사 |  |  |  |  |
-| 7 | 발사체의 이동 및 수명(time-to-live) 관리 |  |  |  |  |
-| 8 | 적(Enemy)의 플레이어 추적(AI) 로직 |  |  |  |  |
-| 9 | 적의 이동 속도 및 회전 로직 |  |  |  |  |
-| 10 | 플레이어가 화면 밖으로 나가면 사라지기 |  |  |  |  |
-| 11 | 충돌 감지 (Area2D or PhysicsBody) | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-11`에서 기록함 |
-| 12 | 충돌 시 데미지 계산 및 적용 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-12`에서 기록함 |
-| 13 | 플레이어 체력 감소 로직 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-13`에서 기록함 |
-| 14 | 플레이어 체력이 0이 되면 게임 오버 처리 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-14`에서 기록함 |
-| 15 | 적 체력 감소 로직 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-15`에서 기록함 |
-| 16 | 적이 체력 0이 되면 제거 및 점수 추가 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-16`에서 기록함 |
-| 17 | 점수(Score) 변수 업데이트 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-17`에서 기록함 |
-| 18 | 점수 텍스트(Label) 갱신 함수 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-18`에서 기록함 |
-| 19 | 배경음악(BGM) 재생 및 볼륨 조절 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-19`에서 기록함 |
-| 20 | 효과음(SFX) 재생 함수 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-20`에서 기록함 |
-| 21 | 화면 진동(Screen Shake) 효과 구현 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-21`에서 기록함 |
-| 22 | 파티클 시스템 생성 및 위치 매칭 | 8520 기록 | 원시 응답 기록 완료 | 원시 응답 기록 완료 | 2026-07-06 Qwen Validation Debugger의 `sample-22`에서 기록함 |
+| 6 | 마우스 클릭 시 발사체 생성 및 발사 | 버전 차이 | 발사체 생성/발사 호출 패턴 prototype이 코드 기준과 맞게 매칭됨 | 무관 prototype 후보도 폐기됨 | `24/24` 통과 흐름에 포함됨. 입력 처리와 projectile 생성 패턴이 잘 분리됨 |
+| 7 | 발사체의 이동 및 수명(time-to-live) 관리 | 버전 차이 | Godot 3 기준 변환 prototype이 Godot 3 코드에서는 `예`로 잡힘 | 같은 prototype이 Godot 4 코드에도 `예`로 붙은 불일치 관찰 | 전체 `22/24`; 이미 변환된 Godot 4 코드에 “변환 필요” prototype이 붙으면 안 되는 사례 |
+| 8 | 적(Enemy)의 플레이어 추적(AI) 로직 | 버전 차이 | label_prototypes 쪽은 8번 불일치의 직접 원인은 아니었음 | 무관 prototype 후보는 기대대로 폐기되는 흐름 | 전체 불일치는 docs_chunks에서 발생. prototype은 추적 AI의 사용 방식 변화 여부를 보는 보조 축으로 기록 |
+| 9 | 적의 이동 속도 및 회전 로직 | 버전 차이 | 이동/회전 호출 패턴 prototype이 코드 기준과 맞게 매칭됨 | 무관 prototype 후보도 기대대로 폐기됨 | `24/24` 통과. 이동 속도 계산과 회전 적용 패턴이 비교적 선명하게 분리됨 |
+| 10 | 플레이어가 화면 밖으로 나가면 사라지기 | 공통문법 | 공통 코드라 label_prototypes 관련 JSONL은 변환 필요로 보지 않음 | 무관 변환 후보도 `아니오` 흐름 | `6/6` 통과. 공통문법에서는 prototype이 굳이 붙지 않는 흐름이 확인됨 |
+| 11 | 충돌 감지 (Area2D or PhysicsBody) | 버전 차이 | 충돌 감지 signal/callback 사용 방식이 현재 코드의 변경 전 패턴인지 확인 | 충돌 후 데미지 적용 prototype과 구분 | `sample-11`은 감지 이벤트 패턴과 후속 gameplay 처리 패턴을 분리해서 보는 항목 |
+| 12 | 충돌 시 데미지 계산 및 적용 | 공통문법 | 충돌 결과로 데미지를 적용하는 호출 패턴이 현재 코드에 직접 있는지 확인 | 단순 충돌 감지나 체력 0 처리 prototype과 구분 | `sample-12`는 인자 구성, 대상 객체, 데미지 적용 순서가 prototype 근거인지 확인 |
+| 13 | 플레이어 체력 감소 로직 | 공통문법 | 플레이어 피격/체력 감소 패턴이 현재 코드에 직접 있는지 확인 | 적 체력 감소 prototype과 구분 | `sample-13`은 같은 health 계열이라도 player/enemy 대상 차이를 검증 |
+| 14 | 플레이어 체력이 0이 되면 게임 오버 처리 | 공통문법 | 체력 0 이후 게임 오버 호출 패턴이 현재 코드에 직접 있는지 확인 | 단순 체력 감소나 적 제거 prototype과 구분 | `sample-14`는 조건식 이후 상태 전환/씬 처리까지 prototype이 설명하는지 확인 |
+| 15 | 적 체력 감소 로직 | 공통문법 | enemy damage/health 감소 패턴이 현재 코드에 직접 있는지 확인 | player damage prototype과 구분 | `sample-15`는 대상 객체와 상태 변수 이름이 넓게 겹칠 때 false positive가 생기는지 보는 항목 |
+| 16 | 적이 체력 0이 되면 제거 및 점수 추가 | 공통문법 | enemy 제거와 score 증가가 함께 있는 호출 패턴이 현재 코드에 직접 있는지 확인 | 단순 score 업데이트나 단순 제거 prototype과 구분 | `sample-16`은 여러 행동이 묶인 prototype이 SOURCE_CODE의 실제 순서와 맞는지 확인 |
+| 17 | 점수(Score) 변수 업데이트 | 공통문법 | score 변수 갱신 패턴이 현재 코드에 직접 있는지 확인 | Label 텍스트 반영 prototype과 구분 | `sample-17`은 내부 데이터 갱신과 UI 표시 갱신을 나누는 항목 |
+| 18 | 점수 텍스트(Label) 갱신 함수 | 공통문법 | Label text 갱신 패턴이 현재 코드에 직접 있는지 확인 | score 변수만 바꾸는 prototype과 구분 | `sample-18`은 값 변경이 아니라 화면 표시에 대한 prototype인지 확인 |
+| 19 | 배경음악(BGM) 재생 및 볼륨 조절 | 공통문법 | BGM 재생/볼륨 조절 패턴이 현재 코드에 직접 있는지 확인 | SFX 단발 재생 prototype과 구분 | `sample-19`는 Audio 계열 공통 단어보다 지속 재생/볼륨 조절 목적을 봐야 하는 항목 |
+| 20 | 효과음(SFX) 재생 함수 | 공통문법 | SFX 호출/재생 패턴이 현재 코드에 직접 있는지 확인 | BGM 루프나 bus volume prototype과 구분 | `sample-20`은 짧은 효과음 재생과 배경음악 관리 흐름을 구분 |
+| 21 | 화면 진동(Screen Shake) 효과 구현 | 버전 차이 | 화면 흔들림 강도/시간/offset 적용 패턴이 현재 코드에 직접 있는지 확인 | 카메라 추적이나 일반 Tween prototype과 구분 | `sample-21`은 Camera2D/Tween이 있어도 최종 효과가 shake인지 확인 |
+| 22 | 파티클 시스템 생성 및 위치 매칭 | 버전 차이 | particle 생성, 위치 매칭, emitting 시작 패턴이 현재 코드에 직접 있는지 확인 | 발사체 생성이나 일반 노드 생성 prototype과 구분 | `sample-22`는 위치 동기화와 방출 시작까지 prototype이 설명하는지 확인 |
 | 23 | 씬 전환(Scene Change) 함수 |  |  |  |  |
 | 24 | 메인 메뉴 씬 로딩 및 표시 |  |  |  |  |
 | 25 | 게임 일시정지(Pause) 기능 토글 |  |  |  |  |
@@ -352,9 +352,9 @@ Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌�
 
 ## 2026년 7월 6일 추가 기록
 
-10번까지는 2026년 7월 3일 기록 범위로 보고, 2026년 7월 6일에는 `http://localhost:8520/#item=sample-22` 기준으로 11번부터 22번까지 추가 기록했다.
+6번부터 10번까지는 2026년 7월 3일에 이미 개선 흐름까지 반영해 상세 관찰을 남긴 구간이다. 그래서 이번 문서에서는 6~10번을 빈칸으로 두지 않고, 기존 관찰 내용을 `docs_chunks`, `api_mapping`, `label_prototypes` 표에도 각각 맞춰 적었다.
 
-세부 `예`/`아니오` 판정값은 이 문서에서 임의로 다시 만들지 않고, `Qwen Validation Debugger`에 저장된 원시 응답과 프롬프트 기록을 기준으로 본다. 표에는 각 테이블별로 해당 항목의 기록 완료 여부만 표시한다.
+2026년 7월 6일에는 `http://localhost:8520/#item=sample-22` 기준으로 11번부터 22번까지 추가 기록했다. 이 구간은 각 항목에서 어떤 근거 후보가 관련 JSONL인지, 어떤 후보가 다른 코드/다른 변환/다른 패턴으로 떨어져야 하는지를 항목별로 풀어쓴다.
 
 ## 5번 역방향 관찰
 

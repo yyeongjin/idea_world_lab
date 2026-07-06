@@ -326,6 +326,11 @@ export function buildVerificationPrompt({
           'change_type이 signature_stable, no_change, common처럼 변환이 필요 없음을 뜻하면 "아니오"다.',
           'Godot 4 코드 또는 공통문법 코드에 마이그레이션 JSONL이 붙어도, 추가 변환이 필요하지 않으면 "아니오"다.',
         ];
+  const decisionRules = [
+    '판정 전에 SOURCE_CODE의 핵심 동작을 한 문장으로 잡고, JSONL이 설명하는 핵심 근거도 한 문장으로 잡아 둘을 비교한다.',
+    '둘의 대상 객체, 호출 목적, 입력/인자 흐름, 최종 결과가 같은 방향일 때만 직접 근거로 본다.',
+    '비슷한 검색 후보처럼 보여도 현재 SOURCE_CODE를 설명하거나 현재 SOURCE_CODE에 적용할 근거가 아니면 "아니오"다.',
+  ];
   return `너는 JSONL 근거 매칭 판정기다.
 
 ${question}
@@ -340,6 +345,7 @@ ${table.purpose}
 - ${firstRule}
 - 검토할 JSONL 필드: ${table.directFields.join(', ')}
 - ${tableRules.join('\n- ')}
+- ${decisionRules.join('\n- ')}
 - 단순히 Godot, Godot3, Godot4, migration, 2D, physics 같은 넓은 단어가 같으면 관련 없음이다.
 - JSONL에 "does not describe", "not related", "unrelated", "does not apply"처럼 부정적으로 언급된 내용은 관련 근거로 인정하지 않는다.
 - JSONL이 다른 API, 다른 노드, 다른 시스템에 대한 내용이면 "아니오"다.
