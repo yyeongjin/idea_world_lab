@@ -52,6 +52,11 @@
 <details open>
 <summary>2026년 7월</summary>
 
+### 2026 년 7 월 8 일
+
+- README가 점점 커지면서 Qwen PR Review가 README 본문을 읽느라 실제 코드 리뷰 컨텍스트를 제대로 못 잡을 수 있다고 판단함
+- Qwen PR Review workflow에서 `README.md`를 리뷰 입력에서 제외하도록 변경함
+
 ### 2026 년 7 월 7 일
 
 - 어제 번역을 진행하다가 문득 아이디어가 떠오름. 내가 썼던 회고, 실패기록, 사고과정들을 Vercel로 9개 언어 사이트처럼 운영해보면 어떨까 싶어짐
