@@ -75,6 +75,10 @@ test('docs verification prompt rejects similar API evidence for different code b
   assert.match(prompt, /다른 예제 코드를 설명/);
   assert.match(prompt, /현재 검증 대상 버전의 코드 동작까지 설명하는지 먼저 확인/);
   assert.match(prompt, /공통 API\/공통 동작을 명시적으로 설명하면 "예"일 수 있지만/);
+  assert.match(prompt, /SOURCE_CODE의 핵심 동작을 한 문장으로 잡고/);
+  assert.match(prompt, /JSONL이 설명하는 핵심 근거도 한 문장으로 잡아 둘을 비교/);
+  assert.match(prompt, /대상 객체, 호출 목적, 입력\/인자 흐름, 최종 결과/);
+  assert.match(prompt, /비슷한 검색 후보처럼 보여도/);
 });
 
 test('migration verification prompt asks whether the current code needs migration', () => {
