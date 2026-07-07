@@ -73,8 +73,10 @@ jobs:
           # Get PR details
           PR_DATA=$(gh pr view $PR_NUMBER --json title,body,additions,deletions,changedFiles,baseRefName,headRefName)
           echo "pr_data=$PR_DATA" >> "$GITHUB_OUTPUT"
-          # Get file changes
-          CHANGED_FILES=$(gh pr diff $PR_NUMBER --name-only)
+          # Get file changes. README.md is intentionally excluded because the
+          # development journal is large enough to crowd out useful PR context.
+          ALL_CHANGED_FILES=$(gh pr diff "$PR_NUMBER" --name-only)
+          CHANGED_FILES=$(printf '%s\n' "$ALL_CHANGED_FILES" | grep -vx 'README.md' || true)
           echo "changed_files<<EOF" >> "$GITHUB_OUTPUT"
           echo "$CHANGED_FILES" >> "$GITHUB_OUTPUT"
           echo "EOF" >> "$GITHUB_OUTPUT"
@@ -95,8 +97,10 @@ jobs:
           # Get PR details
           PR_DATA=$(gh pr view $PR_NUMBER --json title,body,additions,deletions,changedFiles,baseRefName,headRefName)
           echo "pr_data=$PR_DATA" >> "$GITHUB_OUTPUT"
-          # Get file changes
-          CHANGED_FILES=$(gh pr diff $PR_NUMBER --name-only)
+          # Get file changes. README.md is intentionally excluded because the
+          # development journal is large enough to crowd out useful PR context.
+          ALL_CHANGED_FILES=$(gh pr diff "$PR_NUMBER" --name-only)
+          CHANGED_FILES=$(printf '%s\n' "$ALL_CHANGED_FILES" | grep -vx 'README.md' || true)
           echo "changed_files<<EOF" >> "$GITHUB_OUTPUT"
           echo "$CHANGED_FILES" >> "$GITHUB_OUTPUT"
           echo "EOF" >> "$GITHUB_OUTPUT"
@@ -130,11 +134,18 @@ jobs:
 
             Start by running these commands to gather the required data:
             1. Run: echo "$PR_DATA" to get PR details (JSON format)
-            2. Run: echo "$CHANGED_FILES" to get the list of changed files
+            2. Run: echo "$CHANGED_FILES" to get the filtered list of changed files. README.md is intentionally excluded.
             3. Run: echo "$PR_NUMBER" to get the PR number
             4. Run: echo "$ADDITIONAL_INSTRUCTIONS" to see any specific review instructions from the user
-            5. Run: gh pr diff $PR_NUMBER to see the full diff
-            6. For any specific files, use: cat filename, head -50 filename, or tail -50 filename
+            5. Run the filtered diff command below to see the PR diff without README.md:
+               gh pr diff "$PR_NUMBER" --patch | awk '/^diff --git / { skip = ($0 == "diff --git a/README.md b/README.md") } !skip { print }'
+            6. For any specific files, use: cat filename, head -50 filename, or tail -50 filename, but only for files listed in CHANGED_FILES.
+
+            README.md review exclusion:
+            - Do not read README.md during PR review.
+            - Do not run cat/head/tail/sed/rg against README.md.
+            - Do not use README.md as review context even if it appears in the PR.
+            - If README.md is the only changed file, state that there are no reviewable files after README.md exclusion.
 
             Additional Review Instructions:
             If ADDITIONAL_INSTRUCTIONS contains text, prioritize those specific areas or focus points in your review.
