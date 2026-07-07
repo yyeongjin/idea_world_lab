@@ -207,7 +207,7 @@ SOURCE_CODE:
 | 20 | 효과음(SFX) 재생 함수 | 공통문법 | 효과음 플레이어 생성/호출, 단발 재생 설명 근거를 코드 chunk와 대조 | 배경음악 루프/볼륨 조절 후보와 구분 | `sample-20`은 Audio 관련 공통 단어만으로 BGM 근거가 붙지 않는지 확인 |
 | 21 | 화면 진동(Screen Shake) 효과 구현 | 버전 차이 | 카메라 오프셋, 흔들림 강도/시간, Tween 또는 랜덤 오프셋 설명 근거를 코드 chunk와 대조 | 적 이동, 카메라 추적, UI 애니메이션 후보와 구분 | `sample-21`은 “카메라” 단어가 같아도 화면 흔들림 결과를 직접 설명하는지 확인 |
 | 22 | 파티클 시스템 생성 및 위치 매칭 | 버전 차이 | 파티클 노드 생성, 위치 동기화, 방출 시작 설명 근거를 코드 chunk와 대조 | 일반 노드 생성, 발사체 생성, 애니메이션 후보와 구분 | `sample-22`는 생성 대상이 particle인지, 위치 매칭과 emission 흐름이 들어있는지 확인 |
-| 23 | 씬 전환(Scene Change) 함수 |  |  |  |  |
+| 23 | 씬 전환(Scene Change) 함수 | 버전 차이 | 씬 전환 요청, SceneTree 호출, 대상 씬 경로를 설명하는 docs 후보를 코드 chunk와 대조 | 메뉴 표시, 일시정지, 리소스 로딩처럼 씬 전환 자체가 아닌 후보와 구분 | `sample-23`은 실제로 화면/씬을 바꾸는 호출인지, 단순 로딩이나 UI 표시 설명인지 분리해서 봄 |
 | 24 | 메인 메뉴 씬 로딩 및 표시 |  |  |  |  |
 | 25 | 게임 일시정지(Pause) 기능 토글 |  |  |  |  |
 | 26 | 키보드 입력 상태 확인 (Input.is_key_pressed) |  |  |  |  |
@@ -264,7 +264,7 @@ Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌�
 | 20 | 효과음(SFX) 재생 함수 | 공통문법 | 효과음 재생 API나 노드 생성 방식 변화가 코드에 직접 있는지 확인 | BGM 루프/볼륨 조절 mapping과 구분 | `sample-20`은 SFX와 BGM이 같은 Audio 계열이라도 변환 근거를 분리해서 봄 |
 | 21 | 화면 진동(Screen Shake) 효과 구현 | 버전 차이 | Tween, Camera2D, offset/random shake 구현에서 버전별 API 변화가 있는지 확인 | 카메라 추적이나 일반 이동 mapping과 구분 | `sample-21`은 카메라 관련 후보가 화면 흔들림 변환 근거인지 검증 |
 | 22 | 파티클 시스템 생성 및 위치 매칭 | 버전 차이 | Particles2D/GPUParticles2D, emitting, position/global_position 관련 변경 근거가 코드에 직접 있는지 확인 | 발사체 생성이나 일반 노드 생성 mapping과 구분 | `sample-22`는 파티클 시스템 전용 API 변화와 일반 생성 로직을 분리해서 봄 |
-| 23 | 씬 전환(Scene Change) 함수 |  |  |  |  |
+| 23 | 씬 전환(Scene Change) 함수 | 버전 차이 | `change_scene`, `change_scene_to_file`, `change_scene_to_packed` 계열 변경 근거가 현재 코드에 직접 있는지 확인 | 단순 `load()`/`preload()`나 메인 메뉴 표시 mapping과 구분 | `sample-23`은 Godot 3의 씬 전환 호출과 Godot 4의 대체 호출이 실제 코드 버전에 맞게 붙는지 확인 |
 | 24 | 메인 메뉴 씬 로딩 및 표시 |  |  |  |  |
 | 25 | 게임 일시정지(Pause) 기능 토글 |  |  |  |  |
 | 26 | 키보드 입력 상태 확인 (Input.is_key_pressed) |  |  |  |  |
@@ -321,7 +321,7 @@ Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌�
 | 20 | 효과음(SFX) 재생 함수 | 공통문법 | SFX 호출/재생 패턴이 현재 코드에 직접 있는지 확인 | BGM 루프나 bus volume prototype과 구분 | `sample-20`은 짧은 효과음 재생과 배경음악 관리 흐름을 구분 |
 | 21 | 화면 진동(Screen Shake) 효과 구현 | 버전 차이 | 화면 흔들림 강도/시간/offset 적용 패턴이 현재 코드에 직접 있는지 확인 | 카메라 추적이나 일반 Tween prototype과 구분 | `sample-21`은 Camera2D/Tween이 있어도 최종 효과가 shake인지 확인 |
 | 22 | 파티클 시스템 생성 및 위치 매칭 | 버전 차이 | particle 생성, 위치 매칭, emitting 시작 패턴이 현재 코드에 직접 있는지 확인 | 발사체 생성이나 일반 노드 생성 prototype과 구분 | `sample-22`는 위치 동기화와 방출 시작까지 prototype이 설명하는지 확인 |
-| 23 | 씬 전환(Scene Change) 함수 |  |  |  |  |
+| 23 | 씬 전환(Scene Change) 함수 | 버전 차이 | 씬 경로를 받아 SceneTree로 전환하는 호출 패턴이 현재 코드에 직접 있는지 확인 | 단순 리소스 로딩, 메뉴 열기, 일시정지 prototype과 구분 | `sample-23`은 씬 전환의 입력 경로, 호출 대상, 전환 결과까지 prototype이 설명하는지 확인 |
 | 24 | 메인 메뉴 씬 로딩 및 표시 |  |  |  |  |
 | 25 | 게임 일시정지(Pause) 기능 토글 |  |  |  |  |
 | 26 | 키보드 입력 상태 확인 (Input.is_key_pressed) |  |  |  |  |
