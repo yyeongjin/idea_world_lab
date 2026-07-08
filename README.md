@@ -54,8 +54,14 @@
 
 ### 2026 년 7 월 8 일
 
+- 새벽에만 SSAFY 동기와 같이 작업하면서 AI 관련 철학, 천문학, 여러 가설 이야기를 나눴고, 생각이 꽤 넓어진 느낌이 들었음
+- SSAFY 동기가 공유해준 참고 자료도 간단히 확인함
+  - [Docusaurus Playground](https://docusaurus.io/docs/playground): Docusaurus 문서 사이트를 브라우저에서 바로 시험해보는 페이지
+  - DesignCompass의 Meta Astryx 기사: Meta가 공개한 React + StyleX 기반 디자인 시스템 기사. AI 코딩 에이전트가 이해하고 쓰기 좋게 설계된 디자인 시스템이라는 점이 흥미로웠음
 - README가 점점 커지면서 Qwen PR Review가 README 본문을 읽느라 실제 코드 리뷰 컨텍스트를 제대로 못 잡을 수 있다고 판단함
 - Qwen PR Review workflow에서 `README.md`를 리뷰 입력에서 제외하도록 변경함
+- `Qwen Validation Debugger`로 23번 이후 이어서 32번까지 기록함
+- 회고: [docs/retrospectives/2026-07-08.md](docs/retrospectives/2026-07-08.md)
 
 ### 2026 년 7 월 7 일
 
