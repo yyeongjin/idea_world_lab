@@ -54,7 +54,9 @@
 
 ### 2026 년 7 월 8 일
 
-- 새벽에만 SSAFY 동기와 같이 작업하면서 AI 관련 철학, 천문학, 여러 가설 이야기를 나눴고, 생각이 꽤 넓어진 느낌이 들었음
+- AI가 인간의 학습과 닮아 있을 수 있다는 생각, 인간의 기억/일기/학습 과정과 AI의 SFT/DPO/할루시네이션을 비교하는 이야기를 나누며 기록의 의미를 다시 생각함
+- Markdown -> JSONL Converter로 공식문서 JSONL 변환 수집량을 1074개에서 1180개까지 진행함
+- 새벽에 SSAFY 동기와 같이 작업하면서 AI 관련 철학, 천문학, 여러 가설 이야기를 나눴고, 생각이 꽤 넓어진 느낌이 들었음
 - SSAFY 동기가 공유해준 참고 자료도 간단히 확인함
   - [Docusaurus Playground](https://docusaurus.io/docs/playground): Docusaurus 문서 사이트를 브라우저에서 바로 시험해보는 페이지
   - DesignCompass의 Meta Astryx 기사: Meta가 공개한 React + StyleX 기반 디자인 시스템 기사. AI 코딩 에이전트가 이해하고 쓰기 좋게 설계된 디자인 시스템이라는 점이 흥미로웠음
