@@ -43,6 +43,23 @@ test('jsonl prompt includes table purpose and source code', () => {
   assert.match(prompt, /func _ready/);
 });
 
+test('migration jsonl prompt includes Godot 3 source and Godot 4 target code', () => {
+  const prompt = buildJsonlPrompt({
+    itemTitle: '플레이어 이동 속도 및 가속도 적용',
+    tableName: 'api_mapping',
+    expectation: 'positive',
+    versionKey: 'migration',
+    versionLabel: 'Godot 3 -> Godot 4',
+    sourceCode: 'extends KinematicBody2D\nvelocity = move_and_slide(velocity)',
+    targetCode: 'extends CharacterBody2D\nmove_and_slide()',
+  });
+  assert.match(prompt, /GODOT3_SOURCE_CODE/);
+  assert.match(prompt, /GODOT4_TARGET_CODE/);
+  assert.match(prompt, /extends KinematicBody2D/);
+  assert.match(prompt, /extends CharacterBody2D/);
+  assert.match(prompt, /3->4 변환 근거 JSONL/);
+});
+
 test('verification prompt requires yes or no only', () => {
   const prompt = buildVerificationPrompt({
     tableName: 'api_mapping',
@@ -95,6 +112,7 @@ test('migration verification prompt asks whether the current code needs migratio
   assert.match(prompt, /JSONL과 코드가 조금이라도 관련 있나/);
   assert.match(prompt, /변경 전 코드, 이미 변경 후 코드, 무관한 코드, 변환 불필요 코드/);
   assert.match(prompt, /변경 전 코드이고, JSONL이 말하는 변환을 지금 적용해야 할 때만/);
+  assert.match(prompt, /3->4 통합 JSONL/);
   assert.match(prompt, /이미 Godot 4 target 형태라면/);
   assert.match(prompt, /이미 적용됨/);
   assert.match(prompt, /현재 SOURCE_CODE에 적용할 변환이 아니면 "아니오"/);
@@ -136,16 +154,16 @@ test('slot cases separate docs matches from migration-needed matches', () => {
   assert.equal(
     getSlotCase({
       tableName: 'api_mapping',
-      versionKey: 'godot3',
+      versionKey: 'migration',
       expectation: 'positive',
     }).expectedAnswer,
-    '예',
+    'Godot 3 예 / Godot 4 아니오',
   );
   assert.equal(
     getSlotCase({
       tableName: 'api_mapping',
-      versionKey: 'godot4',
-      expectation: 'positive',
+      versionKey: 'migration',
+      expectation: 'negative',
     }).expectedAnswer,
     '아니오',
   );
@@ -176,10 +194,10 @@ test('yes no parser and slot expected answer helper', () => {
   assert.equal(
     expectedAnswerForSlot({
       tableName: 'label_prototypes',
-      versionKey: 'godot4',
+      versionKey: 'migration',
       expectation: 'positive',
     }),
-    '아니오',
+    'Godot 3 예 / Godot 4 아니오',
   );
 });
 
@@ -205,7 +223,7 @@ test('verification expected answers compare generated version and target version
   assert.equal(
     expectedAnswerForVerification({
       tableName: 'api_mapping',
-      sourceVersionKey: 'godot3',
+      sourceVersionKey: 'migration',
       targetVersionKey: 'godot3',
       expectation: 'positive',
     }),
@@ -214,7 +232,7 @@ test('verification expected answers compare generated version and target version
   assert.equal(
     expectedAnswerForVerification({
       tableName: 'api_mapping',
-      sourceVersionKey: 'godot3',
+      sourceVersionKey: 'migration',
       targetVersionKey: 'godot4',
       expectation: 'positive',
     }),
@@ -223,7 +241,7 @@ test('verification expected answers compare generated version and target version
   assert.equal(
     expectedAnswerForVerification({
       tableName: 'label_prototypes',
-      sourceVersionKey: 'godot4',
+      sourceVersionKey: 'migration',
       targetVersionKey: 'godot4',
       expectation: 'positive',
     }),

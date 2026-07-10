@@ -136,6 +136,11 @@ NVIDIA API 사용 기준:
 - API 키를 만들고 청구될 걱정 없이 가볍게 실험할 수 있지 않을까 싶음
 - 일단 이걸 가지고 재밌는 것을 개발해봤고, 조금 더 사용해본 뒤 나중에 공개할 생각임
 
+- `Qwen Validation Debugger`의 버전 분리 JSONL 슬롯 구조를 다시 정리함
+  - `docs_chunks`는 코드 설명 근거이므로 Godot 3 코드와 Godot 4 코드별 설명/무관 설명 슬롯을 유지함
+  - `api_mapping`과 `label_prototypes`는 Godot 3 전용, Godot 4 전용 JSONL을 따로 만들기보다 Godot 3 코드와 Godot 4 코드를 함께 넣어 `3 -> 4` 변환 근거 JSONL로 생성하는 방향으로 바꿈
+  - `3 -> 4` 변환 근거 JSONL의 검증 기대값은 Godot 3 코드 `예`, Godot 4 코드 `아니오`로 둠
+  - 무관 변환 JSONL의 검증 기대값은 Godot 3 코드와 Godot 4 코드 모두 `아니오`로 둠
 
 ### 2026 년 7 월 8 일
 

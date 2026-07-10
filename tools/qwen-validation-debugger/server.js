@@ -94,6 +94,7 @@ const server = createServer(async (request, response) => {
         versionKey: readRequiredString(body, 'versionKey'),
         versionLabel: readRequiredString(body, 'versionLabel'),
         sourceCode: readRequiredString(body, 'sourceCode'),
+        targetCode: typeof body.targetCode === 'string' ? body.targetCode : '',
       });
       const rawResponse = await callQwen(body, prompt);
       const parsed = extractJsonObject(rawResponse);

@@ -32,6 +32,7 @@ const versionLabels = {
   common: '공통 코드',
   godot3: 'Godot 3 코드',
   godot4: 'Godot 4 코드',
+  migration: 'Godot 3 -> Godot 4',
 };
 const qwenEndpointInput = document.querySelector('#qwenEndpointInput');
 const qwenModelInput = document.querySelector('#qwenModelInput');
@@ -227,7 +228,13 @@ async function generateJsonl(itemId, slotId) {
   const item = findItem(itemId);
   const detail = ensureDetail(itemId);
   const slot = ensureSlot(detail, slotId);
-  const sourceCode = detail.codes[slot.versionKey]?.sourceCode ?? '';
+  const { sourceCode, targetCode, error } = getJsonlGenerationCodes(detail, slot);
+  if (error) {
+    slot.error = error;
+    persist();
+    render();
+    return;
+  }
   if (!sourceCode.trim()) {
     slot.error = `${versionLabels[slot.versionKey]}를 먼저 생성하세요.`;
     persist();
@@ -252,6 +259,7 @@ async function generateJsonl(itemId, slotId) {
         tableName: slot.tableName,
         expectation: slot.expectation,
         sourceCode,
+        targetCode,
       }),
     });
     slot.prompt = payload.prompt;
@@ -320,7 +328,7 @@ async function generateVisibleJsonl(itemId) {
   const detail = ensureDetail(itemId);
   ensureSlots(detail);
   const visibleSlots = getVisibleSlots(detail).filter(
-    (slot) => detail.codes[slot.versionKey]?.sourceCode,
+    (slot) => !getJsonlGenerationCodes(detail, slot).error,
   );
   for (const slot of visibleSlots) {
     await generateJsonl(itemId, slot.id);
@@ -538,7 +546,7 @@ function renderSlot(item, detail, slot) {
   const node = slotTemplate.content.firstElementChild.cloneNode(true);
   const table = tableDefinitions[slot.tableName];
   const slotCase = getSlotCase(slot);
-  const sourceCode = detail.codes[slot.versionKey]?.sourceCode ?? '';
+  const { sourceCode, targetCode, error: generationError } = getJsonlGenerationCodes(detail, slot);
   node.querySelector('.slot-title').textContent =
     `${versionLabels[slot.versionKey]} · ${table.label} · ${slotCase.label}`;
   node.querySelector('.slot-purpose').textContent = table.purpose;
@@ -546,7 +554,7 @@ function renderSlot(item, detail, slot) {
 
   const generateButton = node.querySelector('.jsonl-generate-button');
   generateButton.textContent = slot.generating ? '생성 중' : 'JSONL 생성';
-  generateButton.disabled = slot.generating || !sourceCode.trim();
+  generateButton.disabled = slot.generating || Boolean(generationError) || !sourceCode.trim();
   generateButton.addEventListener('click', () => generateJsonl(item.id, slot.id));
 
   const verifyActions = node.querySelector('.verify-actions');
@@ -583,14 +591,15 @@ function renderSlot(item, detail, slot) {
     versionKey: slot.versionKey,
     versionLabel: versionLabels[slot.versionKey],
     sourceCode,
+    targetCode,
   });
 
   const verifyResult = node.querySelector('.verify-result');
   verifyResult.replaceChildren(renderVerifyResults(detail, slot));
   node.querySelector('.verify-debug').textContent = formatDebug(slot.verifications ?? {});
 
-  if (slot.error) {
-    node.append(renderNotice(slot.error, 'error'));
+  if (slot.error || generationError) {
+    node.append(renderNotice(slot.error || generationError, 'error'));
   }
   return node;
 }
@@ -666,12 +675,8 @@ function ensureDetail(itemId) {
 }
 
 function ensureSlots(detail) {
-  getVersionKeys(detail).forEach((versionKey) => {
-    tableOrder.forEach((tableName) => {
-      ['positive', 'negative'].forEach((expectation) => {
-        ensureSlot(detail, makeSlotId(versionKey, tableName, expectation));
-      });
-    });
+  getSlotSpecs(detail).forEach(({ versionKey, tableName, expectation }) => {
+    ensureSlot(detail, makeSlotId(versionKey, tableName, expectation));
   });
 }
 
@@ -696,7 +701,10 @@ function ensureSlot(detail, slotId) {
 
 function resetVersionSlots(detail, versionKey) {
   Object.values(detail.slots ?? {}).forEach((slot) => {
-    if (slot.versionKey !== versionKey) {
+    const shouldReset =
+      slot.versionKey === versionKey ||
+      (slot.versionKey === 'migration' && ['godot3', 'godot4'].includes(versionKey));
+    if (!shouldReset) {
       return;
     }
     slot.jsonlText = '';
@@ -712,13 +720,39 @@ function resetVersionSlots(detail, versionKey) {
 
 function getVisibleSlots(detail) {
   ensureSlots(detail);
-  return getVersionKeys(detail).flatMap((versionKey) =>
-    tableOrder.flatMap((tableName) =>
-      ['positive', 'negative'].map((expectation) =>
-        ensureSlot(detail, makeSlotId(versionKey, tableName, expectation)),
-      ),
-    ),
+  return getSlotSpecs(detail).map(({ versionKey, tableName, expectation }) =>
+    ensureSlot(detail, makeSlotId(versionKey, tableName, expectation)),
   );
+}
+
+function getSlotSpecs(detail) {
+  if (detail.classification?.syntaxScope === 'common') {
+    return tableOrder.flatMap((tableName) =>
+      ['positive', 'negative'].map((expectation) => ({
+        versionKey: 'common',
+        tableName,
+        expectation,
+      })),
+    );
+  }
+  if (detail.classification?.syntaxScope === 'separate') {
+    const docsSlots = ['godot3', 'godot4'].flatMap((versionKey) =>
+      ['positive', 'negative'].map((expectation) => ({
+        versionKey,
+        tableName: 'docs_chunks',
+        expectation,
+      })),
+    );
+    const migrationSlots = ['api_mapping', 'label_prototypes'].flatMap((tableName) =>
+      ['positive', 'negative'].map((expectation) => ({
+        versionKey: 'migration',
+        tableName,
+        expectation,
+      })),
+    );
+    return [...docsSlots, ...migrationSlots];
+  }
+  return [];
 }
 
 function makeSlotId(versionKey, tableName, expectation) {
@@ -769,7 +803,7 @@ function getClassificationText(detail) {
 }
 
 function getItemStatus(detail) {
-  const slots = Object.values(detail.slots ?? {});
+  const slots = detail.classification ? getVisibleSlots(detail) : Object.values(detail.slots ?? {});
   const verifiedCount = slots.reduce(
     (sum, slot) => sum + Object.keys(slot.verifications ?? {}).length + (slot.verify ? 1 : 0),
     0,
@@ -834,9 +868,11 @@ function buildJsonlPromptPreview({
   versionKey,
   versionLabel,
   sourceCode,
+  targetCode = '',
 }) {
   const table = tableDefinitions[tableName];
   const slotCase = getSlotCase({ tableName, expectation, versionKey });
+  const isMigrationPair = tableName !== 'docs_chunks' && versionKey === 'migration';
   return [
     '너는 Godot RAG 테스트용 JSONL 생성기다.',
     '',
@@ -848,8 +884,15 @@ function buildJsonlPromptPreview({
     `TEST_ITEM: ${itemTitle}`,
     `CODE_VERSION: ${versionLabel}`,
     '',
-    'SOURCE_CODE:',
-    sourceCode || '(코드 생성 후 자동 기입)',
+    isMigrationPair
+      ? [
+          'GODOT3_SOURCE_CODE:',
+          sourceCode || '(Godot 3 코드 생성 후 자동 기입)',
+          '',
+          'GODOT4_TARGET_CODE:',
+          targetCode || '(Godot 4 코드 생성 후 자동 기입)',
+        ].join('\n')
+      : ['SOURCE_CODE:', sourceCode || '(코드 생성 후 자동 기입)'].join('\n'),
   ].join('\n');
 }
 
@@ -872,7 +915,19 @@ function getSlotCase({ tableName, versionKey, expectation }) {
     return {
       label: '무관 변환 JSONL',
       expectedAnswer: '아니오',
-      goal: 'SOURCE_CODE에 적용하면 안 되는 무관한 변환/패턴 JSONL을 만든다.',
+      goal:
+        versionKey === 'migration'
+          ? 'Godot 3 코드와 Godot 4 코드 둘 다에 적용하면 안 되는 무관한 3->4 변환/패턴 JSONL을 만든다.'
+          : 'SOURCE_CODE에 적용하면 안 되는 무관한 변환/패턴 JSONL을 만든다.',
+    };
+  }
+
+  if (versionKey === 'migration') {
+    return {
+      label: '3->4 변환 근거 JSONL',
+      expectedAnswer: 'Godot 3 예 / Godot 4 아니오',
+      goal:
+        'Godot 3 코드의 변경 전 패턴을 Godot 4 코드의 변경 후 형태로 바꾸는 3->4 변환 근거 JSONL을 만든다.',
     };
   }
 
@@ -891,6 +946,26 @@ function getSlotCase({ tableName, versionKey, expectation }) {
       versionKey === 'godot4'
         ? 'SOURCE_CODE가 이미 Godot 4 target 형태라서 추가 마이그레이션 근거로 판정되면 안 되는 JSONL을 만든다.'
         : 'SOURCE_CODE가 공통문법이라서 api_mapping 또는 label_prototypes 마이그레이션 근거로 판정되면 안 되는 JSONL을 만든다.',
+  };
+}
+
+function getJsonlGenerationCodes(detail, slot) {
+  if (slot.versionKey === 'migration') {
+    const sourceCode = detail.codes.godot3?.sourceCode ?? '';
+    const targetCode = detail.codes.godot4?.sourceCode ?? '';
+    if (!sourceCode.trim() || !targetCode.trim()) {
+      return {
+        sourceCode,
+        targetCode,
+        error: 'Godot 3 코드와 Godot 4 코드를 먼저 둘 다 생성하세요.',
+      };
+    }
+    return { sourceCode, targetCode, error: '' };
+  }
+  return {
+    sourceCode: detail.codes[slot.versionKey]?.sourceCode ?? '',
+    targetCode: '',
+    error: '',
   };
 }
 

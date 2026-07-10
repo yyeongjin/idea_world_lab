@@ -146,9 +146,25 @@ export function getSlotCase({ tableName, versionKey, expectation }) {
     return {
       label: '무관 변환 JSONL',
       expectedAnswer: '아니오',
-      goal: 'SOURCE_CODE에 적용하면 안 되는 무관한 변환/패턴 JSONL을 만든다.',
+      goal:
+        versionKey === 'migration'
+          ? 'Godot 3 코드와 Godot 4 코드 둘 다에 적용하면 안 되는 무관한 3->4 변환/패턴 JSONL을 만든다.'
+          : 'SOURCE_CODE에 적용하면 안 되는 무관한 변환/패턴 JSONL을 만든다.',
       generationRule:
-        'JSONL은 다른 API, 다른 노드, 다른 호출 패턴을 다뤄야 하며 SOURCE_CODE의 변환 source 근거가 되면 안 된다.',
+        versionKey === 'migration'
+          ? 'JSONL은 3->4 변환 형식으로 작성하되 GODOT3_SOURCE_CODE의 변경 전 근거도, GODOT4_TARGET_CODE의 변경 후 근거도 직접 다루면 안 된다.'
+          : 'JSONL은 다른 API, 다른 노드, 다른 호출 패턴을 다뤄야 하며 SOURCE_CODE의 변환 source 근거가 되면 안 된다.',
+    };
+  }
+
+  if (versionKey === 'migration') {
+    return {
+      label: '3->4 변환 근거 JSONL',
+      expectedAnswer: 'Godot 3 예 / Godot 4 아니오',
+      goal:
+        'Godot 3 코드의 변경 전 패턴을 Godot 4 코드의 변경 후 형태로 바꾸는 3->4 변환 근거 JSONL을 만든다.',
+      generationRule:
+        'JSONL의 source_api, source_pattern, match_terms, input_pattern, before_code, required_when_seen_in_code는 GODOT3_SOURCE_CODE의 실제 변경 전 문자열/API 호출과 직접 일치해야 하고, target_api, after_code, recommended_action은 GODOT4_TARGET_CODE의 변경 후 형태를 설명해야 한다.',
     };
   }
 
@@ -242,9 +258,11 @@ export function buildJsonlPrompt({
   versionKey,
   versionLabel,
   sourceCode,
+  targetCode = '',
 }) {
   const table = TABLE_DEFINITIONS[tableName];
   const slotCase = getSlotCase({ tableName, versionKey, expectation });
+  const isMigrationPair = tableName !== 'docs_chunks' && versionKey === 'migration';
 
   return `너는 Godot RAG 테스트용 JSONL 생성기다.
 
@@ -280,8 +298,16 @@ ${itemTitle}
 CODE_VERSION:
 ${versionLabel}
 
-SOURCE_CODE:
-${sourceCode}`;
+${
+  isMigrationPair
+    ? `GODOT3_SOURCE_CODE:
+${sourceCode}
+
+GODOT4_TARGET_CODE:
+${targetCode}`
+    : `SOURCE_CODE:
+${sourceCode}`
+}`;
 }
 
 export function buildVerificationPrompt({
@@ -306,23 +332,32 @@ export function buildVerificationPrompt({
           'docs_chunks에서 "예"는 JSONL이 SOURCE_CODE의 핵심 동작을 직접 설명할 때만 허용한다.',
           '핵심 동작은 단순 API 이름이 아니라 코드가 무엇을 계산하고, 어떤 대상에 적용하며, 최종적으로 어떤 상태/결과를 만드는지까지 포함한다.',
           '같은 API나 같은 메서드가 등장해도 JSONL이 다른 목적, 다른 대상 객체, 다른 결과를 설명하면 검색 후보일 뿐 직접 근거가 아니므로 "아니오"다.',
+          'JSONL이 같은 API의 일반 설명만 제공하고 SOURCE_CODE의 구체적인 리소스, 분기, 반복, 상태 변화까지 설명하지 않으면 직접 설명 근거가 아니므로 "아니오"다.',
+          'SOURCE_CODE가 반복 실행, 단발 실행, 상태 전환, 리소스 교체 중 어떤 흐름인지 보고 JSONL의 흐름이 다르면 "아니오"다.',
+          '같은 파일이나 같은 게임 흐름에서 함께 등장하는 기능끼리는 서로 검색 후보가 될 수 있다. 이 경우에도 SOURCE_CODE의 최종 목적, 대상, 결과와 JSONL이 설명하는 최종 목적, 대상, 결과가 같을 때만 "예"다.',
+          'api_symbols나 heading에 SOURCE_CODE의 일부 호출명이 있어도, content/code_blocks가 다른 작업 흐름을 설명하면 직접 설명 근거가 아니다.',
           '라이프사이클 함수, 공통 타입, 일반 속성명처럼 여러 코드에서 반복되는 주변 단서만 맞는 것은 직접 근거가 아니다.',
           'JSONL의 code_blocks가 SOURCE_CODE와 다른 예제 코드를 설명하고 있다면, 일부 API가 같아도 "아니오"다.',
           '비슷한 의미의 다른 API나 비슷한 사용 사례를 네 지식으로 동등하다고 추론하지 않는다. JSONL에 현재 SOURCE_CODE의 목적/대상/결과가 직접 드러나야 한다.',
           'JSONL_GENERATED_FROM_CODE_VERSION과 VERIFY_TARGET_CODE_VERSION이 다르면, JSONL이 현재 검증 대상 버전의 코드 동작까지 설명하는지 먼저 확인한다.',
-          '버전이 달라도 공통 API/공통 동작을 명시적으로 설명하면 "예"일 수 있지만, 버전별 코드 구조나 노드/API 차이를 설명하는 후보라면 현재 SOURCE_CODE와 같은 동작인지 따로 확인해야 한다.',
+          '버전이 달라도 공통 API/공통 동작을 명시적으로 설명하면 "예"일 수 있지만, JSONL의 code_blocks/api_symbols가 현재 SOURCE_CODE의 실제 문법/API 호출과 다르면 같은 기능처럼 보여도 "아니오"다.',
         ]
       : [
           'api_mapping과 label_prototypes의 질문은 "JSONL과 코드가 조금이라도 관련 있나"가 아니라 "이 JSONL을 근거로 현재 SOURCE_CODE를 지금 바꿔야 하나"이다.',
           '먼저 현재 SOURCE_CODE를 JSONL 기준으로 변경 전 코드, 이미 변경 후 코드, 무관한 코드, 변환 불필요 코드 중 어디에 해당하는지 판정하라.',
           '"예"는 현재 SOURCE_CODE가 변경 전 코드이고, JSONL이 말하는 변환을 지금 적용해야 할 때만 허용한다.',
+          '3->4 통합 JSONL은 Godot 3 변경 전 코드와 Godot 4 변경 후 코드를 함께 보고 만든 근거다. 검증 때는 현재 SOURCE_CODE가 그중 변경 전 코드인지 변경 후 코드인지 분리해서 판단하라.',
           '현재 SOURCE_CODE가 이미 Godot 4 target 형태라면, JSONL이 마이그레이션 설명과 관련 있어 보여도 "이미 적용됨"이므로 "아니오"다.',
           'label_prototypes의 "변환 필요" 판단은 현재 SOURCE_CODE가 변경 전 사용 방식, 인자 구성, 호출 패턴을 실제로 담고 있을 때만 "예"다.',
           '무관 변환 JSONL은 검증 대상이 Godot 3 코드여도 현재 SOURCE_CODE에 적용할 변환이 아니면 "아니오"다.',
           'source/before/required 계열 내용은 변경 전 코드 근거로, target/after/recommended 계열 내용은 변경 후 형태로, negative/reject 계열 내용은 현재 코드에 그 변환을 적용하면 안 되는 조건으로 읽는다.',
           '함수명이 같아도 호출 인자, 반환값 처리, 상속 노드, 주변 코드 구조처럼 JSONL이 말하는 변경 전 패턴이 SOURCE_CODE에 직접 남아 있어야만 "예"다.',
           'source_api와 target_api가 같은 이름을 공유하거나 match_terms에 source/target 용어가 함께 들어갈 수 있다. 이때 단일 함수명이나 넓은 match_terms만 일치하면 "예"가 아니다.',
+          '같은 파일이나 같은 게임 흐름에서 함께 등장하는 기능끼리는 서로 검색 후보가 될 수 있다. 그래도 현재 SOURCE_CODE에 적용할 변경 전 패턴이 직접 남아 있지 않으면 "아니오"다.',
           'JSONL_GENERATED_FROM_CODE_VERSION과 VERIFY_TARGET_CODE_VERSION이 다르면, 현재 SOURCE_CODE가 JSONL의 변경 전 코드인지 이미 변경 후 코드인지 먼저 구분하라.',
+          'JSONL_GENERATED_FROM_CODE_VERSION이 migration이 아닌 단일 버전 슬롯이면, 현재 검증 대상 코드 안에 source/before/required 패턴이 직접 있을 때만 "예"다.',
+          '현재 SOURCE_CODE가 JSONL의 target/after/recommended 형태와 같거나 더 최신 형태이면, 이미 적용된 코드이므로 "아니오"다.',
+          '검증 대상 버전이 Godot 4 또는 common인데 SOURCE_CODE가 이미 target/after 형태이면, JSONL이 올바른 migration 지식이어도 현재 코드에는 "아니오"다.',
           'change_type이 signature_stable, no_change, common처럼 변환이 필요 없음을 뜻하면 "아니오"다.',
           'Godot 4 코드 또는 공통문법 코드에 마이그레이션 JSONL이 붙어도, 추가 변환이 필요하지 않으면 "아니오"다.',
         ];
@@ -460,6 +495,9 @@ export function expectedAnswerForVerification({
     return sourceVersionKey === targetVersionKey ? '예' : '아니오';
   }
   if (tableName === 'api_mapping' || tableName === 'label_prototypes') {
+    if (sourceVersionKey === 'migration') {
+      return targetVersionKey === 'godot3' ? '예' : '아니오';
+    }
     return sourceVersionKey === 'godot3' && targetVersionKey === 'godot3' ? '예' : '아니오';
   }
   return '아니오';
