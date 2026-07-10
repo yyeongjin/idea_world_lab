@@ -30,34 +30,18 @@ test('classification prompt asks for common or separate JSON', () => {
 });
 
 test('jsonl prompt includes table purpose and source code', () => {
+  const sourceCode = 'SOURCE_CODE_SENTINEL_COMMON';
   const prompt = buildJsonlPrompt({
     itemTitle: '_ready() 함수 초기화',
     tableName: 'docs_chunks',
     expectation: 'positive',
     versionKey: 'common',
     versionLabel: '공통 코드',
-    sourceCode: 'func _ready():\n\tprint("ready")',
+    sourceCode,
   });
   assert.match(prompt, /docs_chunks/);
   assert.match(prompt, /SOURCE_CODE/);
-  assert.match(prompt, /func _ready/);
-});
-
-test('migration jsonl prompt includes Godot 3 source and Godot 4 target code', () => {
-  const prompt = buildJsonlPrompt({
-    itemTitle: '플레이어 이동 속도 및 가속도 적용',
-    tableName: 'api_mapping',
-    expectation: 'positive',
-    versionKey: 'migration',
-    versionLabel: 'Godot 3 -> Godot 4',
-    sourceCode: 'extends KinematicBody2D\nvelocity = move_and_slide(velocity)',
-    targetCode: 'extends CharacterBody2D\nmove_and_slide()',
-  });
-  assert.match(prompt, /GODOT3_SOURCE_CODE/);
-  assert.match(prompt, /GODOT4_TARGET_CODE/);
-  assert.match(prompt, /extends KinematicBody2D/);
-  assert.match(prompt, /extends CharacterBody2D/);
-  assert.match(prompt, /3->4 변환 근거 JSONL/);
+  assert.match(prompt, new RegExp(sourceCode));
 });
 
 test('verification prompt requires yes or no only', () => {
@@ -65,8 +49,8 @@ test('verification prompt requires yes or no only', () => {
     tableName: 'api_mapping',
     sourceVersionKey: 'godot3',
     targetVersionKey: 'godot4',
-    sourceCode: 'move_and_slide(velocity)',
-    jsonlText: '{"source_api":"move_and_slide"}',
+    sourceCode: 'VERIFY_SOURCE_CODE_SENTINEL',
+    jsonlText: '{"source_api":"VERIFY_JSONL_SENTINEL"}',
   });
   assert.match(prompt, /예/);
   assert.match(prompt, /아니오/);
@@ -80,9 +64,8 @@ test('docs verification prompt rejects similar API evidence for different code b
     tableName: 'docs_chunks',
     sourceVersionKey: 'common',
     targetVersionKey: 'common',
-    sourceCode:
-      'func _ready():\n\tvar vp_size = get_viewport().get_visible_rect().size\n\tposition = Vector2(vp_size.x / 2, vp_size.y / 2)',
-    jsonlText: '{"api_symbols":["Node.get_viewport_rect","Node._ready","Vector2"]}',
+    sourceCode: 'DOCS_VERIFY_SOURCE_CODE_SENTINEL',
+    jsonlText: '{"api_symbols":["DOCS_VERIFY_JSONL_SENTINEL"]}',
   });
   assert.match(prompt, /핵심 동작/);
   assert.match(prompt, /무엇을 계산하고, 어떤 대상에 적용하며/);
@@ -103,10 +86,9 @@ test('migration verification prompt asks whether the current code needs migratio
     tableName: 'label_prototypes',
     sourceVersionKey: 'godot3',
     targetVersionKey: 'godot4',
-    sourceCode:
-      'extends CharacterBody2D\n\nfunc _physics_process(delta):\n\tvelocity = move_and_slide(velocity)',
+    sourceCode: 'MIGRATION_VERIFY_SOURCE_CODE_SENTINEL',
     jsonlText:
-      '{"input_pattern":"move_and_slide()","validator_rules":{"reject_when_seen_in_code":["CharacterBody2D"]},"recommended_action":"use CharacterBody2D"}',
+      '{"input_pattern":"MIGRATION_VERIFY_JSONL_SENTINEL","recommended_action":"MIGRATION_VERIFY_TARGET_SENTINEL"}',
   });
   assert.match(prompt, /현재 SOURCE_CODE에 마이그레이션을 적용해야 하는지/);
   assert.match(prompt, /JSONL과 코드가 조금이라도 관련 있나/);

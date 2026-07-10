@@ -205,7 +205,7 @@ export function buildClassificationPrompt({ itemTitle }) {
 
 판정 기준:
 - 같은 GDScript 문법과 같은 API 호출로 Godot 3/4 모두에서 자연스럽게 설명 가능한 항목이면 "common"이다.
-- 클래스명, 함수명, 시그니처, 노드명, 이동/물리 호출 방식, signal/await/yield, export 문법처럼 버전 차이를 분리해야 하면 "separate"다.
+- 클래스명, 함수명, 시그니처, 노드명, 호출 방식처럼 버전별로 의미 있게 달라지는 API/문법이면 "separate"다.
 - 애매하면 "separate"로 둔다. 테스트를 안전하게 더 많이 만드는 쪽이 낫다.
 - 답변은 반드시 JSON 객체 하나만 출력한다.
 
