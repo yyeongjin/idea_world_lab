@@ -1,0 +1,168 @@
+name: 'Multilingual Docs Pipeline'
+
+on:
+  push:
+    branches:
+      - 'main'
+    paths:
+      - 'README.md'
+      - 'README.*.md'
+      - 'docs/**'
+      - 'scripts/sync_multilingual_docs.py'
+      - '.github/workflows/multilingual-docs.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: '${{ github.workflow }}-${{ github.ref }}'
+  cancel-in-progress: true
+
+permissions:
+  contents: 'write'
+
+defaults:
+  run:
+    shell: 'bash'
+
+jobs:
+  sync:
+    name: 'Sync multilingual docs'
+    timeout-minutes: 1380
+    runs-on:
+      - 'self-hosted'
+      - 'mac_workflow'
+    if: "${{ github.actor != 'github-actions[bot]' }}"
+    steps:
+      - name: 'Checkout'
+        uses: 'actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd' # v6.0.2
+        with:
+          token: '${{ secrets.GITHUB_TOKEN }}'
+
+      - name: 'Configure git author'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+      - name: 'Run multilingual docs self-test'
+        run: |
+          self_test_log="${RUNNER_TEMP}/multilingual-docs-self-test.log"
+          if python3 scripts/sync_multilingual_docs.py --self-test > "$self_test_log" 2>&1; then
+            echo 'multilingual docs self-test passed'
+          else
+            echo '--- multilingual docs self-test failure ---'
+            tail -120 "$self_test_log"
+            exit 1
+          fi
+
+      - name: 'Run multilingual docs pipeline'
+        id: 'sync'
+        env:
+          NVIDIA_API_KEY: "${{ secrets.NVIDIA_API_KEY }}"
+          NVIDIA_BASE_URL: "${{ vars.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1' }}"
+          NVIDIA_MODELS: "${{ vars.NVIDIA_MODELS || 'openai/gpt-oss-120b' }}"
+          TRANSLATION_TARGET_LANGS: "${{ vars.TRANSLATION_TARGET_LANGS }}"
+          TRANSLATION_TIMEOUT_SECONDS: "${{ vars.TRANSLATION_TIMEOUT_SECONDS || '400' }}"
+          TRANSLATION_STREAM: "${{ vars.TRANSLATION_STREAM || 'true' }}"
+          TRANSLATION_STREAM_LOG_INTERVAL_SECONDS: "${{ vars.TRANSLATION_STREAM_LOG_INTERVAL_SECONDS || '60' }}"
+          TRANSLATION_REASONING_EFFORT: "${{ vars.TRANSLATION_REASONING_EFFORT || 'low' }}"
+          TRANSLATION_MODEL_CONTEXT_TOKENS: "${{ vars.TRANSLATION_MODEL_CONTEXT_TOKENS || '131072' }}"
+          TRANSLATION_MAX_TOKENS: "${{ vars.TRANSLATION_MAX_TOKENS || '4096' }}"
+          TRANSLATION_SOURCE_CHARS_PER_TOKEN: "${{ vars.TRANSLATION_SOURCE_CHARS_PER_TOKEN || '2.0' }}"
+          TRANSLATION_TARGET_EXPANSION_RATIO: "${{ vars.TRANSLATION_TARGET_EXPANSION_RATIO || '1.5' }}"
+          TRANSLATION_OUTPUT_TOKEN_SAFETY_RATIO: "${{ vars.TRANSLATION_OUTPUT_TOKEN_SAFETY_RATIO || '0.75' }}"
+          TRANSLATION_MAX_SOURCE_CHUNK_CHARS: "${{ vars.TRANSLATION_MAX_SOURCE_CHUNK_CHARS }}"
+          TRANSLATION_MIN_SOURCE_CHUNK_CHARS: "${{ vars.TRANSLATION_MIN_SOURCE_CHUNK_CHARS || '800' }}"
+          TRANSLATION_MIN_LEAK_RECHUNK_CHARS: "${{ vars.TRANSLATION_MIN_LEAK_RECHUNK_CHARS || '40' }}"
+          TRANSLATION_MAX_RECHUNK_DEPTH: "${{ vars.TRANSLATION_MAX_RECHUNK_DEPTH || '6' }}"
+          TRANSLATION_CALIBRATE_CHUNKS: "${{ vars.TRANSLATION_CALIBRATE_CHUNKS || 'false' }}"
+          TRANSLATION_PROBE_CHUNK_SIZES: "${{ vars.TRANSLATION_PROBE_CHUNK_SIZES || '4096,2048,1024,800' }}"
+          TRANSLATION_PROBE_TARGET: "${{ vars.TRANSLATION_PROBE_TARGET || 'English' }}"
+          TRANSLATION_RECHUNK_HTTP_CODES: "${{ vars.TRANSLATION_RECHUNK_HTTP_CODES || '408,500,502,503,504' }}"
+          TRANSLATION_RATE_LIMIT_PER_MINUTE: "${{ vars.TRANSLATION_RATE_LIMIT_PER_MINUTE || '20' }}"
+          TRANSLATION_RATE_LIMIT_RETRY_ATTEMPTS: "${{ vars.TRANSLATION_RATE_LIMIT_RETRY_ATTEMPTS || '3' }}"
+          TRANSLATION_RATE_LIMIT_RETRY_SECONDS: "${{ vars.TRANSLATION_RATE_LIMIT_RETRY_SECONDS || '90' }}"
+          TRANSLATION_TOKEN_LIMIT_PER_MINUTE: "${{ vars.TRANSLATION_TOKEN_LIMIT_PER_MINUTE || '9000' }}"
+          TRANSLATION_TOKEN_LIMIT_SAFETY_RATIO: "${{ vars.TRANSLATION_TOKEN_LIMIT_SAFETY_RATIO || '0.90' }}"
+          TRANSLATION_MODEL_COOLDOWN_SECONDS: "${{ vars.TRANSLATION_MODEL_COOLDOWN_SECONDS || '1800' }}"
+          TRANSLATION_RETRY_ATTEMPTS: "${{ vars.TRANSLATION_RETRY_ATTEMPTS || '3' }}"
+          TRANSLATION_RETRY_SECONDS: "${{ vars.TRANSLATION_RETRY_SECONDS || '5' }}"
+          TRANSLATION_RETRY_MAX_SECONDS: "${{ vars.TRANSLATION_RETRY_MAX_SECONDS || '60' }}"
+          TRANSLATION_MIN_OUTPUT_RATIO: "${{ vars.TRANSLATION_MIN_OUTPUT_RATIO || '0.35' }}"
+          TRANSLATION_CJK_HARD_MIN_OUTPUT_RATIO: "${{ vars.TRANSLATION_CJK_HARD_MIN_OUTPUT_RATIO || '0.20' }}"
+          TRANSLATION_MAX_RESIDUAL_HANGUL_CHARS: "${{ vars.TRANSLATION_MAX_RESIDUAL_HANGUL_CHARS || '0' }}"
+          TRANSLATION_REPAIRABLE_RESIDUAL_HANGUL_CHARS: "${{ vars.TRANSLATION_REPAIRABLE_RESIDUAL_HANGUL_CHARS || '64' }}"
+          TRANSLATION_MAX_RESIDUAL_LINE_REPAIR_ATTEMPTS: "${{ vars.TRANSLATION_MAX_RESIDUAL_LINE_REPAIR_ATTEMPTS || '4' }}"
+          TRANSLATION_TRANSLATE_FENCED_TEXT: "${{ vars.TRANSLATION_TRANSLATE_FENCED_TEXT || 'true' }}"
+          TRANSLATION_FENCE_PLACEHOLDER_THRESHOLD: "${{ vars.TRANSLATION_FENCE_PLACEHOLDER_THRESHOLD || '999999' }}"
+          TRANSLATION_AUDIT_DIR: "${{ vars.TRANSLATION_AUDIT_DIR || '.translation-audit' }}"
+          TRANSLATION_CACHE_DIR: "${{ vars.TRANSLATION_CACHE_DIR }}"
+          TRANSLATION_CHECKPOINT_COMMITS: "${{ vars.TRANSLATION_CHECKPOINT_COMMITS || 'false' }}"
+          TRANSLATION_CHUNK_VALIDATION_ATTEMPTS: "${{ vars.TRANSLATION_CHUNK_VALIDATION_ATTEMPTS || '3' }}"
+        run: |
+          persistent_log_dir="${HOME}/.local/share/mac_workflow/logs"
+          mkdir -p "$persistent_log_dir"
+          safe_repo="${GITHUB_REPOSITORY//\//_}"
+          log_file="${persistent_log_dir}/${safe_repo}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.log"
+          : > "$log_file"
+          echo 'multilingual docs local log is stored on the self-hosted runner.'
+          {
+            echo '### Multilingual docs pipeline'
+            echo
+            echo '- Full debug log is stored on the self-hosted runner.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          set +e
+          python3 scripts/sync_multilingual_docs.py > "$log_file" 2>&1 &
+          sync_pid="$!"
+          while kill -0 "$sync_pid" 2>/dev/null; do
+            sleep 60
+            latest="$(
+              grep -E 'source version|outdated translation queue size|sync language|sync README|sync docs/ko|skip language version|wrote language version|docs markdown count' "$log_file" \
+                | tail -1 || true
+            )"
+            if [ -n "$latest" ]; then
+              echo "$latest"
+            else
+              echo 'multilingual docs still running'
+            fi
+          done
+          wait "$sync_pid"
+          status="$?"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          set -e
+
+          {
+            echo
+            echo "#### Final status"
+            echo
+            echo "- Exit status: \`$status\`"
+            echo
+            echo '```text'
+            grep -E 'docs markdown count|wrote language version|skip language version current|outdated translation queue size' "$log_file" | tail -40 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$status" -ne 0 ]; then
+            echo 'multilingual docs failed; inspect the self-hosted runner local log for details.'
+            grep -E 'docs markdown count|wrote language version|skip language version current|outdated translation queue size' "$log_file" | tail -40 || true
+            git status --short
+          fi
+
+      - name: 'Commit generated docs'
+        run: |
+          git add README*.md docs
+          if git diff --cached --quiet; then
+            echo 'No multilingual docs changes.'
+            exit 0
+          fi
+          if [ "${SYNC_STATUS}" = "0" ]; then
+            git commit -m 'Sync multilingual docs [skip ci]'
+          else
+            git commit -m 'Checkpoint multilingual docs after failure [skip ci]'
+          fi
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+        env:
+          SYNC_STATUS: '${{ steps.sync.outputs.status }}'
+
+      - name: 'Fail if multilingual docs pipeline failed'
+        if: "${{ steps.sync.outputs.status != '0' }}"
+        run: 'exit 1'

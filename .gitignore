@@ -100,3 +100,7 @@ analysis_results/
 work/godot_rag/index/
 outputs/godot_docs_stable/
 work/godot_rag/chunks/docs_chunks_v3.jsonl
+
+# Multilingual docs local audit/cache output
+.translation-audit/
+scripts/__pycache__/
