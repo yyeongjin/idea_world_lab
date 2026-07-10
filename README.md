@@ -54,6 +54,7 @@
 
 ### 2026 년 7 월 10 일
 
+- Markdown -> JSONL Converter로 공식문서 JSONL 변환 수집량을 1180개에서 1230개까지 진행함
 - 다국어 번역 파이프라인이 생각보다 많이 지연되어, 안정화까지 시간이 오래 걸릴 수 있다는 점을 확인했다.
 - private 레포에서 다국어 문서 동기화 파이프라인을 테스트했고, 그 과정에서 내가 세운 기준은 다음과 같다.
 
@@ -141,6 +142,7 @@ NVIDIA API 사용 기준:
   - `api_mapping`과 `label_prototypes`는 Godot 3 전용, Godot 4 전용 JSONL을 따로 만들기보다 Godot 3 코드와 Godot 4 코드를 함께 넣어 `3 -> 4` 변환 근거 JSONL로 생성하는 방향으로 바꿈
   - `3 -> 4` 변환 근거 JSONL의 검증 기대값은 Godot 3 코드 `예`, Godot 4 코드 `아니오`로 둠
   - 무관 변환 JSONL의 검증 기대값은 Godot 3 코드와 Godot 4 코드 모두 `아니오`로 둠
+- 회고: [docs/retrospectives/2026-07-10.md](docs/retrospectives/2026-07-10.md)
 
 ### 2026 년 7 월 8 일
 
