@@ -32,25 +32,11 @@ export default function JournalApp({ data }) {
   const [openIds, setOpenIds] = useState([]);
   const [openMonths, setOpenMonths] = useState([]);
   const menuRef = useRef(null);
-  const isDateView = !data.view || data.view === 'date';
-  const activeMonthKey = useMemo(
-    () => data.activeDate?.date?.slice(0, 7) || null,
-    [data.activeDate?.date],
-  );
 
   useEffect(() => {
     setOpenIds([]);
     setEntryContentById({});
   }, [data.activeDate?.date, data.entries]);
-
-  useEffect(() => {
-    setOpenMonths((current) => {
-      if (!isDateView || !activeMonthKey) {
-        return [];
-      }
-      return current.includes(activeMonthKey) ? current : [activeMonthKey, ...current];
-    });
-  }, [activeMonthKey, isDateView]);
 
   useEffect(() => {
     function onDocumentClick(event) {

@@ -58,6 +58,7 @@
 - 배포 링크: [https://ideaworldlab.vercel.app](https://ideaworldlab.vercel.app)
 - 현재는 Vercel 기본 도메인이고, 나중에 커스텀 도메인을 연결하면 README의 공식 링크를 교체할 예정임
 - Markdown -> JSONL Converter로 공식문서 JSONL 변환 수집량을 1230개에서 1260개까지 진행함
+- 11일에 자동번역 파이프라인 도입함
 - 회고: [docs/retrospectives/2026-07-12.md](docs/ko/retrospectives/2026-07-12.md)
 
 ### 2026 년 7 월 10 일
