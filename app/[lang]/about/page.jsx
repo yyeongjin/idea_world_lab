@@ -11,10 +11,9 @@ export async function generateMetadata({ params }) {
   if (!isSupportedLanguage(lang)) {
     return {};
   }
-  const data = getOverviewData(lang);
   return {
-    title: `${data.copy.overview} | idea_world_lab`,
-    description: data.copy.subtitle,
+    title: 'idea_world_lab',
+    description: 'Idea World Lab',
   };
 }
 

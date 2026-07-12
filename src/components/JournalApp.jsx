@@ -65,7 +65,7 @@ export default function JournalApp({ data }) {
   return (
     <div className="journal-shell">
       <header className="topbar">
-        <Link className="brand" href={`/${data.lang}/about`} aria-label={data.copy.overview}>
+        <Link className="brand" href={`/${data.lang}/about`} aria-label="idea_world_lab">
           <span>
             <span className="brand-name">idea_world_lab</span>
             <span className="brand-subtitle">DEV JOURNAL</span>
