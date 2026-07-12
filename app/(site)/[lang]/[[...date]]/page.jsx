@@ -80,7 +80,7 @@ export async function generateMetadata({ params }) {
     };
   }
 
-  const data = getJournalData(lang, activeDate, { renderEntries: true });
+  const data = getJournalData(lang, activeDate);
   if (!data.activeDate) {
     return {
       title: 'idea_world_lab',
@@ -131,7 +131,7 @@ export default async function JournalPage({ params }) {
     return <JournalApp data={entryData} />;
   }
 
-  const data = getJournalData(lang, activeDate);
+  const data = getJournalData(lang, activeDate, { renderEntries: true });
 
   if (!data.activeDate || (segments[0] && data.activeDate.date !== activeDate)) {
     notFound();
