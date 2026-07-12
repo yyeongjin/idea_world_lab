@@ -559,6 +559,13 @@ button {
   text-underline-offset: 3px;
 }
 
+.entry-loading {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 820;
+  margin: 0;
+}
+
 .entry-detail,
 .topic-page {
   background: var(--panel);

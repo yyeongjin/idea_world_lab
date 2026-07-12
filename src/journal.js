@@ -26,6 +26,7 @@ const visibleEntriesCache = new Map();
 const overviewHtmlCache = new Map();
 const markdownHtmlCache = new Map();
 let sharedDateSetCache = null;
+const MARKDOWN_HTML_CACHE_LIMIT = 64;
 const CODE_THEME = 'github-dark';
 const SANITIZE_OPTIONS = {
   ADD_ATTR: ['data-language', 'style', 'tabindex'],
@@ -221,7 +222,7 @@ export function getDefaultDate(lang = 'ko') {
 }
 
 export function getJournalData(lang = 'ko', activeDate, options = {}) {
-  const { includeOverview = false } = options;
+  const { includeOverview = false, renderEntries = false } = options;
   const activeLang = isSupportedLanguage(lang) ? lang : 'ko';
   const entries = visibleEntriesForLang(activeLang);
   const byDate = groupEntriesByDate(entries);
@@ -237,7 +238,9 @@ export function getJournalData(lang = 'ko', activeDate, options = {}) {
 
   const selected = activeDate && byDate.has(activeDate) ? activeDate : dates[0]?.date;
   const activeIndex = dates.findIndex((item) => item.date === selected);
-  const activeEntries = (byDate.get(selected) || []).sort(compareEntries).map(renderEntry);
+  const activeEntries = (byDate.get(selected) || [])
+    .sort(compareEntries)
+    .map((entry) => (renderEntries ? renderEntry(entry) : stripEntryContent(entry)));
 
   return {
     activeDate: selected
@@ -270,7 +273,10 @@ export function getEntryData(lang = 'ko', date, slug) {
     return null;
   }
 
-  const currentEntry = data.entries.find((entry) => entry.slug === slug && entry.href);
+  const rawEntry = visibleEntriesForLang(data.lang).find(
+    (entry) => entry.date === date && entry.slug === slug && entry.href,
+  );
+  const currentEntry = rawEntry ? renderEntry(rawEntry) : null;
   if (!currentEntry) {
     return null;
   }
@@ -334,6 +340,23 @@ export function getEntryPages(lang = 'ko') {
 export function getTopicPages(lang = 'ko') {
   const activeLang = isSupportedLanguage(lang) ? lang : 'ko';
   return topicNavForEntries(visibleEntriesForLang(activeLang), activeLang);
+}
+
+export function getEntryContentData(lang = 'ko', date, id) {
+  const activeLang = isSupportedLanguage(lang) ? lang : 'ko';
+  const rawEntry = visibleEntriesForLang(activeLang).find(
+    (entry) => entry.date === date && entry.id === id,
+  );
+  if (!rawEntry) {
+    return null;
+  }
+
+  const entry = renderEntry(rawEntry);
+  return {
+    html: entry.html,
+    href: entry.href,
+    tags: entry.tags,
+  };
 }
 
 export function getLicenseData(lang = 'ko') {
@@ -571,6 +594,7 @@ function renderEntry(entry) {
 function stripEntryContent(entry) {
   const publicEntry = { ...entry };
   delete publicEntry.content;
+  publicEntry.contentUrl = `/${encodeURIComponent(entry.lang)}/api/journal-entry/${encodeURIComponent(entry.date)}/${encodeURIComponent(entry.id)}`;
   return publicEntry;
 }
 
@@ -621,8 +645,18 @@ function renderMarkdown(markdown, sourceRelative, lang) {
   const cleaned = stripTranslationMarker(markdown);
   const rewritten = rewriteMarkdownTargets(cleaned, sourceRelative, lang);
   const html = DOMPurify.sanitize(marked.parse(rewritten), SANITIZE_OPTIONS);
-  markdownHtmlCache.set(cacheKey, html);
+  setMarkdownHtmlCache(cacheKey, html);
   return html;
+}
+
+function setMarkdownHtmlCache(cacheKey, html) {
+  markdownHtmlCache.set(cacheKey, html);
+  if (markdownHtmlCache.size <= MARKDOWN_HTML_CACHE_LIMIT) {
+    return;
+  }
+
+  const oldestKey = markdownHtmlCache.keys().next().value;
+  markdownHtmlCache.delete(oldestKey);
 }
 
 function renderCodeBlock(token) {

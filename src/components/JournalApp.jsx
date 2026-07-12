@@ -27,6 +27,7 @@ const CATEGORY_ICONS = {
 };
 
 export default function JournalApp({ data }) {
+  const [entryContentById, setEntryContentById] = useState({});
   const [languageOpen, setLanguageOpen] = useState(false);
   const [openIds, setOpenIds] = useState([]);
   const [openMonths, setOpenMonths] = useState([]);
@@ -39,6 +40,7 @@ export default function JournalApp({ data }) {
 
   useEffect(() => {
     setOpenIds([]);
+    setEntryContentById({});
   }, [data.activeDate?.date, data.entries]);
 
   useEffect(() => {
@@ -62,10 +64,42 @@ export default function JournalApp({ data }) {
 
   const openSet = useMemo(() => new Set(openIds), [openIds]);
 
-  function toggleEntry(id) {
-    setOpenIds((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-    );
+  function toggleEntry(entry) {
+    setOpenIds((current) => {
+      if (current.includes(entry.id)) {
+        return current.filter((item) => item !== entry.id);
+      }
+      loadEntryContent(entry);
+      return [...current, entry.id];
+    });
+  }
+
+  async function loadEntryContent(entry) {
+    if (entry.html || !entry.contentUrl || entryContentById[entry.id]) {
+      return;
+    }
+
+    setEntryContentById((current) => ({
+      ...current,
+      [entry.id]: { loading: true },
+    }));
+
+    try {
+      const response = await fetch(entry.contentUrl);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const content = await response.json();
+      setEntryContentById((current) => ({
+        ...current,
+        [entry.id]: { html: content.html, href: content.href, tags: content.tags || entry.tags },
+      }));
+    } catch {
+      setEntryContentById((current) => ({
+        ...current,
+        [entry.id]: { error: true },
+      }));
+    }
   }
 
   function toggleMonth(key) {
@@ -287,6 +321,9 @@ export default function JournalApp({ data }) {
                 {data.entries.map((entry) => {
                   const Icon = CATEGORY_ICONS[entry.category] || FileText;
                   const isOpen = openSet.has(entry.id);
+                  const loadedContent = entry.html
+                    ? { html: entry.html, href: entry.href, tags: entry.tags }
+                    : entryContentById[entry.id];
                   return (
                     <article
                       className={isOpen ? 'entry-card open' : 'entry-card'}
@@ -298,7 +335,7 @@ export default function JournalApp({ data }) {
                         aria-controls={`${entry.id}-content`}
                         className="entry-trigger"
                         type="button"
-                        onClick={() => toggleEntry(entry.id)}
+                        onClick={() => toggleEntry(entry)}
                       >
                         <span className={`entry-icon ${entry.category}`}>
                           <Icon size={24} />
@@ -314,7 +351,7 @@ export default function JournalApp({ data }) {
                       {isOpen ? (
                         <div className="entry-content" id={`${entry.id}-content`}>
                           <div className="entry-tags">
-                            {entry.tags.map((tag) => (
+                            {(loadedContent?.tags || entry.tags).map((tag) => (
                               <span key={tag}>{tag}</span>
                             ))}
                           </div>
@@ -324,10 +361,16 @@ export default function JournalApp({ data }) {
                               <ChevronRight size={16} />
                             </Link>
                           ) : null}
-                          <div
-                            className="markdown-body"
-                            dangerouslySetInnerHTML={{ __html: entry.html }}
-                          />
+                          {loadedContent?.loading ? (
+                            <p className="entry-loading">{loadingLabel(data.lang)}</p>
+                          ) : loadedContent?.error ? (
+                            <p className="entry-loading">{loadErrorLabel(data.lang)}</p>
+                          ) : loadedContent?.html ? (
+                            <div
+                              className="markdown-body"
+                              dangerouslySetInnerHTML={{ __html: loadedContent.html }}
+                            />
+                          ) : null}
                         </div>
                       ) : null}
                     </article>
@@ -375,6 +418,14 @@ function topicCountLabel(lang, count) {
 
 function entryPageLabel(lang) {
   return lang === 'ko' ? '이 항목 페이지 열기' : 'Open this entry page';
+}
+
+function loadingLabel(lang) {
+  return lang === 'ko' ? '내용을 불러오는 중입니다.' : 'Loading content.';
+}
+
+function loadErrorLabel(lang) {
+  return lang === 'ko' ? '내용을 불러오지 못했습니다.' : 'Could not load content.';
 }
 
 function serializeJsonLd(value) {

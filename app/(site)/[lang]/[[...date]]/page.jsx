@@ -4,7 +4,6 @@ import {
   getDateDescription,
   getDefaultDate,
   getEntryData,
-  getEntryPages,
   getJournalData,
   getLanguageCodes,
   getTopicData,
@@ -18,16 +17,12 @@ export function generateStaticParams() {
   return getLanguageCodes().flatMap((lang) => {
     const data = getJournalData(lang);
     const dateParams = data.dates.map((date) => ({ lang, date: [date.date] }));
-    const entryParams = getEntryPages(lang).map((entry) => ({
-      lang,
-      date: [entry.date, entry.slug],
-    }));
     const topicParams = getTopicPages(lang).map((topic) => ({
       lang,
       date: ['topics', topic.category],
     }));
 
-    return [...dateParams, ...entryParams, ...topicParams];
+    return [...dateParams, ...topicParams];
   });
 }
 
