@@ -22,8 +22,10 @@
     "prettier": "^3.0.0"
   },
   "dependencies": {
+    "isomorphic-dompurify": "^3.18.0",
     "lucide-react": "0.468.0",
     "marked": "^18.0.6",
+    "marked-gfm-heading-id": "^4.1.4",
     "next": "^16.2.10",
     "pg": "^8.22.0",
     "react": "^19.2.7",

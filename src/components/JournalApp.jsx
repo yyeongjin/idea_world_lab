@@ -29,14 +29,23 @@ export default function JournalApp({ data }) {
   const [openIds, setOpenIds] = useState([]);
   const [openMonths, setOpenMonths] = useState([]);
   const menuRef = useRef(null);
+  const activeMonthKey = useMemo(
+    () => data.activeDate?.date?.slice(0, 7) || null,
+    [data.activeDate?.date],
+  );
 
   useEffect(() => {
     setOpenIds([]);
   }, [data.activeDate?.date, data.entries]);
 
   useEffect(() => {
-    setOpenMonths([]);
-  }, [data.activeDate?.date]);
+    setOpenMonths((current) => {
+      if (!activeMonthKey) {
+        return [];
+      }
+      return current.includes(activeMonthKey) ? current : [activeMonthKey, ...current];
+    });
+  }, [activeMonthKey]);
 
   useEffect(() => {
     function onDocumentClick(event) {
@@ -92,7 +101,11 @@ export default function JournalApp({ data }) {
                     href={
                       data.view === 'overview'
                         ? `/${language.code}/about`
-                        : `/${language.code}/${data.activeDate?.date || data.dates[0]?.date || ''}`
+                        : data.view === 'topic'
+                          ? `/${language.code}/topics/${data.activeTopic?.category || data.topicNav[0]?.category || ''}`
+                          : data.view === 'entry' && data.entryAlternates?.[language.code]
+                            ? data.entryAlternates[language.code]
+                            : `/${language.code}/${data.activeDate?.date || data.dates[0]?.date || ''}`
                     }
                     key={language.code}
                     onClick={() => setLanguageOpen(false)}
@@ -120,14 +133,19 @@ export default function JournalApp({ data }) {
           <div className="date-list">
             {data.monthGroups.map((group) => (
               <section
-                className={openMonths.includes(group.key) ? 'month-group open' : 'month-group'}
+                className={isMonthOpen(group.key, openMonths) ? 'month-group open' : 'month-group'}
                 key={group.key}
               >
-                <button className="month-trigger" type="button" onClick={() => toggleMonth(group.key)}>
+                <button
+                  aria-expanded={isMonthOpen(group.key, openMonths)}
+                  className="month-trigger"
+                  type="button"
+                  onClick={() => toggleMonth(group.key)}
+                >
                   <span>{group.label}</span>
-                  <ChevronDown size={17} />
+                  <ChevronDown size={17} aria-hidden="true" />
                 </button>
-                {openMonths.includes(group.key) ? (
+                {isMonthOpen(group.key, openMonths) ? (
                   <div className="month-date-list">
                     {group.dates.map((date) => (
                       <Link
@@ -146,11 +164,87 @@ export default function JournalApp({ data }) {
               </section>
             ))}
           </div>
+          {data.topicNav?.length ? (
+            <nav className="topic-nav" aria-label="Topic navigation">
+              <div className="topic-nav-title">{topicNavTitle(data.lang)}</div>
+              <div className="topic-nav-list">
+                {data.topicNav.map((topic) => (
+                  <Link
+                    className={
+                      topic.category === data.activeTopic?.category
+                        ? 'topic-chip active'
+                        : 'topic-chip'
+                    }
+                    href={topic.href}
+                    key={topic.category}
+                  >
+                    <span>{topic.label}</span>
+                    <small>{topic.count}</small>
+                  </Link>
+                ))}
+              </div>
+            </nav>
+          ) : null}
         </aside>
 
         <main className="journal-main">
           {data.view === 'overview' ? (
-            <section className="overview-page markdown-body" dangerouslySetInnerHTML={{ __html: data.overviewHtml }} />
+            <section
+              className="overview-page markdown-body"
+              dangerouslySetInnerHTML={{ __html: data.overviewHtml }}
+            />
+          ) : data.view === 'entry' ? (
+            <article className="entry-detail">
+              <Link className="back-link" href={`/${data.lang}/${data.currentEntry.date}`}>
+                <ChevronLeft size={18} />
+                <span>{data.activeDate.fullLabel}</span>
+              </Link>
+              <p className="entry-detail-kicker">{data.currentEntry.categoryLabel}</p>
+              <h1>{data.currentEntry.title}</h1>
+              <p className="entry-detail-excerpt">{data.currentEntry.excerpt}</p>
+              <div className="entry-tags">
+                {data.currentEntry.tags.map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
+              <div
+                className="markdown-body"
+                dangerouslySetInnerHTML={{ __html: data.currentEntry.html }}
+              />
+              {data.structuredData ? (
+                <script
+                  type="application/ld+json"
+                  dangerouslySetInnerHTML={{ __html: JSON.stringify(data.structuredData) }}
+                />
+              ) : null}
+            </article>
+          ) : data.view === 'topic' ? (
+            <section className="topic-page">
+              <p className="entry-detail-kicker">{topicNavTitle(data.lang)}</p>
+              <h1>{data.activeTopic.label}</h1>
+              <p className="entry-detail-excerpt">
+                {topicCountLabel(data.lang, data.activeTopic.count)}
+              </p>
+              <div className="topic-entry-list">
+                {data.topicEntries.map((entry) => {
+                  const Icon = CATEGORY_ICONS[entry.category] || FileText;
+                  return (
+                    <Link className="topic-entry-card" href={entry.href} key={entry.id}>
+                      <span className={`entry-icon ${entry.category}`}>
+                        <Icon size={22} />
+                      </span>
+                      <span className="topic-entry-copy">
+                        <strong>{entry.title}</strong>
+                        <small>
+                          {entry.date} · {entry.excerpt}
+                        </small>
+                      </span>
+                      <ChevronRight size={19} />
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
           ) : (
             <>
               {data.tags.length ? (
@@ -166,13 +260,24 @@ export default function JournalApp({ data }) {
               ) : null}
 
               <section className="accordion-stack" aria-label="Journal entries">
-                {data.entries.length === 0 ? <p className="empty-state">{data.copy.empty}</p> : null}
+                {data.entries.length === 0 ? (
+                  <p className="empty-state">{data.copy.empty}</p>
+                ) : null}
                 {data.entries.map((entry) => {
                   const Icon = CATEGORY_ICONS[entry.category] || FileText;
                   const isOpen = openSet.has(entry.id);
                   return (
-                    <article className={isOpen ? 'entry-card open' : 'entry-card'} id={entry.id} key={entry.id}>
-                      <button className="entry-trigger" type="button" onClick={() => toggleEntry(entry.id)}>
+                    <article
+                      className={isOpen ? 'entry-card open' : 'entry-card'}
+                      id={entry.id}
+                      key={entry.id}
+                    >
+                      <button
+                        aria-expanded={isOpen}
+                        className="entry-trigger"
+                        type="button"
+                        onClick={() => toggleEntry(entry.id)}
+                      >
                         <span className={`entry-icon ${entry.category}`}>
                           <Icon size={24} />
                         </span>
@@ -191,6 +296,12 @@ export default function JournalApp({ data }) {
                               <span key={tag}>{tag}</span>
                             ))}
                           </div>
+                          {entry.href ? (
+                            <Link className="entry-page-link" href={entry.href}>
+                              {entryPageLabel(data.lang)}
+                              <ChevronRight size={16} />
+                            </Link>
+                          ) : null}
                           <div
                             className="markdown-body"
                             dangerouslySetInnerHTML={{ __html: entry.html }}
@@ -226,4 +337,20 @@ export default function JournalApp({ data }) {
       </div>
     </div>
   );
+}
+
+function topicNavTitle(lang) {
+  return lang === 'ko' ? '분류 탐색' : 'Topics';
+}
+
+function isMonthOpen(key, openMonths) {
+  return openMonths.includes(key);
+}
+
+function topicCountLabel(lang, count) {
+  return lang === 'ko' ? `${count}개 항목` : `${count} entries`;
+}
+
+function entryPageLabel(lang) {
+  return lang === 'ko' ? '이 항목 페이지 열기' : 'Open this entry page';
 }

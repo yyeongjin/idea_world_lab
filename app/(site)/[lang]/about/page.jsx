@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
-import JournalApp from '../../../src/components/JournalApp.jsx';
-import { getJournalData, getLanguageCodes, isSupportedLanguage } from '../../../src/journal.js';
+import JournalApp from '../../../../src/components/JournalApp.jsx';
+import { getJournalData, getLanguageCodes, isSupportedLanguage } from '../../../../src/journal.js';
 
 export function generateStaticParams() {
   return getLanguageCodes().map((lang) => ({ lang }));
@@ -11,9 +11,10 @@ export async function generateMetadata({ params }) {
   if (!isSupportedLanguage(lang)) {
     return {};
   }
+  const data = getJournalData(lang);
   return {
     title: 'idea_world_lab',
-    description: 'Idea World Lab',
+    description: data.copy.subtitle,
   };
 }
 
@@ -27,7 +28,7 @@ export default async function AboutPage({ params }) {
 }
 
 function getOverviewData(lang) {
-  const data = getJournalData(lang);
+  const data = getJournalData(lang, undefined, { includeOverview: true });
   return {
     ...data,
     activeDate: null,
