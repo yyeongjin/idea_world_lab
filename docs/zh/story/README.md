@@ -1,4 +1,4 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=zh hash=32b74322cc5aa4bcffe17544e2e0dd83faa4bba808c21b62459454e3214f313a -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=zh hash=320b366c64880f25a4b1b7df16ac94ac1b2c472a905886e613cb33fb2ee902c4 -->
 
 # 故事关键词
 
@@ -7,13 +7,17 @@
 <details open>
 <summary>2026年 7月</summary>
 
+### 2026年 7月 12日
+
+- 谎言成为真相的 NPC
+
 ### 2026年 7月 10日
 
 - 黎明中的迷宫
 
 ### 2026年 7月 8日
 
-- 看星星许愿。
+- 看着星星许愿。
 
 ### 2026年 7月 7日
 

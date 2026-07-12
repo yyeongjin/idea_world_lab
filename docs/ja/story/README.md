@@ -1,11 +1,15 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=ja hash=32b74322cc5aa4bcffe17544e2e0dd83faa4bba808c21b62459454e3214f313a -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=ja hash=320b366c64880f25a4b1b7df16ac94ac1b2c472a905886e613cb33fb2ee902c4 -->
 
 # ストーリーキーワード
 
-ゲーム制作の方向性を再び続けられるように、毎日思い浮かんだストーリーキーワードを日付別に残す。
+ゲーム制作の方向性に再びつなげられるよう、毎日浮かんだストーリーキーワードを日付別に残す。
 
 <details open>
 <summary>2026年 7月</summary>
+
+### 2026年 7月 12日
+
+- 嘘が真実だった npc
 
 ### 2026年 7月 10日
 
@@ -17,7 +21,7 @@
 
 ### 2026年 7月 7日
 
-- 果物の中にお洒落なものがいた
+- 果物の中にオシャレなものがいた
 
 ### 2026年 7月 6日
 

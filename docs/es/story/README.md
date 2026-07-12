@@ -1,4 +1,4 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=es hash=32b74322cc5aa4bcffe17544e2e0dd83faa4bba808c21b62459454e3214f313a -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=es hash=320b366c64880f25a4b1b7df16ac94ac1b2c472a905886e613cb33fb2ee902c4 -->
 
 # Palabras clave de la historia
 
@@ -7,9 +7,13 @@ Para poder retomar la dirección de creación del juego, se dejan las palabras c
 <details open>
 <summary>Julio de 2026</summary>
 
+### 12 de julio de 2026
+
+- Un npc cuya mentira era la verdad
+
 ### 10 de julio de 2026
 
-- Laberinto en la madrugada
+- El laberinto en la madrugada
 
 ### 8 de julio de 2026
 
@@ -17,7 +21,7 @@ Para poder retomar la dirección de creación del juego, se dejan las palabras c
 
 ### 7 de julio de 2026
 
-- Entre las frutas había un elegante.
+- Entre las frutas había un elegante
 
 ### 6 de julio de 2026
 

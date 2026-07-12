@@ -1,11 +1,15 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=en hash=32b74322cc5aa4bcffe17544e2e0dd83faa4bba808c21b62459454e3214f313a -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=en hash=320b366c64880f25a4b1b7df16ac94ac1b2c472a905886e613cb33fb2ee902c4 -->
 
 # Story Keywords
 
-To be able to continue with game development direction, record the story keywords that arise each day by date.
+To be able to continue with game development direction again, record the story keywords that arise each day by date.
 
 <details open>
 <summary>July 2026</summary>
+
+### July 12, 2026
+
+- An NPC whose lie was the truth
 
 ### July 10, 2026
 
@@ -13,14 +17,14 @@ To be able to continue with game development direction, record the story keyword
 
 ### July 8, 2026
 
-- Make a Wish While Watching the Stars.
+- Make a wish upon a star.
 
 ### July 7, 2026
 
-- There Was a Dapper One Among the Fruits
+- There was a stylish one among the fruits
 
 ### July 6, 2026
 
-- Grandfather's Recollection
+- Grandfather's recollection
 
 </details>
