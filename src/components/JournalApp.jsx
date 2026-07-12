@@ -127,7 +127,7 @@ export default function JournalApp({ data }) {
               aria-label="Change language"
               onClick={() => setLanguageOpen((value) => !value)}
             >
-              <Globe2 size={23} />
+              <Globe2 size={21} />
               <span>{data.languages.find((language) => language.code === data.lang)?.short}</span>
             </button>
             {languageOpen ? (
@@ -158,7 +158,7 @@ export default function JournalApp({ data }) {
           </div>
 
           <a className="icon-button" href={data.githubUrl} aria-label="Open GitHub repository">
-            <Github size={24} />
+            <Github size={21} />
           </a>
         </nav>
       </header>
@@ -170,20 +170,20 @@ export default function JournalApp({ data }) {
               className={data.view === 'overview' ? 'page-nav-link active' : 'page-nav-link'}
               href={`/${data.lang}/about`}
             >
-              <Info size={18} />
+              <Info size={16} />
               <span>{data.copy.overview}</span>
             </Link>
             <Link
               className={data.view === 'license' ? 'page-nav-link active' : 'page-nav-link'}
               href={`/${data.lang}/license`}
             >
-              <Scale size={18} />
+              <Scale size={16} />
               <span>{data.copy.license}</span>
             </Link>
           </nav>
 
           <div className="sidebar-heading">
-            <CalendarDays size={18} />
+            <CalendarDays size={16} />
             <span>{data.copy.sidebarTitle}</span>
           </div>
           <div className="date-list">
@@ -200,7 +200,7 @@ export default function JournalApp({ data }) {
                   onClick={() => toggleMonth(group.key)}
                 >
                   <span>{group.label}</span>
-                  <ChevronDown size={17} aria-hidden="true" />
+                  <ChevronDown size={16} aria-hidden="true" />
                 </button>
                 {isMonthOpen(group.key, openMonths) ? (
                   <div className="month-date-list" id={`month-panel-${group.key}`}>
@@ -213,7 +213,7 @@ export default function JournalApp({ data }) {
                         key={date.date}
                       >
                         <span>{date.label}</span>
-                        <ChevronRight size={18} />
+                        <ChevronRight size={16} />
                       </Link>
                     ))}
                   </div>
@@ -286,7 +286,7 @@ export default function JournalApp({ data }) {
                   return (
                     <Link className="topic-entry-card" href={entry.href} key={entry.id}>
                       <span className={`entry-icon ${entry.category}`}>
-                        <Icon size={22} />
+                        <Icon size={20} />
                       </span>
                       <span className="topic-entry-copy">
                         <strong>{entry.title}</strong>
@@ -294,7 +294,7 @@ export default function JournalApp({ data }) {
                           {entry.date} · {entry.excerpt}
                         </small>
                       </span>
-                      <ChevronRight size={19} />
+                      <ChevronRight size={18} />
                     </Link>
                   );
                 })}
@@ -338,14 +338,14 @@ export default function JournalApp({ data }) {
                         onClick={() => toggleEntry(entry)}
                       >
                         <span className={`entry-icon ${entry.category}`}>
-                          <Icon size={24} />
+                          <Icon size={20} />
                         </span>
                         <span className="entry-heading">
                           <span>{entry.title}</span>
                           <small>{entry.sourceLabel}</small>
                         </span>
                         <span className="entry-chevron">
-                          <ChevronDown size={22} />
+                          <ChevronDown size={19} />
                         </span>
                       </button>
                       {isOpen ? (

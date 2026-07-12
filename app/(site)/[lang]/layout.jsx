@@ -1,4 +1,5 @@
 import '../../globals.css';
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 
 export const metadata = {
   metadataBase: new URL('https://ideaworldlab.vercel.app'),
