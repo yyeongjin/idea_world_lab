@@ -31,6 +31,7 @@ export default function JournalApp({ data }) {
   const [openIds, setOpenIds] = useState([]);
   const [openMonths, setOpenMonths] = useState([]);
   const menuRef = useRef(null);
+  const isDateView = !data.view || data.view === 'date';
   const activeMonthKey = useMemo(
     () => data.activeDate?.date?.slice(0, 7) || null,
     [data.activeDate?.date],
@@ -42,12 +43,12 @@ export default function JournalApp({ data }) {
 
   useEffect(() => {
     setOpenMonths((current) => {
-      if (!activeMonthKey) {
+      if (!isDateView || !activeMonthKey) {
         return [];
       }
       return current.includes(activeMonthKey) ? current : [activeMonthKey, ...current];
     });
-  }, [activeMonthKey]);
+  }, [activeMonthKey, isDateView]);
 
   useEffect(() => {
     function onDocumentClick(event) {
@@ -225,17 +226,10 @@ export default function JournalApp({ data }) {
                 <ChevronLeft size={18} />
                 <span>{data.activeDate.fullLabel}</span>
               </Link>
-              <p className="entry-detail-kicker">{data.currentEntry.categoryLabel}</p>
               <h1>{data.currentEntry.title}</h1>
-              <p className="entry-detail-excerpt">{data.currentEntry.excerpt}</p>
-              <div className="entry-tags">
-                {data.currentEntry.tags.map((tag) => (
-                  <span key={tag}>{tag}</span>
-                ))}
-              </div>
               <div
                 className="markdown-body"
-                dangerouslySetInnerHTML={{ __html: data.currentEntry.html }}
+                dangerouslySetInnerHTML={{ __html: data.currentEntry.detailHtml }}
               />
               {data.structuredData ? (
                 <script

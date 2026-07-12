@@ -486,6 +486,7 @@ function buildEntry({
     categoryLabel: categoryLabel(category),
     date,
     excerpt: excerptFromMarkdown(content),
+    detailHtml: renderMarkdown(stripLeadingMatchingHeading(content, title), sourceRelative, lang),
     html: renderMarkdown(content, sourceRelative, lang),
     id,
     sourceCanonicalRelative: sourceCanonicalRelative || sourceRelative,
@@ -893,6 +894,26 @@ function extractTitle(markdown) {
 
 function cleanHeading(value) {
   return value.replace(/^#+\s*/, '').trim();
+}
+
+function stripLeadingMatchingHeading(markdown, title) {
+  const cleaned = stripTranslationMarker(markdown);
+  const lines = cleaned.split(/\r?\n/);
+  const firstContentIndex = lines.findIndex((line) => line.trim());
+  if (firstContentIndex === -1) {
+    return cleaned;
+  }
+
+  const headingMatch = /^(#{1,6})\s+(.+?)\s*$/.exec(lines[firstContentIndex]);
+  if (!headingMatch || cleanHeading(headingMatch[2]) !== cleanHeading(title)) {
+    return cleaned;
+  }
+
+  return lines
+    .slice(0, firstContentIndex)
+    .concat(lines.slice(firstContentIndex + 1))
+    .join('\n')
+    .trim();
 }
 
 function slugify(value, fallback) {
