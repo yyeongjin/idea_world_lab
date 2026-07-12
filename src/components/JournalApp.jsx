@@ -11,11 +11,9 @@ import {
   FileText,
   Github,
   Globe2,
-  Info,
   Lightbulb,
   Map,
   Search,
-  X,
 } from 'lucide-react';
 
 const CATEGORY_ICONS = {
@@ -28,19 +26,17 @@ const CATEGORY_ICONS = {
 
 export default function JournalApp({ data }) {
   const [languageOpen, setLanguageOpen] = useState(false);
-  const [overviewOpen, setOverviewOpen] = useState(false);
   const [openIds, setOpenIds] = useState([]);
   const [openMonths, setOpenMonths] = useState([]);
   const menuRef = useRef(null);
 
   useEffect(() => {
-    setOpenIds(data.entries[0]?.id ? [data.entries[0].id] : []);
+    setOpenIds([]);
   }, [data.activeDate?.date, data.entries]);
 
   useEffect(() => {
-    const activeMonth = data.activeDate?.date?.slice(0, 7);
-    setOpenMonths(activeMonth ? [activeMonth] : data.monthGroups[0]?.key ? [data.monthGroups[0].key] : []);
-  }, [data.activeDate?.date, data.monthGroups]);
+    setOpenMonths([]);
+  }, [data.activeDate?.date]);
 
   useEffect(() => {
     function onDocumentClick(event) {
@@ -50,16 +46,6 @@ export default function JournalApp({ data }) {
     }
     document.addEventListener('click', onDocumentClick);
     return () => document.removeEventListener('click', onDocumentClick);
-  }, []);
-
-  useEffect(() => {
-    function onKeyDown(event) {
-      if (event.key === 'Escape') {
-        setOverviewOpen(false);
-      }
-    }
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
   }, []);
 
   const openSet = useMemo(() => new Set(openIds), [openIds]);
@@ -79,20 +65,12 @@ export default function JournalApp({ data }) {
   return (
     <div className="journal-shell">
       <header className="topbar">
-        <div className="brand">
-          <button
-            aria-label={data.copy.overview}
-            className="brand-mark brand-info-button"
-            onClick={() => setOverviewOpen(true)}
-            type="button"
-          >
-            <Lightbulb size={28} strokeWidth={2.4} />
-          </button>
-          <Link href={`/${data.lang}/${data.dates[0]?.date || ''}`}>
+        <Link className="brand" href={`/${data.lang}/about`} aria-label={data.copy.overview}>
+          <span>
             <span className="brand-name">idea_world_lab</span>
             <span className="brand-subtitle">DEV JOURNAL</span>
-          </Link>
-        </div>
+          </span>
+        </Link>
 
         <nav className="top-actions" aria-label="Global actions">
           <div className="language-menu" ref={menuRef}>
@@ -111,7 +89,11 @@ export default function JournalApp({ data }) {
                 {data.languages.map((language) => (
                   <Link
                     className={language.code === data.lang ? 'active-language' : ''}
-                    href={`/${language.code}/${data.activeDate?.date || data.dates[0]?.date || ''}`}
+                    href={
+                      data.view === 'overview'
+                        ? `/${language.code}/about`
+                        : `/${language.code}/${data.activeDate?.date || data.dates[0]?.date || ''}`
+                    }
                     key={language.code}
                     onClick={() => setLanguageOpen(false)}
                   >
@@ -167,115 +149,81 @@ export default function JournalApp({ data }) {
         </aside>
 
         <main className="journal-main">
-          <section className="hero-panel">
-            <p className="date-pill">{data.activeDate.fullLabel}</p>
-            <h1>{headlineFor(data)}</h1>
-            <p className="hero-subtitle">{data.copy.subtitle}</p>
-            <div className="tag-row">
-              {data.tags.slice(0, 5).map((tag) => (
-                <span className="tag" key={tag}>
-                  #{tag}
-                </span>
-              ))}
-            </div>
-          </section>
+          {data.view === 'overview' ? (
+            <section className="overview-page markdown-body" dangerouslySetInnerHTML={{ __html: data.overviewHtml }} />
+          ) : (
+            <>
+              {data.tags.length ? (
+                <section className="journal-meta" aria-label="Tags">
+                  <div className="tag-row">
+                    {data.tags.slice(0, 5).map((tag) => (
+                      <span className="tag" key={tag}>
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
 
-          <section className="accordion-stack" aria-label="Journal entries">
-            {data.entries.length === 0 ? <p className="empty-state">{data.copy.empty}</p> : null}
-            {data.entries.map((entry) => {
-              const Icon = CATEGORY_ICONS[entry.category] || FileText;
-              const isOpen = openSet.has(entry.id);
-              return (
-                <article className={isOpen ? 'entry-card open' : 'entry-card'} id={entry.id} key={entry.id}>
-                  <button className="entry-trigger" type="button" onClick={() => toggleEntry(entry.id)}>
-                    <span className={`entry-icon ${entry.category}`}>
-                      <Icon size={24} />
-                    </span>
-                    <span className="entry-heading">
-                      <span>{entry.title}</span>
-                      <small>{entry.sourceLabel}</small>
-                    </span>
-                    <span className="entry-chevron">
-                      <ChevronDown size={22} />
-                    </span>
-                  </button>
-                  {isOpen ? (
-                    <div className="entry-content">
-                      <div className="entry-tags">
-                        {entry.tags.map((tag) => (
-                          <span key={tag}>{tag}</span>
-                        ))}
-                      </div>
-                      <div
-                        className="markdown-body"
-                        dangerouslySetInnerHTML={{ __html: entry.html }}
-                      />
-                    </div>
-                  ) : null}
-                </article>
-              );
-            })}
-          </section>
+              <section className="accordion-stack" aria-label="Journal entries">
+                {data.entries.length === 0 ? <p className="empty-state">{data.copy.empty}</p> : null}
+                {data.entries.map((entry) => {
+                  const Icon = CATEGORY_ICONS[entry.category] || FileText;
+                  const isOpen = openSet.has(entry.id);
+                  return (
+                    <article className={isOpen ? 'entry-card open' : 'entry-card'} id={entry.id} key={entry.id}>
+                      <button className="entry-trigger" type="button" onClick={() => toggleEntry(entry.id)}>
+                        <span className={`entry-icon ${entry.category}`}>
+                          <Icon size={24} />
+                        </span>
+                        <span className="entry-heading">
+                          <span>{entry.title}</span>
+                          <small>{entry.sourceLabel}</small>
+                        </span>
+                        <span className="entry-chevron">
+                          <ChevronDown size={22} />
+                        </span>
+                      </button>
+                      {isOpen ? (
+                        <div className="entry-content">
+                          <div className="entry-tags">
+                            {entry.tags.map((tag) => (
+                              <span key={tag}>{tag}</span>
+                            ))}
+                          </div>
+                          <div
+                            className="markdown-body"
+                            dangerouslySetInnerHTML={{ __html: entry.html }}
+                          />
+                        </div>
+                      ) : null}
+                    </article>
+                  );
+                })}
+              </section>
 
-          <nav className="date-pager" aria-label="Date pagination">
-            {data.previousDate ? (
-              <Link href={`/${data.lang}/${data.previousDate.date}`}>
-                <ChevronLeft size={18} />
-                <span>{data.copy.previous}</span>
-                <strong>{data.previousDate.label}</strong>
-              </Link>
-            ) : (
-              <span />
-            )}
-            {data.nextDate ? (
-              <Link href={`/${data.lang}/${data.nextDate.date}`}>
-                <span>{data.copy.next}</span>
-                <strong>{data.nextDate.label}</strong>
-                <ChevronRight size={18} />
-              </Link>
-            ) : null}
-          </nav>
+              <nav className="date-pager" aria-label="Date pagination">
+                {data.previousDate ? (
+                  <Link href={`/${data.lang}/${data.previousDate.date}`}>
+                    <ChevronLeft size={18} />
+                    <span>{data.copy.previous}</span>
+                    <strong>{data.previousDate.label}</strong>
+                  </Link>
+                ) : (
+                  <span />
+                )}
+                {data.nextDate ? (
+                  <Link href={`/${data.lang}/${data.nextDate.date}`}>
+                    <span>{data.copy.next}</span>
+                    <strong>{data.nextDate.label}</strong>
+                    <ChevronRight size={18} />
+                  </Link>
+                ) : null}
+              </nav>
+            </>
+          )}
         </main>
       </div>
-
-      {overviewOpen ? (
-        <div className="overview-backdrop" role="presentation" onMouseDown={() => setOverviewOpen(false)}>
-          <section
-            aria-label={data.copy.overview}
-            aria-modal="true"
-            className="overview-dialog"
-            onMouseDown={(event) => event.stopPropagation()}
-            role="dialog"
-          >
-            <header className="overview-header">
-              <span className="overview-icon">
-                <Info size={22} />
-              </span>
-              <h2>{data.copy.overview}</h2>
-              <button
-                aria-label={data.copy.close}
-                className="overview-close"
-                onClick={() => setOverviewOpen(false)}
-                type="button"
-              >
-                <X size={21} />
-              </button>
-            </header>
-            <div
-              className="markdown-body overview-body"
-              dangerouslySetInnerHTML={{ __html: data.overviewHtml }}
-            />
-          </section>
-        </div>
-      ) : null}
     </div>
   );
-}
-
-function headlineFor(data) {
-  const first = data.entries.find((entry) => entry.category !== 'readme-journal')?.title || data.entries[0]?.title;
-  if (!first) {
-    return data.copy.journal;
-  }
-  return first.replace(/^20\d{2}[-년\s.]+/, '').trim() || data.copy.journal;
 }
