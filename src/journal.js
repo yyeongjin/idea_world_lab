@@ -213,9 +213,10 @@ function sectionEntriesFromPair({
     .map((section) => ({ ...section, date: extractKoreanDate(section.heading) }))
     .filter((section) => section.date);
   const activeSections = splitLevel3Sections(activeMarkdown);
+  const leadingCanonicalOnly = Math.max(canonicalSections.length - activeSections.length, 0);
 
   return canonicalSections.flatMap((canonicalSection, index) => {
-    const activeSection = activeSections[index] || canonicalSection;
+    const activeSection = activeSections[index - leadingCanonicalOnly] || canonicalSection;
     const content = `### ${activeSection.heading}\n\n${activeSection.body}`.trim();
     if (!content) {
       return [];

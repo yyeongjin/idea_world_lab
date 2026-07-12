@@ -52,6 +52,12 @@
 <details open>
 <summary>2026년 7월</summary>
 
+### 2026 년 7 월 12 일
+
+- Vercel에 다국어 개발 일지 앱을 production으로 배포함
+- 배포 링크: [https://ideaworldlab.vercel.app](https://ideaworldlab.vercel.app)
+- 현재는 Vercel 기본 도메인이고, 나중에 커스텀 도메인을 연결하면 README의 공식 링크를 교체할 예정임
+
 ### 2026 년 7 월 10 일
 
 - Markdown -> JSONL Converter로 공식문서 JSONL 변환 수집량을 1180개에서 1230개까지 진행함
