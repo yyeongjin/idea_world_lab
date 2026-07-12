@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import DOMPurify from 'isomorphic-dompurify';
 import { marked } from 'marked';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
 import bashLang from '@shikijs/langs/bash';
@@ -28,10 +27,6 @@ const markdownHtmlCache = new Map();
 let sharedDateSetCache = null;
 const MARKDOWN_HTML_CACHE_LIMIT = 64;
 const CODE_THEME = 'github-dark';
-const SANITIZE_OPTIONS = {
-  ADD_ATTR: ['data-language', 'style', 'tabindex'],
-  ADD_TAGS: ['figure'],
-};
 const codeHighlighter = createHighlighterCoreSync({
   engine: createJavaScriptRegexEngine(),
   langs: [
@@ -644,7 +639,7 @@ function renderMarkdown(markdown, sourceRelative, lang) {
 
   const cleaned = stripTranslationMarker(markdown);
   const rewritten = rewriteMarkdownTargets(cleaned, sourceRelative, lang);
-  const html = DOMPurify.sanitize(marked.parse(rewritten), SANITIZE_OPTIONS);
+  const html = sanitizeHtml(marked.parse(rewritten));
   setMarkdownHtmlCache(cacheKey, html);
   return html;
 }
@@ -709,7 +704,14 @@ function renderReadmeOverview(lang) {
 }
 
 function renderPlainText(text) {
-  return DOMPurify.sanitize(`<pre>${escapeHtml(text.trim())}</pre>`);
+  return sanitizeHtml(`<pre>${escapeHtml(text.trim())}</pre>`);
+}
+
+function sanitizeHtml(html) {
+  return html
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '')
+    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/\s+(href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\2/gi, ' $1="#"');
 }
 
 function extractReadmeOverview(markdown) {
