@@ -23,6 +23,8 @@ const COPY = {
     sidebarTitle: '날짜별 기록',
     subtitle: 'README와 docs에서 자동으로 읽어온 다국어 개발 일지',
     journal: '개발 일지',
+    overview: '저장소 소개',
+    close: '닫기',
     previous: '이전 날짜',
     next: '다음 날짜',
     empty: '이 날짜에 표시할 기록이 없습니다.',
@@ -31,6 +33,8 @@ const COPY = {
     sidebarTitle: 'Journal Dates',
     subtitle: 'A multilingual journal generated from README and docs',
     journal: 'Dev Journal',
+    overview: 'Repository Overview',
+    close: 'Close',
     previous: 'Previous date',
     next: 'Next date',
     empty: 'No entries for this date.',
@@ -162,6 +166,7 @@ export function getJournalData(lang = 'ko', activeDate) {
       label: formatDate(activeLang, date, false),
       count: dateEntries.length,
     }));
+  const monthGroups = groupDatesByMonth(dates, activeLang);
 
   const selected = activeDate && byDate.has(activeDate) ? activeDate : dates[0]?.date;
   const activeIndex = dates.findIndex((item) => item.date === selected);
@@ -182,7 +187,9 @@ export function getJournalData(lang = 'ko', activeDate) {
     githubUrl: GITHUB_URL,
     languages: LANGUAGES,
     lang: activeLang,
+    monthGroups,
     nextDate: activeIndex > 0 ? dates[activeIndex - 1] : null,
+    overviewHtml: renderReadmeOverview(activeLang),
     previousDate: activeIndex >= 0 && activeIndex < dates.length - 1 ? dates[activeIndex + 1] : null,
     tags: tagsForEntries(activeEntries),
   };
@@ -195,22 +202,15 @@ function collectEntries(lang) {
   return entries;
 }
 
-let sharedDateSetCache;
-
 function getSharedDateSet() {
-  if (sharedDateSetCache) {
-    return sharedDateSetCache;
-  }
-
   const dateSets = getLanguageCodes().map(
     (lang) => new Set(collectEntries(lang).map((entry) => entry.date)),
   );
   const [firstSet, ...restSets] = dateSets;
 
-  sharedDateSetCache = new Set(
+  return new Set(
     [...firstSet].filter((date) => restSets.every((dateSet) => dateSet.has(date))),
   );
-  return sharedDateSetCache;
 }
 
 function collectRootReadmeEntries(lang) {
@@ -362,6 +362,50 @@ function renderMarkdown(markdown, sourceRelative, lang) {
   return marked.parse(rewritten);
 }
 
+function renderReadmeOverview(lang) {
+  const activeRelative = rootReadmeRelativePath(lang);
+  const markdown = readRelativeFile(activeRelative);
+  if (!markdown) {
+    return '';
+  }
+
+  const overview = extractReadmeOverview(markdown);
+  return overview ? renderMarkdown(overview, activeRelative, lang) : '';
+}
+
+function extractReadmeOverview(markdown) {
+  const lines = stripTranslationMarker(markdown).split(/\r?\n/);
+  const detailsIndex = lines.findIndex((line) => /^<details\b/i.test(line.trim()));
+  const overviewLines = detailsIndex === -1 ? lines : lines.slice(0, detailsIndex);
+
+  while (overviewLines.length && !overviewLines.at(-1).trim()) {
+    overviewLines.pop();
+  }
+  if (overviewLines.at(-1)?.startsWith('## ')) {
+    overviewLines.pop();
+  }
+
+  return stripReadmeLanguageSwitcher(overviewLines.join('\n').trim());
+}
+
+function stripReadmeLanguageSwitcher(markdown) {
+  const lines = markdown.split(/\r?\n/);
+  const firstLinkBar = lines.findIndex((line, index) => {
+    if (index > 6) {
+      return false;
+    }
+    const linkCount = (line.match(/\[[^\]]+\]\([^)]+\)/g) || []).length;
+    return linkCount >= 4;
+  });
+
+  if (firstLinkBar === -1) {
+    return markdown;
+  }
+
+  lines.splice(firstLinkBar, 1);
+  return lines.join('\n').trim();
+}
+
 function rewriteMarkdownTargets(markdown, sourceRelative, lang) {
   return markdown.replace(/(!?)\[([^\]\n]*)\]\(([^)\n]+)\)/g, (match, bang, label, rawTarget) => {
     const target = rawTarget.trim();
@@ -395,8 +439,8 @@ function rewriteTarget(target, sourceRelative, lang) {
   const ext = path.extname(relative).toLowerCase();
   if (ext === '.md') {
     const date = extractIsoDate(relative);
-    const suffix = hash ? `#${hash}` : '';
-    return date ? `/${lang}/${date}${suffix}` : `/${lang}${suffix}`;
+    const suffix = hash ? `#${encodeURI(hash)}` : '';
+    return date ? `/${encodeURIComponent(lang)}/${date}${suffix}` : `/${encodeURIComponent(lang)}${suffix}`;
   }
 
   if (IMAGE_EXTENSIONS.has(ext) && relative.startsWith('docs/')) {
@@ -511,6 +555,7 @@ function normalizeDateHeading(text) {
   return text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFC')
     .replace(/[\u00a0\u202f]/g, ' ')
     .replace(/[，,]/g, ',')
     .replace(/\s+/g, ' ')
@@ -527,7 +572,19 @@ function extractIsoDate(text) {
 }
 
 function normalizeDate(year, month, day) {
-  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  const normalizedMonth = Number(month);
+  const normalizedDay = Number(day);
+  if (
+    !Number.isInteger(normalizedMonth) ||
+    !Number.isInteger(normalizedDay) ||
+    normalizedMonth < 1 ||
+    normalizedMonth > 12 ||
+    normalizedDay < 1 ||
+    normalizedDay > 31
+  ) {
+    return null;
+  }
+  return `${year}-${String(normalizedMonth).padStart(2, '0')}-${String(normalizedDay).padStart(2, '0')}`;
 }
 
 function formatDate(lang, date, full) {
@@ -541,6 +598,30 @@ function formatDate(lang, date, full) {
     weekday: full ? 'long' : undefined,
     year: full ? 'numeric' : undefined,
   }).format(value);
+}
+
+function groupDatesByMonth(dates, lang) {
+  const language = LANGUAGES.find((item) => item.code === lang) || LANGUAGES[0];
+  const groups = new Map();
+
+  for (const date of dates) {
+    const [year, month] = date.date.split('-').map(Number);
+    const monthKey = `${year}-${String(month).padStart(2, '0')}`;
+    const value = new Date(Date.UTC(year, month - 1, 1));
+    const group = groups.get(monthKey) || {
+      key: monthKey,
+      label: new Intl.DateTimeFormat(language.locale, {
+        month: 'long',
+        timeZone: 'UTC',
+        year: 'numeric',
+      }).format(value),
+      dates: [],
+    };
+    group.dates.push(date);
+    groups.set(monthKey, group);
+  }
+
+  return [...groups.values()];
 }
 
 function tagsForEntries(entries) {

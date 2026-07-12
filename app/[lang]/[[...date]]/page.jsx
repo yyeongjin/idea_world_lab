@@ -21,6 +21,12 @@ export async function generateMetadata({ params }) {
   }
   const activeDate = date?.[0] || getDefaultDate(lang);
   const data = getJournalData(lang, activeDate);
+  if (!data.activeDate) {
+    return {
+      title: 'idea_world_lab',
+      description: data.copy.subtitle,
+    };
+  }
   return {
     title: `${data.activeDate.fullLabel} | idea_world_lab`,
     description: data.copy.subtitle,

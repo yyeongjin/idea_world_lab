@@ -11,9 +11,11 @@ import {
   FileText,
   Github,
   Globe2,
+  Info,
   Lightbulb,
   Map,
   Search,
+  X,
 } from 'lucide-react';
 
 const CATEGORY_ICONS = {
@@ -26,12 +28,19 @@ const CATEGORY_ICONS = {
 
 export default function JournalApp({ data }) {
   const [languageOpen, setLanguageOpen] = useState(false);
+  const [overviewOpen, setOverviewOpen] = useState(false);
   const [openIds, setOpenIds] = useState([]);
+  const [openMonths, setOpenMonths] = useState([]);
   const menuRef = useRef(null);
 
   useEffect(() => {
     setOpenIds(data.entries[0]?.id ? [data.entries[0].id] : []);
-  }, [data.activeDate.date, data.entries]);
+  }, [data.activeDate?.date, data.entries]);
+
+  useEffect(() => {
+    const activeMonth = data.activeDate?.date?.slice(0, 7);
+    setOpenMonths(activeMonth ? [activeMonth] : data.monthGroups[0]?.key ? [data.monthGroups[0].key] : []);
+  }, [data.activeDate?.date, data.monthGroups]);
 
   useEffect(() => {
     function onDocumentClick(event) {
@@ -43,6 +52,16 @@ export default function JournalApp({ data }) {
     return () => document.removeEventListener('click', onDocumentClick);
   }, []);
 
+  useEffect(() => {
+    function onKeyDown(event) {
+      if (event.key === 'Escape') {
+        setOverviewOpen(false);
+      }
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const openSet = useMemo(() => new Set(openIds), [openIds]);
 
   function toggleEntry(id) {
@@ -51,18 +70,29 @@ export default function JournalApp({ data }) {
     );
   }
 
+  function toggleMonth(key) {
+    setOpenMonths((current) =>
+      current.includes(key) ? current.filter((item) => item !== key) : [...current, key],
+    );
+  }
+
   return (
     <div className="journal-shell">
       <header className="topbar">
-        <Link className="brand" href={`/${data.lang}/${data.dates[0]?.date || ''}`}>
-          <span className="brand-mark">
+        <div className="brand">
+          <button
+            aria-label={data.copy.overview}
+            className="brand-mark brand-info-button"
+            onClick={() => setOverviewOpen(true)}
+            type="button"
+          >
             <Lightbulb size={28} strokeWidth={2.4} />
-          </span>
-          <span>
+          </button>
+          <Link href={`/${data.lang}/${data.dates[0]?.date || ''}`}>
             <span className="brand-name">idea_world_lab</span>
             <span className="brand-subtitle">DEV JOURNAL</span>
-          </span>
-        </Link>
+          </Link>
+        </div>
 
         <nav className="top-actions" aria-label="Global actions">
           <div className="language-menu" ref={menuRef}>
@@ -81,7 +111,7 @@ export default function JournalApp({ data }) {
                 {data.languages.map((language) => (
                   <Link
                     className={language.code === data.lang ? 'active-language' : ''}
-                    href={`/${language.code}/${data.activeDate.date}`}
+                    href={`/${language.code}/${data.activeDate?.date || data.dates[0]?.date || ''}`}
                     key={language.code}
                     onClick={() => setLanguageOpen(false)}
                   >
@@ -106,15 +136,32 @@ export default function JournalApp({ data }) {
             <span>{data.copy.sidebarTitle}</span>
           </div>
           <div className="date-list">
-            {data.dates.map((date) => (
-              <Link
-                className={date.date === data.activeDate.date ? 'date-item active' : 'date-item'}
-                href={`/${data.lang}/${date.date}`}
-                key={date.date}
+            {data.monthGroups.map((group) => (
+              <section
+                className={openMonths.includes(group.key) ? 'month-group open' : 'month-group'}
+                key={group.key}
               >
-                <span>{date.label}</span>
-                <ChevronRight size={18} />
-              </Link>
+                <button className="month-trigger" type="button" onClick={() => toggleMonth(group.key)}>
+                  <span>{group.label}</span>
+                  <ChevronDown size={17} />
+                </button>
+                {openMonths.includes(group.key) ? (
+                  <div className="month-date-list">
+                    {group.dates.map((date) => (
+                      <Link
+                        className={
+                          date.date === data.activeDate?.date ? 'date-item active' : 'date-item'
+                        }
+                        href={`/${data.lang}/${date.date}`}
+                        key={date.date}
+                      >
+                        <span>{date.label}</span>
+                        <ChevronRight size={18} />
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
+              </section>
             ))}
           </div>
         </aside>
@@ -190,6 +237,37 @@ export default function JournalApp({ data }) {
           </nav>
         </main>
       </div>
+
+      {overviewOpen ? (
+        <div className="overview-backdrop" role="presentation" onMouseDown={() => setOverviewOpen(false)}>
+          <section
+            aria-label={data.copy.overview}
+            aria-modal="true"
+            className="overview-dialog"
+            onMouseDown={(event) => event.stopPropagation()}
+            role="dialog"
+          >
+            <header className="overview-header">
+              <span className="overview-icon">
+                <Info size={22} />
+              </span>
+              <h2>{data.copy.overview}</h2>
+              <button
+                aria-label={data.copy.close}
+                className="overview-close"
+                onClick={() => setOverviewOpen(false)}
+                type="button"
+              >
+                <X size={21} />
+              </button>
+            </header>
+            <div
+              className="markdown-body overview-body"
+              dangerouslySetInnerHTML={{ __html: data.overviewHtml }}
+            />
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }
