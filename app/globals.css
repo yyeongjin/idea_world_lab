@@ -180,6 +180,48 @@ button {
   overflow: auto;
 }
 
+.page-nav {
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  gap: 8px;
+  margin: 0 0 28px;
+  padding: 0 0 24px;
+}
+
+.page-nav-link {
+  align-items: center;
+  border-radius: 8px;
+  color: #344054;
+  display: flex;
+  font-size: 15px;
+  font-weight: 900;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+.page-nav-link svg {
+  color: #98a2b3;
+}
+
+.page-nav-link:hover,
+.page-nav-link:focus-visible,
+.page-nav-link.active {
+  background: var(--soft-accent);
+  color: var(--accent-strong);
+}
+
+.page-nav-link:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.page-nav-link:hover svg,
+.page-nav-link:focus-visible svg,
+.page-nav-link.active svg {
+  color: var(--accent-strong);
+}
+
 .sidebar-heading {
   align-items: center;
   color: #98a2b3;
@@ -690,12 +732,23 @@ button {
   font-weight: 800;
 }
 
-.overview-page {
+.overview-page,
+.license-page {
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
   padding: 30px;
+}
+
+.license-page pre {
+  background: #111827;
+  color: #f9fafb;
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 @media (max-width: 960px) {
@@ -717,6 +770,19 @@ button {
     height: auto;
     padding: 18px;
     position: static;
+  }
+
+  .page-nav {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 16px;
+    overflow-x: auto;
+    padding: 0 0 14px;
+  }
+
+  .page-nav-link {
+    flex: 0 0 auto;
+    min-height: 40px;
   }
 
   .date-list {
@@ -810,6 +876,22 @@ button {
 
   .sidebar {
     padding: 12px 16px 14px;
+  }
+
+  .page-nav {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    scrollbar-width: none;
+  }
+
+  .page-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .page-nav-link {
+    font-size: 14px;
+    min-height: 38px;
+    padding: 0 10px;
   }
 
   .sidebar-heading {
@@ -953,7 +1035,12 @@ button {
     white-space: nowrap;
   }
 
-  .overview-page {
+  .overview-page,
+  .license-page {
     padding: 20px 16px 26px;
+  }
+
+  .license-page pre {
+    font-size: 12px;
   }
 }

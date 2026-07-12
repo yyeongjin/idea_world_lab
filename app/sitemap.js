@@ -20,6 +20,12 @@ export default function sitemap() {
       priority: 0.8,
       url: absoluteUrl(`/${lang}/about`),
     });
+    urls.push({
+      changeFrequency: 'monthly',
+      lastModified: now,
+      priority: 0.5,
+      url: absoluteUrl(`/${lang}/license`),
+    });
 
     const data = getJournalData(lang);
     for (const date of data.dates) {

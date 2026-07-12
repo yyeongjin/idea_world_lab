@@ -11,8 +11,10 @@ import {
   FileText,
   Github,
   Globe2,
+  Info,
   Lightbulb,
   Map,
+  Scale,
   Search,
 } from 'lucide-react';
 
@@ -101,11 +103,13 @@ export default function JournalApp({ data }) {
                     href={
                       data.view === 'overview'
                         ? `/${language.code}/about`
-                        : data.view === 'topic'
-                          ? `/${language.code}/topics/${data.activeTopic?.category || data.topicNav[0]?.category || ''}`
-                          : data.view === 'entry' && data.entryAlternates?.[language.code]
-                            ? data.entryAlternates[language.code]
-                            : `/${language.code}/${data.activeDate?.date || data.dates[0]?.date || ''}`
+                        : data.view === 'license'
+                          ? `/${language.code}/license`
+                          : data.view === 'topic'
+                            ? `/${language.code}/topics/${data.activeTopic?.category || data.topicNav[0]?.category || ''}`
+                            : data.view === 'entry' && data.entryAlternates?.[language.code]
+                              ? data.entryAlternates[language.code]
+                              : `/${language.code}/${data.activeDate?.date || data.dates[0]?.date || ''}`
                     }
                     key={language.code}
                     onClick={() => setLanguageOpen(false)}
@@ -126,6 +130,23 @@ export default function JournalApp({ data }) {
 
       <div className="journal-layout">
         <aside className="sidebar">
+          <nav className="page-nav" aria-label="Page navigation">
+            <Link
+              className={data.view === 'overview' ? 'page-nav-link active' : 'page-nav-link'}
+              href={`/${data.lang}/about`}
+            >
+              <Info size={18} />
+              <span>{data.copy.overview}</span>
+            </Link>
+            <Link
+              className={data.view === 'license' ? 'page-nav-link active' : 'page-nav-link'}
+              href={`/${data.lang}/license`}
+            >
+              <Scale size={18} />
+              <span>{data.copy.license}</span>
+            </Link>
+          </nav>
+
           <div className="sidebar-heading">
             <CalendarDays size={18} />
             <span>{data.copy.sidebarTitle}</span>
@@ -192,6 +213,11 @@ export default function JournalApp({ data }) {
             <section
               className="overview-page markdown-body"
               dangerouslySetInnerHTML={{ __html: data.overviewHtml }}
+            />
+          ) : data.view === 'license' ? (
+            <section
+              className="license-page markdown-body"
+              dangerouslySetInnerHTML={{ __html: data.licenseHtml }}
             />
           ) : data.view === 'entry' ? (
             <article className="entry-detail">

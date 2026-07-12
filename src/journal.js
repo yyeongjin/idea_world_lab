@@ -30,7 +30,8 @@ const COPY = {
     sidebarTitle: '날짜별 기록',
     subtitle: 'README와 docs에서 자동으로 읽어온 다국어 개발 일지',
     journal: '개발 일지',
-    overview: '저장소 소개',
+    overview: '페이지 소개',
+    license: '라이선스',
     close: '닫기',
     previous: '이전 날짜',
     next: '다음 날짜',
@@ -40,7 +41,8 @@ const COPY = {
     sidebarTitle: 'Journal Dates',
     subtitle: 'A multilingual journal generated from README and docs',
     journal: 'Dev Journal',
-    overview: 'Repository Overview',
+    overview: 'Page Intro',
+    license: 'License',
     close: 'Close',
     previous: 'Previous date',
     next: 'Next date',
@@ -273,6 +275,23 @@ export function getEntryPages(lang = 'ko') {
 export function getTopicPages(lang = 'ko') {
   const activeLang = isSupportedLanguage(lang) ? lang : 'ko';
   return topicNavForEntries(visibleEntriesForLang(activeLang), activeLang);
+}
+
+export function getLicenseData(lang = 'ko') {
+  const data = getJournalData(lang);
+  const content = readRelativeFile('LICENSE') || '';
+
+  return {
+    ...data,
+    activeDate: null,
+    activeIndex: -1,
+    entries: [],
+    licenseHtml: renderPlainText(content),
+    nextDate: null,
+    previousDate: null,
+    tags: [],
+    view: 'license',
+  };
 }
 
 export function getDateDescription(data) {
@@ -537,6 +556,10 @@ function renderReadmeOverview(lang) {
   const html = overview ? renderMarkdown(overview, activeRelative, lang) : '';
   overviewHtmlCache.set(lang, html);
   return html;
+}
+
+function renderPlainText(text) {
+  return DOMPurify.sanitize(`<pre>${escapeHtml(text.trim())}</pre>`);
 }
 
 function extractReadmeOverview(markdown) {
@@ -920,6 +943,15 @@ function entryStructuredData(entry, data) {
 
 function stripTranslationMarker(markdown) {
   return markdown.replace(/^<!--\s*multilingual-docs:[\s\S]*?-->\s*/m, '').trim();
+}
+
+function escapeHtml(value) {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 }
 
 function rootReadmeRelativePath(lang) {
