@@ -1,6 +1,10 @@
 # Dependencies
 node_modules/
 
+# Next.js / Vercel app output
+.next/
+out/
+
 # Temp downloads
 .temp_downloads/
 

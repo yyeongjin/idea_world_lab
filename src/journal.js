@@ -1,0 +1,496 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { marked } from 'marked';
+
+const ROOT = process.cwd();
+const DOCS_DIR = path.join(ROOT, 'docs');
+const GITHUB_URL = 'https://github.com/yyeongjin/idea_world_lab';
+
+export const LANGUAGES = [
+  { code: 'ko', label: '한국어', short: 'KO', locale: 'ko-KR' },
+  { code: 'en', label: 'English', short: 'EN', locale: 'en-US' },
+  { code: 'ja', label: '日本語', short: 'JA', locale: 'ja-JP' },
+  { code: 'zh', label: '中文', short: 'ZH', locale: 'zh-CN' },
+  { code: 'pt-BR', label: 'Português', short: 'PT', locale: 'pt-BR' },
+  { code: 'es', label: 'Español', short: 'ES', locale: 'es-ES' },
+  { code: 'fr', label: 'Français', short: 'FR', locale: 'fr-FR' },
+  { code: 'de', label: 'Deutsch', short: 'DE', locale: 'de-DE' },
+  { code: 'ru', label: 'Русский', short: 'RU', locale: 'ru-RU' },
+];
+
+const COPY = {
+  ko: {
+    sidebarTitle: '날짜별 기록',
+    subtitle: 'README와 docs에서 자동으로 읽어온 다국어 개발 일지',
+    journal: '개발 일지',
+    previous: '이전 날짜',
+    next: '다음 날짜',
+    empty: '이 날짜에 표시할 기록이 없습니다.',
+  },
+  en: {
+    sidebarTitle: 'Journal Dates',
+    subtitle: 'A multilingual journal generated from README and docs',
+    journal: 'Dev Journal',
+    previous: 'Previous date',
+    next: 'Next date',
+    empty: 'No entries for this date.',
+  },
+};
+
+const CATEGORY_LABELS = {
+  database: 'Database',
+  diagrams: 'Diagram',
+  meetings: 'Meeting',
+  observations: 'Observation',
+  'readme-journal': 'Dev Journal',
+  'research-notes': 'Research Note',
+  retrospectives: 'Retrospective',
+  roadmaps: 'Roadmap',
+  story: 'Story',
+};
+
+const CATEGORY_ORDER = {
+  'readme-journal': 0,
+  retrospectives: 1,
+  story: 2,
+  observations: 3,
+  roadmaps: 4,
+  'research-notes': 5,
+  database: 6,
+  meetings: 7,
+};
+
+const IMAGE_EXTENSIONS = new Set(['.gif', '.jpg', '.jpeg', '.png', '.svg', '.webp']);
+
+marked.setOptions({
+  gfm: true,
+  breaks: false,
+  mangle: false,
+  headerIds: true,
+});
+
+export function getLanguageCodes() {
+  return LANGUAGES.map((language) => language.code);
+}
+
+export function isSupportedLanguage(lang) {
+  return getLanguageCodes().includes(lang);
+}
+
+export function getDefaultDate(lang = 'ko') {
+  const data = getJournalData(lang);
+  return data.dates[0]?.date || '2026-06-28';
+}
+
+export function getJournalData(lang = 'ko', activeDate) {
+  const activeLang = isSupportedLanguage(lang) ? lang : 'ko';
+  const entries = collectEntries(activeLang);
+  const byDate = groupEntriesByDate(entries);
+  const dates = Array.from(byDate.entries())
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([date, dateEntries]) => ({
+      date,
+      fullLabel: formatDate(activeLang, date, true),
+      label: formatDate(activeLang, date, false),
+      count: dateEntries.length,
+    }));
+
+  const selected = activeDate && byDate.has(activeDate) ? activeDate : dates[0]?.date;
+  const activeIndex = dates.findIndex((item) => item.date === selected);
+  const activeEntries = (byDate.get(selected) || []).sort(compareEntries);
+
+  return {
+    activeDate: selected
+      ? {
+          date: selected,
+          fullLabel: formatDate(activeLang, selected, true),
+          label: formatDate(activeLang, selected, false),
+        }
+      : null,
+    activeIndex,
+    copy: copyFor(activeLang),
+    dates,
+    entries: activeEntries,
+    githubUrl: GITHUB_URL,
+    languages: LANGUAGES,
+    lang: activeLang,
+    nextDate: activeIndex > 0 ? dates[activeIndex - 1] : null,
+    previousDate: activeIndex >= 0 && activeIndex < dates.length - 1 ? dates[activeIndex + 1] : null,
+    tags: tagsForEntries(activeEntries),
+  };
+}
+
+function collectEntries(lang) {
+  const entries = [];
+  entries.push(...collectRootReadmeEntries(lang));
+  entries.push(...collectDocsEntries(lang));
+  return entries;
+}
+
+function collectRootReadmeEntries(lang) {
+  const activeRelative = rootReadmeRelativePath(lang);
+  const activeMarkdown = readRelativeFile(activeRelative);
+  const canonicalMarkdown = readRelativeFile('README.md');
+  if (!activeMarkdown || !canonicalMarkdown) {
+    return [];
+  }
+
+  return sectionEntriesFromPair({
+    activeMarkdown,
+    activeRelative,
+    canonicalMarkdown,
+    canonicalRelative: 'README.md',
+    category: 'readme-journal',
+    lang,
+    sourceLabel: copyFor(lang).journal,
+  });
+}
+
+function collectDocsEntries(lang) {
+  const languageDir = path.join(DOCS_DIR, lang);
+  if (!fs.existsSync(languageDir)) {
+    return [];
+  }
+
+  return walkFiles(languageDir)
+    .filter((filePath) => filePath.endsWith('.md'))
+    .flatMap((filePath) => docsFileEntries(filePath, lang));
+}
+
+function docsFileEntries(filePath, lang) {
+  const relative = toRelative(filePath);
+  const relativeToLang = relative.split('/').slice(2).join('/');
+  const markdown = readRelativeFile(relative);
+  if (!markdown) {
+    return [];
+  }
+
+  const dateFromPath = extractIsoDate(relative);
+  const category = categoryFromRelative(relativeToLang);
+
+  if (dateFromPath) {
+    const title = extractTitle(markdown) || titleFromPath(relativeToLang);
+    return [
+      buildEntry({
+        category,
+        content: markdown,
+        date: dateFromPath,
+        lang,
+        sourceLabel: categoryLabel(category),
+        sourceRelative: relative,
+        title,
+      }),
+    ];
+  }
+
+  const canonicalRelative = `docs/ko/${relativeToLang}`;
+  const canonicalMarkdown = readRelativeFile(canonicalRelative);
+  if (!canonicalMarkdown || !hasLevel3DateSections(canonicalMarkdown)) {
+    return [];
+  }
+
+  return sectionEntriesFromPair({
+    activeMarkdown: markdown,
+    activeRelative: relative,
+    canonicalMarkdown,
+    canonicalRelative,
+    category,
+    lang,
+    sourceLabel: categoryLabel(category),
+  });
+}
+
+function sectionEntriesFromPair({
+  activeMarkdown,
+  activeRelative,
+  canonicalMarkdown,
+  canonicalRelative,
+  category,
+  lang,
+  sourceLabel,
+}) {
+  const canonicalSections = splitLevel3Sections(canonicalMarkdown)
+    .map((section) => ({ ...section, date: extractKoreanDate(section.heading) }))
+    .filter((section) => section.date);
+  const activeSections = splitLevel3Sections(activeMarkdown);
+
+  return canonicalSections.flatMap((canonicalSection, index) => {
+    const activeSection = activeSections[index] || canonicalSection;
+    const content = `### ${activeSection.heading}\n\n${activeSection.body}`.trim();
+    if (!content) {
+      return [];
+    }
+
+    return [
+      buildEntry({
+        category,
+        content,
+        date: canonicalSection.date,
+        lang,
+        sourceLabel,
+        sourceRelative: activeRelative,
+        title: activeSection.heading,
+        sourceCanonicalRelative: canonicalRelative,
+      }),
+    ];
+  });
+}
+
+function buildEntry({
+  category,
+  content,
+  date,
+  lang,
+  sourceLabel,
+  sourceRelative,
+  title,
+  sourceCanonicalRelative,
+}) {
+  const id = entryId(`${sourceRelative}:${date}:${title}`);
+  return {
+    category,
+    categoryLabel: categoryLabel(category),
+    date,
+    html: renderMarkdown(content, sourceRelative, lang),
+    id,
+    sourceCanonicalRelative,
+    sourceLabel,
+    sourceRelative,
+    tags: tagsForCategory(category, sourceRelative),
+    title: cleanHeading(title),
+  };
+}
+
+function renderMarkdown(markdown, sourceRelative, lang) {
+  const cleaned = stripTranslationMarker(markdown);
+  const rewritten = rewriteMarkdownTargets(cleaned, sourceRelative, lang);
+  return marked.parse(rewritten);
+}
+
+function rewriteMarkdownTargets(markdown, sourceRelative, lang) {
+  return markdown.replace(/(!?)\[([^\]\n]*)\]\(([^)\n]+)\)/g, (match, bang, label, rawTarget) => {
+    const target = rawTarget.trim();
+    const rewritten = rewriteTarget(target, sourceRelative, lang);
+    if (!rewritten) {
+      return match;
+    }
+    return `${bang}[${label}](${rewritten})`;
+  });
+}
+
+function rewriteTarget(target, sourceRelative, lang) {
+  const unwrapped = target.replace(/^<(.+)>$/, '$1');
+  if (
+    unwrapped.startsWith('#') ||
+    /^[a-z][a-z0-9+.-]*:/i.test(unwrapped) ||
+    unwrapped.startsWith('mailto:')
+  ) {
+    return target;
+  }
+
+  const [targetPath, hash] = splitHash(unwrapped);
+  const sourceDir = path.dirname(path.join(ROOT, sourceRelative));
+  const resolved = path.resolve(sourceDir, targetPath);
+  const relative = toRelative(resolved);
+
+  if (relative.startsWith('..')) {
+    return target;
+  }
+
+  const ext = path.extname(relative).toLowerCase();
+  if (ext === '.md') {
+    const date = extractIsoDate(relative);
+    const suffix = hash ? `#${hash}` : '';
+    return date ? `/${lang}/${date}${suffix}` : `/${lang}${suffix}`;
+  }
+
+  if (IMAGE_EXTENSIONS.has(ext) && relative.startsWith('docs/')) {
+    return `/content/${relative.split('/').map(encodeURIComponent).join('/')}`;
+  }
+
+  return target;
+}
+
+function splitHash(target) {
+  const index = target.indexOf('#');
+  if (index === -1) {
+    return [target, ''];
+  }
+  return [target.slice(0, index), target.slice(index + 1)];
+}
+
+function groupEntriesByDate(entries) {
+  return entries.reduce((map, entry) => {
+    const list = map.get(entry.date) || [];
+    list.push(entry);
+    map.set(entry.date, list);
+    return map;
+  }, new Map());
+}
+
+function compareEntries(a, b) {
+  const orderA = CATEGORY_ORDER[a.category] ?? 50;
+  const orderB = CATEGORY_ORDER[b.category] ?? 50;
+  if (orderA !== orderB) {
+    return orderA - orderB;
+  }
+  return a.title.localeCompare(b.title);
+}
+
+function walkFiles(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const filePath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      return walkFiles(filePath);
+    }
+    return [filePath];
+  });
+}
+
+function splitLevel3Sections(markdown) {
+  const lines = stripTranslationMarker(markdown).split(/\r?\n/);
+  const sections = [];
+  let current = null;
+
+  for (const line of lines) {
+    const match = /^###\s+(.+?)\s*$/.exec(line);
+    if (match) {
+      if (current) {
+        sections.push(current);
+      }
+      current = { heading: match[1], bodyLines: [] };
+    } else if (current) {
+      current.bodyLines.push(line);
+    }
+  }
+
+  if (current) {
+    sections.push(current);
+  }
+
+  return sections.map((section) => ({
+    body: section.bodyLines.join('\n').trim(),
+    heading: section.heading,
+  }));
+}
+
+function hasLevel3DateSections(markdown) {
+  return splitLevel3Sections(markdown).some((section) => extractKoreanDate(section.heading));
+}
+
+function extractKoreanDate(text) {
+  const normalized = text.replace(/\s+/g, ' ');
+  const match = /(20\d{2})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(normalized);
+  if (!match) {
+    return null;
+  }
+  return normalizeDate(match[1], match[2], match[3]);
+}
+
+function extractIsoDate(text) {
+  const match = /(20\d{2})-(\d{2})-(\d{2})/.exec(text);
+  if (!match) {
+    return null;
+  }
+  return normalizeDate(match[1], match[2], match[3]);
+}
+
+function normalizeDate(year, month, day) {
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function formatDate(lang, date, full) {
+  const language = LANGUAGES.find((item) => item.code === lang) || LANGUAGES[0];
+  const [year, month, day] = date.split('-').map(Number);
+  const value = new Date(Date.UTC(year, month - 1, day));
+  return new Intl.DateTimeFormat(language.locale, {
+    day: 'numeric',
+    month: full ? 'long' : 'short',
+    timeZone: 'UTC',
+    weekday: full ? 'long' : undefined,
+    year: full ? 'numeric' : undefined,
+  }).format(value);
+}
+
+function tagsForEntries(entries) {
+  const seen = new Set();
+  return entries.flatMap((entry) => entry.tags).filter((tag) => {
+    if (seen.has(tag)) {
+      return false;
+    }
+    seen.add(tag);
+    return true;
+  });
+}
+
+function tagsForCategory(category, relative) {
+  const tags = [categoryLabel(category)];
+  const parts = relative.split('/');
+  const fileTag = parts.at(-1)?.replace(/\.md$/, '').replace(/^20\d{2}-\d{2}-\d{2}-?/, '');
+  if (fileTag && fileTag !== 'README') {
+    tags.push(fileTag.split('-').slice(0, 2).join(' '));
+  }
+  return tags.slice(0, 3);
+}
+
+function categoryFromRelative(relative) {
+  const first = relative.split('/')[0];
+  return first || 'docs';
+}
+
+function categoryLabel(category) {
+  return CATEGORY_LABELS[category] || titleCase(category);
+}
+
+function titleFromPath(relative) {
+  return titleCase(
+    path
+      .basename(relative, '.md')
+      .replace(/^20\d{2}-\d{2}-\d{2}-?/, '')
+      .replaceAll('-', ' '),
+  );
+}
+
+function titleCase(value) {
+  return value
+    .replaceAll('-', ' ')
+    .replace(/\b\w/g, (letter) => letter.toUpperCase())
+    .trim();
+}
+
+function extractTitle(markdown) {
+  const match = /^#\s+(.+?)\s*$/m.exec(stripTranslationMarker(markdown));
+  return match ? cleanHeading(match[1]) : null;
+}
+
+function cleanHeading(value) {
+  return value.replace(/^#+\s*/, '').trim();
+}
+
+function stripTranslationMarker(markdown) {
+  return markdown.replace(/^<!--\s*multilingual-docs:[\s\S]*?-->\s*/m, '').trim();
+}
+
+function rootReadmeRelativePath(lang) {
+  return lang === 'ko' ? 'README.md' : `README.${lang}.md`;
+}
+
+function readRelativeFile(relative) {
+  try {
+    return fs.readFileSync(path.join(ROOT, relative), 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+function toRelative(filePath) {
+  return path.relative(ROOT, filePath).split(path.sep).join('/');
+}
+
+function entryId(value) {
+  return `entry-${Buffer.from(value).toString('base64url')}`;
+}
+
+function copyFor(lang) {
+  return COPY[lang] || COPY.en;
+}
