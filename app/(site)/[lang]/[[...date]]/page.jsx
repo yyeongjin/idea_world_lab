@@ -40,6 +40,9 @@ export async function generateMetadata({ params }) {
   const activeDate = segments[0] || getDefaultDate(lang);
 
   if (segments[0] === 'topics') {
+    if (segments.length !== 2) {
+      return {};
+    }
     const topicData = getTopicData(lang, segments[1]);
     if (!topicData) {
       return {};
@@ -54,6 +57,9 @@ export async function generateMetadata({ params }) {
   }
 
   if (segments.length > 1) {
+    if (segments.length !== 2) {
+      return {};
+    }
     const entryData = getEntryData(lang, segments[0], segments[1]);
     if (!entryData) {
       return {};
@@ -102,6 +108,9 @@ export default async function JournalPage({ params }) {
   const segments = normalizeDateSegments(date);
 
   if (segments[0] === 'topics') {
+    if (segments.length !== 2) {
+      notFound();
+    }
     const topicData = getTopicData(lang, segments[1]);
     if (!topicData) {
       notFound();
@@ -112,6 +121,9 @@ export default async function JournalPage({ params }) {
   const activeDate = segments[0] || getDefaultDate(lang);
 
   if (segments.length > 1) {
+    if (segments.length !== 2) {
+      notFound();
+    }
     const entryData = getEntryData(lang, segments[0], segments[1]);
     if (!entryData) {
       notFound();

@@ -160,6 +160,7 @@ export default function JournalApp({ data }) {
               >
                 <button
                   aria-expanded={isMonthOpen(group.key, openMonths)}
+                  aria-controls={`month-panel-${group.key}`}
                   className="month-trigger"
                   type="button"
                   onClick={() => toggleMonth(group.key)}
@@ -168,7 +169,7 @@ export default function JournalApp({ data }) {
                   <ChevronDown size={17} aria-hidden="true" />
                 </button>
                 {isMonthOpen(group.key, openMonths) ? (
-                  <div className="month-date-list">
+                  <div className="month-date-list" id={`month-panel-${group.key}`}>
                     {group.dates.map((date) => (
                       <Link
                         className={
@@ -234,7 +235,7 @@ export default function JournalApp({ data }) {
               {data.structuredData ? (
                 <script
                   type="application/ld+json"
-                  dangerouslySetInnerHTML={{ __html: JSON.stringify(data.structuredData) }}
+                  dangerouslySetInnerHTML={{ __html: serializeJsonLd(data.structuredData) }}
                 />
               ) : null}
             </article>
@@ -294,6 +295,7 @@ export default function JournalApp({ data }) {
                     >
                       <button
                         aria-expanded={isOpen}
+                        aria-controls={`${entry.id}-content`}
                         className="entry-trigger"
                         type="button"
                         onClick={() => toggleEntry(entry.id)}
@@ -310,7 +312,7 @@ export default function JournalApp({ data }) {
                         </span>
                       </button>
                       {isOpen ? (
-                        <div className="entry-content">
+                        <div className="entry-content" id={`${entry.id}-content`}>
                           <div className="entry-tags">
                             {entry.tags.map((tag) => (
                               <span key={tag}>{tag}</span>
@@ -373,4 +375,8 @@ function topicCountLabel(lang, count) {
 
 function entryPageLabel(lang) {
   return lang === 'ko' ? '이 항목 페이지 열기' : 'Open this entry page';
+}
+
+function serializeJsonLd(value) {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
 }

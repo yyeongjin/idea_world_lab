@@ -1,7 +1,14 @@
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DOCS_ROOT = path.join(/*turbopackIgnore: true*/ process.cwd(), 'docs');
+const ROUTE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const CONTENT_ROOT = path.resolve(process.env.JOURNAL_CONTENT_ROOT || process.cwd());
+const DOCS_ROOT = selectExistingRoot([
+  path.join(/*turbopackIgnore: true*/ CONTENT_ROOT, 'docs'),
+  path.join(ROUTE_ROOT, 'docs'),
+]);
 const CONTENT_TYPES = {
   '.gif': 'image/gif',
   '.jpg': 'image/jpeg',
@@ -11,6 +18,10 @@ const CONTENT_TYPES = {
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
 };
+
+function selectExistingRoot(candidates) {
+  return candidates.find((candidate) => fsSync.existsSync(candidate)) || candidates[0];
+}
 
 function resolveContentPath(parts) {
   const [area, ...rest] = parts;
@@ -32,7 +43,7 @@ export async function GET(_request, context) {
   const filePath = resolveContentPath(parts);
 
   if (!filePath) {
-    return new Response('Not found', { status: 404 });
+    return new Response('Not found: content path must stay under docs/', { status: 404 });
   }
 
   try {

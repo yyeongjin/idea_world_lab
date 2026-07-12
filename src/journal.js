@@ -11,6 +11,7 @@ const fileContentCache = new Map();
 const rawEntriesCache = new Map();
 const visibleEntriesCache = new Map();
 const overviewHtmlCache = new Map();
+const markdownHtmlCache = new Map();
 let sharedDateSetCache = null;
 
 export const LANGUAGES = [
@@ -536,9 +537,16 @@ function assignEntryUrls(entries, lang) {
 }
 
 function renderMarkdown(markdown, sourceRelative, lang) {
+  const cacheKey = `${lang}\0${sourceRelative}\0${markdown}`;
+  if (markdownHtmlCache.has(cacheKey)) {
+    return markdownHtmlCache.get(cacheKey);
+  }
+
   const cleaned = stripTranslationMarker(markdown);
   const rewritten = rewriteMarkdownTargets(cleaned, sourceRelative, lang);
-  return DOMPurify.sanitize(marked.parse(rewritten));
+  const html = DOMPurify.sanitize(marked.parse(rewritten));
+  markdownHtmlCache.set(cacheKey, html);
+  return html;
 }
 
 function renderReadmeOverview(lang) {
