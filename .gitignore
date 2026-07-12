@@ -1,6 +1,10 @@
 # Dependencies
 node_modules/
 
+# Next.js / Vercel app output
+.next/
+out/
+
 # Temp downloads
 .temp_downloads/
 
@@ -104,3 +108,4 @@ work/godot_rag/chunks/docs_chunks_v3.jsonl
 # Multilingual docs local audit/cache output
 .translation-audit/
 scripts/__pycache__/
+.vercel
