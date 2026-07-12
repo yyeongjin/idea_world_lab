@@ -120,7 +120,6 @@ const CATEGORY_ORDER = {
   meetings: 7,
 };
 
-const JOURNAL_ONLY_CATEGORIES = new Set(['readme-journal', 'retrospectives', 'story']);
 const IMAGE_EXTENSIONS = new Set(['.gif', '.jpg', '.jpeg', '.png', '.svg', '.webp']);
 const MONTH_NAMES = new Map(
   Object.entries({
@@ -612,10 +611,6 @@ function assignEntryUrls(entries, lang) {
   const usedByDate = new Map();
 
   return entries.map((entry) => {
-    if (JOURNAL_ONLY_CATEGORIES.has(entry.category)) {
-      return { ...entry, href: null, slug: null };
-    }
-
     const used = usedByDate.get(entry.date) || new Map();
     const baseSlug = slugify(`${entry.title} ${entry.category}`, entry.id.replace(/^entry-/, ''));
     const count = used.get(baseSlug) || 0;

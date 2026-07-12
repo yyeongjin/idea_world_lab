@@ -4,6 +4,7 @@ import {
   getDateDescription,
   getDefaultDate,
   getEntryData,
+  getEntryPages,
   getJournalData,
   getLanguageCodes,
   getTopicData,
@@ -21,8 +22,12 @@ export function generateStaticParams() {
       lang,
       date: ['topics', topic.category],
     }));
+    const entryParams = getEntryPages(lang).map((entry) => ({
+      lang,
+      date: [entry.date, entry.slug],
+    }));
 
-    return [...dateParams, ...topicParams];
+    return [...dateParams, ...topicParams, ...entryParams];
   });
 }
 
@@ -75,7 +80,7 @@ export async function generateMetadata({ params }) {
     };
   }
 
-  const data = getJournalData(lang, activeDate);
+  const data = getJournalData(lang, activeDate, { renderEntries: true });
   if (!data.activeDate) {
     return {
       title: 'idea_world_lab',
