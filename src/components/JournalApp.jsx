@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   CalendarDays,
@@ -26,17 +26,32 @@ const CATEGORY_ICONS = {
   story: FileText,
 };
 
+const OPEN_MONTHS_STORAGE_KEY = 'idea_world_lab_open_months';
+
 export default function JournalApp({ data }) {
   const [entryContentById, setEntryContentById] = useState({});
   const [languageOpen, setLanguageOpen] = useState(false);
   const [openIds, setOpenIds] = useState([]);
   const [openMonths, setOpenMonths] = useState([]);
+  const [openMonthsLoadedLang, setOpenMonthsLoadedLang] = useState(null);
   const menuRef = useRef(null);
 
   useEffect(() => {
     setOpenIds([]);
     setEntryContentById({});
   }, [data.activeDate?.date, data.entries]);
+
+  useLayoutEffect(() => {
+    setOpenMonths(readStoredOpenMonths(data.lang));
+    setOpenMonthsLoadedLang(data.lang);
+  }, [data.lang]);
+
+  useEffect(() => {
+    if (openMonthsLoadedLang !== data.lang) {
+      return;
+    }
+    writeStoredOpenMonths(data.lang, openMonths);
+  }, [data.lang, openMonths, openMonthsLoadedLang]);
 
   useEffect(() => {
     function onDocumentClick(event) {
@@ -396,6 +411,36 @@ function topicNavTitle(lang) {
 
 function isMonthOpen(key, openMonths) {
   return openMonths.includes(key);
+}
+
+function openMonthsStorageKey(lang) {
+  return `${OPEN_MONTHS_STORAGE_KEY}:${lang}`;
+}
+
+function readStoredOpenMonths(lang) {
+  if (typeof window === 'undefined') {
+    return [];
+  }
+
+  try {
+    const value = window.sessionStorage.getItem(openMonthsStorageKey(lang));
+    const parsed = value ? JSON.parse(value) : [];
+    return Array.isArray(parsed) ? parsed.filter((item) => typeof item === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeStoredOpenMonths(lang, openMonths) {
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  try {
+    window.sessionStorage.setItem(openMonthsStorageKey(lang), JSON.stringify(openMonths));
+  } catch {
+    // Ignore storage failures; the sidebar still works for the current render.
+  }
 }
 
 function topicCountLabel(lang, count) {
