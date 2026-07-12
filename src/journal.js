@@ -3,6 +3,19 @@ import path from 'node:path';
 import DOMPurify from 'isomorphic-dompurify';
 import { marked } from 'marked';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
+import bashLang from '@shikijs/langs/bash';
+import gdscriptLang from '@shikijs/langs/gdscript';
+import javascriptLang from '@shikijs/langs/javascript';
+import jsonLang from '@shikijs/langs/json';
+import markdownLang from '@shikijs/langs/markdown';
+import mermaidLang from '@shikijs/langs/mermaid';
+import pythonLang from '@shikijs/langs/python';
+import sqlLang from '@shikijs/langs/sql';
+import typescriptLang from '@shikijs/langs/typescript';
+import yamlLang from '@shikijs/langs/yaml';
+import githubDarkTheme from '@shikijs/themes/github-dark';
+import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
+import { createHighlighterCoreSync } from 'shiki/core';
 
 const ROOT = process.cwd();
 const DOCS_DIR = path.join(ROOT, 'docs');
@@ -13,6 +26,43 @@ const visibleEntriesCache = new Map();
 const overviewHtmlCache = new Map();
 const markdownHtmlCache = new Map();
 let sharedDateSetCache = null;
+const CODE_THEME = 'github-dark';
+const SANITIZE_OPTIONS = {
+  ADD_ATTR: ['data-language', 'style', 'tabindex'],
+  ADD_TAGS: ['figure'],
+};
+const codeHighlighter = createHighlighterCoreSync({
+  engine: createJavaScriptRegexEngine(),
+  langs: [
+    bashLang,
+    gdscriptLang,
+    javascriptLang,
+    jsonLang,
+    markdownLang,
+    mermaidLang,
+    pythonLang,
+    sqlLang,
+    typescriptLang,
+    yamlLang,
+  ],
+  themes: [githubDarkTheme],
+});
+const supportedCodeLanguages = new Set(codeHighlighter.getLoadedLanguages());
+const codeLanguageAliases = new Map(
+  Object.entries({
+    gd: 'gdscript',
+    js: 'javascript',
+    md: 'markdown',
+    plain: '',
+    plaintext: '',
+    shell: 'bash',
+    sh: 'bash',
+    text: '',
+    ts: 'typescript',
+    txt: '',
+    yml: 'yaml',
+  }),
+);
 
 export const LANGUAGES = [
   { code: 'ko', label: '한국어', short: 'KO', locale: 'ko-KR' },
@@ -145,6 +195,13 @@ const MONTH_NAMES = new Map(
 );
 
 marked.use(gfmHeadingId());
+marked.use({
+  renderer: {
+    code(token) {
+      return renderCodeBlock(token);
+    },
+  },
+});
 marked.setOptions({
   gfm: true,
   breaks: false,
@@ -180,7 +237,7 @@ export function getJournalData(lang = 'ko', activeDate, options = {}) {
 
   const selected = activeDate && byDate.has(activeDate) ? activeDate : dates[0]?.date;
   const activeIndex = dates.findIndex((item) => item.date === selected);
-  const activeEntries = (byDate.get(selected) || []).sort(compareEntries);
+  const activeEntries = (byDate.get(selected) || []).sort(compareEntries).map(renderEntry);
 
   return {
     activeDate: selected
@@ -240,7 +297,8 @@ export function getTopicData(lang = 'ko', category) {
 
   const topicEntries = entries
     .filter((entry) => entry.category === category && entry.href)
-    .sort((a, b) => b.date.localeCompare(a.date) || compareEntries(a, b));
+    .sort((a, b) => b.date.localeCompare(a.date) || compareEntries(a, b))
+    .map(stripEntryContent);
   const data = getJournalData(activeLang);
 
   return {
@@ -485,17 +543,35 @@ function buildEntry({
   return {
     category,
     categoryLabel: categoryLabel(category),
+    content,
     date,
     excerpt: excerptFromMarkdown(content),
-    detailHtml: renderMarkdown(stripLeadingMatchingHeading(content, title), sourceRelative, lang),
-    html: renderMarkdown(content, sourceRelative, lang),
     id,
+    lang,
     sourceCanonicalRelative: sourceCanonicalRelative || sourceRelative,
     sourceLabel,
     sourceRelative,
     tags: tagsForCategory(category, sourceRelative),
     title: cleanHeading(title),
   };
+}
+
+function renderEntry(entry) {
+  return stripEntryContent({
+    ...entry,
+    detailHtml: renderMarkdown(
+      stripLeadingMatchingHeading(entry.content, entry.title),
+      entry.sourceRelative,
+      entry.lang,
+    ),
+    html: renderMarkdown(entry.content, entry.sourceRelative, entry.lang),
+  });
+}
+
+function stripEntryContent(entry) {
+  const publicEntry = { ...entry };
+  delete publicEntry.content;
+  return publicEntry;
 }
 
 function visibleEntriesForLang(lang) {
@@ -544,9 +620,40 @@ function renderMarkdown(markdown, sourceRelative, lang) {
 
   const cleaned = stripTranslationMarker(markdown);
   const rewritten = rewriteMarkdownTargets(cleaned, sourceRelative, lang);
-  const html = DOMPurify.sanitize(marked.parse(rewritten));
+  const html = DOMPurify.sanitize(marked.parse(rewritten), SANITIZE_OPTIONS);
   markdownHtmlCache.set(cacheKey, html);
   return html;
+}
+
+function renderCodeBlock(token) {
+  const code = token?.text || '';
+  const language = normalizeCodeLanguage(token?.lang || '');
+  const languageLabel = cleanCodeLanguageLabel(token?.lang || language || 'text');
+
+  if (!language || !supportedCodeLanguages.has(language)) {
+    return `<figure class="code-block code-block-plain" data-language="${escapeHtml(languageLabel)}"><pre><code>${escapeHtml(code)}</code></pre></figure>`;
+  }
+
+  try {
+    const highlighted = codeHighlighter.codeToHtml(code, {
+      lang: language,
+      theme: CODE_THEME,
+    });
+    return `<figure class="code-block" data-language="${escapeHtml(languageLabel)}">${highlighted}</figure>`;
+  } catch {
+    return `<figure class="code-block code-block-plain" data-language="${escapeHtml(languageLabel)}"><pre><code>${escapeHtml(code)}</code></pre></figure>`;
+  }
+}
+
+function normalizeCodeLanguage(language) {
+  const normalized = cleanCodeLanguageLabel(language).toLowerCase();
+  return codeLanguageAliases.has(normalized) ? codeLanguageAliases.get(normalized) : normalized;
+}
+
+function cleanCodeLanguageLabel(language) {
+  return String(language || 'text')
+    .split(/\s+/)[0]
+    .trim();
 }
 
 function renderReadmeOverview(lang) {

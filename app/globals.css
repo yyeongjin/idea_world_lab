@@ -1,15 +1,21 @@
 :root {
-  --accent: #625df5;
-  --accent-strong: #4f46e5;
-  --amber: #f97316;
-  --border: #e7e9f0;
-  --green: #16a34a;
-  --ink: #101828;
-  --muted: #6b7280;
-  --panel: #ffffff;
-  --pink: #ec4899;
-  --soft: #f7f8fb;
-  --soft-accent: #eeedff;
+  --accent: #2c5f2d;
+  --accent-strong: #2c5f2d;
+  --accent-soft: #e7e8d1;
+  --amber: #b85042;
+  --border: #ded8ca;
+  --cool-blue: #d7efff;
+  --focus: #ff5c34;
+  --green: #2c5f2d;
+  --ink: #2c2c2c;
+  --muted: #80756b;
+  --panel: #fffdf7;
+  --pink: #9a4d55;
+  --plum: #351e28;
+  --soft: #fef6dd;
+  --soft-accent: #e7e8d1;
+  --teal: #a7beae;
+  --wasabi: #e9f056;
   --topbar-height: 88px;
 }
 
@@ -51,7 +57,7 @@ button {
 
 .topbar {
   align-items: center;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 253, 247, 0.96);
   border-bottom: 1px solid var(--border);
   display: flex;
   height: var(--topbar-height);
@@ -71,7 +77,7 @@ button {
 .brand:hover,
 .brand:focus-visible {
   color: var(--accent-strong);
-  outline: 2px solid var(--accent-strong);
+  outline: 2px solid var(--focus);
   outline-offset: 4px;
 }
 
@@ -82,15 +88,15 @@ button {
 
 .brand-name {
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 850;
   line-height: 1;
 }
 
 .brand-subtitle {
-  color: #a855f7;
+  color: var(--amber);
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.22em;
   margin-top: 7px;
 }
 
@@ -104,7 +110,7 @@ button {
   align-items: center;
   background: transparent;
   border: 0;
-  color: #6b7280;
+  color: var(--muted);
   cursor: pointer;
   display: inline-flex;
   font-weight: 800;
@@ -116,7 +122,7 @@ button {
 .icon-button:hover,
 .icon-button:focus-visible {
   color: var(--accent-strong);
-  outline: 2px solid var(--accent-strong);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -128,7 +134,7 @@ button {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 8px;
-  box-shadow: 0 18px 50px rgba(16, 24, 40, 0.16);
+  box-shadow: 0 18px 50px rgba(53, 30, 40, 0.14);
   display: grid;
   gap: 4px;
   padding: 8px;
@@ -171,7 +177,7 @@ button {
 }
 
 .sidebar {
-  background: #fff;
+  background: var(--panel);
   border-right: 1px solid var(--border);
   padding: 42px 22px;
   position: sticky;
@@ -191,17 +197,17 @@ button {
 .page-nav-link {
   align-items: center;
   border-radius: 8px;
-  color: #344054;
+  color: var(--ink);
   display: flex;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 820;
   gap: 10px;
   min-height: 44px;
   padding: 0 12px;
 }
 
 .page-nav-link svg {
-  color: #98a2b3;
+  color: var(--muted);
 }
 
 .page-nav-link:hover,
@@ -212,7 +218,7 @@ button {
 }
 
 .page-nav-link:focus-visible {
-  outline: 2px solid var(--accent-strong);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -224,10 +230,10 @@ button {
 
 .sidebar-heading {
   align-items: center;
-  color: #98a2b3;
+  color: var(--muted);
   display: flex;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 820;
   gap: 9px;
   margin: 0 0 22px 8px;
 }
@@ -246,11 +252,11 @@ button {
   align-items: center;
   background: transparent;
   border: 0;
-  color: #667085;
+  color: var(--muted);
   cursor: pointer;
   display: flex;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 820;
   justify-content: space-between;
   min-height: 32px;
   padding: 0 8px;
@@ -259,14 +265,14 @@ button {
 }
 
 .month-trigger svg {
-  color: #98a2b3;
+  color: var(--muted);
   transition: transform 160ms ease;
 }
 
 .month-trigger:hover,
 .month-trigger:focus-visible {
   color: var(--accent-strong);
-  outline: 2px solid var(--accent-strong);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -282,21 +288,21 @@ button {
 .date-item {
   align-items: center;
   border-radius: 8px;
-  color: #1f2937;
+  color: var(--ink);
   display: flex;
   font-size: 19px;
-  font-weight: 900;
+  font-weight: 820;
   justify-content: space-between;
   min-height: 58px;
   padding: 0 18px;
 }
 
 .date-item svg {
-  color: #d1d5db;
+  color: #a7beae;
 }
 
 .date-item:hover {
-  background: #f4f3ff;
+  background: var(--accent-soft);
 }
 
 .date-item.active {
@@ -317,9 +323,9 @@ button {
 }
 
 .topic-nav-title {
-  color: #98a2b3;
+  color: var(--muted);
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 820;
   padding: 0 8px;
 }
 
@@ -331,10 +337,10 @@ button {
 .topic-chip {
   align-items: center;
   border-radius: 8px;
-  color: #344054;
+  color: var(--ink);
   display: flex;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 820;
   justify-content: space-between;
   min-height: 42px;
   padding: 0 12px;
@@ -364,18 +370,19 @@ button {
 }
 
 .date-pill {
-  background: #eef0f5;
+  background: var(--accent-soft);
   border-radius: 999px;
-  color: #6b7280;
+  color: var(--muted);
   display: inline-flex;
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 820;
   margin: 0 0 24px;
   padding: 9px 18px;
 }
 
 .hero-panel h1 {
   font-size: 44px;
+  font-weight: 850;
   line-height: 1.16;
   margin: 0;
 }
@@ -409,25 +416,25 @@ button {
 .entry-tags span {
   border-radius: 8px;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 820;
   padding: 7px 12px;
 }
 
 .tag:nth-child(3n + 1),
 .entry-tags span:nth-child(3n + 1) {
-  background: #edf0ff;
-  color: var(--accent-strong);
+  background: var(--cool-blue);
+  color: #1e2761;
 }
 
 .tag:nth-child(3n + 2),
 .entry-tags span:nth-child(3n + 2) {
-  background: #ecfdf3;
+  background: var(--accent-soft);
   color: var(--green);
 }
 
 .tag:nth-child(3n),
 .entry-tags span:nth-child(3n) {
-  background: #fff3e9;
+  background: #f7e6ca;
   color: var(--amber);
 }
 
@@ -445,7 +452,7 @@ button {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+  box-shadow: 0 8px 24px rgba(53, 30, 40, 0.08);
   overflow: hidden;
 }
 
@@ -464,14 +471,14 @@ button {
 }
 
 .entry-trigger:hover {
-  background: #fafbff;
+  background: #fff7ea;
 }
 
 .entry-icon {
   align-items: center;
-  background: #f1efff;
+  background: var(--cool-blue);
   border-radius: 8px;
-  color: var(--accent);
+  color: #1e2761;
   display: inline-flex;
   height: 48px;
   justify-content: center;
@@ -479,17 +486,17 @@ button {
 }
 
 .entry-icon.retrospectives {
-  background: #ffeaf4;
+  background: #f7e6ca;
   color: var(--pink);
 }
 
 .entry-icon.observations {
-  background: #eaf8ee;
+  background: var(--accent-soft);
   color: var(--green);
 }
 
 .entry-icon.roadmaps {
-  background: #fff3e9;
+  background: #f7e6ca;
   color: var(--amber);
 }
 
@@ -500,9 +507,9 @@ button {
 }
 
 .entry-heading span {
-  color: #1f2937;
+  color: var(--ink);
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 850;
   overflow-wrap: anywhere;
 }
 
@@ -514,9 +521,9 @@ button {
 
 .entry-chevron {
   align-items: center;
-  background: #f3f4f6;
+  background: #f3eedf;
   border-radius: 8px;
-  color: #98a2b3;
+  color: var(--muted);
   display: inline-flex;
   height: 38px;
   justify-content: center;
@@ -542,7 +549,7 @@ button {
   color: var(--accent-strong);
   display: inline-flex;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 820;
   gap: 4px;
   margin-bottom: 20px;
 }
@@ -554,10 +561,10 @@ button {
 
 .entry-detail,
 .topic-page {
-  background: #fff;
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+  box-shadow: 0 8px 24px rgba(53, 30, 40, 0.08);
   padding: 32px;
 }
 
@@ -566,7 +573,7 @@ button {
   color: var(--accent-strong);
   display: inline-flex;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 820;
   gap: 4px;
   margin-bottom: 28px;
 }
@@ -574,14 +581,15 @@ button {
 .entry-detail-kicker {
   color: var(--muted);
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 820;
   margin: 0 0 10px;
 }
 
 .entry-detail h1,
 .topic-page h1 {
-  color: #111827;
+  color: var(--ink);
   font-size: 36px;
+  font-weight: 850;
   line-height: 1.18;
   margin: 0;
 }
@@ -601,7 +609,7 @@ button {
 
 .topic-entry-card {
   align-items: center;
-  background: #fff;
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 8px;
   display: grid;
@@ -611,7 +619,7 @@ button {
 }
 
 .topic-entry-card:hover {
-  background: #fafbff;
+  background: #fff7ea;
 }
 
 .topic-entry-copy {
@@ -621,7 +629,7 @@ button {
 }
 
 .topic-entry-copy strong {
-  color: #111827;
+  color: var(--ink);
   font-size: 18px;
   overflow-wrap: anywhere;
 }
@@ -634,7 +642,7 @@ button {
 }
 
 .markdown-body {
-  color: #273244;
+  color: var(--ink);
   font-size: 16px;
   line-height: 1.8;
 }
@@ -643,7 +651,7 @@ button {
 .markdown-body h2,
 .markdown-body h3,
 .markdown-body h4 {
-  color: #111827;
+  color: var(--ink);
   line-height: 1.28;
   margin: 1.45em 0 0.65em;
 }
@@ -672,15 +680,15 @@ button {
 }
 
 .markdown-body pre {
-  background: #111827;
+  background: #24292e;
   border-radius: 8px;
-  color: #f9fafb;
+  color: #e1e4e8;
   overflow: auto;
   padding: 16px;
 }
 
 .markdown-body code {
-  background: #f3f4f6;
+  background: #f3eedf;
   border-radius: 6px;
   font-size: 0.92em;
   padding: 2px 5px;
@@ -688,6 +696,63 @@ button {
 
 .markdown-body pre code {
   background: transparent;
+  padding: 0;
+}
+
+.markdown-body .code-block {
+  background: #24292e;
+  border: 1px solid #351e28;
+  border-radius: 8px;
+  margin: 18px 0;
+  overflow: hidden;
+}
+
+.markdown-body .code-block::before {
+  background: #2c2c2c;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e7e8d1;
+  content: attr(data-language);
+  display: block;
+  font-family:
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    'Liberation Mono',
+    monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 9px 14px;
+  text-transform: uppercase;
+}
+
+.markdown-body .code-block pre {
+  border-radius: 0;
+  margin: 0;
+}
+
+.markdown-body .code-block .shiki,
+.markdown-body .code-block-plain pre {
+  background: #24292e !important;
+  color: #e1e4e8;
+  font-size: 13px;
+  line-height: 1.65;
+  padding: 16px;
+}
+
+.markdown-body .code-block code {
+  background: transparent;
+  border-radius: 0;
+  font-family:
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    'Liberation Mono',
+    monospace;
   padding: 0;
 }
 
@@ -713,12 +778,12 @@ button {
 
 .date-pager a {
   align-items: center;
-  background: #fff;
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 8px;
-  color: #344054;
+  color: var(--ink);
   display: inline-flex;
-  font-weight: 900;
+  font-weight: 820;
   gap: 8px;
   padding: 12px 14px;
 }
@@ -729,21 +794,21 @@ button {
 
 .empty-state {
   color: var(--muted);
-  font-weight: 800;
+  font-weight: 780;
 }
 
 .overview-page,
 .license-page {
-  background: #fff;
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+  box-shadow: 0 8px 24px rgba(53, 30, 40, 0.08);
   padding: 30px;
 }
 
 .license-page pre {
-  background: #111827;
-  color: #f9fafb;
+  background: #24292e;
+  color: #e1e4e8;
   font-size: 14px;
   line-height: 1.75;
   margin: 0;
@@ -911,10 +976,10 @@ button {
   }
 
   .month-trigger {
-    background: #fff;
+    background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 8px;
-    color: #344054;
+    color: var(--ink);
     gap: 6px;
     min-height: 38px;
     padding: 0 10px;
@@ -923,7 +988,7 @@ button {
 
   .month-group.open .month-trigger {
     background: var(--soft-accent);
-    border-color: #dedbff;
+    border-color: var(--teal);
     color: var(--accent-strong);
   }
 
@@ -957,7 +1022,7 @@ button {
   }
 
   .entry-card {
-    box-shadow: 0 6px 18px rgba(16, 24, 40, 0.07);
+    box-shadow: 0 6px 18px rgba(53, 30, 40, 0.07);
   }
 
   .entry-trigger {
