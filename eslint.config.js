@@ -16,5 +16,5 @@ export default [
       'no-await-in-loop': 'warn',
     },
   },
-  { ignores: ['node_modules/', '.temp_downloads/', 'assets/', '.github/'] },
+  { ignores: ['node_modules/', '.next/', 'out/', '.temp_downloads/', 'assets/', '.github/'] },
 ];

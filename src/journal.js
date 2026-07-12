@@ -61,6 +61,73 @@ const CATEGORY_ORDER = {
 };
 
 const IMAGE_EXTENSIONS = new Set(['.gif', '.jpg', '.jpeg', '.png', '.svg', '.webp']);
+const MONTH_NAMES = new Map(
+  Object.entries({
+    april: 4,
+    aprile: 4,
+    abril: 4,
+    august: 8,
+    agosto: 8,
+    aout: 8,
+    avril: 4,
+    december: 12,
+    dezembro: 12,
+    decembre: 12,
+    diciembre: 12,
+    februar: 2,
+    fevereiro: 2,
+    febrero: 2,
+    fevrier: 2,
+    january: 1,
+    janeiro: 1,
+    enero: 1,
+    janvier: 1,
+    juli: 7,
+    julho: 7,
+    julio: 7,
+    juillet: 7,
+    july: 7,
+    juni: 6,
+    junho: 6,
+    junio: 6,
+    juin: 6,
+    june: 6,
+    mai: 5,
+    maio: 5,
+    mayo: 5,
+    may: 5,
+    marz: 3,
+    marco: 3,
+    marzo: 3,
+    mars: 3,
+    march: 3,
+    november: 11,
+    novembro: 11,
+    novembre: 11,
+    noviembre: 11,
+    october: 10,
+    outubro: 10,
+    octobre: 10,
+    octubre: 10,
+    oktober: 10,
+    september: 9,
+    setembro: 9,
+    septembre: 9,
+    septiembre: 9,
+    апреля: 4,
+    августа: 8,
+    декабря: 12,
+    июля: 7,
+    июня: 6,
+    марта: 3,
+    мая: 5,
+    ноября: 11,
+    октября: 10,
+    сентября: 9,
+    февраля: 2,
+    января: 1,
+  }),
+);
 
 marked.setOptions({
   gfm: true,
@@ -84,7 +151,8 @@ export function getDefaultDate(lang = 'ko') {
 
 export function getJournalData(lang = 'ko', activeDate) {
   const activeLang = isSupportedLanguage(lang) ? lang : 'ko';
-  const entries = collectEntries(activeLang);
+  const sharedDates = getSharedDateSet();
+  const entries = collectEntries(activeLang).filter((entry) => sharedDates.has(entry.date));
   const byDate = groupEntriesByDate(entries);
   const dates = Array.from(byDate.entries())
     .sort(([a], [b]) => b.localeCompare(a))
@@ -125,6 +193,24 @@ function collectEntries(lang) {
   entries.push(...collectRootReadmeEntries(lang));
   entries.push(...collectDocsEntries(lang));
   return entries;
+}
+
+let sharedDateSetCache;
+
+function getSharedDateSet() {
+  if (sharedDateSetCache) {
+    return sharedDateSetCache;
+  }
+
+  const dateSets = getLanguageCodes().map(
+    (lang) => new Set(collectEntries(lang).map((entry) => entry.date)),
+  );
+  const [firstSet, ...restSets] = dateSets;
+
+  sharedDateSetCache = new Set(
+    [...firstSet].filter((date) => restSets.every((dateSet) => dateSet.has(date))),
+  );
+  return sharedDateSetCache;
 }
 
 function collectRootReadmeEntries(lang) {
@@ -210,13 +296,21 @@ function sectionEntriesFromPair({
   sourceLabel,
 }) {
   const canonicalSections = splitLevel3Sections(canonicalMarkdown)
-    .map((section) => ({ ...section, date: extractKoreanDate(section.heading) }))
+    .map((section) => ({ ...section, date: extractSectionDate(section.heading) }))
     .filter((section) => section.date);
-  const activeSections = splitLevel3Sections(activeMarkdown);
-  const leadingCanonicalOnly = Math.max(canonicalSections.length - activeSections.length, 0);
+  const activeSectionsByDate = new Map(
+    splitLevel3Sections(activeMarkdown)
+      .map((section) => ({ ...section, date: extractSectionDate(section.heading) }))
+      .filter((section) => section.date)
+      .map((section) => [section.date, section]),
+  );
 
-  return canonicalSections.flatMap((canonicalSection, index) => {
-    const activeSection = activeSections[index - leadingCanonicalOnly] || canonicalSection;
+  return canonicalSections.flatMap((canonicalSection) => {
+    const activeSection = activeSectionsByDate.get(canonicalSection.date);
+    if (!activeSection) {
+      return [];
+    }
+
     const content = `### ${activeSection.heading}\n\n${activeSection.body}`.trim();
     if (!content) {
       return [];
@@ -376,16 +470,52 @@ function splitLevel3Sections(markdown) {
 }
 
 function hasLevel3DateSections(markdown) {
-  return splitLevel3Sections(markdown).some((section) => extractKoreanDate(section.heading));
+  return splitLevel3Sections(markdown).some((section) => extractSectionDate(section.heading));
 }
 
-function extractKoreanDate(text) {
-  const normalized = text.replace(/\s+/g, ' ');
-  const match = /(20\d{2})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(normalized);
-  if (!match) {
-    return null;
+function extractSectionDate(text) {
+  const normalized = normalizeDateHeading(text);
+
+  const cjkMatch = /(20\d{2})\s*[년年]\s*(\d{1,2})\s*[월月]\s*(\d{1,2})\s*[일日]?/.exec(
+    normalized,
+  );
+  if (cjkMatch) {
+    return normalizeDate(cjkMatch[1], cjkMatch[2], cjkMatch[3]);
   }
-  return normalizeDate(match[1], match[2], match[3]);
+
+  const isoMatch = /(20\d{2})-(\d{2})-(\d{2})/.exec(normalized);
+  if (isoMatch) {
+    return normalizeDate(isoMatch[1], isoMatch[2], isoMatch[3]);
+  }
+
+  const monthFirstMatch = /\b([a-z]+)\s+(\d{1,2}),?\s+(20\d{2})/.exec(normalized);
+  if (monthFirstMatch && MONTH_NAMES.has(monthFirstMatch[1])) {
+    return normalizeDate(
+      monthFirstMatch[3],
+      MONTH_NAMES.get(monthFirstMatch[1]),
+      monthFirstMatch[2],
+    );
+  }
+
+  const dayFirstMatch = /\b(\d{1,2})\.?\s+(?:de\s+)?([a-zа-яё]+)\s+(?:de\s+)?(20\d{2})/.exec(
+    normalized,
+  );
+  if (dayFirstMatch && MONTH_NAMES.has(dayFirstMatch[2])) {
+    return normalizeDate(dayFirstMatch[3], MONTH_NAMES.get(dayFirstMatch[2]), dayFirstMatch[1]);
+  }
+
+  return null;
+}
+
+function normalizeDateHeading(text) {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u00a0\u202f]/g, ' ')
+    .replace(/[，,]/g, ',')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
 }
 
 function extractIsoDate(text) {

@@ -36,7 +36,7 @@ export default async function JournalPage({ params }) {
   const activeDate = date?.[0] || getDefaultDate(lang);
   const data = getJournalData(lang, activeDate);
 
-  if (!data.activeDate) {
+  if (!data.activeDate || (date?.[0] && data.activeDate.date !== activeDate)) {
     notFound();
   }
 
