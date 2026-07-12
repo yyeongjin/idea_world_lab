@@ -608,6 +608,27 @@ button {
 }
 
 @media (max-width: 620px) {
+  :root {
+    --topbar-height: 64px;
+  }
+
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .top-actions {
+    gap: 8px;
+  }
+
+  .icon-button {
+    min-height: 38px;
+    padding: 6px;
+  }
+
+  .brand-name {
+    font-size: 19px;
+  }
+
   .brand-subtitle {
     display: none;
   }
@@ -616,10 +637,87 @@ button {
     display: none;
   }
 
+  .language-popover {
+    right: -44px;
+    top: 44px;
+    width: min(260px, calc(100vw - 28px));
+  }
+
+  .sidebar {
+    padding: 12px 16px 14px;
+  }
+
+  .sidebar-heading {
+    font-size: 13px;
+    gap: 7px;
+    margin: 0 0 10px 2px;
+  }
+
+  .date-list {
+    gap: 8px;
+    padding-bottom: 0;
+    scrollbar-width: none;
+  }
+
+  .date-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .month-trigger {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: #344054;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+
+  .month-group.open .month-trigger {
+    background: var(--soft-accent);
+    border-color: #dedbff;
+    color: var(--accent-strong);
+  }
+
+  .month-date-list {
+    margin-top: 8px;
+  }
+
+  .date-item {
+    font-size: 15px;
+    min-height: 42px;
+    min-width: 104px;
+    padding: 0 12px;
+  }
+
+  .journal-main {
+    padding: 24px 16px 48px;
+  }
+
+  .journal-meta {
+    padding-bottom: 14px;
+  }
+
+  .tag,
+  .entry-tags span {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+
+  .accordion-stack {
+    gap: 14px;
+  }
+
+  .entry-card {
+    box-shadow: 0 6px 18px rgba(16, 24, 40, 0.07);
+  }
+
   .entry-trigger {
-    grid-template-columns: 44px 1fr 38px;
-    min-height: 78px;
-    padding: 14px;
+    gap: 12px;
+    grid-template-columns: 42px minmax(0, 1fr) 36px;
+    min-height: 74px;
+    padding: 12px;
   }
 
   .entry-icon {
@@ -631,8 +729,43 @@ button {
     font-size: 17px;
   }
 
+  .entry-heading small {
+    font-size: 12px;
+  }
+
+  .entry-chevron {
+    height: 34px;
+    width: 34px;
+  }
+
   .entry-content {
     padding: 20px 16px 24px;
+  }
+
+  .date-pager {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: initial;
+    margin-top: 28px;
+  }
+
+  .date-pager > span {
+    display: none;
+  }
+
+  .date-pager a {
+    gap: 6px;
+    justify-content: center;
+    min-height: 52px;
+    padding: 10px 8px;
+    width: 100%;
+  }
+
+  .date-pager span,
+  .date-pager strong {
+    font-size: 13px;
+    white-space: nowrap;
   }
 
   .overview-page {
