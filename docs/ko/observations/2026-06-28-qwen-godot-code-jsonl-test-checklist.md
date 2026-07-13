@@ -217,9 +217,9 @@ SOURCE_CODE:
 | 30 | 스폰된 적의 위치 랜덤 분포 | 공통문법 | 랜덤 좌표 범위, spawn area, 위치 분포 설명 근거를 코드 chunk와 대조 | 특정 시간마다 스폰하는 타이머 후보와 구분 | `sample-30`은 언제 생성하는지가 아니라 어디에 배치하는지를 설명하는지 확인 |
 | 31 | 플레이어 애니메이션 상태 전환 (Idle, Run, Jump) | 버전 차이 | 입력/속도/상태에 따라 애니메이션 이름을 바꾸는 설명 근거를 코드 chunk와 대조 | 애니메이션 재생 속도나 시간 제어 후보와 구분 | `sample-31`은 상태 전환과 재생 시간 제어를 분리해서 봄 |
 | 32 | 애니메이션 재생 시간 제어 | 공통문법 | animation speed, seek, advance, playback position 제어 설명 근거를 코드 chunk와 대조 | Idle/Run/Jump 상태 전환 후보와 구분 | `sample-32`는 어떤 애니메이션을 고르는지가 아니라 재생 시간/속도를 조절하는지 확인 |
-| 33 | 충돌 영역 크기 조정 |  |  |  |  |
-| 34 | 물리 중력(Gravity) 적용 |  |  |  |  |
-| 35 | 점프(Jump) 힘 적용 및 착지 감지 |  |  |  |  |
+| 33 | 충돌 영역 크기 조정 | 버전 차이 | CollisionShape2D/Shape2D 크기 속성, RectangleShape2D의 size/extents 계열 설명 근거를 코드 chunk와 대조 | 충돌 감지, 데미지 처리, Area2D signal 후보와 구분 | `sample-33`은 충돌이 발생했는지가 아니라 충돌 영역의 모양/크기를 조정하는 코드인지 확인 |
+| 34 | 물리 중력(Gravity) 적용 | 버전 차이 | velocity에 gravity와 delta를 누적하고 move 함수로 적용하는 설명 근거를 코드 chunk와 대조 | 점프 힘, 착지 감지, Area gravity 설정 후보와 구분 | `sample-34`는 중력 누적 흐름과 점프/착지 판정을 분리해서 검증하는 항목 |
+| 35 | 점프(Jump) 힘 적용 및 착지 감지 | 버전 차이 | `is_on_floor()`, jump velocity, 입력 조건, 착지 상태 설명 근거를 코드 chunk와 대조 | 중력만 적용하는 후보나 애니메이션 상태 전환 후보와 구분 | `sample-35`는 점프 입력과 바닥 판정이 같은 이동 흐름 안에서 설명되는지 확인 |
 | 36 | 벽 충돌 시 미끄러짐(Slide) 처리 |  |  |  |  |
 | 37 | 플레이어 방향 전환 (Facing Left/Right) |  |  |  |  |
 | 38 | 탄창(Ammo) 카운트 감소 |  |  |  |  |
@@ -274,9 +274,9 @@ Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌�
 | 30 | 스폰된 적의 위치 랜덤 분포 | 공통문법 | random range, viewport size, spawn area 계산에 실제 API 변경 근거가 필요한지 확인 | Timer 기반 주기 spawn mapping과 구분 | `sample-30`은 위치 계산만 있는 코드에 spawn 주기 mapping이 붙지 않는지 확인 |
 | 31 | 플레이어 애니메이션 상태 전환 (Idle, Run, Jump) | 버전 차이 | AnimatedSprite/AnimatedSprite2D, AnimationPlayer 상태 전환 관련 변경 근거가 코드와 직접 맞는지 확인 | playback speed/seek/time control mapping과 구분 | `sample-31`은 애니메이션 노드 이름 변경과 상태 전환 패턴을 분리해서 봄 |
 | 32 | 애니메이션 재생 시간 제어 | 공통문법 | playback speed, seek, current position 관련 변경 근거가 현재 코드에 필요한지 확인 | Idle/Run/Jump 상태 선택 mapping과 구분 | `sample-32`는 재생 시간 조절 API와 상태 전환 API를 구분 |
-| 33 | 충돌 영역 크기 조정 |  |  |  |  |
-| 34 | 물리 중력(Gravity) 적용 |  |  |  |  |
-| 35 | 점프(Jump) 힘 적용 및 착지 감지 |  |  |  |  |
+| 33 | 충돌 영역 크기 조정 | 버전 차이 | CollisionShape2D, RectangleShape2D, shape size/extents 변경 근거가 현재 코드에 직접 필요한지 확인 | collision signal, physics layer, damage mapping과 구분 | `sample-33`은 충돌 판정 API가 아니라 shape 크기 조정 API 변화가 실제 코드와 맞는지 보는 항목 |
+| 34 | 물리 중력(Gravity) 적용 | 버전 차이 | CharacterBody2D/KinematicBody2D, velocity, move_and_slide 계열 변경 근거가 현재 코드에 직접 필요한지 확인 | jump impulse, floor check, Area2D gravity mapping과 구분 | `sample-34`는 물리 프레임에서 중력을 누적해 이동에 반영하는 mapping인지 확인 |
+| 35 | 점프(Jump) 힘 적용 및 착지 감지 | 버전 차이 | `is_on_floor()`, jump velocity, Input action, move_and_slide 관련 변경 근거가 코드와 직접 맞는지 확인 | gravity-only 이동, 애니메이션 상태, 벽 충돌 mapping과 구분 | `sample-35`는 점프 시작 조건과 착지 판정이 함께 필요한 mapping인지 확인 |
 | 36 | 벽 충돌 시 미끄러짐(Slide) 처리 |  |  |  |  |
 | 37 | 플레이어 방향 전환 (Facing Left/Right) |  |  |  |  |
 | 38 | 탄창(Ammo) 카운트 감소 |  |  |  |  |
@@ -331,9 +331,9 @@ Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌�
 | 30 | 스폰된 적의 위치 랜덤 분포 | 공통문법 | 생성된 적의 위치를 랜덤 범위 안에 배치하는 패턴이 현재 코드에 직접 있는지 확인 | 일정 시간마다 생성하는 spawn loop prototype과 구분 | `sample-30`은 분포/좌표 계산과 생성 주기를 분리 |
 | 31 | 플레이어 애니메이션 상태 전환 (Idle, Run, Jump) | 버전 차이 | 상태값이나 속도에 따라 animation name을 바꾸는 패턴이 현재 코드에 직접 있는지 확인 | playback speed, seek, frame/time control prototype과 구분 | `sample-31`은 어떤 상태로 전환하는지가 핵심인지 확인 |
 | 32 | 애니메이션 재생 시간 제어 | 공통문법 | 재생 속도, seek, 현재 재생 위치를 제어하는 패턴이 현재 코드에 직접 있는지 확인 | Idle/Run/Jump 상태 전환 prototype과 구분 | `sample-32`는 애니메이션 선택이 아니라 재생 시간 제어가 핵심인지 확인 |
-| 33 | 충돌 영역 크기 조정 |  |  |  |  |
-| 34 | 물리 중력(Gravity) 적용 |  |  |  |  |
-| 35 | 점프(Jump) 힘 적용 및 착지 감지 |  |  |  |  |
+| 33 | 충돌 영역 크기 조정 | 버전 차이 | 충돌 shape의 크기 값을 읽거나 바꾸는 패턴이 현재 코드에 직접 있는지 확인 | 충돌 이벤트 처리나 데미지 적용 prototype과 구분 | `sample-33`은 shape 크기 변경이 핵심인지, 충돌 결과 처리인지 분리해서 기록 |
+| 34 | 물리 중력(Gravity) 적용 | 버전 차이 | delta 기반으로 중력을 velocity에 누적하고 이동 호출로 반영하는 패턴이 현재 코드에 직접 있는지 확인 | 점프 입력, 착지 확인, 스폰/타이머 prototype과 구분 | `sample-34`는 물리 이동 루프 안에서 중력 누적이 핵심인지 확인 |
+| 35 | 점프(Jump) 힘 적용 및 착지 감지 | 버전 차이 | 바닥에 있을 때 점프 힘을 적용하고 이후 착지 여부를 확인하는 패턴이 현재 코드에 직접 있는지 확인 | 중력 누적만 있는 이동 prototype이나 애니메이션 상태 전환 prototype과 구분 | `sample-35`는 점프 조건, 수직 속도 변경, floor 판정이 한 흐름으로 묶이는지 확인 |
 | 36 | 벽 충돌 시 미끄러짐(Slide) 처리 |  |  |  |  |
 | 37 | 플레이어 방향 전환 (Facing Left/Right) |  |  |  |  |
 | 38 | 탄창(Ammo) 카운트 감소 |  |  |  |  |
@@ -359,6 +359,10 @@ Godot 3에서 Godot 4로 이름, 클래스, 함수, 심볼이 어떻게 바뀌�
 ## 2026년 7월 8일 추가 기록
 
 2026년 7월 8일에는 `http://localhost:8520/#item=sample-32` 기준으로 23번 이후 이어서 32번까지 추가 기록했다. 이 구간도 확정 판정표라기보다, `docs_chunks`, `api_mapping`, `label_prototypes`가 같은 코드 chunk를 각자 어떤 관점으로 설명하거나 거절해야 하는지 남기는 관찰표로 본다.
+
+## 2026년 7월 13일 추가 기록
+
+2026년 7월 13일에는 `http://localhost:8520/#item=sample-35` 기준으로 33번 이후 이어서 35번까지 기록했다. 이번 구간은 충돌 영역 크기, 중력, 점프/착지처럼 물리 이동과 충돌 형태가 서로 영향을 주는 항목이라, 단순 문자열 겹침보다 코드의 목적과 적용 위치를 같이 봐야 할 것 같다.
 
 ## 5번 역방향 관찰
 
