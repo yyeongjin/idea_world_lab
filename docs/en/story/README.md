@@ -1,11 +1,15 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=en hash=320b366c64880f25a4b1b7df16ac94ac1b2c472a905886e613cb33fb2ee902c4 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=en hash=46c1e0de7759b728c0c8ce8dab36a0027fc288a5e22dde1746e6f49a48d87f1e -->
 
 # Story Keywords
 
-To be able to continue with game development direction again, record the story keywords that arise each day by date.
+To be able to continue in the direction of game development again, record the story keywords that arise each day by date.
 
 <details open>
 <summary>July 2026</summary>
+
+### July 13, 2026
+
+- Forgotten memory
 
 ### July 12, 2026
 
@@ -13,7 +17,7 @@ To be able to continue with game development direction again, record the story k
 
 ### July 10, 2026
 
-- Maze in the Dawn
+- Maze in the dawn
 
 ### July 8, 2026
 
@@ -25,6 +29,6 @@ To be able to continue with game development direction again, record the story k
 
 ### July 6, 2026
 
-- Grandfather's recollection
+- Grandfather’s recollection
 
 </details>

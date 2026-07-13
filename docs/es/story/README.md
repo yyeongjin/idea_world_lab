@@ -1,4 +1,4 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=es hash=320b366c64880f25a4b1b7df16ac94ac1b2c472a905886e613cb33fb2ee902c4 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=es hash=46c1e0de7759b728c0c8ce8dab36a0027fc288a5e22dde1746e6f49a48d87f1e -->
 
 # Palabras clave de la historia
 
@@ -7,13 +7,17 @@ Para poder retomar la dirección de creación del juego, se dejan las palabras c
 <details open>
 <summary>Julio de 2026</summary>
 
+### 13 de julio de 2026
+
+- Recuerdo olvidado
+
 ### 12 de julio de 2026
 
-- Un npc cuya mentira era la verdad
+- Un NPC cuya mentira era la verdad
 
 ### 10 de julio de 2026
 
-- El laberinto en la madrugada
+- El laberinto del amanecer
 
 ### 8 de julio de 2026
 

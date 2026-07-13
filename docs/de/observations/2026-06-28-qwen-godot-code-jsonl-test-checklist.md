@@ -1,4 +1,4 @@
-<!-- multilingual-docs: source=docs/ko/observations/2026-06-28-qwen-godot-code-jsonl-test-checklist.md lang=de hash=a18c872e50e67a589a983cdeaf9109c86ebd98460257f21952ab844068737fdd -->
+<!-- multilingual-docs: source=docs/ko/observations/2026-06-28-qwen-godot-code-jsonl-test-checklist.md lang=de hash=cc7040dbfb84f505627be5f95b6fe016a98d62845d26a5aea0fcc5004eb13588 -->
 
 # Qwen Godot Code JSONL Beweis‑Abgleich Test‑Checkliste
 
@@ -194,31 +194,31 @@ Prüfe, ob die erklärende Dokumentationsbegründung direkt mit dem Code‑Chunk
 | 19 | Hintergrundmusik (BGM) abspielen und Lautstärke steuern | Gemeinsame Syntax | BGM‑Node, Bus‑Lautstärke, Loop‑/Volume‑Einstellungen werden mit Docs‑Begründungen abgeglichen | Kandidaten, die nur einmalige Sound‑Effekte beschreiben, werden getrennt | `sample-19` unterscheidet zwischen dauerhaftem BGM und kurzen SFX‑Aufrufen |
 | 20 | Funktion zum Abspielen von Sound‑Effekten (SFX) | Gemeinsame Syntax | Erstellung/Auslösung eines Audio‑Players für einmalige Wiedergabe wird mit Docs‑Begründungen abgeglichen | Kandidaten, die BGM‑Loop‑/Volume‑Steuerung beschreiben, werden getrennt | `sample-20` stellt sicher, dass allgemeine Audio‑Begriffe nicht fälschlicherweise BGM‑Begründungen zugeordnet werden |
 
-| 21 | Bildschirm‑Vibration (Screen Shake) Effekt implementieren | Versionsunterschied | Kamera‑Offset, Vibrationsstärke/-dauer, Tween‑ oder Zufalls‑Offset‑Erklärung im Vergleich zum Code‑Chunk | Gegner‑Bewegung, Kameraverfolgung, UI‑Animations‑Kandidaten unterscheiden | `sample-21` prüft, ob trotz des gleichen Wortes „Kamera“ die Bildschirm‑Vibration direkt erklärt wird |
-| 22 | Partikelsystem erzeugen und Position angleichen | Versionsunterschied | Partikel‑Node erzeugen, Position synchronisieren, Emission‑Start‑Erklärung im Vergleich zum Code‑Chunk | Normale Node‑Erstellung, Projektil‑Erzeugung, Animations‑Kandidaten unterscheiden | `sample-22` prüft, ob das Ziel ein Particle ist und ob Positions‑Abgleich sowie Emissions‑Ablauf enthalten sind |
-| 23 | Szenenwechsel (Scene Change) Funktion | Versionsunterschied | Szenenwechsel‑Anfrage, SceneTree‑Aufruf, Ziel‑Szenen‑Pfad‑Erklärung im Vergleich zum Code‑Chunk | Menü‑Anzeige, Pause, Ressourcen‑Laden – also kein eigentlicher Szenenwechsel | `sample-23` unterscheidet, ob tatsächlich ein Aufruf zum Wechseln von Bildschirm/Szene erfolgt oder nur ein einfacher Ladevorgang/ UI‑Anzeige ist |
-| 24 | Hauptmenü‑Szene laden und anzeigen | Versionsunterschied | Hauptmenü‑Szene laden und auf dem Bildschirm anzeigen – Erklärung im Vergleich zum Code‑Chunk | Einfacher Szenenwechsel, Pause, Ressourcen‑Preload‑Kandidaten unterscheiden | `sample-24` prüft, ob der Ablauf wirklich das Menü‑Scene anzeigt oder nur andere Szenen‑Verarbeitung erklärt |
-| 25 | Spiel‑Pause (Pause) Funktion umschalten | Gemeinsame Syntax | Pause‑Zustand umschalten, `get_tree().paused`, Erklärung zum Anhalten/Weiterführen bei Eingabe im Vergleich zum Code‑Chunk | Menü öffnen, Szenenwechsel, Game‑Over‑Kandidaten unterscheiden | `sample-25` prüft, ob der Pause‑Zustand selbst geändert wird oder nur eine UI‑Anzeige erfolgt |
-| 26 | Tastatureingabe‑Status prüfen (Input.is_key_pressed) | Versionsunterschied | `Input.is_key_pressed` und Tastenkonstanten/Key‑Codes Erklärung im Vergleich zum Code‑Chunk | Action‑Map‑Eingaben, Maus‑Eingaben, Bewegungs‑Logik‑Kandidaten unterscheiden | `sample-26` trennt die reine Tastatur‑Status‑Abfrage von der gesamten Bewegungs‑Logik |
-| 27 | Maus‑Position (Cursor) Koordinaten holen | Gemeinsame Syntax | Viewport/Global‑Mausposition abfragen – Erklärung im Vergleich zum Code‑Chunk | Maus‑Klick‑Schießen, Touch‑Eingabe, Cursor‑Anzeige‑Kandidaten unterscheiden | `sample-27` prüft, ob es sich um Code zum Lesen der Koordinaten handelt und nicht um ein Klick‑Ereignis |
-| 28 | Zufallszahl‑Erzeugungs‑Funktion | Versionsunterschied | RNG‑Initialisierung, Zufallszahl erzeugen, Bereich festlegen – Erklärung im Vergleich zum Code‑Chunk | Zufällige Positionsverteilung, Gegner‑Spawn‑Timer‑Kandidaten unterscheiden | `sample-28` trennt die reine Zahlen‑Erzeugungs‑Funktion von der Gameplay‑Logik, die die Zahl nutzt |
-| 29 | Gegner in regelmäßigen Abständen spawnen | Versionsunterschied | Timer/Timeout/Akkumulierte‑Zeit‑Basis für periodisches Erzeugen von Gegnern – Erklärung im Vergleich zum Code‑Chunk | Zufällige Positionsberechnung oder Gegner‑Bewegungs‑KI‑Kandidaten unterscheiden | `sample-29` prüft, ob Zeitintervall und Spawn‑Aufruf direkt belegt sind |
-| 30 | Positionen der gespawnten Gegner zufällig verteilen | Gemeinsame Syntax | Zufälliger Koordinaten‑Bereich, Spawn‑Area, Positions‑Verteilung – Erklärung im Vergleich zum Code‑Chunk | Timer‑basiertes Spawnen‑Kandidat unterscheiden | `sample-30` erklärt, wo die Gegner platziert werden, nicht wann sie erzeugt werden |
-| 31 | Spieler‑Animations‑Zustandswechsel (Idle, Run, Jump) | Versionsunterschied | Eingabe/Geschwindigkeit/Zustand bestimmen und Animations‑Name ändern – Erklärung im Vergleich zum Code‑Chunk | Animations‑Abspiel‑Geschwindigkeit oder Zeitsteuerung unterscheiden | `sample-31` trennt Zustandswechsel von der Steuerung der Abspielzeit |
-| 32 | Animations‑Abspielzeit steuern | Gemeinsame Syntax | animation speed, seek, advance, playback‑Position steuern – Erklärung im Vergleich zum Code‑Chunk | Idle/Run/Jump‑Zustandswechsel unterscheiden | `sample-32` prüft, ob es um die Auswahl der Animation geht oder um die Steuerung von Zeit/Geschwindigkeit |
-| 33 | Kollisions‑Bereich Größe anpassen |  |  |  |  |
-| 34 | Physikalische Schwerkraft (Gravity) anwenden |  |  |  |  |
-| 35 | Sprung‑Kraft anwenden und Landung erkennen |  |  |  |  |
-| 36 | Bei Wand‑Kollision rutschen (Slide) behandeln |  |  |  |  |
+| 21 | Bildschirmvibration (Screen Shake) Effekt implementieren | Versionsunterschied | Kamera-Offset, Vibrationsstärke/-dauer, Tween oder zufälliger Offset – Erklärung anhand von Code‑Chunks im Vergleich | Gegnerbewegung, Kameraverfolgung, UI‑Animationskandidaten unterscheiden | `sample-21` prüft, ob trotz des gleichen Wortes „Kamera“ die Bildschirmvibration direkt erklärt wird |
+| 22 | Partikelsystem erzeugen und Position abgleichen | Versionsunterschied | Partikel‑Node erzeugen, Position synchronisieren, Emission starten – Erklärung anhand von Code‑Chunks im Vergleich | Normale Node‑Erzeugung, Projektil‑Erzeugung, Animationskandidaten unterscheiden | `sample-22` prüft, ob das Ziel ein Particle ist und ob Positionsabgleich sowie Emissionsablauf enthalten sind |
+| 23 | Szenenwechsel (Scene Change) Funktion | Versionsunterschied | Szenenwechsel‑Anfrage, SceneTree‑Aufruf, Ziel‑Szenen‑Pfad – Erklärung anhand von Code‑Chunks im Vergleich | Menü‑Anzeige, Pause, Ressourcen‑Laden – Kandidaten, die keinen eigentlichen Szenenwechsel darstellen, unterscheiden | `sample-23` unterscheidet, ob tatsächlich ein Aufruf zum Wechseln von Bildschirm/Szene erfolgt oder nur ein einfacher Ladevorgang bzw. UI‑Anzeige erklärt wird |
+| 24 | Hauptmenü‑Szene laden und anzeigen | Versionsunterschied | Hauptmenü‑Szene laden und auf dem Bildschirm darstellen – Erklärung anhand von Code‑Chunks im Vergleich | Einfacher Szenenwechsel, Pause, Ressourcen‑Preload‑Kandidaten unterscheiden | `sample-24` prüft, ob der Ablauf tatsächlich das Menü‑Scene anzeigt oder nur andere Szenen‑Verarbeitungen beschreibt |
+| 25 | Spiel‑Pause (Pause) Funktion umschalten | Gemeinsame Syntax | Pause‑Zustand umschalten, `get_tree().paused`, Erklärung anhand von Code‑Chunks im Vergleich, die Pause/Weiter bei Eingabe beschreiben | Menü öffnen, Szenenwechsel, Game‑Over‑Kandidaten unterscheiden | `sample-25` prüft, ob der Pause‑Zustand selbst geändert wird oder nur eine UI‑Anzeige erfolgt |
+| 26 | Tastatureingabe‑Status prüfen (Input.is_key_pressed) | Versionsunterschied | `Input.is_key_pressed` und Tastenkonstanten/Key‑Codes erklären – Code‑Chunk‑Vergleich | Action‑Map‑Eingaben, Maus‑Eingaben, Bewegungs‑Logik‑Kandidaten unterscheiden | `sample-26` trennt die reine Abfrage des Tastatur‑Status von der gesamten Bewegungs‑Logik |
+| 27 | Maus‑Position (Cursor) Koordinaten holen | Gemeinsame Syntax | Viewport‑/global‑Mouse‑Position abfragen – Erklärung anhand von Code‑Chunks im Vergleich | Maus‑Klick‑Schießen, Touch‑Eingaben, Cursor‑Anzeige‑Kandidaten unterscheiden | `sample-27` prüft, ob es sich um Code handelt, der nur die Koordinaten liest und nicht um ein Klick‑Event |
+| 28 | Zufallszahl‑Erzeugungsfunktion | Versionsunterschied | RNG‑Initialisierung, Zufallszahl erzeugen, Wertebereich festlegen – Code‑Chunk‑Vergleich | Zufällige Positionsverteilung, Gegner‑Spawn‑Timer‑Kandidaten unterscheiden | `sample-28` trennt die reine Zahlen‑Erzeugungsfunktion von der Gameplay‑Logik, die die Zahl verwendet |
+| 29 | Gegner in bestimmten Intervallen spawnen | Versionsunterschied | Timer/Timeout/aufgesummte Zeit nutzen, um Gegner periodisch zu erzeugen – Code‑Chunk‑Vergleich | Zufällige Positionsberechnung oder Gegner‑AI‑Bewegung unterscheiden | `sample-29` prüft, ob das Zeitintervall und der Spawn‑Aufruf direkt belegt sind |
+| 30 | Position der gespawnten Gegner zufällig verteilen | Gemeinsame Syntax | Zufälliger Koordinaten‑Bereich, Spawn‑Area, Positionsverteilung – Code‑Chunk‑Vergleich | Timer‑Kandidaten, die Gegner zu bestimmten Zeiten spawnen, unterscheiden | `sample-30` erklärt, dass es nicht um den Zeitpunkt des Erstellens, sondern um die Platzierung geht |
+| 31 | Spieler‑Animationszustände wechseln (Idle, Run, Jump) | Versionsunterschied | Eingabe/Geschwindigkeit/Zustand nutzen, um Animationsnamen zu ändern – Code‑Chunk‑Vergleich | Animations‑Abspielgeschwindigkeit oder Zeitsteuerung unterscheiden | `sample-31` trennt Zustandswechsel von der Steuerung der Abspielzeit |
+| 32 | Animations‑Abspielzeit steuern | Gemeinsame Syntax | animation speed, seek, advance, playback‑Position steuern – Code‑Chunk‑Vergleich | Idle/Run/Jump‑Zustandswechsel‑Kandidaten unterscheiden | `sample-32` prüft, ob es um die Auswahl einer Animation geht oder um die Kontrolle von Zeit/Geschwindigkeit |
+| 33 | Kollisionsbereich‑Größe anpassen | Versionsunterschied | CollisionShape2D/Shape2D‑Größe, RectangleShape2D‑size/extents – Code‑Chunk‑Vergleich | Kollisions‑Erkennung, Schaden‑Verarbeitung, Area2D‑Signal‑Kandidaten unterscheiden | `sample-33` prüft, ob der Code die Form/Größe des Kollisionsbereichs ändert und nicht nur das Auftreten einer Kollision |
+| 34 | Physikalische Schwerkraft (Gravity) anwenden | Versionsunterschied | velocity mit gravity und delta akkumulieren und über move‑Funktion anwenden – Code‑Chunk‑Vergleich | Sprungkraft, Bodenerkennung, Area‑Gravity‑Einstellungen unterscheiden | `sample-34` trennt den Ablauf der Gravitäts‑Akkumulation von Sprung‑/Bodenerkennungs‑Logik |
+| 35 | Sprung‑Kraft anwenden und Bodenkontakt erkennen | Versionsunterschied | `is_on_floor()`, Sprung‑Velocity, Eingabebedingungen, Bodenzustand – Code‑Chunk‑Vergleich | Nur Gravitation oder Animations‑Zustandswechsel‑Kandidaten unterscheiden | `sample-35` prüft, ob Sprung‑Eingabe und Bodenerkennung im selben Bewegungs‑Ablauf erklärt werden |
+| 36 | Bei Wandkollision rutschen (Slide) verarbeiten |  |  |  |  |
 | 37 | Spieler‑Richtung umschalten (Facing Left/Right) |  |  |  |  |
 | 38 | Munitions‑Zähler verringern |  |  |  |  |
-| 39 | Beim leeren Magazin Nachladen (Reload) Zustand umschalten |  |  |  |  |
+| 39 | Bei leerem Magazin Nachladen (Reload) Zustand wechseln |  |  |  |  |
 | 40 | UI‑Button‑Klick‑Ereignis verbinden |  |  |  |  |
 | 41 | Einstellungen‑Menü öffnen/schließen umschalten |  |  |  |  |
-| 42 | Text‑Aktualisierung bei Sprach‑Änderung |  |  |  |  |
-| 43 | Spielstand (Save Game) JSON serialisieren |  |  |  |  |
-| 44 | Spielstand (Load Game) JSON deserialisieren |  |  |  |  |
-| 45 | Datei‑Lese‑/Schreib‑Fehler behandeln |  |  |  |  |
+| 42 | Text bei Sprach‑Änderung aktualisieren |  |  |  |  |
+| 43 | Spielstand‑Daten (Save Game) JSON serialisieren |  |  |  |  |
+| 44 | Spielstand‑Daten (Load Game) JSON deserialisieren |  |  |  |  |
+| 45 | Datei‑Lese/Schreib‑Fehler behandeln |  |  |  |  |
 | 46 | Netzwerk‑Verbindungs‑Status prüfen |  |  |  |  |
 | 47 | Synchronisation über Remote‑Funktion (RPC) Aufruf |  |  |  |  |
 | 48 | Szenen‑Ressourcen dynamisch laden |  |  |  |  |
@@ -255,35 +255,35 @@ Prüfe, ob die erklärende Dokumentationsbegründung direkt mit dem Code‑Chunk
 
 | 21 | Bildschirmvibration (Screen Shake) Effekt Implementierung | Versionsunterschied | Überprüfen, ob es API-Änderungen pro Version bei der Implementierung von Tween, Camera2D, offset/random shake gibt | Unterscheidung zwischen Kameraverfolgung und allgemeinem Bewegungs‑Mapping | `sample-21` verifiziert, ob die kamerabezogene Auswahl die Grundlage für die Bildschirmvibrationstransformation ist |
 
-| 22 | Partikelsystem erstellen und Position abgleichen | Versionsunterschied | Particles2D/GPUParticles2D, emitting, position/global_position Änderungen prüfen, ob sie direkt im Code vorhanden sind | Unterscheidung zwischen Projektilerzeugung und allgemeiner Knotenerzeugungszuordnung | `sample-22` trennt Änderungen der Partikelsystem‑API von der allgemeinen Erzeugungslogik |
-| 23 | Szenenwechsel‑Funktion (Scene Change) | Versionsunterschied | Prüfen, ob Änderungen von `change_scene`, `change_scene_to_file`, `change_scene_to_packed` im aktuellen Code direkt vorkommen | Unterscheidung von einfachem `load()`/`preload()` oder Hauptmenü‑Anzeige‑Mapping | `sample-23` prüft, ob Aufrufe des Szenenwechsels von Godot 3 und die Ersatzaufrufe von Godot 4 korrekt zur jeweiligen Code‑Version passen |
-| 24 | Hauptmenü‑Szene laden und anzeigen | Versionsunterschied | Prüfen, ob Änderungen beim Laden, Instanziieren und Anzeigen der Menüszenen im aktuellen Code nötig sind | Unterscheidung von allgemeinem Szenenwechsel oder Ressourcen‑preload‑Mapping | `sample-24` stellt sicher, dass das Ziel der Hauptmenü‑Anzeige nicht mit Änderungen der Szenen‑API vermischt wird |
-| 25 | Spiel‑Pause‑Funktion umschalten | Gemeinsame Syntax | Prüfen, ob Änderungen von pause mode/process mode, tree pause im aktuellen Code tatsächlich benötigt werden | Unterscheidung von Menü‑UI oder Game‑Over‑Mapping | `sample-25` prüft, ob die allgemeine Pause‑Umschalt‑Logik nicht übermäßig mit Migrations‑Mapping vermischt ist |
-| 26 | Tastatureingabe‑Status prüfen (Input.is_key_pressed) | Versionsunterschied | Prüfen, ob Änderungen von Tastenkonstanten, scancode/keycode, `Input.is_key_pressed` direkt zum Code passen | Unterscheidung von Action‑Map‑Bewegungs‑Handling oder Maus‑Eingabe‑Mapping | `sample-26` trennt Änderungen der Tastenzustands‑API von Gameplay‑Logik, die Eingaben nutzt |
-| 27 | Maus‑Position (Cursor) Koordinaten holen | Gemeinsame Syntax | Prüfen, ob die API zum Abfragen der Mausposition versionsabhängige Änderungen erfordert | Unterscheidung von Klick‑Projektile‑Erzeugung oder Touch‑Eingabe‑Mapping | `sample-27` stellt sicher, dass für das Lesen von Koordinaten keine unnötigen Transformations‑Begründungen angehängt sind |
-| 28 | Zufallszahl‑Erzeugungsfunktion | Versionsunterschied | Prüfen, ob randomize, RandomNumberGenerator, range‑Funktion Änderungen direkt im Code vorkommen | Unterscheidung von zufälligen Spawn‑Positionen oder Spawn‑Timer‑Mapping | `sample-28` trennt Änderungen der Zufalls‑API von deren Verwendungszweck |
-| 29 | Gegner‑Spawn in festen Intervallen | Versionsunterschied | Prüfen, ob Timer‑Signal, timeout‑Verbindung, yield/await‑Varianten Änderungen direkt im Code haben | Unterscheidung von zufälliger Gegner‑Verteilung oder Gegner‑KI‑Bewegungs‑Mapping | `sample-29` prüft sowohl die periodische Ausführungsstruktur als auch die Erzeugungslogik |
-| 30 | Zufällige Verteilung der Spawn‑Positionen von Gegnern | Gemeinsame Syntax | Prüfen, ob Änderungen bei random range, viewport size, Spawn‑Area‑Berechnung tatsächlich nötig sind | Unterscheidung von Timer‑basiertem periodischem Spawn‑Mapping | `sample-30` stellt sicher, dass reine Positionsberechnung nicht mit Spawn‑Intervall‑Mapping vermischt wird |
-| 31 | Spieler‑Animationszustände wechseln (Idle, Run, Jump) | Versionsunterschied | Prüfen, ob Änderungen bei AnimatedSprite/AnimatedSprite2D, AnimationPlayer Zustandswechsel direkt zum Code passen | Unterscheidung von playback speed/seek/time‑Control‑Mapping | `sample-31` trennt Änderungen von Animations‑Node‑Namen und Zustandswechsel‑Mustern |
-| 32 | Animations‑Abspieldauer steuern | Gemeinsame Syntax | Prüfen, ob Änderungen bei playback speed, seek, current position im aktuellen Code nötig sind | Unterscheidung von Idle/Run/Jump‑Zustands‑Auswahl‑Mapping | `sample-32` trennt die API zur Steuerung der Abspieldauer von der Zustandswechsel‑API |
-| 33 | Kollisionsbereich‑Größe anpassen |  |  |  |  |
-| 34 | Physikalische Schwerkraft (Gravity) anwenden |  |  |  |  |
-| 35 | Sprungkraft anwenden und Landung erkennen |  |  |  |  |
-| 36 | Rutschen bei Wandkollision behandeln (Slide) |  |  |  |  |
-| 37 | Spieler‑Richtung umschalten (Facing Left/Right) |  |  |  |  |
-| 38 | Munitions‑Zähler reduzieren |  |  |  |  |
-| 39 | Bei leerem Magazin Nachladen‑Zustand aktivieren |  |  |  |  |
+| 22 | Partikelsystem erstellen und Position abgleichen | Versionsunterschied | Particles2D/GPUParticles2D, emitting, position/global_position Änderungen prüfen, ob sie direkt im Code vorhanden sind | Unterscheidung zwischen Projektilerzeugung und allgemeiner Node-Erzeugungszuordnung | `sample-22` betrachtet die Trennung von reinen Partikelsystem-API-Änderungen und allgemeiner Erstellungslogik |
+| 23 | Szenenwechsel‑Funktion (Scene Change) | Versionsunterschied | Prüfen, ob die Änderungen von `change_scene`, `change_scene_to_file`, `change_scene_to_packed` im aktuellen Code direkt vorkommen | Unterscheidung von einfachem `load()`/`preload()` oder Hauptmenü‑Anzeige‑Mapping | `sample-23` prüft, ob die Aufrufe zum Szenenwechsel in Godot 3 und die Ersatzaufrufe in Godot 4 korrekt zur jeweiligen Code‑Version passen |
+| 24 | Hauptmenü‑Szene laden und anzeigen | Versionsunterschied | Prüfen, ob Änderungen bei Szene‑Laden, Instanziierung und Menü‑Anzeige im aktuellen Code nötig sind | Unterscheidung von allgemeinem Szenenwechsel oder Ressourcen‑preload‑Mapping | `sample-24` stellt sicher, dass das Ziel der Hauptmenü‑Anzeige nicht mit Änderungen der Scene‑API vermischt wird |
+| 25 | Spiel‑Pause‑Funktion umschalten | Gemeinsame Syntax | Prüfen, ob pause‑mode/process‑mode, tree‑pause Änderungen im aktuellen Code tatsächlich benötigt werden | Unterscheidung von Menü‑UI oder Game‑Over‑Mapping | `sample-25` prüft, ob die allgemeine Pause‑Umschalt‑Logik nicht übermäßig mit Migrations‑Mapping versehen ist |
+| 26 | Tastatureingabe‑Status prüfen (Input.is_key_pressed) | Versionsunterschied | Prüfen, ob Tastenkonstanten, Scancode/Keycode, `Input.is_key_pressed` Änderungen exakt zum Code passen | Unterscheidung von Action‑Map‑Bewegungs‑Handling oder Maus‑Eingabe‑Mapping | `sample-26` trennt API‑Änderungen zur Tastenzustands‑Abfrage von Gameplay‑Logik, die Eingaben nutzt |
+| 27 | Maus‑Position (Cursor) Koordinaten holen | Gemeinsame Syntax | Prüfen, ob die API zum Abfragen der Maus‑Position versionsabhängige Änderungen erfordert | Unterscheidung von Klick‑Projektile‑Erzeugung oder Touch‑Eingabe‑Mapping | `sample-27` stellt sicher, dass für das Lesen von Koordinaten kein unnötiger Transformations‑Grund angehängt ist |
+| 28 | Zufallszahl‑Erzeugungs‑Funktion | Versionsunterschied | Prüfen, ob randomize, RandomNumberGenerator, range‑Funktion Änderungen direkt im Code vorkommen | Unterscheidung von zufälligen Spawn‑Positionen oder Spawn‑Timer‑Mapping | `sample-28` trennt Änderungen der Zufalls‑API von deren Verwendungszwecken |
+| 29 | Gegner‑Spawn in regelmäßigen Intervallen | Versionsunterschied | Prüfen, ob Timer‑Signal, timeout‑Verbindung, yield/await Änderungen im aktuellen Code direkt vorkommen | Unterscheidung von zufälliger Gegner‑Verteilung oder Gegner‑KI‑Bewegungs‑Mapping | `sample-29` prüft gleichzeitig die periodische Ausführungsstruktur und die Erzeugungs‑Logik |
+| 30 | Zufällige Verteilung der gespawnten Gegnerpositionen | Gemeinsame Syntax | Prüfen, ob random‑range, Viewport‑Größe, Spawn‑Area‑Berechnung tatsächliche API‑Änderungen benötigen | Unterscheidung von Timer‑basiertem periodischem Spawn‑Mapping | `sample-30` stellt sicher, dass bei reinem Positions‑Berechnungscode kein Spawn‑Intervall‑Mapping angehängt ist |
+| 31 | Spieler‑Animations‑Zustandswechsel (Idle, Run, Jump) | Versionsunterschied | Prüfen, ob AnimatedSprite/AnimatedSprite2D, AnimationPlayer Zustandswechsel Änderungen exakt zum Code passen | Unterscheidung von playback‑speed/seek/time‑Control‑Mapping | `sample-31` trennt Änderungen von Animations‑Node‑Namen und Zustands‑Wechsel‑Mustern |
+| 32 | Steuerung der Animations‑Abspieldauer | Gemeinsame Syntax | Prüfen, ob playback‑speed, seek, current‑position Änderungen im aktuellen Code nötig sind | Unterscheidung von Idle/Run/Jump‑Zustands‑Auswahl‑Mapping | `sample-32` trennt die API zur Steuerung der Abspieldauer von der Zustands‑Wechsel‑API |
+| 33 | Größe des Kollisionsbereichs anpassen | Versionsunterschied | Prüfen, ob CollisionShape2D, RectangleShape2D, shape‑size/extents Änderungen direkt im Code nötig sind | Unterscheidung von collision‑signal, physics‑layer, damage‑Mapping | `sample-33` prüft, ob die Änderungen an der Shape‑Größen‑API, nicht an der Kollisions‑Erkennungs‑API, zum Code passen |
+| 34 | Physikalische Schwerkraft (Gravity) anwenden | Versionsunterschied | Prüfen, ob CharacterBody2D/KinematicBody2D, velocity, move_and_slide Änderungen direkt im Code nötig sind | Unterscheidung von Sprung‑Impuls, Bodenkontakt, Area2D‑Gravity‑Mapping | `sample-34` prüft, ob die Schwerkraft‑Akkumulation im Physik‑Frame korrekt gemappt wird |
+| 35 | Sprung‑Kraft anwenden und Landung erkennen | Versionsunterschied | Prüfen, ob `is_on_floor()`, Sprung‑velocity, Input‑Action, move_and_slide Änderungen exakt zum Code passen | Unterscheidung von rein gravitäts‑basiertem Move, Animations‑Zustand, Wand‑Kollisions‑Mapping | `sample-35` prüft, ob Sprung‑Start‑Bedingungen und Landungs‑Erkennung zusammengehörige Mappings benötigen |
+| 36 | Behandlung des Gleiten (Slide) bei Wand‑Kollision |  |  |  |  |
+| 37 | Spieler‑Richtungswechsel (Facing Left/Right) |  |  |  |  |
+| 38 | Munitions‑Zähler (Ammo) verringern |  |  |  |  |
+| 39 | Zustandswechsel zu Nachladen (Reload), wenn Magazin leer ist |  |  |  |  |
 | 40 | UI‑Button‑Klick‑Ereignis verbinden |  |  |  |  |
 | 41 | Einstellungen‑Menü öffnen/schließen umschalten |  |  |  |  |
-| 42 | Text bei Sprachwechsel aktualisieren |  |  |  |  |
-| 43 | Spielstand‑Daten als JSON serialisieren |  |  |  |  |
-| 44 | Spielstand‑Daten aus JSON deserialisieren |  |  |  |  |
-| 45 | Datei‑Lese‑/Schreib‑Fehler behandeln |  |  |  |  |
-| 46 | Netzwerk‑Verbindungsstatus prüfen |  |  |  |  |
-| 47 | Synchronisation über Remote‑Funktionen (RPC) |  |  |  |  |
-| 48 | Szenen‑Ressourcen dynamisch laden |  |  |  |  |
-| 49 | Speicher freigeben und Ressourcen entladen |  |  |  |  |
-| 50 | Debug‑Log ausgeben (print oder print_debug) |  |  |  |  |
+| 42 | Text‑Aktualisierung bei Sprach‑Änderung |  |  |  |  |
+| 43 | Spielstand‑Daten (Save Game) JSON‑Serialisierung |  |  |  |  |
+| 44 | Spielstand‑Daten (Load Game) JSON‑Deserialisierung |  |  |  |  |
+| 45 | Fehlerbehandlung beim Datei‑Lesen/‑Schreiben |  |  |  |  |
+| 46 | Netzwerk‑Verbindungs‑Status prüfen |  |  |  |  |
+| 47 | Synchronisation über Remote‑Funktions‑Aufruf (RPC) |  |  |  |  |
+| 48 | Dynamisches Laden von Szenen‑Ressourcen |  |  |  |  |
+| 49 | Speicher‑Freigabe und Ressourcen‑Entladen |  |  |  |  |
+| 50 | Debug‑Log‑Ausgabe (print oder print_debug) |  |  |  |  |
 
 ### label_prototypes
 
@@ -314,99 +314,102 @@ Stellen Sie sicher, dass das Beispiel, bei dem nicht nur der Name geändert wird
 | 21 | Implementierung des Bildschirm‑Shake‑Effekts | Versionsunterschied | Prüfen, ob das Muster für Intensität/Zeit/Offset des Shakes im aktuellen Code direkt vorkommt | Unterscheidet sich vom Kamera‑Follow‑ oder allgemeinen Tween‑Prototyp | `sample-21` verifiziert, dass trotz vorhandener Camera2D/Tween der Endeffekt tatsächlich ein Shake ist |
 | 22 | Partikelsystem erzeugen und positionieren | Versionsunterschied | Prüfen, ob das Muster für Partikel‑Erzeugung, Positions‑Abgleich und Start des Emittierens im aktuellen Code direkt vorkommt | Unterscheidet sich vom Projektil‑Erzeugungs‑ oder generischen Node‑Erstellungs‑Prototyp | `sample-22` prüft, ob Position‑Synchronisation und Emissions‑Start vom Prototyp beschrieben werden |
 
-| 23 | Szenenwechsel (Scene Change) Funktion | Versionsunterschied | Prüfen, ob das Aufrufmuster, das einen Szenenpfad entgegennimmt und zu einem SceneTree wechselt, im aktuellen Code direkt vorhanden ist | Unterscheiden von einfachem Ressourcenladen, Menü öffnen, Pause‑Prototype | `sample-23` prüfen, ob der Prototype den Eingabepfad, das Aufrufziel und das Ergebnis des Szenenwechsels beschreibt |
-| 24 | Hauptmenü‑Szene laden und anzeigen | Versionsunterschied | Prüfen, ob das Aufrufmuster zum Laden und Anzeigen der Menü‑Szene im aktuellen Code direkt vorhanden ist | Unterscheiden von einfachem Ressourcenladen, Szenenwechsel, Pause‑Menu‑Prototype | `sample-24` prüfen, ob der Prototype das Ergebnis „Hauptmenü anzeigen“ beschreibt |
-| 25 | Spielpause (Pause) Funktion umschalten | Gemeinsame Syntax | Prüfen, ob das Muster, das den Pause‑Zustand umkehrt und die zugehörige UI/Eingabeverarbeitung bündelt, im aktuellen Code direkt vorhanden ist | Unterscheiden von Einstellungs‑Menü öffnen oder Game‑Over‑Prototype | `sample-25` prüfen, ob die Änderung des Pause‑Flags und die Anzeige im gleichen Ablauf gesehen werden sollten |
-| 26 | Tastatureingabe‑Status prüfen (Input.is_key_pressed) | Versionsunterschied | Prüfen, ob das Muster, das den Tastatur‑Status direkt pollt, im aktuellen Code vorhanden ist | Unterscheiden von Action‑Strength, Bewegungsvektor, Maus‑Input‑Prototype | `sample-26` zeichnet Eingabeabfrage und die darauf basierenden Aktionen getrennt auf |
-| 27 | Mausposition (Cursor) Koordinaten holen | Gemeinsame Syntax | Prüfen, ob das Muster, das die Cursor‑Koordinaten liest und für Variablen oder Positionsberechnungen nutzt, im aktuellen Code direkt vorhanden ist | Unterscheiden von Maus‑Klick‑Ereignis oder Projektil‑Erzeugungs‑Prototype | `sample-27` prüfen, ob das reine Abfragen der Mausposition der Kern ist |
-| 28 | Zufallszahl‑Erzeugungsfunktion | Versionsunterschied | Prüfen, ob das Muster zum Erzeugen von Zufallszahlen/Setzen von Bereichen im aktuellen Code direkt vorhanden ist | Unterscheiden von Spawn‑Positions‑Verteilung, Drop‑Tabelle, Timer‑Spawn‑Prototype | `sample-28` trennt den Aufruf der Random‑API von den Verwendungsstellen des Ergebnisses |
-| 29 | Gegner‑Spawn in festen Intervallen | Versionsunterschied | Prüfen, ob das Muster, das in regelmäßigen Abständen die Spawn‑Funktion aufruft, im aktuellen Code direkt vorhanden ist | Unterscheiden von zufälliger Positionsberechnung oder Gegner‑Verfolgungs‑AI‑Prototype | `sample-29` prüfen, ob Zeitbedingung, Timer und Spawn‑Aufruf in der richtigen Reihenfolge stehen |
-| 30 | Zufällige Verteilung der Positionen gespawnter Gegner | Gemeinsame Syntax | Prüfen, ob das Muster, das erzeugte Gegner innerhalb eines zufälligen Bereichs platziert, im aktuellen Code direkt vorhanden ist | Unterscheiden von Spawn‑Loop‑Prototype, das in festen Intervallen erzeugt | `sample-30` trennt Verteilungs‑/Koordinatenberechnung vom Erzeugungszyklus |
-| 31 | Spieler‑Animationszustandswechsel (Idle, Run, Jump) | Versionsunterschied | Prüfen, ob das Muster, das den Animationsnamen basierend auf Zustandswerten oder Geschwindigkeit ändert, im aktuellen Code direkt vorhanden ist | Unterscheiden von Playback‑Speed, Seek, Frame/Time‑Control‑Prototype | `sample-31` prüfen, ob der eigentliche Wechsel des Zustands der Kern ist |
-| 32 | Steuerung der Animations‑Abspieldauer | Gemeinsame Syntax | Prüfen, ob das Muster, das Abspielgeschwindigkeit, Seek und aktuelle Position steuert, im aktuellen Code direkt vorhanden ist | Unterscheiden von Idle/Run/Jump‑Zustands‑Prototype | `sample-32` prüfen, ob die Kontrolle der Abspieldauer, nicht die Auswahl der Animation, im Fokus steht |
-| 33 | Kollisionsbereich‑Größe anpassen |  |  |  |  |
-| 34 | Physikalische Schwerkraft (Gravity) anwenden |  |  |  |  |
-| 35 | Sprungkraft (Jump) anwenden und Landung erkennen |  |  |  |  |
-| 36 | Rutschen bei Wandkollision (Slide) verarbeiten |  |  |  |  |
-| 37 | Spieler‑Richtung umschalten (Facing Left/Right) |  |  |  |  |
-| 38 | Munitions‑Zähler reduzieren |  |  |  |  |
-| 39 | Nach leerer Munition Nachladen (Reload) Zustand wechseln |  |  |  |  |
+| 23 | Szenenwechsel (Scene Change) Funktion | Versionsunterschied | Prüfen, ob das Aufrufmuster, das einen Szenenpfad entgegennimmt und zu einem SceneTree wechselt, direkt im aktuellen Code vorhanden ist | Unterscheiden von einfachem Ressourcenladen, Menü öffnen, Pause‑Prototype | `sample-23` prüft, ob das Prototype den Eingabepfad, das Aufrufziel und das Ergebnis des Szenenwechsels beschreibt |
+| 24 | Hauptmenü‑Szene laden und anzeigen | Versionsunterschied | Prüfen, ob das Aufrufmuster zum Laden und Anzeigen der Menü‑Szene direkt im aktuellen Code vorhanden ist | Unterscheiden von einfachem Ressourcenladen, Szenenwechsel, Pause‑Menu‑Prototype | `sample-24` prüft, ob das Prototype das Ergebnis „Hauptmenü anzeigen“ bis zum Ende erklärt |
+| 25 | Spiel‑Pause (Pause) Funktion umschalten | Gemeinsame Syntax | Prüfen, ob das Muster, das den Pause‑Zustand umkehrt und zugehörige UI/Eingabeverarbeitung bündelt, direkt im aktuellen Code vorhanden ist | Unterscheiden von Menü‑Öffnen‑Prototype oder Game‑Over‑Prototype | `sample-25` prüft, ob die Änderung des Pause‑Flags und die Anzeige im selben Ablauf betrachtet werden müssen |
+| 26 | Tastatureingabe‑Status prüfen (Input.is_key_pressed) | Versionsunterschied | Prüfen, ob das Muster, das den Tastatur‑Status direkt pollt, im aktuellen Code vorhanden ist | Unterscheiden von Action‑Strength, Bewegungsvektor, Maus‑Input‑Prototype | `sample-26` zeichnet die Trennung von Eingabeabfrage und den darauf basierenden Aktionen auf |
+| 27 | Mausposition (Cursor) Koordinaten holen | Gemeinsame Syntax | Prüfen, ob das Muster, das die Cursor‑Koordinaten liest und für Variablen oder Positionsberechnungen nutzt, direkt im aktuellen Code vorhanden ist | Unterscheiden von Maus‑Klick‑Ereignis‑ oder Projektil‑Erzeugungs‑Prototype | `sample-27` prüft, ob das reine Abfragen der Mausposition der Kern ist |
+| 28 | Zufallszahl‑Erzeugungsfunktion | Versionsunterschied | Prüfen, ob das Muster für Zufallszahl‑Erzeugung/ Bereichsangabe direkt im aktuellen Code vorhanden ist | Unterscheiden von Spawn‑Positions‑Verteilung, Drop‑Tabelle, Timer‑Spawn‑Prototype | `sample-28` trennt den Aufruf der Random‑API von den Verwendungsstellen des Ergebnisses |
+| 29 | Gegner‑Spawn in regelmäßigen Intervallen | Versionsunterschied | Prüfen, ob das Muster, das in festen Zeitabständen die Spawn‑Funktion aufruft, direkt im aktuellen Code vorhanden ist | Unterscheiden von zufälliger Positionsberechnung oder Gegner‑Verfolgungs‑AI‑Prototype | `sample-29` prüft, ob Zeitbedingungen, Timer und Spawn‑Aufruf in der richtigen Reihenfolge stehen |
+| 30 | Zufällige Verteilung der gespawnten Gegnerpositionen | Gemeinsame Syntax | Prüfen, ob das Muster, das erzeugte Gegner innerhalb eines zufälligen Bereichs platziert, direkt im aktuellen Code vorhanden ist | Unterscheiden von Spawn‑Loop‑Prototype, das in festen Intervallen erzeugt | `sample-30` trennt Verteilungs‑/Koordinatenberechnung von der Erzeugungsrate |
+| 31 | Spieler‑Animationszustandswechsel (Idle, Run, Jump) | Versionsunterschied | Prüfen, ob das Muster, das je nach Zustandswert oder Geschwindigkeit den Animationsnamen ändert, direkt im aktuellen Code vorhanden ist | Unterscheiden von Playback‑Speed, Seek, Frame/Time‑Control‑Prototype | `sample-31` prüft, ob der eigentliche Wechsel des Zustands das Wesentliche ist |
+| 32 | Steuerung der Animations‑Abspieldauer | Gemeinsame Syntax | Prüfen, ob das Muster, das Wiedergabegeschwindigkeit, Seek und aktuelle Position steuert, direkt im aktuellen Code vorhanden ist | Unterscheiden von Idle/Run/Jump‑Zustands‑Prototype | `sample-32` prüft, ob die Kontrolle der Abspieldauer, nicht die Auswahl der Animation, im Fokus steht |
+| 33 | Kollisionsbereich‑Größe anpassen | Versionsunterschied | Prüfen, ob das Muster, das die Größe eines Kollisions‑Shapes liest oder ändert, direkt im aktuellen Code vorhanden ist | Unterscheiden von Kollisions‑Ereignis‑Verarbeitung oder Schadens‑Anwendung‑Prototype | `sample-33` trennt die Änderung der Shape‑Größe vom eigentlichen Kollisions‑Ergebnis |
+| 34 | Physikalische Schwerkraft (Gravity) anwenden | Versionsunterschied | Prüfen, ob das Muster, das basierend auf Delta die Schwerkraft zur Geschwindigkeit addiert und über den Bewegungsaufruf umsetzt, direkt im aktuellen Code vorhanden ist | Unterscheiden von Sprung‑Eingabe, Bodenkontakt‑Prüfung, Spawn/Timer‑Prototype | `sample-34` prüft, ob die Akkumulation der Schwerkraft innerhalb der Physik‑Bewegungsschleife das Kernstück ist |
+| 35 | Sprung‑Kraft anwenden und Landung erkennen | Versionsunterschied | Prüfen, ob das Muster, das bei Bodenkontakt Sprungkraft hinzufügt und anschließend die Landung prüft, direkt im aktuellen Code vorhanden ist | Unterscheiden von reinem Schwerkraft‑Akkumulations‑Bewegungs‑Prototype oder Animations‑Zustands‑Prototype | `sample-35` prüft, ob Sprungbedingungen, vertikale Geschwindigkeitsänderung und Bodenerkennung in einem Ablauf zusammengefasst sind |
+| 36 | Wand‑Kollision‑Slide‑Behandlung |  |  |  |  |
+| 37 | Spieler‑Richtungswechsel (Facing Left/Right) |  |  |  |  |
+| 38 | Munitions‑Zähler verringern |  |  |  |  |
+| 39 | Beim leeren Magazin Nachladen‑Zustand aktivieren |  |  |  |  |
 | 40 | UI‑Button‑Klick‑Ereignis verbinden |  |  |  |  |
 | 41 | Einstellungen‑Menü öffnen/schließen umschalten |  |  |  |  |
-| 42 | Text‑Update bei Sprachwechsel (Language) |  |  |  |  |
-| 43 | Spielstand (Save Game) JSON‑Serialisierung |  |  |  |  |
-| 44 | Spielstand (Load Game) JSON‑Deserialisierung |  |  |  |  |
+| 42 | Text‑Update bei Sprachwechsel |  |  |  |  |
+| 43 | Spielstand‑JSON serialisieren |  |  |  |  |
+| 44 | Spielstand‑JSON deserialisieren |  |  |  |  |
 | 45 | Datei‑Lese/Schreib‑Fehlerbehandlung |  |  |  |  |
-| 46 | Netzwerk‑Verbindungsstatus prüfen |  |  |  |  |
+| 46 | Netzwerk‑Verbindungs‑Status prüfen |  |  |  |  |
 | 47 | Synchronisation über Remote‑Funktion (RPC) Aufruf |  |  |  |  |
 | 48 | Dynamisches Laden von Szenen‑Ressourcen |  |  |  |  |
 | 49 | Speicherfreigabe und Ressourcen‑Entladen |  |  |  |  |
-| 50 | Debug‑Logausgabe (print oder print_debug) |  |  |  |  |
+| 50 | Debug‑Log‑Ausgabe (print oder print_debug) |  |  |  |  |
 
-## Ergänzende Aufzeichnung vom 6. Juli 2026
+## 2026‑07‑06 zusätzliche Aufzeichnungen
 
-Die Abschnitte 6 bis 10 wurden bereits am 3. Juli 2026 mit dem verbesserten Ablauf versehen und enthalten detaillierte Beobachtungen. Daher lassen wir in diesem Dokument die Punkte 6–10 nicht leer, sondern fügen die bisherigen Beobachtungen jeweils in die Tabellen `docs_chunks`, `api_mapping` und `label_prototypes` ein.
+Die Einträge 6 bis 10 wurden bereits am 3. Juli 2026 mit dem verbesserten Ablauf detailliert beobachtet. Deshalb lassen wir in diesem Dokument die Nummern 6‑10 nicht leer, sondern haben die bisherigen Beobachtungen jeweils in die Tabellen `docs_chunks`, `api_mapping` und `label_prototypes` übernommen.
 
-Am 6. Juli 2026 wurden basierend auf `http://localhost:8520/#item=sample-22` Einträge von Nummer 11 bis 22 hinzugefügt. Dieser Abschnitt beschreibt für jeden Eintrag, welcher Beweis‑Kandidat das zugehörige JSONL ist und welcher Kandidat in einen anderen Code/eine andere Transformation/ein anderes Muster fallen muss.
+Am 6. Juli 2026 wurden anhand von `http://localhost:8520/#item=sample-22` die Einträge 11 bis 22 ergänzt. In diesem Abschnitt wird für jeden Punkt angegeben, welche Kandidaten‑JSONL als Beleg dienen und welche Kandidaten in einen anderen Code, eine andere Transformation oder ein anderes Muster überführt werden müssen.
 
-## Zusätzliche Aufzeichnung vom 8. Juli 2026
+## 2026‑07‑08 zusätzliche Aufzeichnungen
 
-Am 8. Juli 2026 wurden basierend auf `http://localhost:8520/#item=sample-32` die Einträge von Nummer 23 bis 32 ergänzt. Dieser Abschnitt wird eher als Beobachtungstabelle gesehen, in der festgehalten wird, aus welcher Perspektive `docs_chunks`, `api_mapping` und `label_prototypes` denselben Code‑Chunk erklären oder ablehnen sollten, anstatt als endgültige Bewertungs­tabelle.
+Am 8. Juli 2026 wurden anhand von `http://localhost:8520/#item=sample-32` die Einträge 23 bis 32 ergänzt. Dieser Abschnitt ist eher eine Beobachtungstabelle, in der festgehalten wird, wie `docs_chunks`, `api_mapping` und `label_prototypes` denselben Code‑Chunk aus unterschiedlichen Perspektiven erklären oder ablehnen sollten, als ein endgültiges Entscheidungsschema.
 
-## 5. Rückwärtsbeobachtung
+## 2026‑07‑13 zusätzliche Aufzeichnungen
 
-Nummer 5 wurde zwar in die heutige Zielmenge aufgenommen, aber bei einer rückwärtsgerichteten Prüfung mit JSONL nach Godot 4‑Standard fiel das Ergebnis nicht nur als sauberes `Ja/Nein`‑Paar aus. Daher wird die Bestätigung nicht beurteilt, sondern im nächsten Schritt als Analyseobjekt für Muster betrachtet.
+Am 13. Juli 2026 wurden anhand von `http://localhost:8520/#item=sample-35` die Einträge 33 bis 35 ergänzt. Dieser Abschnitt behandelt Bereiche, in denen Größe von Kollisionszonen, Schwerkraft, Sprung‑/Landeverhalten usw. physikalische Bewegungen und Kollisionsformen gegenseitig beeinflussen; hier muss man neben reinem String‑Overlap auch den Zweck und den Anwendungsort des Codes berücksichtigen.
 
-Die Reihenfolge der Antworten ist `docs_chunks #1`, `docs_chunks #2`, `api_mapping #1`, `api_mapping #2`, `label_prototypes #1`, `label_prototypes #2`.
+## Rückwärts‑Beobachtung von Eintrag 5
+
+Eintrag 5 war zwar im heutigen Zielumfang enthalten, aber bei einer rückwärtsgerichteten Prüfung mit Godot 4‑JSONL ergab sich kein klares `Ja/Nein`‑Ergebnis. Deshalb wird die Feststellung vorerst nicht getroffen und im nächsten Schritt als Analyse‑Pattern behandelt.
+
+Die Antwortreihenfolge lautet: `docs_chunks #1`, `docs_chunks #2`, `api_mapping #1`, `api_mapping #2`, `label_prototypes #1`, `label_prototypes #2`.
 
 | Prüfcode | Antwortreihenfolge | Beobachtung |
 | --- | --- | --- |
-| Godot 4 Code | `Ja`, `Ja`, `Ja`, `Ja`, `Ja`, `Nein` | `weil es viele Zeichenketten gibt, die direkt mit dem Code wie \`limit_speed\`, \`velocity\`, \`move_and_slide()\`, \`Input.is_action_pressed\` übereinstimmen, wird der docs/api‑Kandidat breit als \`Ja\` erfasst` |
+| Godot 4‑Code | `Ja`, `Ja`, `Ja`, `Ja`, `Ja`, `Nein` | Da viele Strings wie `limit_speed`, `velocity`, `move_and_slide()`, `Input.is_action_pressed` direkt im Code vorkommen, werden die Docs‑/API‑Kandidaten breit mit `Ja` bewertet |
+| Godot 3‑Code | `Ja`, `Ja`, `Nein`, `Nein`, `Ja`, `Nein` | Docs‑Kandidaten und das `CharacterBody2D`‑Prototype erhalten `Ja`, aber die `api_mapping`‑Kandidaten für Godot 4 erhalten `Nein` |
 
-| Godot 3 Code | `Ja`, `Ja`, `Nein`, `Nein`, `Ja`, `Nein` | Der docs‑Kandidat und der CharacterBody2D‑Prototyp werden mit `Ja` erfasst, aber der api_mapping‑Kandidat nach Godot 4‑Standard wird mit `Nein` bewertet. |
+Dieses Ergebnis sollte nicht nur als Fehlfunktion des Modells gesehen werden, sondern als Hinweis darauf, dass die Felder `match_terms`, `required_when_seen_in_code` und `content` in den JSONL‑Dateien zu allgemein sein könnten. Insbesondere Strings, die sowohl in `move_and_slide()` als auch in `Input.is_action_pressed` vorkommen, dienen zwar als direkter Beleg, könnten aber für Begrenzungen der Maximalgeschwindigkeit oder Versionsunterschiede zu breit gefasst sein.
 
-Dieser Befund wird eher als Hinweis darauf gesehen, dass man prüfen sollte, ob die `match_terms`, `required_when_seen_in_code` und `content` in der JSONL zu allgemein sind, anstatt einfach zu sagen, das Modell habe einen Fehler gemacht. Insbesondere Zeichenketten, die häufig vorkommen, wie `move_and_slide()` und `Input.is_action_pressed`, können zwar als direkte Evidenz dienen, aber sie könnten als Begründung für eine Geschwindigkeitsbegrenzung oder Versionsunterschiede zu weit gefasst sein.
-
-## Aufzeichnung von Inkonsistenzfällen
+## Fälle von Inkonsistenzen
 
 ### False Positive
 
-`Nein` ist korrekt, aber es wurde `Ja` ausgegeben. Fälle werden hier notiert.
+Fälle, bei denen `Nein` korrekt wäre, aber `Ja` ausgegeben wurde.
 
-| ID | Funktion | Gemeinsame Syntax | Tabelle | Fehlerhafte JSONL‑Zusammenfassung | Qwen‑Antwort | Grund für die erneute Überprüfung |
+| ID | Funktion | Gemeinsame Syntax? | Tabelle | Falsche JSONL‑Zusammenfassung | Qwen‑Antwort | Grund für erneute Prüfung |
 | --- | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |  |
 
 ### False Negative
 
-`Ja` ist korrekt, aber es wurde `Nein` ausgegeben. Fälle werden hier notiert.
+Fälle, bei denen `Ja` korrekt wäre, aber `Nein` ausgegeben wurde.
 
-| ID | Funktion | Gemeinsame Syntax | Tabelle | Korrekte JSONL‑Zusammenfassung | Qwen‑Antwort | Grund für die erneute Überprüfung |
+| ID | Funktion | Gemeinsame Syntax? | Tabelle | Richtige JSONL‑Zusammenfassung | Qwen‑Antwort | Grund für erneute Prüfung |
 | --- | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |  |
 
-### Verstoß gegen das Antwortformat
+### Verstöße gegen das Antwortformat
 
-Fälle, bei denen nicht `Ja` oder `Nein` geantwortet wurde, sondern Erklärungen, JSON, leere Antworten oder mehrere Sätze.
+Fälle, bei denen statt `Ja` oder `Nein` eine Erklärung, JSON, leere Antwort oder mehrere Sätze geliefert wurden.
 
-| ID | Funktion | Gemeinsame Syntax | Tabelle | Erwartete Antwort | Tatsächliche Antwort | Notiz |
+| ID | Funktion | Gemeinsame Syntax? | Tabelle | Erwartete Antwort | Tatsächliche Antwort | Hinweis |
 | --- | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |  |
 
-## Beobachtungszusammenfassung
+## Beobachtungs‑Zusammenfassung
 
-Während der Tests werden die untenstehenden Zahlen und Rohantworten ausgefüllt. Hier wird keine endgültige Bewertung vorgenommen, sondern lediglich beobachtet, wie die Antworten je nach Kriterium schwanken.
+Während der Tests werden die untenstehenden Zahlen und Rohantworten ausgefüllt. Hier wird noch keine endgültige Entscheidung getroffen, sondern lediglich beobachtet, bei welchen Kriterien die Antworten schwanken.
 
 | Punkt | docs_chunks | api_mapping | label_prototypes | Gesamt |
 | --- | --- | --- | --- | --- |
-| Beobachtungen heute | 23~32 zusätzliche Aufzeichnungen | 23~32 zusätzliche Aufzeichnungen | 23~32 zusätzliche Aufzeichnungen | Stand 2026-07-08: 23~32 zusätzliche Aufzeichnungen |
-| Gesamte Beobachtungen | 32/50 Testaufzeichnungen | 32/50 Testaufzeichnungen | 32/50 Testaufzeichnungen | 32/50 Testaufzeichnungen |
+| Beobachtungen heute | Ergänzungen 23‑32 | Ergänzungen 23‑32 | Ergänzungen 23‑32 | Ergänzungen 23‑32 (Stand 08.07.2026) |
+| Gesamte Beobachtungen | 32/50 Testeinträge | 32/50 Testeinträge | 32/50 Testeinträge | 32/50 Testeinträge |
 | Anzahl getesteter Code‑Chunks | 32/50 | 32/50 | 32/50 | 32/50 |
-| Anzahl gemeinsamer Grammatik‑Beispiele | Kumulative Berechnung ausstehend | Kumulative Berechnung ausstehend | Kumulative Berechnung ausstehend | Nach Aufzeichnung bis Nummer 32 separate Auswertung erforderlich |
-| Anzahl Versionsunterschied‑Beispiele | Kumulative Berechnung ausstehend | Kumulative Berechnung ausstehend | Kumulative Berechnung ausstehend | Nach Aufzeichnung bis Nummer 32 separate Auswertung erforderlich |
-| Erwartete Übereinstimmung der 1.‑Kriteriums‑Antworten | 5 | 5 | 5 | 15 |
-| Erwartete Nicht‑Übereinstimmung der 1.‑Kriteriums‑Antworten | 0 | 0 | 0 | 0 |
-| Rohantworten rückwärts für 5 Godot 4 | Godot 4 `Ja/Ja`, Godot 3 `Ja/Ja` | Godot 4 `Ja/Ja`, Godot 3 `Nein/Nein` | Godot 4 `Ja/Nein`, Godot 3 `Ja/Nein` | Musteranalyse erforderlich |
+| Anzahl gemeinsamer Syntax‑Beispiele | kumulativ noch nicht ermittelt | kumulativ noch nicht ermittelt | kumulativ noch nicht ermittelt | Nach Label‑Eintrag 32 separate Auswertung nötig |
+| Anzahl Versions‑Unterschied‑Beispiele | kumulativ noch nicht ermittelt | kumulativ noch nicht ermittelt | kumulativ noch nicht ermittelt | Nach Label‑Eintrag 32 separate Auswertung nötig |
+| Erwartete Übereinstimmung (1. Runde) | 5 | 5 | 5 | 15 |
+| Erwartete Abweichung (1. Runde) | 0 | 0 | 0 | 0 |
+| Rohantwort Rückwärts‑Beobachtung (Eintrag 5) Godot 4 | Godot 4 `Ja/Ja`, Godot 3 `Ja/Ja` | Godot 4 `Ja/Ja`, Godot 3 `Nein/Nein` | Godot 4 `Ja/Nein`, Godot 3 `Ja/Nein` | Muster‑Analyse erforderlich |
 | Verstöße gegen das Antwortformat | 0 | 0 | 0 | 0 |
-| Nachprüfung erforderlich | 2 | 2 | 2 | Neu‑Definition für 4/5 erforderlich |
-| Aktuelle Einschätzung | Endgültige Bewertung ausgesetzt | Endgültige Bewertung ausgesetzt | Endgültige Bewertung ausgesetzt | Weitere Musteranalyse nötig, einschließlich der zusätzlichen Aufzeichnungen 23~32 |
+| Wiederholungsbedarf | 2 | 2 | 2 | Neu‑Definition für 4/5 nötig |
+| Aktuelle Bewertung | Entscheidung ausgesetzt | Entscheidung ausgesetzt | Entscheidung ausgesetzt | Weiterführende Muster‑Analyse bis inkl. Ergänzungen 23‑32 nötig |

@@ -1,4 +1,4 @@
-<!-- multilingual-docs: source=docs/ko/observations/2026-06-28-qwen-godot-code-jsonl-test-checklist.md lang=en hash=a18c872e50e67a589a983cdeaf9109c86ebd98460257f21952ab844068737fdd -->
+<!-- multilingual-docs: source=docs/ko/observations/2026-06-28-qwen-godot-code-jsonl-test-checklist.md lang=en hash=cc7040dbfb84f505627be5f95b6fe016a98d62845d26a5aea0fcc5004eb13588 -->
 
 # Qwen Godot Code JSONL Evidence Matching Test Checklist
 
@@ -192,30 +192,30 @@ Verify whether the official documentation explanatory evidence matches the code 
 | 19 | Background music (BGM) playback and volume control | Common syntax | Docs justification that covers BGM playback node, bus volume, looping/volume adjustment is compared with code chunks | Distinguish from single‑shot SFX playback candidates | `sample-19` separates continuous BGM from short SFX calls for verification |
 | 20 | Sound effect (SFX) playback function | Common syntax | Docs justification that covers creating/calling an audio player for one‑off SFX playback is compared with code chunks | Distinguish from BGM looping/volume‑control candidates | `sample-20` ensures that generic audio terms alone do not incorrectly attach BGM justification |
 
-| 21 | Screen Shake effect implementation | Version differences | Compare code chunk with explanation of camera offset, shake intensity/duration, Tween or random offset rationale | Distinguish from enemy movement, camera tracking, UI animation candidates | Verify that `sample-21` directly explains the screen shake result even if the word “camera” appears |
-| 22 | Particle system creation and position matching | Version differences | Compare code chunk with explanation of particle node creation, position synchronization, emission start rationale | Distinguish from regular node creation, projectile creation, animation candidates | Verify that `sample-22` shows whether the target is a particle, and includes position matching and emission flow |
-| 23 | Scene Change function | Version differences | Compare code chunk with explanation of scene change request, SceneTree call, target scene path rationale | Distinguish from candidates like menu display, pause, resource loading that are not actual scene changes | Verify whether `sample-23` actually calls a screen/scene change or merely explains simple loading or UI display |
-| 24 | Main menu scene loading and display | Version differences | Compare code chunk with explanation of loading the main menu scene and displaying it | Distinguish from simple scene switching, pause, resource preload candidates | Verify whether `sample-24` actually displays the menu scene flow or explains other scene handling |
-| 25 | Game pause (Pause) toggle | Common syntax | Compare code chunk with explanation of pause state toggle, `get_tree().paused`, stop/resume based on input | Distinguish from menu opening, scene switching, game over candidates | Verify whether `sample-25` changes the pause state itself or just shows a UI element |
-| 26 | Keyboard input state check (Input.is_key_pressed) | Version differences | Compare code chunk with explanation of `Input.is_key_pressed` and key constants/key codes rationale | Distinguish from action map input, mouse input, movement handling candidates | Separate the keyboard state query itself from the overall movement logic in `sample-26` |
-| 27 | Retrieve mouse (cursor) coordinates | Common syntax | Compare code chunk with explanation of viewport/global mouse position query rationale | Distinguish from mouse click firing, touch input, cursor display candidates | Verify whether `sample-27` reads coordinates rather than handling a click event |
-| 28 | Random number generation function | Version differences | Compare code chunk with explanation of RNG initialization, random number generation, range specification rationale | Distinguish from random position distribution, enemy spawn timer candidates | Separate the number generation function itself from the gameplay logic that uses the number in `sample-28` |
-| 29 | Enemy spawn at specific intervals | Version differences | Compare code chunk with explanation of Timer/timeout/accumulated time–based periodic enemy creation rationale | Distinguish from random position calculation or enemy movement AI candidates | Verify whether `sample-29` directly provides evidence of the time interval and spawn call |
-| 30 | Random distribution of spawned enemy positions | Common syntax | Compare code chunk with explanation of random coordinate range, spawn area, position distribution rationale | Distinguish from timer‑based spawning candidates | Verify whether `sample-30` explains where enemies are placed rather than when they are created |
-| 31 | Player animation state transition (Idle, Run, Jump) | Version differences | Compare code chunk with explanation of changing animation names based on input/speed/state rationale | Distinguish from animation playback speed or timing control candidates | Separate state transition from playback time control in `sample-31` |
-| 32 | Animation playback time control | Common syntax | Compare code chunk with explanation of animation speed, seek, advance, playback position control rationale | Distinguish from Idle/Run/Jump state transition candidates | Verify whether `sample-32` adjusts playback time/speed rather than selecting which animation to play |
-| 33 | Collision area size adjustment |  |  |  |  |
-| 34 | Apply physics gravity |  |  |  |  |
-| 35 | Apply jump force and detect landing |  |  |  |  |
-| 36 | Handle sliding on wall collision |  |  |  |  |
-| 37 | Player facing direction change (Facing Left/Right) |  |  |  |  |
-| 38 | Decrease ammo count |  |  |  |  |
-| 39 | Switch to reload state when ammo is empty |  |  |  |  |
-| 40 | Connect UI button click events |  |  |  |  |
+| 21 | Screen Shake effect implementation | Version differences | Compare code chunk with explanations of camera offset, shake intensity/duration, Tween or random offset rationale | Distinguish from enemy movement, camera tracking, UI animation candidates | `sample-21` checks whether it directly explains the screen shake result even though the word “camera” appears |
+| 22 | Particle system creation and position matching | Version differences | Compare code chunk with explanations of particle node creation, position synchronization, emission start rationale | Distinguish from generic node creation, projectile creation, animation candidates | `sample-22` verifies whether the creation target is a particle and whether position matching and emission flow are included |
+| 23 | Scene Change function | Version differences | Compare code chunk with explanations of scene change request, SceneTree call, target scene path rationale | Distinguish from candidates like menu display, pause, resource loading that are not actual scene changes | `sample-23` separates whether it actually calls a screen/scene change or merely explains simple loading or UI display |
+| 24 | Main menu scene loading and display | Version differences | Compare code chunk with explanations of loading the main menu scene and displaying it on screen | Distinguish from simple scene switches, pause, resource preload candidates | `sample-24` checks whether the flow actually displays the menu scene or describes handling of another scene |
+| 25 | Game pause toggle | Common syntax | Compare code chunk with explanations of toggling pause state, `get_tree().paused`, pause/resume based on input | Distinguish from candidates like opening a menu, scene change, game over | `sample-25` verifies whether it changes the pause state itself or just shows a UI |
+| 26 | Keyboard input state check (Input.is_key_pressed) | Version differences | Compare code chunk with explanations of `Input.is_key_pressed` and key constant/code verification | Distinguish from action‑map input, mouse input, movement handling candidates | `sample-26` separates the keyboard state query itself from the overall movement logic |
+| 27 | Get mouse (cursor) coordinates | Common syntax | Compare code chunk with explanations of querying viewport/global mouse position | Distinguish from mouse‑click firing, touch input, cursor display candidates | `sample-27` checks whether the code reads coordinates rather than handling a click event |
+| 28 | Random number generation function | Version differences | Compare code chunk with explanations of RNG initialization, random number generation, range specification | Distinguish from random position distribution, enemy spawn timer candidates | `sample-28` separates the number‑generation function itself from gameplay logic that uses the number |
+| 29 | Enemy spawn at specific intervals | Version differences | Compare code chunk with explanations of periodic enemy creation based on Timer/timeout/accumulated time | Distinguish from candidates like random position calculation or enemy movement AI | `sample-29` verifies whether the time interval and spawn call are directly evidenced |
+| 30 | Random distribution of spawned enemy positions | Common syntax | Compare code chunk with explanations of random coordinate range, spawn area, position distribution | Distinguish from timer candidates that spawn at specific times | `sample-30` checks whether it explains where enemies are placed rather than when they are created |
+| 31 | Player animation state transition (Idle, Run, Jump) | Version differences | Compare code chunk with explanations of changing animation names based on input/speed/state | Distinguish from candidates controlling animation playback speed or timing | `sample-31` separates state transitions from playback‑time control |
+| 32 | Animation playback time control | Common syntax | Compare code chunk with explanations of controlling animation speed, seek, advance, playback position | Distinguish from Idle/Run/Jump state‑transition candidates | `sample-32` checks whether it adjusts playback time/speed rather than selecting which animation to play |
+| 33 | Collision shape size adjustment | Version differences | Compare code chunk with explanations of CollisionShape2D/Shape2D size properties, RectangleShape2D size/extents series | Distinguish from collision detection, damage handling, Area2D signal candidates | `sample-33` verifies whether the code adjusts the shape/size of the collision area rather than detecting a collision |
+| 34 | Apply physics gravity | Version differences | Compare code chunk with explanations of accumulating gravity and delta into velocity and applying it via move function | Distinguish from jump force, landing detection, Area gravity setting candidates | `sample-34` separates gravity accumulation flow from jump/landing judgment verification |
+| 35 | Apply jump force and detect landing | Version differences | Compare code chunk with explanations of `is_on_floor()`, jump velocity, input conditions, landing state | Distinguish from candidates that only apply gravity or handle animation state transitions | `sample-35` checks whether jump input and floor check are explained within the same movement flow |
+| 36 | Slide handling when colliding with walls |  |  |  |  |
+| 37 | Player direction flip (Facing Left/Right) |  |  |  |  |
+| 38 | Ammo count decrement |  |  |  |  |
+| 39 | Reload state transition when magazine is empty |  |  |  |  |
+| 40 | UI button click event binding |  |  |  |  |
 | 41 | Settings menu open/close toggle |  |  |  |  |
-| 42 | Update text when language changes |  |  |  |  |
-| 43 | Save game data JSON serialization |  |  |  |  |
-| 44 | Load game data JSON deserialization |  |  |  |  |
+| 42 | Text update when language changes |  |  |  |  |
+| 43 | Save game JSON serialization |  |  |  |  |
+| 44 | Load game JSON deserialization |  |  |  |  |
 | 45 | File read/write error handling |  |  |  |  |
 | 46 | Network connection status check |  |  |  |  |
 | 47 | Synchronization via remote function (RPC) call |  |  |  |  |
@@ -251,35 +251,35 @@ Verify that the evidence of how names, classes, functions, and symbols change fr
 | 20 | Sound effect (SFX) playback function | Common syntax | Verify whether changes in SFX playback API or node creation style are directly present in the code | Distinguish from BGM loop/volume‑control mappings | `sample-20` separates conversion justification even though SFX and BGM share the same audio subsystem |
 | 21 | Screen‑shake effect implementation | Version difference | Check whether version‑specific API changes exist in Tween, Camera2D, offset/random shake implementation | Distinguish from camera‑tracking or general movement mappings | `sample-21` validates whether camera‑related candidates constitute a screen‑shake conversion basis |
 
-| 22 | Particle System Creation and Position Matching | Version Difference | Verify whether the changes related to Particles2D/GPUParticles2D, emitting, position/global_position are directly present in the code | Distinguish from projectile creation or general node creation mapping | `sample-22` separates particle system‑specific API changes from general creation logic |
-| 23 | Scene Change Function | Version Difference | Verify whether the changes for the `change_scene`, `change_scene_to_file`, `change_scene_to_packed` family are directly present in the current code | Distinguish from simple `load()`/`preload()` or main‑menu display mapping | `sample-23` checks that Godot 3 scene‑change calls and Godot 4 replacement calls are applied according to the actual code version |
-| 24 | Main Menu Scene Loading and Display | Version Difference | Verify whether the changes for scene loading, instancing, and menu scene display are needed in the current code | Distinguish from general scene changes or resource preload mapping | `sample-24` ensures that main‑menu display purposes and scene‑API change reasons do not get mixed |
-| 25 | Game Pause Toggle | Common Syntax | Verify whether pause mode/process mode, tree pause changes are actually required in the current code | Distinguish from menu UI or game‑over mapping | `sample-25` checks that migration mapping is not overly attached to common pause‑toggle code |
-| 26 | Keyboard Input State Check (Input.is_key_pressed) | Version Difference | Verify whether key constants, scancode/keycode, and `Input.is_key_pressed` changes directly match the code | Distinguish from action‑map movement handling or mouse input mapping | `sample-26` separates key‑state query API changes from gameplay logic that uses input |
-| 27 | Get Mouse (Cursor) Position | Common Syntax | Verify whether the mouse‑position query API requires version‑specific change justification | Distinguish from click‑projectile creation or touch‑input mapping | `sample-27` ensures no unnecessary conversion rationale is attached to coordinate‑reading code |
-| 28 | Random Number Generation Function | Version Difference | Verify whether `randomize`, `RandomNumberGenerator`, and `range` function changes are directly present in the code | Distinguish from random spawn locations or spawn‑timer mapping | `sample-28` separates the random‑number API changes from the purposes of using randomness |
-| 29 | Periodic Enemy Spawn | Version Difference | Verify whether Timer signal, timeout connections, and yield/await family changes are directly present in the current code | Distinguish from random enemy placement or enemy AI movement mapping | `sample-29` checks the periodic execution structure together with the spawn‑target logic |
-| 30 | Random Distribution of Spawned Enemy Positions | Common Syntax | Verify whether actual API change justification is needed for random range, viewport size, spawn‑area calculations | Distinguish from Timer‑based periodic spawn mapping | `sample-30` ensures that spawn‑period mapping is not attached to code that only calculates positions |
-| 31 | Player Animation State Transition (Idle, Run, Jump) | Version Difference | Verify whether changes for AnimatedSprite/AnimatedSprite2D, AnimationPlayer state transitions directly match the code | Distinguish from playback speed/seek/time control mapping | `sample-31` separates animation node name changes from state‑transition patterns |
-| 32 | Animation Playback Time Control | Common Syntax | Verify whether changes for playback speed, seek, current position are actually needed in the current code | Distinguish from Idle/Run/Jump state selection mapping | `sample-32` separates playback‑time control API from state‑transition API |
-| 33 | Collision Shape Size Adjustment |  |  |  |  |
-| 34 | Apply Physics Gravity |  |  |  |  |
-| 35 | Apply Jump Force and Detect Landing |  |  |  |  |
-| 36 | Handle Sliding on Wall Collision |  |  |  |  |
-| 37 | Player Facing Direction Switch (Left/Right) |  |  |  |  |
-| 38 | Decrease Ammo Count |  |  |  |  |
-| 39 | Switch to Reload State When Ammo Is Empty |  |  |  |  |
-| 40 | Connect UI Button Click Events |  |  |  |  |
-| 41 | Toggle Settings Menu Open/Close |  |  |  |  |
-| 42 | Update Text When Language Changes |  |  |  |  |
-| 43 | Serialize Save Game Data to JSON |  |  |  |  |
-| 44 | Deserialize Load Game Data from JSON |  |  |  |  |
-| 45 | File Read/Write Error Handling |  |  |  |  |
-| 46 | Check Network Connection Status |  |  |  |  |
-| 47 | Synchronization via Remote Procedure Call (RPC) |  |  |  |  |
-| 48 | Dynamic Loading of Scene Resources |  |  |  |  |
-| 49 | Free Memory and Unload Resources |  |  |  |  |
-| 50 | Output Debug Logs (print or print_debug) |  |  |  |  |
+| 22 | Particle system creation and position matching | Version differences | Verify whether the changes related to Particles2D/GPUParticles2D, emitting, position/global_position are directly present in the code | Distinguish from projectile creation or generic node creation mapping | `sample-22` separates the API changes specific to particle systems from the general creation logic |
+| 23 | Scene change function | Version differences | Verify whether the changes for the `change_scene`, `change_scene_to_file`, `change_scene_to_packed` family are directly present in the current code | Distinguish from simple `load()`/`preload()` or main‑menu display mapping | `sample-23` checks that the scene‑change calls from Godot 3 and their replacements in Godot 4 are applied according to the actual code version |
+| 24 | Main‑menu scene loading and display | Version differences | Verify whether the changes for scene loading, instancing, and menu‑scene display are required in the current code | Distinguish from generic scene changes or resource preload mapping | `sample-24` ensures that the purpose of showing the main menu and the scene‑API changes do not get mixed |
+| 25 | Game pause toggle | Common syntax | Verify whether the changes for pause mode/process mode and tree pause are actually needed in the current code | Distinguish from menu UI or game‑over mapping | `sample-25` checks that migration mapping is not overly attached to the common pause‑toggle code |
+| 26 | Keyboard input state check (`Input.is_key_pressed`) | Version differences | Verify whether the changes for key constants, scancode/keycode, and `Input.is_key_pressed` directly match the code | Distinguish from action‑map movement handling or mouse‑input mapping | `sample-26` separates the API changes for key‑state queries from gameplay logic that uses input |
+| 27 | Getting mouse (cursor) coordinates | Common syntax | Verify whether the mouse‑position query API requires version‑specific change justification | Distinguish from click‑projectile creation or touch‑input mapping | `sample-27` ensures that unnecessary conversion justifications are not attached to coordinate‑reading code |
+| 28 | Random number generation function | Version differences | Verify whether the changes for `randomize`, `RandomNumberGenerator`, and `range` functions are directly present in the code | Distinguish from random spawn locations or spawn‑timer mapping | `sample-28` separates the changes to the random‑number API itself from the purposes for which randomness is used |
+| 29 | Periodic enemy spawn | Version differences | Verify whether the Timer signal, timeout connection, and yield/await family changes are directly present in the current code | Distinguish from random enemy placement or enemy‑AI movement mapping | `sample-29` checks both the periodic execution structure and the spawn‑target logic together |
+| 30 | Random distribution of spawned enemy positions | Common syntax | Verify whether actual API changes are needed for random range, viewport size, and spawn‑area calculations | Distinguish from timer‑based periodic spawn mapping | `sample-30` ensures that spawn‑period mapping is not attached to code that only performs position calculations |
+| 31 | Player animation state transition (Idle, Run, Jump) | Version differences | Verify whether the changes for AnimatedSprite/AnimatedSprite2D and AnimationPlayer state transitions directly match the code | Distinguish from playback speed/seek/time‑control mapping | `sample-31` separates animation‑node name changes from state‑transition patterns |
+| 32 | Animation playback time control | Common syntax | Verify whether the changes for playback speed, seek, and current position are actually needed in the current code | Distinguish from Idle/Run/Jump state‑selection mapping | `sample-32` separates the playback‑time‑control API from the state‑transition API |
+| 33 | Collision shape size adjustment | Version differences | Verify whether the changes for CollisionShape2D, RectangleShape2D, and shape size/extents are directly required in the current code | Distinguish from collision signal, physics layer, damage mapping | `sample-33` checks that the shape‑size‑adjustment API changes, not the collision‑detection API, match the actual code |
+| 34 | Applying gravity | Version differences | Verify whether the changes for CharacterBody2D/KinematicBody2D, velocity, and move_and_slide family are directly required in the current code | Distinguish from jump impulse, floor check, Area2D gravity mapping | `sample-34` checks whether gravity is accumulated in the physics frame and reflected in movement as intended |
+| 35 | Applying jump force and detecting landing | Version differences | Verify whether the changes for `is_on_floor()`, jump velocity, Input action, and move_and_slide directly match the code | Distinguish from gravity‑only movement, animation state, wall‑collision mapping | `sample-35` checks whether the mapping requires both jump‑start conditions and landing detection |
+| 36 | Sliding when colliding with walls |  |  |  |  |
+| 37 | Player direction flip (Facing Left/Right) |  |  |  |  |
+| 38 | Ammo count decrement |  |  |  |  |
+| 39 | Reload state transition when ammo is empty |  |  |  |  |
+| 40 | UI button click event connection |  |  |  |  |
+| 41 | Settings menu open/close toggle |  |  |  |  |
+| 42 | Text update when language changes |  |  |  |  |
+| 43 | Save game JSON serialization |  |  |  |  |
+| 44 | Load game JSON deserialization |  |  |  |  |
+| 45 | File read/write error handling |  |  |  |  |
+| 46 | Network connection status check |  |  |  |  |
+| 47 | Synchronization via remote function (RPC) calls |  |  |  |  |
+| 48 | Dynamic loading of scene resources |  |  |  |  |
+| 49 | Memory deallocation and resource unload |  |  |  |  |
+| 50 | Debug log output (print or print_debug) |  |  |  |  |
 
 ### label_prototypes
 
@@ -310,98 +310,102 @@ Verify that the example, which changes not only the name but also the function u
 | 21 | Screen shake effect implementation | Version difference | Verify whether the pattern of applying shake intensity/time/offset exists directly in the current code | Distinguish from camera tracking or generic Tween prototype | `sample-21` confirms that even if Camera2D/Tween exists, the final effect must be a shake |
 | 22 | Particle system creation and position matching | Version difference | Verify whether the particle creation, position matching, and emitting‑start pattern exists directly in the current code | Distinguish from projectile creation or generic node‑creation prototype | `sample-22` checks whether the prototype explains synchronization of position and start of emission |
 
-| 23 | Scene Change function | Version difference | Verify whether the call pattern that receives a scene path and switches via SceneTree is directly present in the current code | Distinguish from simple resource loading, menu opening, pause prototype | `sample-23` checks whether the prototype describes the input path, the call target, and the result of the scene change |
-| 24 | Main menu scene loading and display | Version difference | Verify whether the call pattern that loads and displays the menu scene is directly present in the current code | Distinguish from simple resource loading, scene switching, pause menu prototype | `sample-24` checks whether the prototype explains the result “the main menu is displayed” |
-| 25 | Game pause toggle | Common syntax | Verify whether the pattern that flips the pause state and bundles related UI/input handling is directly present in the current code | Distinguish from opening the settings menu or game‑over prototype | `sample-25` checks whether the pause flag change and screen display should be considered a single flow |
-| 26 | Keyboard input state check (Input.is_key_pressed) | Version difference | Verify whether the pattern that directly polls key input state is present in the current code | Distinguish from action strength, movement vector, mouse input prototype | `sample-26` records input querying separately from the actions performed with that input |
-| 27 | Get mouse cursor coordinates | Common syntax | Verify whether the pattern that reads cursor coordinates and uses them for variables or position calculations is directly present in the current code | Distinguish from mouse click events or projectile‑spawn prototype | `sample-27` checks whether the mouse‑position query itself is the core |
-| 28 | Random number generation function | Version difference | Verify whether the pattern that calls random generation / range specification is directly present in the current code | Distinguish from spawn location distribution, drop tables, timer spawn prototype | `sample-28` separates the random API call from the places where the random result is used |
-| 29 | Spawn enemies at specific intervals | Version difference | Verify whether the pattern that calls a spawn function at regular time intervals is directly present in the current code | Distinguish from random position calculation or enemy‑tracking AI prototype | `sample-29` checks whether the time condition, timer, and spawn call order are correct |
-| 30 | Random distribution of spawned enemy positions | Common syntax | Verify whether the pattern that places generated enemies within a random range is directly present in the current code | Distinguish from spawn‑loop prototype that creates enemies at regular intervals | `sample-30` separates distribution/coordinate calculation from the creation cycle |
-| 31 | Player animation state transition (Idle, Run, Jump) | Version difference | Verify whether the pattern that changes the animation name based on state values or speed is directly present in the current code | Distinguish from playback speed, seek, frame/time control prototype | `sample-31` checks whether the specific state transition is the core |
-| 32 | Animation playback time control | Common syntax | Verify whether the pattern that controls playback speed, seek, and current playback position is directly present in the current code | Distinguish from Idle/Run/Jump state‑transition prototype | `sample-32` checks whether playback‑time control, not animation selection, is the core |
-| 33 | Adjust collision area size |  |  |  |  |
-| 34 | Apply physics gravity |  |  |  |  |
-| 35 | Apply jump force and detect landing |  |  |  |  |
-| 36 | Handle sliding when colliding with walls |  |  |  |  |
-| 37 | Switch player facing direction (Left/Right) |  |  |  |  |
-| 38 | Decrease ammo count |  |  |  |  |
-| 39 | Switch to reload state when ammo is empty |  |  |  |  |
-| 40 | Connect UI button click events |  |  |  |  |
-| 41 | Toggle settings menu open/close |  |  |  |  |
-| 42 | Update text when language changes |  |  |  |  |
-| 43 | Serialize save‑game data to JSON |  |  |  |  |
-| 44 | Deserialize load‑game data from JSON |  |  |  |  |
-| 45 | File read/write error handling |  |  |  |  |
-| 46 | Check network connection status |  |  |  |  |
-| 47 | Synchronize via remote procedure call (RPC) |  |  |  |  |
-| 48 | Dynamically load scene resources |  |  |  |  |
-| 49 | Free memory and unload resources |  |  |  |  |
-| 50 | Output debugging logs (print or print_debug) |  |  |  |  |
+| 23 | Scene Change Function | Version Difference | Verify whether the call pattern that receives a scene path and switches via SceneTree is directly present in the current code | Distinguish from simple resource loading, opening menus, pause prototype | `sample-23` checks if the prototype describes the input path, call target, and result of the scene change |
+| 24 | Main Menu Scene Loading and Display | Version Difference | Verify whether the call pattern that loads and displays the menu scene is directly present in the current code | Distinguish from simple resource loading, scene transition, pause menu prototype | `sample-24` checks if the prototype explains the result “the main menu is displayed” |
+| 25 | Game Pause Toggle | Common Syntax | Verify whether the pattern that flips the pause state and bundles related UI/input handling is directly present in the current code | Distinguish from opening the settings menu or game‑over prototype | `sample-25` checks whether changing the pause flag and showing the screen should be considered a single flow |
+| 26 | Keyboard Input State Check (Input.is_key_pressed) | Version Difference | Verify whether the pattern that directly polls key input state is present in the current code | Distinguish from action strength, movement vector, mouse input prototype | `sample-26` records input querying separately from the actions performed with that input |
+| 27 | Mouse Position (Cursor) Retrieval | Common Syntax | Verify whether the pattern that reads cursor coordinates and uses them for variables or position calculations is directly present in the current code | Distinguish from mouse click events or projectile‑spawn prototype | `sample-27` checks whether the mouse‑position query itself is the core |
+| 28 | Random Number Generation Function | Version Difference | Verify whether the pattern that calls random generation / range specification is directly present in the current code | Distinguish from spawn‑position distribution, drop tables, timer‑spawn prototype | `sample-28` separates the random API call from the places where the random result is used |
+| 29 | Enemy Spawn at Specific Intervals | Version Difference | Verify whether the pattern that calls a spawn function at regular intervals is directly present in the current code | Distinguish from random‑position calculation or enemy‑tracking AI prototype | `sample-29` checks whether the time condition, timer, and spawn call order are correct |
+| 30 | Random Distribution of Spawned Enemy Positions | Common Syntax | Verify whether the pattern that places generated enemies within a random range is directly present in the current code | Distinguish from a spawn loop prototype that creates enemies at fixed intervals | `sample-30` separates distribution/coordinate calculation from the generation cycle |
+| 31 | Player Animation State Transition (Idle, Run, Jump) | Version Difference | Verify whether the pattern that changes the animation name based on state values or speed is directly present in the current code | Distinguish from playback speed, seek, frame/time‑control prototype | `sample-31` checks whether the specific state transition is the key point |
+| 32 | Animation Playback Time Control | Common Syntax | Verify whether the pattern that controls playback speed, seek, and current playback position is directly present in the current code | Distinguish from Idle/Run/Jump state‑transition prototype | `sample-32` checks whether controlling playback time, not selecting the animation, is the core |
+| 33 | Collision Shape Size Adjustment | Version Difference | Verify whether the pattern that reads or modifies the size value of a collision shape is directly present in the current code | Distinguish from collision‑event handling or damage‑application prototype | `sample-33` records separately whether shape size change is the core or the collision result processing |
+| 34 | Physics Gravity Application | Version Difference | Verify whether the pattern that accumulates gravity into velocity based on delta and reflects it via movement calls is directly present in the current code | Distinguish from jump input, landing check, spawn/timer prototype | `sample-34` checks whether gravity accumulation inside the physics movement loop is the key |
+| 35 | Jump Force Application and Landing Detection | Version Difference | Verify whether the pattern that applies jump force when on the ground and then checks for landing is directly present in the current code | Distinguish from a movement prototype that only accumulates gravity or an animation‑state‑transition prototype | `sample-35` checks whether jump condition, vertical velocity change, and floor detection are bundled in one flow |
+| 36 | Slide Handling on Wall Collision |  |  |  |  |
+| 37 | Player Facing Direction Switch (Facing Left/Right) |  |  |  |  |
+| 38 | Ammo Count Decrease |  |  |  |  |
+| 39 | Reload State Transition When Ammo Is Empty |  |  |  |  |
+| 40 | UI Button Click Event Connection |  |  |  |  |
+| 41 | Settings Menu Open/Close Toggle |  |  |  |  |
+| 42 | Text Update on Language Change |  |  |  |  |
+| 43 | Save Game JSON Serialization |  |  |  |  |
+| 44 | Load Game JSON Deserialization |  |  |  |  |
+| 45 | File Read/Write Error Handling |  |  |  |  |
+| 46 | Network Connection Status Check |  |  |  |  |
+| 47 | Synchronization via Remote Procedure Call (RPC) |  |  |  |  |
+| 48 | Dynamic Scene Resource Loading |  |  |  |  |
+| 49 | Memory Deallocation and Resource Unloading |  |  |  |  |
+| 50 | Debug Log Output (print or print_debug) |  |  |  |  |
 
 ## Additional Records on July 6, 2026
 
-Entries 6 through 10 were already incorporated into the improvement flow on July 3, 2026, and detailed observations were left for those sections. Therefore, in this document we do not leave 6–10 blank; we have written the existing observations to match the `docs_chunks`, `api_mapping`, and `label_prototypes` tables respectively.
+Items 6 through 10 were already incorporated into the improvement flow on July 3, 2026, and detailed observations were left for those sections. Therefore, in this document we do not leave items 6–10 blank; we have written the existing observations to match the `docs_chunks`, `api_mapping`, and `label_prototypes` tables respectively.
 
-On July 6, 2026, based on `http://localhost:8520/#item=sample-22`, we added records for items 11 through 22. This section explains, for each item, which candidate evidence corresponds to the relevant JSONL, and which candidates should fall into other code / other transformations / other patterns.
+On July 6, 2026, based on `http://localhost:8520/#item=sample-22`, additional records were added for items 11 through 22. This section explains for each item which evidence candidate corresponds to the relevant JSONL and which candidate should fall into a different code/different transformation/different pattern.
 
 ## Additional Records on July 8, 2026
 
-On July 8, 2026, based on `http://localhost:8520/#item=sample-32`, we continued after item 23 and added records up to item 32. This segment is viewed more as an observation table that records how `docs_chunks`, `api_mapping`, and `label_prototypes` each should explain or reject the same code chunk from their respective perspectives, rather than a definitive judgment table.
+On July 8, 2026, based on `http://localhost:8520/#item=sample-32`, additional records were added from item 23 through item 32. This section is viewed more as an observation table showing how `docs_chunks`, `api_mapping`, and `label_prototypes` each should explain or reject the same code chunk from their respective perspectives, rather than a definitive judgment table.
 
-## Reverse Observation for Item 5
+## Additional Records on July 13, 2026
 
-Item 5 was included in today’s target quantity, but when inspected in reverse using Godot 4‑based JSONL, the result did not fall cleanly into a `yes/no` pair. Therefore, we do not make a final determination yet and will treat it as a pattern‑analysis target in the next step.
+On July 13, 2026, based on `http://localhost:8520/#item=sample-35`, records were added from item 33 through item 35. This segment deals with items where collision area size, gravity, and jump/landing involve physical movement and collision shapes influencing each other, so the purpose and application location of the code need to be considered together rather than just simple string overlap.
+
+## Reverse Observation for Item 5
+
+Item 5 was included in today’s target quantity, but when inspected in reverse as a JSONL based on Godot 4, the result did not fall cleanly into a “yes/no” pair. Therefore, we do not make a definitive judgment and will treat it as a pattern‑analysis target in the next step.
 
 The response order is `docs_chunks #1`, `docs_chunks #2`, `api_mapping #1`, `api_mapping #2`, `label_prototypes #1`, `label_prototypes #2`.
 
-| Inspection Code | Response Order | Observation |
+| Test Code | Response Order | Observation |
 | --- | --- | --- |
-| Godot 4 code | `yes`, `yes`, `yes`, `yes`, `yes`, `no` | Because there are many strings that directly overlap with the code, such as `limit_speed`, `velocity`, `move_and_slide()`, `Input.is_action_pressed`, the docs/api candidates are broadly marked as `yes`. |
+| Godot 4 code | `yes`, `yes`, `yes`, `yes`, `yes`, `no` | Because there are many strings that directly overlap with the code such as `limit_speed`, `velocity`, `move_and_slide()`, `Input.is_action_pressed`, the docs/api candidates are broadly marked as `yes`. |
 | Godot 3 code | `yes`, `yes`, `no`, `no`, `yes`, `no` | Docs candidates and the `CharacterBody2D` prototype are marked as `yes`, but the `api_mapping` candidates based on Godot 4 are marked as `no`. |
 
-We view this result not simply as a model error, but as a signal that the `match_terms`, `required_when_seen_in_code`, and `content` fields inside the JSONL may be too broad and need verification. In particular, strings that appear commonly, such as `move_and_slide()` and `Input.is_action_pressed`, can serve as direct evidence, but may be too broad to serve as evidence for maximum speed limits or version differences.
+This result is seen less as a simple model error and more as a signal that the `match_terms`, `required_when_seen_in_code`, and `content` fields inside the JSONL may be too broad. In particular, strings that appear commonly such as `move_and_slide()` and `Input.is_action_pressed` can serve as direct evidence, but they may be too broad to serve as evidence for maximum speed limits or version‑difference reasons.
 
 ## Mismatch Case Records
 
 ### False Positive
 
-Cases where the correct answer is `no` but `yes` was returned.
+Cases where the correct answer is **no** but **yes** was returned.
 
-| ID | Feature | Common‑Syntax? | Table | Incorrect JSONL Summary | Qwen Response | Reason for Review |
+| ID | Feature | Common‑syntax? | Table | Incorrect JSONL Summary | Qwen Response | Reason for Re‑review |
 | --- | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |  |
 
 ### False Negative
 
-Cases where the correct answer is `yes` but `no` was returned.
+Cases where the correct answer is **yes** but **no** was returned.
 
-| ID | Feature | Common‑Syntax? | Table | Correct JSONL Summary | Qwen Response | Reason for Review |
+| ID | Feature | Common‑syntax? | Table | Correct JSONL Summary | Qwen Response | Reason for Re‑review |
 | --- | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |  |
 
-### Response‑Format Violation
+### Response Format Violation
 
-Cases where the answer was not `yes` or `no` but a description, JSON, empty response, or multiple sentences.
+Cases where the answer was not **yes** or **no** but a description, JSON, empty response, or multiple sentences.
 
-| ID | Feature | Common‑Syntax? | Table | Expected Response | Actual Response | Note |
+| ID | Feature | Common‑syntax? | Table | Expected Response | Actual Response | Note |
 | --- | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |  |
 
 ## Observation Summary
 
-While conducting the test, fill in the numbers and raw responses below. Here we do not make final judgments; we only note how the responses fluctuate across criteria.
+While testing, fill in the numbers and raw responses below. Here we do not make final judgments; we only note how the responses fluctuate based on criteria.
 
 | Item | docs_chunks | api_mapping | label_prototypes | Total |
 | --- | --- | --- | --- | --- |
-| Observations Today | Additional records 23–32 | Additional records 23–32 | Additional records 23–32 | Additional records 23–32 as of 2026‑07‑08 |
-| Total Observations | 32/50 test records | 32/50 test records | 32/50 test records | 32/50 test records |
-| Number of Tested Code Chunks | 32/50 | 32/50 | 32/50 | 32/50 |
-| Common‑Syntax Sample Count | Cumulative tally pending | Cumulative tally pending | Cumulative tally pending | Separate aggregation needed after labeling up to #32 |
-| Version‑Difference Sample Count | Cumulative tally pending | Cumulative tally pending | Cumulative tally pending | Separate aggregation needed after labeling up to #32 |
-| First‑Pass Expected‑Response Matches | 5 | 5 | 5 | 15 |
-| First‑Pass Expected‑Response Mismatches | 0 | 0 | 0 | 0 |
-| Reverse Raw Responses for Item 5 (Godot 4 basis) | Godot 4 `yes/yes`, Godot 3 `yes/yes` | Godot 4 `yes/yes`, Godot 3 `no/no` | Godot 4 `yes/no`, Godot 3 `yes/no` | Pattern analysis required |
-| Response‑Format Violations | 0 | 0 | 0 | 0 |
-| Needs Re‑review | 2 | 2 | 2 | Redefinition needed for items 4/5 |
-| Current Judgment | Final judgment pending | Final judgment pending | Final judgment pending | Follow‑up pattern analysis needed including additional records 23–32 |
+| Observations today | Additional records 23–32 | Additional records 23–32 | Additional records 23–32 | Additional records 23–32 as of 2026‑07‑08 |
+| Total observations | 32/50 test records | 32/50 test records | 32/50 test records | 32/50 test records |
+| Tested code chunks | 32/50 | 32/50 | 32/50 | 32/50 |
+| Common‑syntax sample count | Accumulation pending | Accumulation pending | Accumulation pending | Separate tally needed after labeling up to item 32 |
+| Version‑difference sample count | Accumulation pending | Accumulation pending | Accumulation pending | Separate tally needed after labeling up to item 32 |
+| First‑pass expected response matches | 5 | 5 | 5 | 15 |
+| First‑pass expected response mismatches | 0 | 0 | 0 | 0 |
+| Reverse raw responses for item 5 (Godot 4 basis) | Godot 4 `yes/yes`, Godot 3 `yes/yes` | Godot 4 `yes/yes`, Godot 3 `no/no` | Godot 4 `yes/no`, Godot 3 `yes/no` | Pattern analysis needed |
+| Response format violations | 0 | 0 | 0 | 0 |
+| Needs re‑review | 2 | 2 | 2 | Re‑definition needed for items 4/5 |
+| Current judgment | Definitive judgment pending | Definitive judgment pending | Definitive judgment pending | Follow‑up pattern analysis needed including additional records 23–32 |

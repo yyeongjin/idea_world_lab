@@ -1,4 +1,4 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=ja hash=320b366c64880f25a4b1b7df16ac94ac1b2c472a905886e613cb33fb2ee902c4 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=ja hash=46c1e0de7759b728c0c8ce8dab36a0027fc288a5e22dde1746e6f49a48d87f1e -->
 
 # ストーリーキーワード
 
@@ -7,9 +7,13 @@
 <details open>
 <summary>2026年 7月</summary>
 
+### 2026年 7月 13日
+
+- 忘れられた記憶
+
 ### 2026年 7月 12日
 
-- 嘘が真実だった npc
+- 嘘が真実だった NPC
 
 ### 2026年 7月 10日
 
@@ -21,7 +25,7 @@
 
 ### 2026年 7月 7日
 
-- 果物の中にオシャレなものがいた
+- 果物の中にお洒落なやつがいた
 
 ### 2026年 7月 6日
 

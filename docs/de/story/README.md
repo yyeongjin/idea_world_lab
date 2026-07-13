@@ -1,29 +1,33 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=de hash=320b366c64880f25a4b1b7df16ac94ac1b2c472a905886e613cb33fb2ee902c4 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=de hash=46c1e0de7759b728c0c8ce8dab36a0027fc288a5e22dde1746e6f49a48d87f1e -->
 
-# Story‑Schlüsselwörter
+# Story-Schlüsselwörter
 
-Spielentwicklungs‑Richtung wieder aufnehmen, indem täglich auftretende Story‑Schlüsselwörter nach Datum festgehalten werden.
+Um die Richtung der Spielentwicklung wieder aufzunehmen, werden täglich auftretende Story‑Schlüsselwörter nach Datum festgehalten.
 
 <details open>
 <summary>Juli 2026</summary>
 
-### 12. Juli 2026
+### 13. Juli 2026
 
-- Ein NPC, dessen Lüge die Wahrheit war
+- Vergessene Erinnerung
 
-### 10. Juli 2026
+### 12. Juli 2026
 
-- Ein Labyrinth im Morgengrauen
+- NPC, dessen Lüge die Wahrheit war
 
-### 8. Juli 2026
+### 10. Juli 2026
 
-- Sich einen Wunsch beim Anblick der Sterne wünschen.
+- Labyrinth im Morgengrauen
 
-### 7. Juli 2026
+### 8. Juli 2026
+
+- Einen Wunsch beim Anblick der Sterne äußern.
+
+### 7. Juli 2026
 
 - Unter den Früchten war ein Anzugträger
 
-### 6. Juli 2026
+### 6. Juli 2026
 
 - Erinnerungen des Großvaters
 

@@ -1,15 +1,19 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=zh hash=320b366c64880f25a4b1b7df16ac94ac1b2c472a905886e613cb33fb2ee902c4 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=zh hash=46c1e0de7759b728c0c8ce8dab36a0027fc288a5e22dde1746e6f49a48d87f1e -->
 
 # 故事关键词
 
-为了能够继续游戏制作方向，每天将出现的故事关键词按日期记录下来。
+为了能够重新继续游戏制作方向，按日期记录每天出现的故事关键词。
 
 <details open>
 <summary>2026年 7月</summary>
 
+### 2026年 7月 13日
+
+- 被遗忘的记忆
+
 ### 2026年 7月 12日
 
-- 谎言成为真相的 NPC
+- 谎言即是真实的 NPC
 
 ### 2026年 7月 10日
 
@@ -25,6 +29,6 @@
 
 ### 2026年 7月 6日
 
-- 爷爷的回忆
+- 爷爷的回想
 
 </details>

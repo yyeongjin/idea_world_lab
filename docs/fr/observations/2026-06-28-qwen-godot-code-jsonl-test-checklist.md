@@ -1,4 +1,4 @@
-<!-- multilingual-docs: source=docs/ko/observations/2026-06-28-qwen-godot-code-jsonl-test-checklist.md lang=fr hash=a18c872e50e67a589a983cdeaf9109c86ebd98460257f21952ab844068737fdd -->
+<!-- multilingual-docs: source=docs/ko/observations/2026-06-28-qwen-godot-code-jsonl-test-checklist.md lang=fr hash=cc7040dbfb84f505627be5f95b6fe016a98d62845d26a5aea0fcc5004eb13588 -->
 
 # Qwen Godot code JSONL test de correspondance des preuves – Checklist
 
@@ -197,26 +197,26 @@ Vérifier si les preuves descriptives de la documentation officielle corresponde
 
 | 20 | Fonction de lecture d'effets sonores (SFX) | Syntaxe commune | Création/appel du lecteur d'effets sonores, comparaison du raisonnement de lecture ponctuelle avec le bloc de code | Distinction avec les candidats de boucle/ajustement du volume de la musique de fond | `sample-20` ne comporte pas de référence BGM uniquement avec des mots communs liés à l'audio |
 
-| 21 | Implémentation de l'effet de secousse d'écran (Screen Shake) | Différence de version | Comparaison du chunk de code avec les explications sur le décalage de la caméra, l'intensité/durée du tremblement, Tween ou décalage aléatoire | Distinction avec les candidats de déplacement d'ennemi, suivi de la caméra, animation UI | `sample-21` vérifie si, même avec le mot « caméra », le résultat de la secousse d'écran est expliqué directement |
-| 22 | Création du système de particules et correspondance de position | Différence de version | Comparaison du chunk de code avec les explications sur la création du nœud particule, la synchronisation de position, le démarrage de l'émission | Distinction avec les candidats de création de nœuds généraux, de projectiles, d'animation | `sample-22` vérifie si la cible créée est une particule et si le flux de correspondance de position et d'émission est présent |
-| 23 | Fonction de changement de scène (Scene Change) | Différence de version | Comparaison du chunk de code avec les explications sur la demande de changement de scène, l'appel à SceneTree, le chemin de la scène cible | Distinction avec les candidats qui ne changent pas réellement de scène, comme affichage de menu, pause, chargement de ressources | `sample-23` sépare les appels qui changent réellement l'écran/la scène de ceux qui ne font qu'expliquer un simple chargement ou affichage UI |
-| 24 | Chargement et affichage de la scène du menu principal | Différence de version | Comparaison du chunk de code avec les explications sur le chargement et l'affichage de la scène du menu principal | Distinction avec les candidats de simple transition de scène, pause, préchargement de ressources | `sample-24` sépare le flux qui affiche réellement la scène du menu des explications sur le traitement d'autres scènes |
-| 25 | Basculement de la fonction de pause du jeu (Pause) | Syntaxe commune | Comparaison du chunk de code avec les explications sur le basculement de l'état pause, `get_tree().paused`, l'arrêt/reprise selon l'entrée | Distinction avec les candidats d'ouverture de menu, changement de scène, game over | `sample-25` vérifie si l'état de pause lui‑même est modifié ou s'il s'agit simplement d'un affichage UI |
-| 26 | Vérification de l'état d'entrée clavier (Input.is_key_pressed) | Différence de version | Comparaison du chunk de code avec les explications sur `Input.is_key_pressed` et les constantes/codes de touches | Distinction avec les entrées de la carte d'actions, les entrées de souris, le traitement du déplacement | `sample-26` sépare la simple interrogation de l'état du clavier de la logique complète de déplacement |
-| 27 | Obtention des coordonnées de la position de la souris (curseur) | Syntaxe commune | Comparaison du chunk de code avec les explications sur la récupération de la position de la souris dans le viewport/global | Distinction avec les candidats de tir au clic, d'entrée tactile, d'affichage du curseur | `sample-27` vérifie que le code lit les coordonnées et ne correspond pas à un événement de clic |
-| 28 | Fonction de génération de nombre aléatoire | Différence de version | Comparaison du chunk de code avec les explications sur l'initialisation du RNG, la génération de nombres, la spécification de la plage | Distinction avec les candidats de distribution aléatoire de position, de minuteur de spawn d'ennemi | `sample-28` sépare la fonction de génération de nombre du gameplay qui utilise ce nombre |
-| 29 | Spawn d'ennemis à intervalles réguliers | Différence de version | Comparaison du chunk de code avec les explications basées sur Timer/timeout/temps cumulé pour créer périodiquement des ennemis | Distinction avec les candidats de calcul de position aléatoire ou d'IA de déplacement d'ennemi | `sample-29` vérifie que l'intervalle de temps et l'appel de spawn sont directement justifiés |
-| 30 | Distribution aléatoire des positions des ennemis spawnés | Syntaxe commune | Comparaison du chunk de code avec les explications sur la plage de coordonnées aléatoires, la zone de spawn, la distribution des positions | Distinction avec les candidats de minuteur qui spawn à intervalles fixes | `sample-30` vérifie que l'explication porte sur où placer les ennemis, pas sur le moment du spawn |
-| 31 | Transition d'état d'animation du joueur (Idle, Run, Jump) | Différence de version | Comparaison du chunk de code avec les explications sur le changement de nom d'animation selon l'entrée/vitesse/état | Distinction avec les candidats de contrôle de vitesse ou de durée d'animation | `sample-31` sépare la transition d'état du contrôle du temps de lecture |
-| 32 | Contrôle du temps de lecture d'animation | Syntaxe commune | Comparaison du chunk de code avec les explications sur le contrôle de la vitesse d'animation, seek, advance, position de lecture | Distinction avec les candidats de transition d'état Idle/Run/Jump | `sample-32` vérifie que l'on ajuste le temps/vitesse de lecture plutôt que de choisir quelle animation jouer |
-| 33 | Ajustement de la taille de la zone de collision |  |  |  |  |
-| 34 | Application de la gravité physique (Gravity) |  |  |  |  |
-| 35 | Application de la force de saut et détection d'atterrissage |  |  |  |  |
+| 21 | Implémentation de l'effet de vibration d'écran (Screen Shake) | Différence de version | Comparaison du chunk de code avec les explications sur le décalage de la caméra, l'intensité/durée du tremblement, Tween ou offset aléatoire | Distinction avec les candidats de déplacement d'ennemi, suivi de la caméra, animation UI | `sample-21` vérifie si, même avec le mot « caméra », l'explication décrit directement le résultat de la vibration d'écran |
+| 22 | Création d'un système de particules et correspondance de position | Différence de version | Comparaison du chunk de code avec les explications sur la création du nœud particule, la synchronisation de position, le démarrage de l'émission | Distinction avec les candidats de création de nœud générique, de projectile, d'animation | `sample-22` vérifie si la cible créée est une particule et si le flux de correspondance de position et d'émission est présent |
+| 23 | Fonction de changement de scène (Scene Change) | Différence de version | Comparaison du chunk de code avec les explications sur la demande de changement de scène, l'appel à SceneTree, le chemin de la scène cible | Distinction avec les candidats qui affichent un menu, mettent en pause ou chargent des ressources sans changer réellement de scène | `sample-23` sépare les appels qui changent réellement l'écran/scene de ceux qui ne font qu'afficher un chargement ou une UI |
+| 24 | Chargement et affichage de la scène du menu principal | Différence de version | Comparaison du chunk de code avec les explications sur le chargement de la scène du menu principal et son affichage à l'écran | Distinction avec les candidats de simple transition de scène, pause ou préchargement de ressources | `sample-24` sépare le flux qui affiche réellement la scène du menu de toute autre explication de gestion de scène |
+| 25 | Basculement de la fonction pause du jeu | Syntaxe commune | Comparaison du chunk de code avec les explications sur le basculement de l'état pause, `get_tree().paused`, la mise en pause/reprise selon l'entrée | Distinction avec les candidats d'ouverture de menu, de changement de scène, de game over | `sample-25` vérifie si l'état de pause lui‑même est modifié ou s'il s'agit simplement d'une indication UI |
+| 26 | Vérification de l'état d'entrée clavier (Input.is_key_pressed) | Différence de version | Comparaison du chunk de code avec les explications sur `Input.is_key_pressed`, les constantes/clés | Distinction avec les candidats d'entrée via action map, entrée souris, logique de déplacement | `sample-26` sépare la simple interrogation de l'état du clavier de la logique complète de déplacement |
+| 27 | Obtention des coordonnées de la position de la souris (curseur) | Syntaxe commune | Comparaison du chunk de code avec les explications sur la récupération de la position de la souris dans le viewport/global | Distinction avec les candidats de tir au clic, entrée tactile, affichage du curseur | `sample-27` confirme qu'il s'agit du code qui lit les coordonnées, pas d'un événement de clic |
+| 28 | Fonction de génération de nombre aléatoire | Différence de version | Comparaison du chunk de code avec les explications sur l'initialisation du RNG, la génération de nombres, la spécification de la plage | Distinction avec les candidats de distribution de positions aléatoires, minuteur de spawn d'ennemi | `sample-28` sépare la fonction de génération de nombre du gameplay qui utilise ce nombre |
+| 29 | Spawn d'ennemi à intervalles réguliers | Différence de version | Comparaison du chunk de code avec les explications basées sur Timer/timeout/temps cumulé pour créer périodiquement des ennemis | Distinction avec les candidats de calcul de position aléatoire ou IA de déplacement d'ennemi | `sample-29` vérifie que l'intervalle de temps et l'appel de spawn sont directement justifiés |
+| 30 | Distribution aléatoire de la position des ennemis spawnés | Syntaxe commune | Comparaison du chunk de code avec les explications sur la plage de coordonnées aléatoires, la zone de spawn, la distribution de position | Distinction avec les candidats de minuteur de spawn à intervalles fixes | `sample-30` confirme que l'explication porte sur où placer les ennemis, pas sur le moment du spawn |
+| 31 | Transition d'état d'animation du joueur (Idle, Run, Jump) | Différence de version | Comparaison du chunk de code avec les explications sur le changement du nom d'animation selon l'entrée/vitesse/état | Distinction avec les candidats de contrôle de vitesse ou de durée d'animation | `sample-31` sépare la transition d'état de la régulation du temps de lecture |
+| 32 | Contrôle du temps de lecture d'une animation | Syntaxe commune | Comparaison du chunk de code avec les explications sur le contrôle de la vitesse d'animation, seek, advance, position de lecture | Distinction avec les candidats de transition d'état Idle/Run/Jump | `sample-32` vérifie que l'accent est mis sur la modification du temps/vitesse de lecture, pas sur le choix de l'animation |
+| 33 | Ajustement de la taille de la zone de collision | Différence de version | Comparaison du chunk de code avec les explications sur les propriétés de taille de CollisionShape2D/Shape2D, les séries size/extents de RectangleShape2D | Distinction avec les candidats de détection de collision, traitement de dégâts, signal Area2D | `sample-33` confirme que le code ajuste la forme/taille de la zone de collision, pas qu'il détecte une collision |
+| 34 | Application de la gravité physique (Gravity) | Différence de version | Comparaison du chunk de code avec les explications sur l'accumulation de la gravité et du delta dans la vélocité et son application via la fonction de déplacement | Distinction avec les candidats de force de saut, détection d'atterrissage, réglage de gravité d'Area | `sample-34` sépare le flux d'accumulation de gravité de la logique de saut/atterrissage pour la validation |
+| 35 | Application de la force de saut (Jump) et détection d'atterrissage | Différence de version | Comparaison du chunk de code avec les explications sur `is_on_floor()`, la vélocité de saut, les conditions d'entrée, l'état d'atterrissage | Distinction avec les candidats qui n'appliquent que la gravité ou qui ne font que changer l'état d'animation | `sample-35` vérifie que l'entrée de saut et la vérification du sol sont décrites dans le même flux de déplacement |
 | 36 | Gestion du glissement (Slide) lors d'une collision avec un mur |  |  |  |  |
 | 37 | Inversion de la direction du joueur (Facing Left/Right) |  |  |  |  |
 | 38 | Diminution du compteur de munitions (Ammo) |  |  |  |  |
 | 39 | Transition à l'état de rechargement (Reload) lorsque le chargeur est vide |  |  |  |  |
-| 40 | Liaison de l'événement de clic du bouton UI |  |  |  |  |
+| 40 | Liaison de l'événement de clic d'un bouton UI |  |  |  |  |
 | 41 | Basculement d'ouverture/fermeture du menu Paramètres (Settings) |  |  |  |  |
 | 42 | Mise à jour du texte lors du changement de langue (Language) |  |  |  |  |
 | 43 | Sérialisation JSON des données de sauvegarde (Save Game) |  |  |  |  |
@@ -258,35 +258,35 @@ Vérifier si les preuves concernant la façon dont les noms, classes, fonctions 
 
 | 21 | Implémentation de l'effet de secousse d'écran (Screen Shake) | Différences de version | Vérifier s'il y a des changements d'API selon la version dans l'implémentation de Tween, Camera2D, offset/random shake | Distinction entre le suivi de la caméra et le mapping de déplacement général | `sample-21` vérifie si le candidat lié à la caméra constitue une justification de la transformation de secousse d'écran |
 
-| 22 | Création du système de particules et correspondance de position | Différence de version | Vérifier si les changements liés à Particles2D/GPUParticles2D, emitting, position/global_position sont directement présents dans le code | Distinction entre la création de projectiles et la création de nœuds généraux | `sample-22` sépare les évolutions de l'API du système de particules des logiques de création classiques |
-| 23 | Fonction de changement de scène (Scene Change) | Différence de version | Vérifier si les changements des séries `change_scene`, `change_scene_to_file`, `change_scene_to_packed` sont directement présents dans le code actuel | Distinction entre le simple `load()`/`preload()` ou l'affichage du menu principal | `sample-23` confirme que les appels de changement de scène de Godot 3 et les appels de remplacement de Godot 4 sont correctement appliqués selon la version du code |
-| 24 | Chargement et affichage de la scène du menu principal | Différence de version | Vérifier si les changements liés au chargement de scène, à l'instanciation et à l'affichage du menu sont nécessaires dans le code actuel | Distinction entre le changement de scène général ou le préchargement de ressources | `sample-24` s'assure que les raisons du changement d'API de scène ne se mélangent pas avec le but d'affichage du menu principal |
-| 25 | Basculement de la fonction de pause du jeu (Pause) | Syntaxe commune | Vérifier si les changements de pause mode/process mode, de pause d'arbre sont réellement nécessaires dans le code actuel | Distinction entre l'interface du menu ou le mapping de game over | `sample-25` vérifie que le code de basculement de pause commun n'est pas surchargé de mappings de migration inutiles |
-| 26 | Vérification de l'état d'une touche du clavier (Input.is_key_pressed) | Différence de version | Vérifier si les constantes de touches, scancode/keycode, et les changements de `Input.is_key_pressed` correspondent directement au code | Distinction entre le déplacement via action map ou le mapping d'entrée de la souris | `sample-26` sépare les évolutions de l'API de vérification d'état des touches de la logique de gameplay qui utilise les entrées |
-| 27 | Obtention des coordonnées de la position de la souris (curseur) | Syntaxe commune | Vérifier si l'API de lecture de la position de la souris nécessite des justifications de changement selon les versions | Distinction entre la création de projectiles au clic ou le mapping d'entrée tactile | `sample-27` s'assure qu'aucune justification de conversion superflue n'est ajoutée au code de lecture des coordonnées |
-| 28 | Fonction de génération de nombres aléatoires | Différence de version | Vérifier si les changements de `randomize`, `RandomNumberGenerator`, fonction `range` sont directement présents dans le code | Distinction entre le placement aléatoire des spawns ou le mapping du timer de spawn | `sample-28` sépare les changements de l'API de génération aléatoire de l'objectif d'utilisation des nombres aléatoires |
-| 29 | Spawn d'ennemis à intervalles réguliers | Différence de version | Vérifier si les changements liés au signal Timer, à la connexion `timeout`, aux séries `yield`/`await` sont directement présents dans le code | Distinction entre la distribution aléatoire des positions ennemies ou le mapping du déplacement IA des ennemis | `sample-29` examine à la fois la structure d'exécution périodique et la logique de création des cibles |
-| 30 | Distribution aléatoire des positions des ennemis spawnés | Syntaxe commune | Vérifier si les changements réels de l'API pour le calcul de `random range`, taille de la viewport, zone de spawn sont nécessaires | Distinction entre le mapping du spawn périodique basé sur le Timer | `sample-30` s'assure que le code de calcul de position ne porte pas de mapping de fréquence de spawn inutile |
-| 31 | Transition d'état d'animation du joueur (Idle, Run, Jump) | Différence de version | Vérifier si les changements liés à AnimatedSprite/AnimatedSprite2D, AnimationPlayer et aux transitions d'état correspondent directement au code | Distinction entre le mapping de vitesse de lecture/seek/contrôle du temps | `sample-31` sépare les changements de nom de nœud d'animation des modèles de transition d'état |
-| 32 | Contrôle du temps de lecture d'une animation | Syntaxe commune | Vérifier si les changements de vitesse de lecture, seek, position actuelle sont réellement nécessaires dans le code | Distinction entre le mapping de sélection d'état Idle/Run/Jump | `sample-32` différencie l'API de contrôle du temps de lecture de l'API de transition d'état |
-| 33 | Ajustement de la taille de la zone de collision |  |  |  |  |
-| 34 | Application de la gravité physique (Gravity) |  |  |  |  |
-| 35 | Application de la force de saut (Jump) et détection d'atterrissage |  |  |  |  |
-| 36 | Gestion du glissement (Slide) lors d'une collision avec un mur |  |  |  |  |
+| 22 | Création du système de particules et correspondance de position | Différence de version | Vérifier si les changements liés à Particles2D/GPUParticles2D, emitting, position/global_position sont directement présents dans le code | Distinction avec la génération de projectiles ou la création de nœuds généraux | `sample-22` examine la séparation entre les évolutions d’API spécifiques aux systèmes de particules et la logique de création générale |
+| 23 | Fonction de changement de scène (Scene Change) | Différence de version | Vérifier si les changements des séries `change_scene`, `change_scene_to_file`, `change_scene_to_packed` sont directement présents dans le code actuel | Distinction avec le simple `load()`/`preload()` ou l’affichage du menu principal | `sample-23` vérifie que les appels de changement de scène de Godot 3 et leurs remplacements dans Godot 4 sont correctement appliqués selon la version du code |
+| 24 | Chargement et affichage de la scène du menu principal | Différence de version | Vérifier si les changements liés au chargement de scène, à l’instanciation et à l’affichage du menu sont nécessaires dans le code actuel | Distinction avec le changement de scène général ou le préchargement de ressources | `sample-24` s’assure que les raisons de modification de l’API de scène ne se confondent pas avec le but d’affichage du menu principal |
+| 25 | Fonction de bascule de pause du jeu | Syntaxe commune | Vérifier si les changements de pause mode/process mode, de pause d’arbre sont réellement nécessaires dans le code actuel | Distinction avec la UI du menu ou la pause de game over | `sample-25` contrôle que le code de bascule de pause commun n’est pas surchargé de mappings de migration inutiles |
+| 26 | Vérification de l’état des touches du clavier (Input.is_key_pressed) | Différence de version | Vérifier si les changements de constantes de touches, scancode/keycode, et de `Input.is_key_pressed` correspondent directement au code | Distinction avec le traitement des actions de déplacement ou les entrées de souris | `sample-26` sépare les évolutions de l’API de vérification d’état des touches et la logique de gameplay qui utilise ces entrées |
+| 27 | Obtention des coordonnées de la position de la souris (curseur) | Syntaxe commune | Vérifier si l’API de lecture de la position de la souris nécessite des justifications de changement selon les versions | Distinction avec la création de projectiles au clic ou les entrées tactiles | `sample-27` s’assure qu’aucune justification de conversion superflue n’est ajoutée au code de lecture des coordonnées |
+| 28 | Fonction de génération de nombres aléatoires | Différence de version | Vérifier si les changements de `randomize`, `RandomNumberGenerator`, fonction `range` sont directement présents dans le code | Distinction avec la génération d’emplacements aléatoires ou le timer de spawn | `sample-28` sépare les modifications de l’API de nombres aléatoires de l’objectif d’utilisation des nombres aléatoires |
+| 29 | Spawn d’ennemis à intervalles réguliers | Différence de version | Vérifier si les changements liés au signal Timer, à la connexion timeout, aux variantes `yield`/`await` sont directement présents dans le code actuel | Distinction avec la distribution aléatoire des positions d’ennemis ou le déplacement IA des ennemis | `sample-29` examine la structure d’exécution périodique ainsi que la logique de création des cibles |
+| 30 | Distribution aléatoire des positions des ennemis spawnés | Syntaxe commune | Vérifier si les changements réels de l’API pour le calcul de la plage aléatoire, la taille du viewport, la zone de spawn sont nécessaires | Distinction avec le mapping du spawn basé sur le timer | `sample-30` s’assure que le code ne contenant que le calcul de position n’est pas enrichi de mappings de fréquence de spawn inutiles |
+| 31 | Transition d’état d’animation du joueur (Idle, Run, Jump) | Différence de version | Vérifier si les changements liés à AnimatedSprite/AnimatedSprite2D, AnimationPlayer et aux transitions d’état correspondent directement au code | Distinction avec le mapping de vitesse de lecture/seek/contrôle du temps | `sample-31` sépare les changements de noms de nœuds d’animation des modèles de transition d’état |
+| 32 | Contrôle du temps de lecture d’une animation | Syntaxe commune | Vérifier si les changements de vitesse de lecture, de seek, de position actuelle sont réellement nécessaires dans le code actuel | Distinction avec le mapping de sélection d’état Idle/Run/Jump | `sample-32` différencie l’API de réglage du temps de lecture de l’API de transition d’état |
+| 33 | Ajustement de la taille de la zone de collision | Différence de version | Vérifier si les changements de CollisionShape2D, RectangleShape2D, taille/extents du shape sont directement nécessaires dans le code actuel | Distinction avec le signal de collision, le layer physique, le mapping de dégâts | `sample-33` examine si les modifications de l’API de redimensionnement du shape correspondent réellement au code, séparées de l’API de détection de collision |
+| 34 | Application de la gravité physique (Gravity) | Différence de version | Vérifier si les changements liés à CharacterBody2D/KinematicBody2D, velocity, move_and_slide sont directement nécessaires dans le code actuel | Distinction avec l’impulsion de saut, la vérification du sol, le mapping de gravité d’Area2D | `sample-34` confirme que la gravité est accumulée dans le cadre physique et appliquée au déplacement selon le mapping attendu |
+| 35 | Application de la force de saut et détection d’atterrissage | Différence de version | Vérifier si les changements de `is_on_floor()`, vitesse de saut, action Input, move_and_slide correspondent directement au code | Distinction avec le déplacement uniquement sous gravité, l’état d’animation, le mapping de collision murale | `sample-35` vérifie que les conditions de démarrage du saut et la détection d’atterrissage sont correctement mappées ensemble |
+| 36 | Gestion du glissement (Slide) lors d’une collision avec un mur |  |  |  |  |
 | 37 | Inversion de la direction du joueur (Facing Left/Right) |  |  |  |  |
 | 38 | Diminution du compteur de munitions (Ammo) |  |  |  |  |
-| 39 | Transition vers l'état de rechargement (Reload) lorsque le chargeur est vide |  |  |  |  |
-| 40 | Liaison des événements de clic des boutons UI |  |  |  |  |
-| 41 | Basculement d'ouverture/fermeture du menu Paramètres (Settings) |  |  |  |  |
+| 39 | Transition vers l’état de rechargement (Reload) lorsque le chargeur est vide |  |  |  |  |
+| 40 | Connexion des événements de clic sur les boutons UI |  |  |  |  |
+| 41 | Bascule d’ouverture/fermeture du menu Paramètres (Settings) |  |  |  |  |
 | 42 | Mise à jour du texte lors du changement de langue (Language) |  |  |  |  |
 | 43 | Sérialisation JSON des données de sauvegarde (Save Game) |  |  |  |  |
 | 44 | Désérialisation JSON des données de chargement (Load Game) |  |  |  |  |
 | 45 | Gestion des erreurs de lecture/écriture de fichiers |  |  |  |  |
-| 46 | Vérification de l'état de connexion réseau |  |  |  |  |
+| 46 | Vérification de l’état de connexion réseau |  |  |  |  |
 | 47 | Synchronisation via appel de fonction distante (RPC) |  |  |  |  |
 | 48 | Chargement dynamique des ressources de scène |  |  |  |  |
 | 49 | Libération de la mémoire et déchargement des ressources |  |  |  |  |
-| 50 | Affichage de logs de débogage (print ou print_debug) |  |  |  |  |
+| 50 | Impression de logs de débogage (print ou print_debug) |  |  |  |  |
 
 ### label_prototypes
 
@@ -320,23 +320,23 @@ Vérifiez que l'exemple, qui ne consiste pas simplement à renommer mais impliqu
 | 22 | Création du système de particules et correspondance de position | Différence de version | Vérifier si la création de particules, la correspondance de position et le motif de démarrage de l'émission sont directement présents dans le code actuel | Distinction entre la création de projectiles ou de nœuds généraux et le prototype | `sample-22` vérifie si le prototype décrit la synchronisation de position et le démarrage de l'émission |
 
 | 23 | Fonction de changement de scène (Scene Change) | Différence de version | Vérifier si le modèle d’appel qui reçoit le chemin de la scène et passe à SceneTree est présent directement dans le code actuel | Différencier du simple chargement de ressources, ouverture de menu, prototype de pause | `sample-23` doit vérifier si le prototype décrit l’entrée du chemin de changement de scène, la cible d’appel et le résultat du changement |
-| 24 | Chargement et affichage du menu principal | Différence de version | Vérifier si le modèle d’appel qui charge et affiche la scène du menu est présent directement dans le code actuel | Différencier du simple chargement de ressources, changement de scène, prototype du menu pause | `sample-24` doit vérifier si le prototype décrit le résultat « affiche le menu principal » |
+| 24 | Chargement et affichage du menu principal | Différence de version | Vérifier si le modèle d’appel qui charge et affiche la scène du menu est présent directement dans le code actuel | Différencier du simple chargement de ressources, changement de scène, prototype du menu pause | `sample-24` doit vérifier si le prototype décrit le résultat « afficher le menu principal » |
 | 25 | Basculement de la fonction pause du jeu | Syntaxe commune | Vérifier si le modèle qui inverse l’état de pause et regroupe le traitement UI/entrée associé est présent directement dans le code actuel | Différencier de l’ouverture du menu des paramètres ou du prototype de game over | `sample-25` doit vérifier s’il faut considérer le changement du drapeau pause et l’affichage à la même étape |
-| 26 | Vérification de l’état d’entrée clavier (Input.is_key_pressed) | Différence de version | Vérifier si le modèle qui interroge directement l’état des touches par polling est présent dans le code actuel | Différencier de la force d’action, vecteur de mouvement, prototype d’entrée souris | `sample-26` doit séparer la requête d’entrée et l’action exécutée avec cette entrée |
-| 27 | Obtention des coordonnées du curseur de la souris | Syntaxe commune | Vérifier si le modèle qui lit les coordonnées du curseur pour les stocker ou les utiliser dans des calculs de position est présent directement dans le code actuel | Différencier de l’événement de clic souris ou du prototype de création de projectile | `sample-27` doit vérifier si la simple lecture de la position de la souris est le cœur du modèle |
-| 28 | Fonction de génération de nombre aléatoire | Différence de version | Vérifier si le modèle d’appel qui génère un nombre aléatoire / spécifie une plage est présent directement dans le code actuel | Différencier de la distribution de positions de spawn, table de loot, prototype de timer spawn | `sample-28` doit séparer l’appel à l’API random et les utilisations du résultat random |
-| 29 | Spawn d’ennemis à intervalles réguliers | Différence de version | Vérifier si le modèle qui appelle la fonction de spawn à chaque intervalle de temps est présent directement dans le code actuel | Différencier du calcul de position aléatoire ou du prototype d’IA de suivi d’ennemi | `sample-29` doit vérifier la condition temporelle, le timer et l’ordre d’appel du spawn |
-| 30 | Distribution aléatoire des positions des ennemis spawnés | Syntaxe commune | Vérifier si le modèle qui place les ennemis générés dans une plage aléatoire est présent directement dans le code actuel | Différencier du prototype de boucle de spawn qui crée à intervalles réguliers | `sample-30` doit séparer le calcul de distribution/coordonnées du cycle de création |
-| 31 | Transition d’état d’animation du joueur (Idle, Run, Jump) | Différence de version | Vérifier si le modèle qui change le nom de l’animation selon la valeur d’état ou la vitesse est présent directement dans le code actuel | Différencier du prototype de vitesse de lecture, seek, contrôle de frame/temps | `sample-31` doit vérifier si le passage à tel état est l’élément clé |
-| 32 | Contrôle du temps de lecture d’une animation | Syntaxe commune | Vérifier si le modèle qui contrôle la vitesse de lecture, le seek, la position actuelle de lecture est présent directement dans le code actuel | Différencier du prototype de transition d’état Idle/Run/Jump | `sample-32` doit vérifier si le contrôle du temps de lecture, et non la sélection d’animation, est l’élément central |
-| 33 | Ajustement de la taille de la zone de collision |  |  |  |  |
-| 34 | Application de la gravité physique (Gravity) |  |  |  |  |
-| 35 | Application de la force de saut (Jump) et détection d’atterrissage |  |  |  |  |
+| 26 | Vérification de l’état d’entrée clavier (Input.is_key_pressed) | Différence de version | Vérifier si le modèle qui interroge directement l’état des touches est présent dans le code actuel | Différencier du prototype de force d’action, vecteur de déplacement, entrée souris | `sample-26` consigne la séparation entre la requête d’entrée et l’action exécutée avec cette entrée |
+| 27 | Obtention des coordonnées de la position de la souris (curseur) | Syntaxe commune | Vérifier si le modèle qui lit les coordonnées du curseur pour les stocker ou les utiliser dans des calculs de position est présent directement dans le code actuel | Différencier du prototype d’événement de clic souris ou de création de projectile | `sample-27` doit déterminer si la simple lecture de la position de la souris est le cœur du prototype |
+| 28 | Fonction de génération de nombre aléatoire | Différence de version | Vérifier si le modèle d’appel de génération de nombres aléatoires / spécification de plage est présent directement dans le code actuel | Différencier du prototype de distribution de position de spawn, table de loot, timer de spawn | `sample-28` sépare l’appel à l’API random et les lieux où le résultat aléatoire est utilisé |
+| 29 | Spawn d’ennemis à intervalles réguliers | Différence de version | Vérifier si le modèle qui appelle la fonction de spawn à chaque intervalle de temps est présent directement dans le code actuel | Différencier du prototype de calcul de position aléatoire ou d’IA de suivi d’ennemi | `sample-29` doit vérifier la condition temporelle, le timer et l’ordre d’appel du spawn |
+| 30 | Distribution aléatoire des positions des ennemis spawnés | Syntaxe commune | Vérifier si le modèle qui place les ennemis générés dans une zone aléatoire est présent directement dans le code actuel | Différencier du prototype de boucle de spawn qui crée des ennemis à intervalles fixes | `sample-30` sépare la distribution / calcul des coordonnées du cycle de génération |
+| 31 | Transition d’état d’animation du joueur (Idle, Run, Jump) | Différence de version | Vérifier si le modèle qui change le nom de l’animation selon la valeur d’état ou la vitesse est présent directement dans le code actuel | Différencier du prototype de vitesse de lecture, de seek, de contrôle de cadre/temps | `sample-31` doit déterminer si le passage à tel état est l’élément central |
+| 32 | Contrôle du temps de lecture d’une animation | Syntaxe commune | Vérifier si le modèle qui contrôle la vitesse de lecture, le seek, la position actuelle de lecture est présent directement dans le code actuel | Différencier du prototype de transition d’état Idle/Run/Jump | `sample-32` doit vérifier que le contrôle du temps de lecture, et non le choix de l’animation, est l’élément central |
+| 33 | Ajustement de la taille de la zone de collision | Différence de version | Vérifier si le modèle qui lit ou modifie la valeur de taille du shape de collision est présent directement dans le code actuel | Différencier du prototype de traitement d’événement de collision ou d’application de dégâts | `sample-33` sépare le changement de taille du shape de la gestion du résultat de la collision |
+| 34 | Application de la gravité physique (Gravity) | Différence de version | Vérifier si le modèle qui accumule la gravité dans la vélocité basée sur delta et la reflète dans l’appel de déplacement est présent directement dans le code actuel | Différencier du prototype d’entrée de saut, de vérification d’atterrissage, de spawn/timer | `sample-34` doit déterminer si l’accumulation de gravité dans la boucle de déplacement physique est l’élément central |
+| 35 | Application de la force de saut et détection d’atterrissage | Différence de version | Vérifier si le modèle qui applique la force de saut lorsqu’on est au sol et vérifie ensuite l’atterrissage est présent directement dans le code actuel | Différencier du prototype de déplacement avec uniquement accumulation de gravité ou de transition d’état d’animation | `sample-35` doit vérifier que la condition de saut, le changement de vitesse verticale et le jugement du sol sont liés dans le même flux |
 | 36 | Gestion du glissement (Slide) lors d’une collision avec un mur |  |  |  |  |
 | 37 | Inversion de la direction du joueur (Facing Left/Right) |  |  |  |  |
 | 38 | Diminution du compteur de munitions (Ammo) |  |  |  |  |
-| 39 | Transition à l’état de rechargement (Reload) lorsque le chargeur est vide |  |  |  |  |
-| 40 | Liaison de l’événement de clic sur un bouton UI |  |  |  |  |
+| 39 | Transition vers l’état de rechargement (Reload) lorsque le chargeur est vide |  |  |  |  |
+| 40 | Liaison d’événement de clic sur les boutons UI |  |  |  |  |
 | 41 | Basculement d’ouverture/fermeture du menu Paramètres (Settings) |  |  |  |  |
 | 42 | Mise à jour du texte lors du changement de langue (Language) |  |  |  |  |
 | 43 | Sérialisation JSON des données de sauvegarde (Save Game) |  |  |  |  |
@@ -350,42 +350,46 @@ Vérifiez que l'exemple, qui ne consiste pas simplement à renommer mais impliqu
 
 ## Ajout du 6 juillet 2026
 
-Les entrées 6 à 10 ont déjà été observées en détail le 3 juillet 2026, où le flux d’amélioration avait été intégré. Ainsi, dans ce document, les sections 6 à 10 ne sont pas laissées vides ; le contenu d’observation existant a été reporté dans les tableaux `docs_chunks`, `api_mapping` et `label_prototypes` correspondants.
+Les numéros 6 à 10 avaient déjà été observés en détail le 3 juillet 2026, où le flux d’amélioration avait été intégré. Ainsi, dans ce document, nous ne laissons pas les sections 6‑10 vides ; nous avons reporté les observations existantes dans les tableaux `docs_chunks`, `api_mapping` et `label_prototypes` en les adaptant chacune.
 
-Le 6 juillet 2026, à partir de `http://localhost:8520/#item=sample-22`, nous avons ajouté les entrées 11 à 22. Cette plage décrit, pour chaque élément, quel candidat de preuve correspond à quel JSONL, et quels candidats doivent être relégués à d’autres codes / transformations / motifs.
+Le 6 juillet 2026, à partir de `http://localhost:8520/#item=sample-22`, nous avons ajouté les enregistrements 11 à 22. Cette plage décrit, pour chaque entrée, quel candidat de preuve correspond à quel JSONL, et quels candidats doivent être relégués à d’autres codes, transformations ou motifs.
 
 ## Ajout du 8 juillet 2026
 
-Le 8 juillet 2026, à partir de `http://localhost:8520/#item=sample-32`, nous avons poursuivi avec les entrées 23 à 32. Cette plage est davantage un tableau d’observation : il indique comment `docs_chunks`, `api_mapping` et `label_prototypes` doivent expliquer ou rejeter le même fragment de code sous différents points de vue, plutôt qu’un simple tableau de décision définitive.
+Le 8 juillet 2026, à partir de `http://localhost:8520/#item=sample-32`, nous avons poursuivi avec les enregistrements 23 à 32. Cette plage est considérée davantage comme un tableau d’observations : comment `docs_chunks`, `api_mapping` et `label_prototypes` doivent expliquer ou rejeter le même fragment de code sous différents points de vue, plutôt que comme un tableau de décisions définitives.
 
-## Observation inverse n° 5
+## Ajout du 13 juillet 2026
 
-Le n° 5 a été inclus dans la quantité cible du jour, mais lorsqu’on l’a inspecté à rebours en JSONL selon Godot 4, le résultat ne s’est pas limité à des paires propres « oui/non ». Nous ne tranchons donc pas encore la décision et le considérerons comme sujet d’analyse de motifs à l’étape suivante.
+Le 13 juillet 2026, à partir de `http://localhost:8520/#item=sample-35`, nous avons enregistré les entrées 33 à 35. Cette section porte sur des zones où la taille des collisions, la gravité, le saut/atterrissage, etc., interagissent ; il faut donc examiner non seulement la simple superposition de chaînes, mais aussi le but du code et son emplacement d’application.
+
+## Observation inverse du point 5
+
+Le point 5 était inclus dans la quantité cible du jour, mais lorsqu’on l’a inspecté à rebours en JSONL selon Godot 4, le résultat ne s’est pas limité à des paires « oui/non » propres. Nous ne tranchons donc pas encore la décision et le considérerons comme sujet d’analyse de motifs à l’étape suivante.
 
 L’ordre des réponses est : `docs_chunks #1`, `docs_chunks #2`, `api_mapping #1`, `api_mapping #2`, `label_prototypes #1`, `label_prototypes #2`.
 
 | Code d’inspection | Ordre des réponses | Observation |
 | --- | --- | --- |
-| Code Godot 4 | `oui`, `oui`, `oui`, `oui`, `oui`, `non` | De nombreuses chaînes qui se recoupent directement avec le code (ex. `limit_speed`, `velocity`, `move_and_slide()`, `Input.is_action_pressed`) font que les candidats docs/api sont largement marqués « oui ». |
+| Code Godot 4 | `oui`, `oui`, `oui`, `oui`, `oui`, `non` | De nombreuses chaînes qui se recoupent directement avec le code (`limit_speed`, `velocity`, `move_and_slide()`, `Input.is_action_pressed`, etc.) font que les candidats docs/api sont largement marqués « oui ». |
 | Code Godot 3 | `oui`, `oui`, `non`, `non`, `oui`, `non` | Les candidats docs et le prototype `CharacterBody2D` sont marqués « oui », mais les candidats `api_mapping` selon Godot 4 sont classés « non ». |
 
-Ce résultat ne signifie pas simplement que le modèle s’est trompé ; il indique qu’il faut vérifier si les champs `match_terms`, `required_when_seen_in_code` et `content` du JSONL sont trop larges. En particulier, des chaînes communes comme `move_and_slide()` et `Input.is_action_pressed` constituent des preuves directes, mais peuvent être trop générales pour justifier des limites de vitesse ou des différences de version.
+Ce résultat doit être vu non pas comme une simple erreur du modèle, mais comme un signal indiquant que les champs `match_terms`, `required_when_seen_in_code` et `content` du JSONL sont peut‑être trop larges. En particulier, des chaînes communes comme `move_and_slide()` ou `Input.is_action_pressed` constituent des preuves directes, mais peuvent être trop générales pour justifier des limites de vitesse maximale ou des différences de version.
 
-## Enregistrements de cas d’incohérence
+## Enregistrements de cas de non‑correspondance
 
 ### Faux positif
 
-Cas où la réponse correcte est « non », mais le modèle a indiqué « oui ».
+Cas où la réponse correcte était « non », mais le modèle a indiqué « oui ».
 
-| ID | Fonction | Syntaxe commune ? | Table | Résumé du JSONL erroné | Réponse Qwen | Pourquoi revoir |
+| ID | Fonction | Syntaxe commune ? | Table | Résumé du JSONL erroné | Réponse Qwen | Raison de la re‑examination |
 | --- | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |  |
 
 ### Faux négatif
 
-Cas où la réponse correcte est « oui », mais le modèle a indiqué « non ».
+Cas où la réponse correcte était « oui », mais le modèle a indiqué « non ».
 
-| ID | Fonction | Syntaxe commune ? | Table | Résumé du JSONL correct | Réponse Qwen | Pourquoi revoir |
+| ID | Fonction | Syntaxe commune ? | Table | Résumé du JSONL correct | Réponse Qwen | Raison de la re‑examination |
 | --- | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |  |
 
@@ -393,24 +397,24 @@ Cas où la réponse correcte est « oui », mais le modèle a indiqué « 
 
 Cas où la réponse n’est ni « oui » ni « non », mais un texte explicatif, du JSON, une réponse vide ou plusieurs phrases.
 
-| ID | Fonction | Syntaxe commune ? | Table | Réponse attendue | Réponse réelle | Note |
+| ID | Fonction | Syntaxe commune ? | Table | Réponse attendue | Réponse réelle | Note |
 | --- | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |  |
 
 ## Résumé des observations
 
-Au cours des tests, remplissez les nombres et les réponses brutes ci‑dessous. Ici, nous ne fixons pas de décision définitive, mais nous notons simplement les critères qui font fluctuer les réponses.
+En menant les tests, nous remplissons les chiffres et les réponses brutes ci‑dessous. Nous ne tranchons pas encore les décisions ; nous observons simplement où les réponses fluctuent.
 
 | Élément | docs_chunks | api_mapping | label_prototypes | Total |
 | --- | --- | --- | --- | --- |
 | Observations du jour | Ajouts 23‑32 | Ajouts 23‑32 | Ajouts 23‑32 | Ajouts 23‑32 (au 08‑07‑2026) |
-| Observations totales | 32/50 tests | 32/50 tests | 32/50 tests | 32/50 tests |
+| Observations totales | 32/50 enregistrements de test | 32/50 enregistrements de test | 32/50 enregistrements de test | 32/50 enregistrements de test |
 | Nombre de fragments de code testés | 32/50 | 32/50 | 32/50 | 32/50 |
-| Échantillons de syntaxe commune | Calcul cumulé en attente | Calcul cumulé en attente | Calcul cumulé en attente | Nécessite un comptage séparé après l’enregistrement des labels jusqu’à 32 |
-| Échantillons de différence de version | Calcul cumulé en attente | Calcul cumulé en attente | Calcul cumulé en attente | Nécessite un comptage séparé après l’enregistrement des labels jusqu’à 32 |
-| Concordance avec les réponses attendues (critère 1) | 5 | 5 | 5 | 15 |
-| Discordance avec les réponses attendues (critère 1) | 0 | 0 | 0 | 0 |
-| Réponses brutes inverses n° 5 (Godot 4) | Godot 4 `oui/oui`, Godot 3 `oui/oui` | Godot 4 `oui/oui`, Godot 3 `non/non` | Godot 4 `oui/non`, Godot 3 `oui/non` | Analyse de motifs requise |
+| Échantillons de syntaxe commune | calcul cumulé en attente | calcul cumulé en attente | calcul cumulé en attente | Nécessite un comptage séparé après l’étiquetage jusqu’à 32 |
+| Échantillons de différence de version | calcul cumulé en attente | calcul cumulé en attente | calcul cumulé en attente | Nécessite un comptage séparé après l’étiquetage jusqu’à 32 |
+| Concordance des réponses attendues (premier critère) | 5 | 5 | 5 | 15 |
+| Discordance des réponses attendues (premier critère) | 0 | 0 | 0 | 0 |
+| Réponses brutes inverses du point 5 (Godot 4) | Godot 4 `oui/oui`, Godot 3 `oui/oui` | Godot 4 `oui/oui`, Godot 3 `non/non` | Godot 4 `oui/non`, Godot 3 `oui/non` | Analyse de motifs requise |
 | Violations du format de réponse | 0 | 0 | 0 | 0 |
-| Nécessite réexamen | 2 | 2 | 2 | Redéfinition requise pour les n° 4/5 |
-| Jugement actuel | Décision définitive en attente | Décision définitive en attente | Décision définitive en attente | Analyse de motifs supplémentaire nécessaire en incluant les ajouts 23‑32 |
+| Nécessité de re‑examen | 2 | 2 | 2 | Re‑définition nécessaire pour les points 4/5 |
+| Jugement actuel | Décision définitive en attente | Décision définitive en attente | Décision définitive en attente | Analyse de motifs supplémentaire requise après les ajouts 23‑32 |
