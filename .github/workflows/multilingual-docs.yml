@@ -148,10 +148,13 @@ jobs:
           fi
 
       - name: 'Commit generated docs'
+        id: 'commit'
         run: |
           git add README*.md docs
           if git diff --cached --quiet; then
             echo 'No multilingual docs changes.'
+            echo 'committed=false' >> "${GITHUB_OUTPUT}"
+            echo "commit_sha=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT}"
             exit 0
           fi
           if [ "${SYNC_STATUS}" = "0" ]; then
@@ -160,8 +163,45 @@ jobs:
             git commit -m 'Checkpoint multilingual docs after failure [skip ci]'
           fi
           git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo 'committed=true' >> "${GITHUB_OUTPUT}"
+          echo "commit_sha=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT}"
         env:
           SYNC_STATUS: '${{ steps.sync.outputs.status }}'
+
+      - name: 'Deploy translated site to Vercel'
+        if: "${{ steps.sync.outputs.status == '0' && steps.commit.outputs.committed == 'true' }}"
+        env:
+          VERCEL_TOKEN: '${{ secrets.VERCEL_TOKEN }}'
+          VERCEL_ORG_ID: "${{ vars.VERCEL_ORG_ID || secrets.VERCEL_ORG_ID }}"
+          VERCEL_PROJECT_ID: "${{ vars.VERCEL_PROJECT_ID || secrets.VERCEL_PROJECT_ID }}"
+          TRANSLATED_DOCS_COMMIT: '${{ steps.commit.outputs.commit_sha }}'
+        run: |
+          set -euo pipefail
+
+          missing=()
+          [ -n "${VERCEL_TOKEN}" ] || missing+=("VERCEL_TOKEN")
+          [ -n "${VERCEL_ORG_ID}" ] || missing+=("VERCEL_ORG_ID")
+          [ -n "${VERCEL_PROJECT_ID}" ] || missing+=("VERCEL_PROJECT_ID")
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf '::error::Missing Vercel deployment configuration: %s\n' "${missing[*]}"
+            exit 1
+          fi
+
+          mkdir -p .vercel
+          node - <<'NODE'
+          const fs = require('node:fs');
+
+          fs.writeFileSync(
+            '.vercel/project.json',
+            `${JSON.stringify({
+              orgId: process.env.VERCEL_ORG_ID,
+              projectId: process.env.VERCEL_PROJECT_ID,
+            })}\n`,
+          );
+          NODE
+
+          echo "Deploying translated docs commit ${TRANSLATED_DOCS_COMMIT} to Vercel production."
+          npx --yes vercel@55.0.0 deploy --prod --yes --token "${VERCEL_TOKEN}"
 
       - name: 'Fail if multilingual docs pipeline failed'
         if: "${{ steps.sync.outputs.status != '0' }}"
