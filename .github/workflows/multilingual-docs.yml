@@ -174,21 +174,18 @@ jobs:
           VERCEL_TOKEN: '${{ secrets.VERCEL_TOKEN }}'
           VERCEL_ORG_ID: "${{ vars.VERCEL_ORG_ID || secrets.VERCEL_ORG_ID }}"
           VERCEL_PROJECT_ID: "${{ vars.VERCEL_PROJECT_ID || secrets.VERCEL_PROJECT_ID }}"
+          VERCEL_PROJECT_CONFIG_PATH: "${{ vars.VERCEL_PROJECT_CONFIG_PATH }}"
           TRANSLATED_DOCS_COMMIT: '${{ steps.commit.outputs.commit_sha }}'
         run: |
           set -euo pipefail
 
-          missing=()
-          [ -n "${VERCEL_TOKEN}" ] || missing+=("VERCEL_TOKEN")
-          [ -n "${VERCEL_ORG_ID}" ] || missing+=("VERCEL_ORG_ID")
-          [ -n "${VERCEL_PROJECT_ID}" ] || missing+=("VERCEL_PROJECT_ID")
-          if [ "${#missing[@]}" -gt 0 ]; then
-            printf '::error::Missing Vercel deployment configuration: %s\n' "${missing[*]}"
-            exit 1
-          fi
-
+          repo_slug="${GITHUB_REPOSITORY//\//_}"
+          default_project_config="${HOME}/.local/share/mac_workflow/vercel/${repo_slug}/project.json"
+          project_config="${VERCEL_PROJECT_CONFIG_PATH:-$default_project_config}"
           mkdir -p .vercel
-          node - <<'NODE'
+
+          if [ -n "${VERCEL_ORG_ID}" ] && [ -n "${VERCEL_PROJECT_ID}" ]; then
+            node - <<'NODE'
           const fs = require('node:fs');
 
           fs.writeFileSync(
@@ -199,9 +196,51 @@ jobs:
             })}\n`,
           );
           NODE
+          elif [ -f "$project_config" ]; then
+            cp "$project_config" .vercel/project.json
+          else
+            {
+              echo '### Vercel deployment skipped'
+              echo
+              echo "- Translated docs were committed: \`${TRANSLATED_DOCS_COMMIT}\`"
+              echo "- No Vercel project config was available from Actions variables/secrets or runner-local config."
+              echo "- Expected runner-local fallback: \`${default_project_config}\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Skipping Vercel deployment because project configuration is missing."
+            exit 0
+          fi
+
+          auth_args=()
+          if [ -n "${VERCEL_TOKEN}" ]; then
+            auth_args=(--token "${VERCEL_TOKEN}")
+          elif ! npx --yes vercel@55.0.0 whoami >/dev/null 2>&1; then
+            {
+              echo '### Vercel deployment skipped'
+              echo
+              echo "- Translated docs were committed: \`${TRANSLATED_DOCS_COMMIT}\`"
+              echo "- Vercel project config exists, but no \`VERCEL_TOKEN\` secret or runner-local Vercel login was available."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Skipping Vercel deployment because authentication is missing."
+            exit 0
+          fi
 
           echo "Deploying translated docs commit ${TRANSLATED_DOCS_COMMIT} to Vercel production."
-          npx --yes vercel@55.0.0 deploy --prod --yes --token "${VERCEL_TOKEN}"
+          if ! deploy_output="$(npx --yes vercel@55.0.0 deploy --prod --yes "${auth_args[@]}" 2>&1)"; then
+            printf '%s\n' "$deploy_output"
+            exit 1
+          fi
+          printf '%s\n' "$deploy_output"
+          deploy_url="$(printf '%s\n' "$deploy_output" | grep -Eo 'https://[^[:space:]]+' | tail -1 || true)"
+          {
+            echo '### Vercel deployment'
+            echo
+            echo "- Translated docs commit: \`${TRANSLATED_DOCS_COMMIT}\`"
+            if [ -n "$deploy_url" ]; then
+              echo "- Deployment URL: ${deploy_url}"
+            else
+              echo "- Deployment completed."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: 'Fail if multilingual docs pipeline failed'
         if: "${{ steps.sync.outputs.status != '0' }}"
