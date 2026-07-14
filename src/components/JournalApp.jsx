@@ -14,8 +14,10 @@ import {
   Info,
   Lightbulb,
   Map,
+  Menu,
   Scale,
   Search,
+  X,
 } from 'lucide-react';
 
 const CATEGORY_ICONS = {
@@ -31,15 +33,63 @@ const OPEN_MONTHS_STORAGE_KEY = 'idea_world_lab_open_months';
 export default function JournalApp({ data }) {
   const [entryContentById, setEntryContentById] = useState({});
   const [languageOpen, setLanguageOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [mobileNavTab, setMobileNavTab] = useState(data.view === 'topic' ? 'topics' : 'dates');
+  const [mobileMonthKey, setMobileMonthKey] = useState(
+    data.activeDate?.date.slice(0, 7) || data.monthGroups[0]?.key || '',
+  );
   const [openIds, setOpenIds] = useState([]);
   const [openMonths, setOpenMonths] = useState([]);
   const [openMonthsLoadedLang, setOpenMonthsLoadedLang] = useState(null);
   const menuRef = useRef(null);
+  const activeMobileMonthKey = data.activeDate?.date.slice(0, 7) || data.monthGroups[0]?.key || '';
+  const selectedMobileMonth =
+    data.monthGroups.find((group) => group.key === mobileMonthKey) ||
+    data.monthGroups.find((group) => group.key === activeMobileMonthKey) ||
+    data.monthGroups[0];
 
   useEffect(() => {
     setOpenIds([]);
     setEntryContentById({});
   }, [data.activeDate?.date, data.entries]);
+
+  useEffect(() => {
+    setMobileMonthKey(activeMobileMonthKey);
+  }, [activeMobileMonthKey, data.lang]);
+
+  useEffect(() => {
+    if (data.view === 'topic') {
+      setMobileNavTab('topics');
+      return;
+    }
+    if (data.activeDate?.date || data.view === 'entry') {
+      setMobileNavTab('dates');
+    }
+  }, [data.activeDate?.date, data.view]);
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [data.activeDate?.date, data.activeTopic?.category, data.lang, data.view]);
+
+  useEffect(() => {
+    document.body.classList.toggle('mobile-nav-lock', mobileNavOpen);
+    return () => document.body.classList.remove('mobile-nav-lock');
+  }, [mobileNavOpen]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) {
+      return undefined;
+    }
+
+    function onKeyDown(event) {
+      if (event.key === 'Escape') {
+        setMobileNavOpen(false);
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileNavOpen]);
 
   useLayoutEffect(() => {
     setOpenMonths(readStoredOpenMonths(data.lang));
@@ -112,6 +162,17 @@ export default function JournalApp({ data }) {
   return (
     <div className="journal-shell">
       <header className="topbar">
+        <button
+          className="icon-button mobile-menu-button"
+          type="button"
+          aria-label="Open navigation"
+          aria-expanded={mobileNavOpen}
+          aria-controls="mobile-navigation"
+          onClick={() => setMobileNavOpen(true)}
+        >
+          <Menu size={22} />
+        </button>
+
         <Link className="brand" href={`/${data.lang}/about`} aria-label="idea_world_lab">
           <span>
             <span className="brand-name">idea_world_lab</span>
@@ -163,6 +224,141 @@ export default function JournalApp({ data }) {
           </a>
         </nav>
       </header>
+
+      {mobileNavOpen ? (
+        <>
+          <button
+            className="mobile-nav-backdrop"
+            type="button"
+            aria-label="Close navigation"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <nav className="mobile-navigation" id="mobile-navigation" aria-label="Mobile navigation">
+            <div className="mobile-drawer-head">
+              <span>{data.copy.sidebarTitle}</span>
+              <button
+                className="icon-button mobile-drawer-close"
+                type="button"
+                aria-label="Close navigation"
+                onClick={() => setMobileNavOpen(false)}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="mobile-page-tabs">
+              <Link
+                className={data.view === 'overview' ? 'page-nav-link active' : 'page-nav-link'}
+                href={`/${data.lang}/about`}
+                onClick={() => setMobileNavOpen(false)}
+              >
+                <Info size={16} />
+                <span>{data.copy.overview}</span>
+              </Link>
+              <Link
+                className={data.view === 'license' ? 'page-nav-link active' : 'page-nav-link'}
+                href={`/${data.lang}/license`}
+                onClick={() => setMobileNavOpen(false)}
+              >
+                <Scale size={16} />
+                <span>{data.copy.license}</span>
+              </Link>
+            </div>
+
+            <div className="mobile-section-tabs" role="tablist" aria-label="Journal navigation">
+              <button
+                className={
+                  mobileNavTab === 'dates' ? 'mobile-section-tab active' : 'mobile-section-tab'
+                }
+                type="button"
+                role="tab"
+                aria-selected={mobileNavTab === 'dates'}
+                onClick={() => setMobileNavTab('dates')}
+              >
+                <CalendarDays size={16} />
+                <span>{data.copy.sidebarTitle}</span>
+              </button>
+              <button
+                className={
+                  mobileNavTab === 'topics' ? 'mobile-section-tab active' : 'mobile-section-tab'
+                }
+                type="button"
+                role="tab"
+                aria-selected={mobileNavTab === 'topics'}
+                onClick={() => setMobileNavTab('topics')}
+              >
+                <Search size={16} />
+                <span>{topicNavTitle(data.lang)}</span>
+              </button>
+            </div>
+
+            {mobileNavTab === 'topics' ? (
+              <div className="mobile-nav-panel" role="tabpanel">
+                <div className="mobile-topic-strip">
+                  {data.topicNav.map((topic) => (
+                    <Link
+                      className={
+                        topic.category === data.activeTopic?.category
+                          ? 'mobile-topic-chip active'
+                          : 'mobile-topic-chip'
+                      }
+                      href={topic.href}
+                      key={topic.category}
+                      onClick={() => setMobileNavOpen(false)}
+                    >
+                      <span>{topic.label}</span>
+                      <small>{topic.count}</small>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="mobile-nav-panel" role="tabpanel">
+                <div
+                  className="mobile-month-strip"
+                  role="tablist"
+                  aria-label={data.copy.sidebarTitle}
+                >
+                  {data.monthGroups.map((group) => (
+                    <button
+                      className={
+                        group.key === selectedMobileMonth?.key
+                          ? 'mobile-month-tab active'
+                          : 'mobile-month-tab'
+                      }
+                      key={group.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={group.key === selectedMobileMonth?.key}
+                      onClick={() => setMobileMonthKey(group.key)}
+                    >
+                      {group.label}
+                    </button>
+                  ))}
+                </div>
+                {selectedMobileMonth ? (
+                  <div className="mobile-date-strip">
+                    {selectedMobileMonth.dates.map((date) => (
+                      <Link
+                        className={
+                          date.date === data.activeDate?.date
+                            ? 'mobile-date-chip active'
+                            : 'mobile-date-chip'
+                        }
+                        href={`/${data.lang}/${date.date}`}
+                        key={date.date}
+                        onClick={() => setMobileNavOpen(false)}
+                      >
+                        <span>{date.label}</span>
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </nav>
+        </>
+      ) : null}
 
       <div className="journal-layout">
         <aside className="sidebar">
