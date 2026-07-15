@@ -1,6 +1,10 @@
 import '../../globals.css';
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
-import { SITE_NAME, SITE_ORIGIN } from '../../../src/site.js';
+import {
+  buildSiteVerificationMetadata,
+  SITE_NAME,
+  SITE_ORIGIN,
+} from '../../../src/site.js';
 
 export const metadata = {
   metadataBase: new URL(SITE_ORIGIN),
@@ -10,6 +14,7 @@ export const metadata = {
     siteName: SITE_NAME,
     type: 'website',
   },
+  verification: buildSiteVerificationMetadata(),
 };
 
 export default async function LangLayout({ children, params }) {

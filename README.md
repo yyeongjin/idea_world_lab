@@ -73,6 +73,7 @@
 - 설계와 시험 기록: [docs/observations/2026-07-15-qwen-validation-debugger-synthetic-e2e-contract.md](docs/ko/observations/2026-07-15-qwen-validation-debugger-synthetic-e2e-contract.md)
 - Cloudflare에서 구입한 `ideaworldlab.com`을 Vercel 프로젝트에 연결하고 DNS 검증과 HTTPS 인증서 발급을 완료함
 - 문서를 일일이 등록하지 않아도 README와 docs에서 파싱된 페이지가 canonical, hreflang, sitemap, robots, Open Graph와 JSON-LD에 자동 반영되도록 SEO/GEO 기반을 구성함
+- Google, Bing, 네이버, Yandex, Baidu 소유 확인 토큰도 코드에 넣지 않고 Vercel 환경변수로 주입하면 전체 사이트 메타에 자동 반영되도록 구성함
 - 국가별 검색 엔진 등록은 같은 자동 sitemap과 언어별 hreflang을 기준으로 순차적으로 진행할 예정임
 
 ### 2026 년 7 월 13 일
