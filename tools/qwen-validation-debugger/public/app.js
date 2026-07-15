@@ -193,7 +193,18 @@ async function generateCode(itemId, versionKey) {
   const item = findItem(itemId);
   const detail = ensureDetail(itemId);
   const syntaxScope = detail.classification?.syntaxScope ?? 'separate';
+  const referenceCode =
+    syntaxScope === 'separate' && versionKey === 'godot4'
+      ? (detail.codes.godot3?.sourceCode ?? '')
+      : '';
+  if (syntaxScope === 'separate' && versionKey === 'godot4' && !referenceCode.trim()) {
+    detail.codeError = '같은 기능의 대응 코드를 만들려면 Godot 3 코드를 먼저 생성하세요.';
+    persist();
+    render();
+    return;
+  }
   detail.codeGenerating = versionKey;
+  detail.codeError = '';
   persist();
   render();
 
@@ -206,8 +217,13 @@ async function generateCode(itemId, versionKey) {
         itemTitle: item.title,
         syntaxScope,
         targetVersion: versionKey,
+        referenceCode,
       }),
     });
+    if (syntaxScope === 'separate' && versionKey === 'godot3') {
+      delete detail.codes.godot4;
+      resetVersionSlots(detail, 'godot4');
+    }
     detail.codes[versionKey] = {
       ...payload.code,
       prompt: payload.prompt,
@@ -926,8 +942,7 @@ function getSlotCase({ tableName, versionKey, expectation }) {
     return {
       label: '3->4 변환 근거 JSONL',
       expectedAnswer: 'Godot 3 예 / Godot 4 아니오',
-      goal:
-        'Godot 3 코드의 변경 전 패턴을 Godot 4 코드의 변경 후 형태로 바꾸는 3->4 변환 근거 JSONL을 만든다.',
+      goal: 'Godot 3 코드의 변경 전 패턴을 Godot 4 코드의 변경 후 형태로 바꾸는 3->4 변환 근거 JSONL을 만든다.',
     };
   }
 
