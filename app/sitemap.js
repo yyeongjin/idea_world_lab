@@ -17,10 +17,12 @@ export default function sitemap() {
 
   for (const lang of languages) {
     const pages = pagesByLanguage[lang];
+    const latestDate = pages.dates[0]?.date;
     urls.push(
       sitemapEntry(`/${lang}/about`, {
         alternates: staticAlternates(languages, '/about'),
         changeFrequency: 'weekly',
+        lastModified: latestDate,
         priority: 0.8,
       }),
     );
@@ -37,6 +39,7 @@ export default function sitemap() {
         sitemapEntry(`/${lang}/${date.date}`, {
           alternates: dateAlternates(languages, pagesByLanguage, date.date),
           changeFrequency: 'weekly',
+          lastModified: date.date,
           priority: 0.7,
         }),
       );
@@ -47,6 +50,7 @@ export default function sitemap() {
         sitemapEntry(topic.href, {
           alternates: topicAlternates(languages, pagesByLanguage, topic.category),
           changeFrequency: 'weekly',
+          lastModified: topic.lastModified,
           priority: 0.7,
         }),
       );
@@ -57,6 +61,7 @@ export default function sitemap() {
         sitemapEntry(entry.href, {
           alternates: entryAlternates(languages, pagesByLanguage, entry),
           changeFrequency: 'monthly',
+          lastModified: entry.date,
           priority: 0.85,
         }),
       );
@@ -66,10 +71,11 @@ export default function sitemap() {
   return urls;
 }
 
-function sitemapEntry(path, { alternates, changeFrequency, priority }) {
+function sitemapEntry(path, { alternates, changeFrequency, lastModified, priority }) {
   return {
     alternates: { languages: withDefaultLanguage(alternates) },
     changeFrequency,
+    ...(lastModified ? { lastModified } : {}),
     priority,
     url: absoluteUrl(path),
   };

@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import JournalApp from '../../../../src/components/JournalApp.jsx';
 import { getJournalData, getLanguageCodes, isSupportedLanguage } from '../../../../src/journal.js';
-import { absoluteUrl, SITE_NAME } from '../../../../src/site.js';
+import { absoluteUrl, SITE_NAME, SOCIAL_IMAGE } from '../../../../src/site.js';
 
 export function generateStaticParams() {
   return getLanguageCodes().map((lang) => ({ lang }));
@@ -25,6 +25,7 @@ export async function generateMetadata({ params }) {
     description: data.copy.subtitle,
     openGraph: {
       description: data.copy.subtitle,
+      images: [SOCIAL_IMAGE],
       siteName: SITE_NAME,
       title: SITE_NAME,
       type: 'website',

@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import JournalApp from '../../../../src/components/JournalApp.jsx';
 import {
   getDateDescription,
+  getCollectionStructuredData,
   getDefaultDate,
   getEntryData,
   getEntryPages,
@@ -12,7 +13,7 @@ import {
   isSupportedLanguage,
   LANGUAGES,
 } from '../../../../src/journal.js';
-import { absoluteUrl, SITE_NAME } from '../../../../src/site.js';
+import { absoluteUrl, SITE_NAME, SOCIAL_IMAGE, SOCIAL_IMAGE_URL } from '../../../../src/site.js';
 
 export function generateStaticParams() {
   return getLanguageCodes().flatMap((lang) => {
@@ -79,6 +80,7 @@ export async function generateMetadata({ params }) {
       description: entryData.currentEntry.excerpt,
       openGraph: {
         description: entryData.currentEntry.excerpt,
+        images: [SOCIAL_IMAGE],
         locale: languageLocale(lang),
         publishedTime: entryData.currentEntry.date,
         siteName: SITE_NAME,
@@ -88,8 +90,9 @@ export async function generateMetadata({ params }) {
       },
       title: `${entryData.currentEntry.title} | ${SITE_NAME}`,
       twitter: {
-        card: 'summary',
+        card: 'summary_large_image',
         description: entryData.currentEntry.excerpt,
+        images: [SOCIAL_IMAGE_URL],
         title: `${entryData.currentEntry.title} | ${SITE_NAME}`,
       },
     };
@@ -118,8 +121,9 @@ export async function generateMetadata({ params }) {
     }),
     title,
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
       description,
+      images: [SOCIAL_IMAGE_URL],
       title,
     },
   };
@@ -141,7 +145,15 @@ export default async function JournalPage({ params }) {
     if (!topicData) {
       notFound();
     }
-    return <JournalApp data={topicData} />;
+    const description = `${topicData.activeTopic.label} ${topicData.activeTopic.count} entries`;
+    topicData.structuredData = getCollectionStructuredData({
+      description,
+      entries: topicData.topicEntries,
+      lang,
+      title: topicData.activeTopic.label,
+      url: `/${lang}/topics/${topicData.activeTopic.category}`,
+    });
+    return <JournalPageContent data={topicData} />;
   }
 
   const activeDate = segments[0] || getDefaultDate(lang);
@@ -154,7 +166,7 @@ export default async function JournalPage({ params }) {
     if (!entryData) {
       notFound();
     }
-    return <JournalApp data={entryData} />;
+    return <JournalPageContent data={entryData} />;
   }
 
   const data = getJournalData(lang, activeDate, { renderEntries: true });
@@ -167,7 +179,34 @@ export default async function JournalPage({ params }) {
     redirect(`/${lang}/${data.activeDate.date}`);
   }
 
-  return <JournalApp data={data} />;
+  const description = getDateDescription(data);
+  data.structuredData = getCollectionStructuredData({
+    description,
+    entries: data.entries,
+    lang,
+    title: data.activeDate.fullLabel,
+    url: `/${lang}/${data.activeDate.date}`,
+  });
+
+  return <JournalPageContent data={data} />;
+}
+
+function JournalPageContent({ data }) {
+  return (
+    <>
+      {data.structuredData ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(data.structuredData) }}
+        />
+      ) : null}
+      <JournalApp data={data} />
+    </>
+  );
+}
+
+function serializeJsonLd(value) {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
 function normalizeDateSegments(date) {
@@ -230,6 +269,7 @@ function languageLocale(lang) {
 function socialMetadata({ description, lang, title, url }) {
   return {
     description,
+    images: [SOCIAL_IMAGE],
     locale: languageLocale(lang),
     siteName: SITE_NAME,
     title,

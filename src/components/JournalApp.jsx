@@ -463,12 +463,6 @@ export default function JournalApp({ data }) {
                 className="markdown-body"
                 dangerouslySetInnerHTML={{ __html: data.currentEntry.detailHtml }}
               />
-              {data.structuredData ? (
-                <script
-                  type="application/ld+json"
-                  dangerouslySetInnerHTML={{ __html: serializeJsonLd(data.structuredData) }}
-                />
-              ) : null}
             </article>
           ) : data.view === 'topic' ? (
             <section className="topic-page">
@@ -653,8 +647,4 @@ function loadingLabel(lang) {
 
 function loadErrorLabel(lang) {
   return lang === 'ko' ? '내용을 불러오지 못했습니다.' : 'Could not load content.';
-}
-
-function serializeJsonLd(value) {
-  return JSON.stringify(value).replace(/</g, '\\u003c');
 }

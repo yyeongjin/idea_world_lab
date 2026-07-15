@@ -15,11 +15,10 @@ import yamlLang from '@shikijs/langs/yaml';
 import githubDarkTheme from '@shikijs/themes/github-dark';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import { createHighlighterCoreSync } from 'shiki/core';
-import { absoluteUrl, SITE_NAME, SITE_ORIGIN } from './site.js';
+import { absoluteUrl, GITHUB_URL, SITE_NAME, SITE_ORIGIN } from './site.js';
 
 const ROOT = process.cwd();
 const DOCS_DIR = path.join(ROOT, 'docs');
-const GITHUB_URL = 'https://github.com/yyeongjin/idea_world_lab';
 const fileContentCache = new Map();
 const rawEntriesCache = new Map();
 const visibleEntriesCache = new Map();
@@ -391,6 +390,36 @@ export function getDateDescription(data) {
     .slice(0, 4)
     .map((entry) => entry.title)
     .join(' · ');
+}
+
+export function getCollectionStructuredData({ description, entries, lang, title, url }) {
+  const pageUrl = absoluteUrl(url);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@id': `${pageUrl}#collection`,
+        '@type': 'CollectionPage',
+        description,
+        inLanguage: lang,
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        mainEntity: { '@id': `${pageUrl}#items` },
+        name: title,
+        url: pageUrl,
+      },
+      {
+        '@id': `${pageUrl}#items`,
+        '@type': 'ItemList',
+        itemListElement: entries.map((entry, index) => ({
+          '@type': 'ListItem',
+          name: entry.title,
+          position: index + 1,
+          url: absoluteUrl(entry.href),
+        })),
+        numberOfItems: entries.length,
+      },
+    ],
+  };
 }
 
 export function getEntryAlternates(entry) {
@@ -994,9 +1023,13 @@ function topicNavForEntries(entries, lang) {
         category: entry.category,
         count: 0,
         href: `/${encodeURIComponent(lang)}/topics/${encodeURIComponent(entry.category)}`,
+        lastModified: entry.date,
         label: entry.categoryLabel,
       };
       item.count += 1;
+      if (entry.date > item.lastModified) {
+        item.lastModified = entry.date;
+      }
       map.set(entry.category, item);
       return map;
     }, new Map());
@@ -1104,25 +1137,52 @@ function excerptFromMarkdown(markdown) {
 }
 
 function entryStructuredData(entry, data) {
+  const pageUrl = absoluteUrl(entry.href);
   return {
     '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    datePublished: entry.date,
-    description: entry.excerpt,
-    headline: entry.title,
-    inLanguage: data.lang,
-    isPartOf: {
-      '@type': 'Blog',
-      name: SITE_NAME,
-      url: SITE_ORIGIN,
-    },
-    mainEntityOfPage: absoluteUrl(entry.href),
-    publisher: {
-      '@type': 'Organization',
-      name: SITE_NAME,
-      url: SITE_ORIGIN,
-    },
-    url: absoluteUrl(entry.href),
+    '@graph': [
+      {
+        '@id': `${pageUrl}#article`,
+        '@type': 'BlogPosting',
+        dateModified: entry.date,
+        datePublished: entry.date,
+        description: entry.excerpt,
+        headline: entry.title,
+        inLanguage: data.lang,
+        isPartOf: { '@id': `${absoluteUrl(`/${data.lang}/about`)}#blog` },
+        mainEntityOfPage: pageUrl,
+        publisher: {
+          '@type': 'Organization',
+          name: SITE_NAME,
+          url: SITE_ORIGIN,
+        },
+        url: pageUrl,
+      },
+      {
+        '@id': `${pageUrl}#breadcrumb`,
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            item: absoluteUrl(`/${data.lang}/about`),
+            name: SITE_NAME,
+            position: 1,
+          },
+          {
+            '@type': 'ListItem',
+            item: absoluteUrl(`/${data.lang}/${entry.date}`),
+            name: entry.date,
+            position: 2,
+          },
+          {
+            '@type': 'ListItem',
+            item: pageUrl,
+            name: entry.title,
+            position: 3,
+          },
+        ],
+      },
+    ],
   };
 }
 

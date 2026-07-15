@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import JournalApp from '../../../../src/components/JournalApp.jsx';
 import { getLanguageCodes, getLicenseData, isSupportedLanguage } from '../../../../src/journal.js';
-import { absoluteUrl, SITE_NAME } from '../../../../src/site.js';
+import { absoluteUrl, SITE_NAME, SOCIAL_IMAGE } from '../../../../src/site.js';
 
 export function generateStaticParams() {
   return getLanguageCodes().map((lang) => ({ lang }));
@@ -23,6 +23,14 @@ export async function generateMetadata({ params }) {
     },
     title: `${data.copy.license} | ${SITE_NAME}`,
     description: 'Idea World Lab license terms.',
+    openGraph: {
+      description: 'Idea World Lab license terms.',
+      images: [SOCIAL_IMAGE],
+      siteName: SITE_NAME,
+      title: `${data.copy.license} | ${SITE_NAME}`,
+      type: 'website',
+      url: absoluteUrl(`/${lang}/license`),
+    },
   };
 }
 
