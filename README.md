@@ -76,6 +76,7 @@
 - 한국어, 영어, 일본어, 중국어, 포르투갈어(브라질), 스페인어, 프랑스어, 독일어, 러시아어와 `x-default`가 포함된 동적 사이트맵을 Google Search Console에 등록했고, `ideaworldlab.com` 기준 1,074개 페이지가 정상 인식되는 것을 확인함
 - Google, Bing, 네이버, Yandex에 등록함
 - Baidu는 사이트 등록에 중국 전화번호와 중국 지역 정보가 필요해 이번 검색엔진 등록 대상에서는 제외함
+- 회고: [docs/retrospectives/2026-07-15.md](docs/ko/retrospectives/2026-07-15.md)
 
 ### 2026 년 7 월 13 일
 
