@@ -2,17 +2,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildClassificationPrompt,
+  buildCodePrompt,
+  buildCodeVerificationPrompt,
   buildJsonlPrompt,
+  buildQwenRequestPayload,
   buildVerificationPrompt,
+  assertResponseMatchesSchema,
+  CLASSIFICATION_RESPONSE_SCHEMA,
+  CODE_RESPONSE_SCHEMA,
   expectedAnswerForSlot,
   expectedAnswerForVerification,
   extractJsonObject,
+  getDeterministicVerificationAnswer,
+  getContrastItemTitle,
   getSlotCase,
+  JSONL_RESPONSE_SCHEMAS,
   makeSampleItems,
   normalizeClassification,
   normalizeGeneratedCode,
   normalizeYesNo,
+  TABLE_DEFINITIONS,
+  validateGeneratedJsonlEvidence,
 } from './core.js';
+import { getValidationVersions, hasExtendsDeclaration } from './godot-validator.js';
 
 test('sample list contains 50 checklist items', () => {
   const items = makeSampleItems();
@@ -22,11 +34,136 @@ test('sample list contains 50 checklist items', () => {
   assert.equal(items[49].order, 50);
 });
 
+test('negative JSONL contrast item is selected dynamically from the sample sequence', () => {
+  const items = makeSampleItems();
+  assert.equal(getContrastItemTitle(items[46].title), items[47].title);
+  assert.notEqual(getContrastItemTitle('custom validation item'), 'custom validation item');
+
+  const prompt = buildJsonlPrompt({
+    itemTitle: items[46].title,
+    tableName: 'api_mapping',
+    expectation: 'negative',
+    versionKey: 'migration',
+    versionLabel: 'Godot 3 -> Godot 4',
+    sourceCode: 'SOURCE_SENTINEL',
+    targetCode: 'TARGET_SENTINEL',
+  });
+  assert.match(prompt, /NEGATIVE_TEST_ITEM/);
+  assert.equal(prompt.includes(items[47].title), true);
+  assert.doesNotMatch(prompt, /SOURCE_SENTINEL|TARGET_SENTINEL/);
+  assert.match(prompt, /현재 코드는 생성 모델에 제공하지 않는다/);
+});
+
 test('classification prompt asks for common or separate JSON', () => {
   const prompt = buildClassificationPrompt({ itemTitle: '_ready() 함수 초기화' });
   assert.match(prompt, /common/);
   assert.match(prompt, /separate/);
+  assert.match(prompt, /소유 클래스, 호출 인자, 반환값 처리/);
+  assert.match(prompt, /한 줄이라도 버전별 수정이 필요하면 "separate"/);
   assert.match(prompt, /JSON 객체/);
+});
+
+test('code prompt does not reuse model-generated classification prose', () => {
+  const prompt = buildCodePrompt({
+    itemTitle: '플레이어 이동',
+    syntaxScope: 'separate',
+    targetVersion: 'godot3',
+    classificationReason: 'CLASSIFICATION_REASON_MUST_NOT_LEAK',
+    godot3Focus: 'GODOT3_FOCUS_MUST_NOT_LEAK',
+    godot4Focus: 'GODOT4_FOCUS_MUST_NOT_LEAK',
+  });
+  assert.doesNotMatch(prompt, /CLASSIFICATION_REASON_MUST_NOT_LEAK/);
+  assert.doesNotMatch(prompt, /GODOT3_FOCUS_MUST_NOT_LEAK/);
+  assert.doesNotMatch(prompt, /GODOT4_FOCUS_MUST_NOT_LEAK/);
+  assert.match(prompt, /Godot 3.x에서 실제로 유효한 문법과 API만/);
+  assert.match(prompt, /반대 버전 전용 클래스/);
+  assert.match(prompt, /Godot 3.x GDScript에는 @로 시작하는 어노테이션 문법이 없다/);
+  assert.match(prompt, /remote, remotesync, master/);
+  assert.match(prompt, /remote func receive_value/);
+  assert.match(prompt, /rpc\(.*receive_value/);
+  assert.match(prompt, /RPC_MODE 상수나 rpc_config로 우회하지 않는다/);
+  assert.match(prompt, /같은 기능과 같은 실행 흐름/);
+});
+
+test('Godot 4 code prompt uses Godot 3 code as its reference pair', () => {
+  const prompt = buildCodePrompt({
+    itemTitle: '플레이어 이동',
+    syntaxScope: 'separate',
+    targetVersion: 'godot4',
+    referenceCode: 'REFERENCE_GODOT3_SENTINEL',
+  });
+  assert.match(prompt, /REFERENCE_GODOT3_CODE/);
+  assert.match(prompt, /REFERENCE_GODOT3_SENTINEL/);
+  assert.match(prompt, /Godot 4.x GDScript는 RPC 허용 함수에 @rpc 어노테이션/);
+  assert.match(prompt, /receive_value\.rpc/);
+  assert.match(prompt, /@rpc_mode, @remote 같은 존재하지 않는 어노테이션/);
+  assert.match(prompt, /remote func, remotesync func/);
+  assert.match(prompt, /같은 기능, 같은 대상 객체, 같은 입력 흐름, 같은 최종 결과/);
+});
+
+test('rejected code is supplied only as a rewrite target without changing output fields', () => {
+  const prompt = buildCodePrompt({
+    itemTitle: 'RPC 호출',
+    syntaxScope: 'separate',
+    targetVersion: 'godot3',
+    rejectedCode: 'REJECTED_CODE_SENTINEL',
+    rejectionDiagnostic: 'ENGINE_DIAGNOSTIC_SENTINEL',
+  });
+  assert.match(prompt, /코드 유효성 판정에서 "아니오"/);
+  assert.match(prompt, /REJECTED_CODE_SENTINEL/);
+  assert.match(prompt, /ENGINE_DIAGNOSTIC_SENTINEL/);
+  assert.match(prompt, /"godot_version"/);
+  assert.match(prompt, /"syntax_scope"/);
+  assert.match(prompt, /"source_code"/);
+  assert.match(prompt, /"notes"/);
+});
+
+test('code prompt requires an engine-parseable script with an explicit owner class', () => {
+  const prompt = buildCodePrompt({
+    itemTitle: 'RPC 호출',
+    syntaxScope: 'separate',
+    targetVersion: 'godot3',
+  });
+  assert.match(prompt, /첫 번째 실행 문장.*extends 선언/);
+  assert.match(prompt, /API를 실제로 소유한 엔진 클래스/);
+  assert.match(prompt, /--check-only --script/);
+  assert.match(prompt, /함수 선언은 스크립트 최상위 들여쓰기/);
+  assert.match(prompt, /존재하지 않는 편의 메서드를 발명하지 않는다/);
+  assert.match(prompt, /로컬 call, pass, 주석 같은 유사 동작으로 대체하지 않는다/);
+  assert.match(prompt, /주석에는 반대 버전 설명을 넣지 않는다/);
+});
+
+test('engine validation targets both versions only for common code', () => {
+  assert.deepEqual(getValidationVersions('common'), ['godot3', 'godot4']);
+  assert.deepEqual(getValidationVersions('godot3'), ['godot3']);
+  assert.deepEqual(getValidationVersions('godot4'), ['godot4']);
+  assert.equal(hasExtendsDeclaration('extends Node\n\nfunc run():\n\tpass'), true);
+  assert.equal(hasExtendsDeclaration('func run():\n\tpass'), false);
+});
+
+test('code validation prompt accepts only yes or no and checks version leakage', () => {
+  const prompt = buildCodeVerificationPrompt({
+    itemTitle: 'RPC 호출',
+    syntaxScope: 'separate',
+    targetVersion: 'godot3',
+    sourceCode: 'SOURCE_CODE_SENTINEL',
+  });
+  assert.match(prompt, /Godot 3.x에서 실제로 유효한 GDScript/);
+  assert.match(prompt, /Godot 4 전용 어노테이션/);
+  assert.match(prompt, /@로 시작하는 어노테이션 문법이 없으므로/);
+  assert.match(prompt, /주석과 코드가 모순되면 "아니오"/);
+  assert.match(prompt, /반드시 "예" 또는 "아니오" 하나만/);
+  assert.match(prompt, /SOURCE_CODE_SENTINEL/);
+});
+
+test('common code prompt requires literal cross-version compatibility', () => {
+  const prompt = buildCodePrompt({
+    itemTitle: '_process(delta)',
+    syntaxScope: 'common',
+    targetVersion: 'common',
+  });
+  assert.match(prompt, /문자 그대로 동일하게 사용/);
+  assert.match(prompt, /한 버전에만 있는 클래스명/);
 });
 
 test('jsonl prompt includes table purpose and source code', () => {
@@ -42,6 +179,91 @@ test('jsonl prompt includes table purpose and source code', () => {
   assert.match(prompt, /docs_chunks/);
   assert.match(prompt, /SOURCE_CODE/);
   assert.match(prompt, new RegExp(sourceCode));
+  assert.match(prompt, /section_path: 문자열 배열/);
+  assert.match(prompt, /token_count: 정수 또는 null/);
+});
+
+test('JSONL generation rules only name fields from the selected table', () => {
+  const apiPrompt = buildJsonlPrompt({
+    itemTitle: '플레이어 이동',
+    tableName: 'api_mapping',
+    expectation: 'positive',
+    versionKey: 'migration',
+    versionLabel: 'Godot 3 -> Godot 4',
+    sourceCode: 'GODOT3_CODE',
+    targetCode: 'GODOT4_CODE',
+  });
+  assert.match(apiPrompt, /source_api는 GODOT3_SOURCE_CODE/);
+  assert.match(apiPrompt, /target_api는 GODOT4_TARGET_CODE/);
+  assert.match(apiPrompt, /confidence는 0\.95 같은 숫자가 아니라 "high" 같은 문자열/);
+  assert.match(apiPrompt, /negative_patterns는 반드시 빈 배열/);
+  assert.doesNotMatch(apiPrompt, /validator_rules\.before_code/);
+  assert.doesNotMatch(apiPrompt, /source_pattern/);
+
+  const prototypePrompt = buildJsonlPrompt({
+    itemTitle: '플레이어 이동',
+    tableName: 'label_prototypes',
+    expectation: 'positive',
+    versionKey: 'migration',
+    versionLabel: 'Godot 3 -> Godot 4',
+    sourceCode: 'GODOT3_CODE',
+    targetCode: 'GODOT4_CODE',
+  });
+  assert.match(prototypePrompt, /validator_rules는 아래 네 필드만/);
+  assert.match(prototypePrompt, /required_when_seen_in_code/);
+  assert.match(prototypePrompt, /reject_when_seen_in_code는 반드시 빈 배열/);
+  assert.doesNotMatch(prototypePrompt, /source_api는/);
+});
+
+test('constrained output schemas preserve the existing response fields', () => {
+  assert.deepEqual(Object.keys(CLASSIFICATION_RESPONSE_SCHEMA.properties), [
+    'syntax_scope',
+    'label',
+    'reason',
+    'godot3_focus',
+    'godot4_focus',
+  ]);
+  assert.deepEqual(Object.keys(CODE_RESPONSE_SCHEMA.properties), [
+    'godot_version',
+    'syntax_scope',
+    'source_code',
+    'notes',
+  ]);
+  for (const [tableName, table] of Object.entries(TABLE_DEFINITIONS)) {
+    assert.deepEqual(Object.keys(JSONL_RESPONSE_SCHEMAS[tableName].properties), table.schema);
+  }
+});
+
+test('Qwen request keeps JSON and yes-no outputs constrained without thinking text', () => {
+  const jsonRequest = buildQwenRequestPayload({
+    model: 'qwen-test',
+    prompt: 'JSON_PROMPT',
+    responseSchema: CODE_RESPONSE_SCHEMA,
+  });
+  assert.deepEqual(jsonRequest.chat_template_kwargs, { enable_thinking: false });
+  assert.equal(jsonRequest.seed, 42);
+  assert.deepEqual(jsonRequest.response_format, {
+    type: 'json_schema',
+    schema: CODE_RESPONSE_SCHEMA,
+  });
+  assert.equal(jsonRequest.messages[1].content, 'JSON_PROMPT');
+
+  const verifyRequest = buildQwenRequestPayload({
+    model: 'qwen-test',
+    prompt: 'VERIFY_PROMPT',
+    maxTokens: 8,
+    grammar: 'root ::= "예" | "아니오"',
+  });
+  assert.equal(verifyRequest.max_tokens, 8);
+  assert.equal(verifyRequest.grammar, 'root ::= "예" | "아니오"');
+  assert.equal(verifyRequest.response_format, undefined);
+
+  const retryRequest = buildQwenRequestPayload({
+    model: 'qwen-test',
+    prompt: 'RETRY_PROMPT',
+    seed: 44,
+  });
+  assert.equal(retryRequest.seed, 44);
 });
 
 test('verification prompt requires yes or no only', () => {
@@ -57,6 +279,122 @@ test('verification prompt requires yes or no only', () => {
   assert.match(prompt, /JSONL_GENERATED_FROM_CODE_VERSION/);
   assert.match(prompt, /VERIFY_TARGET_CODE_VERSION/);
   assert.match(prompt, /네가 알고 있는 Godot 지식은 사용하지 말고/);
+  assert.match(
+    prompt,
+    /변경 전 직접 근거 필드 중 SOURCE_CODE에 실제로 존재하는 문자열이 하나도 없다/,
+  );
+  assert.match(prompt, /즉시 "아니오"/);
+});
+
+test('verification prompt reports dynamically matched migration evidence', () => {
+  const prompt = buildVerificationPrompt({
+    tableName: 'api_mapping',
+    sourceVersionKey: 'migration',
+    targetVersionKey: 'godot3',
+    sourceCode: 'extends Node\n\nremote func sync_data(value):\n\tpass',
+    jsonlText: JSON.stringify({ source_api: 'remote func', match_terms: ['unrelated'] }),
+  });
+  assert.match(prompt, /SOURCE_CODE에서 확인된 변경 전 직접 근거: remote func/);
+  assert.match(prompt, /실제로 해당 변환의 변경 전 패턴인지 계속 비교/);
+});
+
+test('structural verification gates return no without introducing another status', () => {
+  assert.equal(
+    getDeterministicVerificationAnswer({
+      tableName: 'api_mapping',
+      sourceVersionKey: 'migration',
+      targetVersionKey: 'godot4',
+      sourceCode: '@rpc\nfunc sync_data():\n\tpass',
+      jsonlText: '{"source_api":"remote func","match_terms":[]}',
+    }),
+    '아니오',
+  );
+  assert.equal(
+    getDeterministicVerificationAnswer({
+      tableName: 'api_mapping',
+      sourceVersionKey: 'migration',
+      targetVersionKey: 'godot3',
+      sourceCode: 'remote func sync_data():\n\tpass',
+      jsonlText: '{"source_api":"remote func","match_terms":[]}',
+    }),
+    '',
+  );
+  assert.equal(
+    getDeterministicVerificationAnswer({
+      tableName: 'label_prototypes',
+      sourceVersionKey: 'migration',
+      targetVersionKey: 'godot3',
+      sourceCode: 'remote func sync_data():\n\tpass',
+      jsonlText:
+        '{"input_pattern":"load scene","validator_rules":{"required_when_seen_in_code":["preload"],"before_code":"ResourceLoader.load","after_code":"load","reject_when_seen_in_code":[]}}',
+    }),
+    '아니오',
+  );
+});
+
+test('verification prompt puts cross-version rejection before semantic matching', () => {
+  const docsPrompt = buildVerificationPrompt({
+    tableName: 'docs_chunks',
+    sourceVersionKey: 'godot3',
+    targetVersionKey: 'godot4',
+    sourceCode: 'SOURCE',
+    jsonlText: '{}',
+  });
+  assert.match(docsPrompt, /가장 먼저 적용할 필수 버전 판정/);
+  assert.match(docsPrompt, /다른 내용은 검토하지 말고 즉시 "아니오"/);
+
+  const migrationPrompt = buildVerificationPrompt({
+    tableName: 'api_mapping',
+    sourceVersionKey: 'migration',
+    targetVersionKey: 'godot4',
+    sourceCode: 'SOURCE',
+    jsonlText: '{}',
+  });
+  assert.match(migrationPrompt, /변경 후 버전이므로.*즉시 "아니오"/);
+});
+
+test('response schema validation rejects wrong field types without adding fields', () => {
+  assert.throws(
+    () =>
+      assertResponseMatchesSchema(
+        {
+          ...Object.fromEntries(TABLE_DEFINITIONS.api_mapping.schema.map((field) => [field, ''])),
+          confidence: 0.95,
+        },
+        JSONL_RESPONSE_SCHEMAS.api_mapping,
+      ),
+    /confidence must be string/,
+  );
+});
+
+test('negative migration evidence cannot copy source code patterns', () => {
+  const sourceCode = 'extends Node\n\nremote func sync_data(value):\n\trpc("sync_data", value)';
+  assert.match(
+    validateGeneratedJsonlEvidence({
+      tableName: 'api_mapping',
+      expectation: 'negative',
+      sourceCode,
+      jsonl: { source_api: 'remote func', match_terms: ['@rpc'], negative_patterns: [] },
+    }),
+    /matches SOURCE_CODE/,
+  );
+  assert.match(
+    validateGeneratedJsonlEvidence({
+      tableName: 'label_prototypes',
+      expectation: 'negative',
+      sourceCode,
+      jsonl: {
+        input_pattern: 'another system',
+        validator_rules: {
+          required_when_seen_in_code: ['remote func'],
+          before_code: '',
+          after_code: '',
+          reject_when_seen_in_code: [],
+        },
+      },
+    }),
+    /matches SOURCE_CODE/,
+  );
 });
 
 test('docs verification prompt rejects similar API evidence for different code behavior', () => {
@@ -73,8 +411,12 @@ test('docs verification prompt rejects similar API evidence for different code b
   assert.match(prompt, /검색 후보일 뿐 직접 근거가 아니므로/);
   assert.match(prompt, /주변 단서만 맞는 것은 직접 근거가 아니다/);
   assert.match(prompt, /다른 예제 코드를 설명/);
-  assert.match(prompt, /현재 검증 대상 버전의 코드 동작까지 설명하는지 먼저 확인/);
-  assert.match(prompt, /공통 API\/공통 동작을 명시적으로 설명하면 "예"일 수 있지만/);
+  assert.match(
+    prompt,
+    /JSONL_GENERATED_FROM_CODE_VERSION과 VERIFY_TARGET_CODE_VERSION이 다르면 "아니오"/,
+  );
+  assert.match(prompt, /common 슬롯에서만 검증/);
+  assert.doesNotMatch(prompt, /공통 API\/공통 동작을 명시적으로 설명하면 "예"일 수 있지만/);
   assert.match(prompt, /SOURCE_CODE의 핵심 동작을 한 문장으로 잡고/);
   assert.match(prompt, /JSONL이 설명하는 핵심 근거도 한 문장으로 잡아 둘을 비교/);
   assert.match(prompt, /대상 객체, 호출 목적, 입력\/인자 흐름, 최종 결과/);
