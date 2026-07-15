@@ -15,6 +15,7 @@ import yamlLang from '@shikijs/langs/yaml';
 import githubDarkTheme from '@shikijs/themes/github-dark';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import { createHighlighterCoreSync } from 'shiki/core';
+import { absoluteUrl, SITE_NAME, SITE_ORIGIN } from './site.js';
 
 const ROOT = process.cwd();
 const DOCS_DIR = path.join(ROOT, 'docs');
@@ -320,15 +321,27 @@ export function getEntryPages(lang = 'ko') {
   const activeLang = isSupportedLanguage(lang) ? lang : 'ko';
   return visibleEntriesForLang(activeLang)
     .filter((entry) => entry.href)
-    .map(({ category, categoryLabel: label, date, excerpt, href, slug, title }) => ({
-      category,
-      date,
-      excerpt,
-      href,
-      label,
-      slug,
-      title,
-    }));
+    .map(
+      ({
+        category,
+        categoryLabel: label,
+        date,
+        excerpt,
+        href,
+        slug,
+        sourceCanonicalRelative,
+        title,
+      }) => ({
+        category,
+        date,
+        excerpt,
+        href,
+        label,
+        slug,
+        sourceCanonicalRelative,
+        title,
+      }),
+    );
 }
 
 export function getTopicPages(lang = 'ko') {
@@ -1100,11 +1113,16 @@ function entryStructuredData(entry, data) {
     inLanguage: data.lang,
     isPartOf: {
       '@type': 'Blog',
-      name: 'idea_world_lab',
-      url: 'https://ideaworldlab.vercel.app',
+      name: SITE_NAME,
+      url: SITE_ORIGIN,
     },
-    mainEntityOfPage: `https://ideaworldlab.vercel.app${entry.href}`,
-    url: `https://ideaworldlab.vercel.app${entry.href}`,
+    mainEntityOfPage: absoluteUrl(entry.href),
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: SITE_ORIGIN,
+    },
+    url: absoluteUrl(entry.href),
   };
 }
 

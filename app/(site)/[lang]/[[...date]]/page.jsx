@@ -10,9 +10,9 @@ import {
   getTopicData,
   getTopicPages,
   isSupportedLanguage,
+  LANGUAGES,
 } from '../../../../src/journal.js';
-
-const SITE_URL = 'https://ideaworldlab.vercel.app';
+import { absoluteUrl, SITE_NAME } from '../../../../src/site.js';
 
 export function generateStaticParams() {
   return getLanguageCodes().flatMap((lang) => {
@@ -50,9 +50,16 @@ export async function generateMetadata({ params }) {
     return {
       alternates: {
         canonical: absoluteUrl(`/${lang}/topics/${topicData.activeTopic.category}`),
+        languages: topicLanguageAlternates(topicData.activeTopic.category),
       },
       description: `${topicData.activeTopic.label} ${topicData.activeTopic.count} entries`,
-      title: `${topicData.activeTopic.label} | idea_world_lab`,
+      openGraph: socialMetadata({
+        description: `${topicData.activeTopic.label} ${topicData.activeTopic.count} entries`,
+        lang,
+        title: topicData.activeTopic.label,
+        url: `/${lang}/topics/${topicData.activeTopic.category}`,
+      }),
+      title: `${topicData.activeTopic.label} | ${SITE_NAME}`,
     };
   }
 
@@ -72,30 +79,49 @@ export async function generateMetadata({ params }) {
       description: entryData.currentEntry.excerpt,
       openGraph: {
         description: entryData.currentEntry.excerpt,
-        title: `${entryData.currentEntry.title} | idea_world_lab`,
+        locale: languageLocale(lang),
+        publishedTime: entryData.currentEntry.date,
+        siteName: SITE_NAME,
+        title: `${entryData.currentEntry.title} | ${SITE_NAME}`,
         type: 'article',
         url: absoluteUrl(entryData.currentEntry.href),
       },
-      title: `${entryData.currentEntry.title} | idea_world_lab`,
+      title: `${entryData.currentEntry.title} | ${SITE_NAME}`,
+      twitter: {
+        card: 'summary',
+        description: entryData.currentEntry.excerpt,
+        title: `${entryData.currentEntry.title} | ${SITE_NAME}`,
+      },
     };
   }
 
   const data = getJournalData(lang, activeDate);
   if (!data.activeDate) {
     return {
-      title: 'idea_world_lab',
+      title: SITE_NAME,
       description: data.copy.subtitle,
     };
   }
+  const description = getDateDescription(data);
+  const title = `${data.activeDate.fullLabel} | ${SITE_NAME}`;
   return {
     alternates: {
       canonical: absoluteUrl(`/${lang}/${data.activeDate.date}`),
-      languages: Object.fromEntries(
-        getLanguageCodes().map((code) => [code, absoluteUrl(`/${code}/${data.activeDate.date}`)]),
-      ),
+      languages: dateLanguageAlternates(data.activeDate.date),
     },
-    description: getDateDescription(data),
-    title: `${data.activeDate.fullLabel} | idea_world_lab`,
+    description,
+    openGraph: socialMetadata({
+      description,
+      lang,
+      title,
+      url: `/${lang}/${data.activeDate.date}`,
+    }),
+    title,
+    twitter: {
+      card: 'summary',
+      description,
+      title,
+    },
   };
 }
 
@@ -144,10 +170,6 @@ export default async function JournalPage({ params }) {
   return <JournalApp data={data} />;
 }
 
-function absoluteUrl(path) {
-  return new URL(path, SITE_URL).toString();
-}
-
 function normalizeDateSegments(date) {
   if (Array.isArray(date)) {
     return date.map(decodeSegment);
@@ -167,7 +189,51 @@ function decodeSegment(segment) {
 }
 
 function languageAlternates(alternates) {
-  return Object.fromEntries(
+  const languages = Object.fromEntries(
     Object.entries(alternates).map(([code, href]) => [code, absoluteUrl(href)]),
   );
+  return withDefaultLanguage(languages);
+}
+
+function dateLanguageAlternates(date) {
+  const languages = Object.fromEntries(
+    getLanguageCodes()
+      .map((code) => {
+        const data = getJournalData(code, date);
+        return data.activeDate?.date === date ? [code, absoluteUrl(`/${code}/${date}`)] : null;
+      })
+      .filter(Boolean),
+  );
+  return withDefaultLanguage(languages);
+}
+
+function topicLanguageAlternates(category) {
+  const languages = Object.fromEntries(
+    getLanguageCodes()
+      .map((code) =>
+        getTopicData(code, category) ? [code, absoluteUrl(`/${code}/topics/${category}`)] : null,
+      )
+      .filter(Boolean),
+  );
+  return withDefaultLanguage(languages);
+}
+
+function withDefaultLanguage(languages) {
+  const fallback = languages.ko || Object.values(languages)[0];
+  return fallback ? { ...languages, 'x-default': fallback } : languages;
+}
+
+function languageLocale(lang) {
+  return LANGUAGES.find((language) => language.code === lang)?.locale || lang;
+}
+
+function socialMetadata({ description, lang, title, url }) {
+  return {
+    description,
+    locale: languageLocale(lang),
+    siteName: SITE_NAME,
+    title,
+    type: 'website',
+    url: absoluteUrl(url),
+  };
 }

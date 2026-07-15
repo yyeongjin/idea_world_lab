@@ -61,6 +61,7 @@
 - negative JSONL은 현재 코드를 복사하지 않도록 다른 테스트 항목을 동적으로 선택해 생성하고, 생성 후 현재 코드와 직접 증거가 겹치는지 검사하도록 개선함
 - 실제 RunPod Qwen 시험에서 migration negative 4/4를 통과했고, 전체 E2E는 마지막 구조 게이트 적용 전 10/12까지 확인함. 최종 재시험은 RunPod HTTP 502로 중단되어 서비스 복구 후 다시 확인할 예정임
 - 설계와 시험 기록: [docs/observations/2026-07-15-qwen-validation-debugger-synthetic-e2e-contract.md](docs/ko/observations/2026-07-15-qwen-validation-debugger-synthetic-e2e-contract.md)
+- `ideaworldlab.com`을 Vercel 프로젝트에 등록하고, README와 docs에서 파싱된 페이지가 canonical, hreflang, sitemap, robots, JSON-LD에 자동 반영되도록 구성함
 
 ### 2026 년 7 월 13 일
 
@@ -74,8 +75,8 @@
 ### 2026 년 7 월 12 일
 
 - Vercel에 다국어 개발 일지 앱을 production으로 배포함
-- 배포 링크: [https://ideaworldlab.vercel.app](https://ideaworldlab.vercel.app)
-- 현재는 Vercel 기본 도메인이고, 나중에 커스텀 도메인을 연결하면 README의 공식 링크를 교체할 예정임
+- 배포 링크: [https://ideaworldlab.com](https://ideaworldlab.com)
+- Vercel 기본 도메인으로 시작했고, 이후 공식 링크를 커스텀 도메인으로 교체함
 - Markdown -> JSONL Converter로 공식문서 JSONL 변환 수집량을 1230개에서 1260개까지 진행함
 - 11일에 자동번역 파이프라인 도입함
 - 회고: [docs/retrospectives/2026-07-12.md](docs/ko/retrospectives/2026-07-12.md)

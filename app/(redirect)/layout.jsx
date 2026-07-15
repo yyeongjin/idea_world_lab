@@ -1,8 +1,9 @@
 import '../globals.css';
+import { SITE_NAME, SITE_ORIGIN } from '../../src/site.js';
 
 export const metadata = {
-  metadataBase: new URL('https://ideaworldlab.vercel.app'),
-  title: 'idea_world_lab Dev Journal',
+  metadataBase: new URL(SITE_ORIGIN),
+  title: `${SITE_NAME} Dev Journal`,
   description: 'A multilingual development journal generated from README and docs.',
 };
 
