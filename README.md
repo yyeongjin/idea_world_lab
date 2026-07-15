@@ -75,6 +75,7 @@
 - 문서를 일일이 등록하지 않아도 README와 docs에서 파싱된 페이지가 canonical, hreflang, sitemap, robots, Open Graph와 JSON-LD에 자동 반영되도록 SEO/GEO 기반을 구성함
 - 한국어, 영어, 일본어, 중국어, 포르투갈어(브라질), 스페인어, 프랑스어, 독일어, 러시아어와 `x-default`가 포함된 동적 사이트맵을 Google Search Console에 등록했고, `ideaworldlab.com` 기준 1,074개 페이지가 정상 인식되는 것을 확인함
 - Google, Bing, 네이버, Yandex, Baidu 소유 확인 토큰도 코드에 넣지 않고 Vercel 환경변수로 주입하면 전체 사이트 메타에 자동 반영되도록 구성함
+- Baidu는 사이트 등록에 중국 전화번호와 중국 지역 정보가 필요해 이번 검색엔진 등록 대상에서는 제외함
 - 국가별 검색 엔진 등록은 같은 자동 sitemap과 언어별 hreflang을 기준으로 순차적으로 진행할 예정임
 
 ### 2026 년 7 월 13 일
