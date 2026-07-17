@@ -397,6 +397,158 @@ test('negative migration evidence cannot copy source code patterns', () => {
   );
 });
 
+test('positive migration evidence applies source rules by version', () => {
+  const sourceCode = 'extends Node\n\nremote func sync_data(value):\n\tpass';
+  const targetCode = 'extends Node\n\n@rpc func sync_data(value):\n\tpass';
+  const matchingApiMapping = {
+    source_api: 'remote func',
+    match_terms: ['remote func'],
+    target_api: '@rpc func',
+    negative_patterns: [],
+  };
+  const unrelatedApiMapping = {
+    source_api: 'move_and_slide_with_snap',
+    match_terms: ['move_and_slide_with_snap'],
+    target_api: 'move_and_slide',
+    negative_patterns: [],
+  };
+
+  for (const versionKey of ['migration', 'godot3']) {
+    assert.equal(
+      validateGeneratedJsonlEvidence({
+        tableName: 'api_mapping',
+        expectation: 'positive',
+        versionKey,
+        sourceCode,
+        targetCode: versionKey === 'migration' ? targetCode : '',
+        jsonl: matchingApiMapping,
+      }),
+      '',
+    );
+    assert.match(
+      validateGeneratedJsonlEvidence({
+        tableName: 'api_mapping',
+        expectation: 'positive',
+        versionKey,
+        sourceCode,
+        jsonl: unrelatedApiMapping,
+      }),
+      /no source evidence/,
+    );
+  }
+
+  for (const versionKey of ['common', 'godot4']) {
+    assert.equal(
+      validateGeneratedJsonlEvidence({
+        tableName: 'api_mapping',
+        expectation: 'positive',
+        versionKey,
+        sourceCode,
+        jsonl: unrelatedApiMapping,
+      }),
+      '',
+    );
+    assert.match(
+      validateGeneratedJsonlEvidence({
+        tableName: 'api_mapping',
+        expectation: 'positive',
+        versionKey,
+        sourceCode,
+        jsonl: matchingApiMapping,
+      }),
+      /must not match SOURCE_CODE/,
+    );
+  }
+});
+
+test('positive label prototype evidence applies source rules by version', () => {
+  const sourceCode = 'extends Node\n\nremote func sync_data(value):\n\tpass';
+  const targetCode = 'extends Node\n\n@rpc func sync_data(value):\n\tpass';
+  const matchingPrototype = {
+    input_pattern: 'remote func',
+    validator_rules: {
+      required_when_seen_in_code: ['remote func'],
+      before_code: 'remote func',
+      after_code: '@rpc func',
+      reject_when_seen_in_code: [],
+    },
+  };
+  const unrelatedPrototype = {
+    input_pattern: 'move_and_slide_with_snap',
+    validator_rules: {
+      required_when_seen_in_code: ['move_and_slide_with_snap'],
+      before_code: 'move_and_slide_with_snap',
+      after_code: 'move_and_slide',
+      reject_when_seen_in_code: [],
+    },
+  };
+
+  for (const versionKey of ['migration', 'godot3']) {
+    assert.equal(
+      validateGeneratedJsonlEvidence({
+        tableName: 'label_prototypes',
+        expectation: 'positive',
+        versionKey,
+        sourceCode,
+        targetCode: versionKey === 'migration' ? targetCode : '',
+        jsonl: matchingPrototype,
+      }),
+      '',
+    );
+    assert.match(
+      validateGeneratedJsonlEvidence({
+        tableName: 'label_prototypes',
+        expectation: 'positive',
+        versionKey,
+        sourceCode,
+        jsonl: unrelatedPrototype,
+      }),
+      /no before evidence/,
+    );
+  }
+
+  for (const versionKey of ['common', 'godot4']) {
+    assert.equal(
+      validateGeneratedJsonlEvidence({
+        tableName: 'label_prototypes',
+        expectation: 'positive',
+        versionKey,
+        sourceCode,
+        jsonl: unrelatedPrototype,
+      }),
+      '',
+    );
+    assert.match(
+      validateGeneratedJsonlEvidence({
+        tableName: 'label_prototypes',
+        expectation: 'positive',
+        versionKey,
+        sourceCode,
+        jsonl: matchingPrototype,
+      }),
+      /must not match SOURCE_CODE/,
+    );
+  }
+});
+
+test('godot3 JSONL prompts require source evidence while common and godot4 forbid it', () => {
+  const base = {
+    itemTitle: 'RPC migration',
+    tableName: 'api_mapping',
+    expectation: 'positive',
+    versionLabel: 'test',
+    sourceCode: 'remote func sync_data(value): pass',
+  };
+  const godot3Prompt = buildJsonlPrompt({ ...base, versionKey: 'godot3' });
+  assert.match(godot3Prompt, /SOURCE_CODE에서 직접 확인되는 Godot 3 변경 전 API/);
+  assert.doesNotMatch(godot3Prompt, /변경 전 마이그레이션 대상으로 만들면 안 된다/);
+
+  for (const versionKey of ['common', 'godot4']) {
+    const prompt = buildJsonlPrompt({ ...base, versionKey });
+    assert.match(prompt, /변경 전 마이그레이션 대상으로 만들면 안 된다/);
+  }
+});
+
 test('docs verification prompt rejects similar API evidence for different code behavior', () => {
   const prompt = buildVerificationPrompt({
     tableName: 'docs_chunks',

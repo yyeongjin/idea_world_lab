@@ -7,8 +7,18 @@ export default function manifest() {
     display: 'standalone',
     icons: [
       {
-        sizes: '64x64',
-        src: '/icon',
+        sizes: 'any',
+        src: '/icon.svg',
+        type: 'image/svg+xml',
+      },
+      {
+        sizes: '192x192',
+        src: '/icon-192.png',
+        type: 'image/png',
+      },
+      {
+        sizes: '512x512',
+        src: '/icon-512.png',
         type: 'image/png',
       },
     ],

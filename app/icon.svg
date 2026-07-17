@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="idea_world_lab">
+  <rect x="2" y="2" width="60" height="60" rx="10" fill="#2f6364"/>
+  <rect x="3" y="3" width="58" height="58" rx="9" fill="none" stroke="#fffefa" stroke-opacity=".22" stroke-width="2"/>
+  <circle cx="26" cy="19" r="8" fill="#f2b84b"/>
+  <rect x="22" y="29" width="8" height="17" rx="3" fill="#fffefa"/>
+  <rect x="22" y="48" width="24" height="6" rx="3" fill="#fffefa"/>
+</svg>

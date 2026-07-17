@@ -13,7 +13,13 @@ import {
   isSupportedLanguage,
   LANGUAGES,
 } from '../../../../src/journal.js';
-import { absoluteUrl, SITE_NAME, SOCIAL_IMAGE, SOCIAL_IMAGE_URL } from '../../../../src/site.js';
+import {
+  absoluteUrl,
+  SITE_NAME,
+  SOCIAL_IMAGE,
+  SOCIAL_IMAGE_URL,
+  withDefaultLanguage,
+} from '../../../../src/site.js';
 
 export function generateStaticParams() {
   return getLanguageCodes().flatMap((lang) => {
@@ -48,19 +54,26 @@ export async function generateMetadata({ params }) {
     if (!topicData) {
       return {};
     }
+    const description = topicDescription(topicData);
     return {
       alternates: {
         canonical: absoluteUrl(`/${lang}/topics/${topicData.activeTopic.category}`),
         languages: topicLanguageAlternates(topicData.activeTopic.category),
       },
-      description: `${topicData.activeTopic.label} ${topicData.activeTopic.count} entries`,
+      description,
       openGraph: socialMetadata({
-        description: `${topicData.activeTopic.label} ${topicData.activeTopic.count} entries`,
+        description,
         lang,
         title: topicData.activeTopic.label,
         url: `/${lang}/topics/${topicData.activeTopic.category}`,
       }),
       title: `${topicData.activeTopic.label} | ${SITE_NAME}`,
+      twitter: {
+        card: 'summary_large_image',
+        description,
+        images: [SOCIAL_IMAGE_URL],
+        title: `${topicData.activeTopic.label} | ${SITE_NAME}`,
+      },
     };
   }
 
@@ -145,7 +158,7 @@ export default async function JournalPage({ params }) {
     if (!topicData) {
       notFound();
     }
-    const description = `${topicData.activeTopic.label} ${topicData.activeTopic.count} entries`;
+    const description = topicDescription(topicData);
     topicData.structuredData = getCollectionStructuredData({
       description,
       entries: topicData.topicEntries,
@@ -257,13 +270,12 @@ function topicLanguageAlternates(category) {
   return withDefaultLanguage(languages);
 }
 
-function withDefaultLanguage(languages) {
-  const fallback = languages.ko || Object.values(languages)[0];
-  return fallback ? { ...languages, 'x-default': fallback } : languages;
-}
-
 function languageLocale(lang) {
   return LANGUAGES.find((language) => language.code === lang)?.locale || lang;
+}
+
+function topicDescription(topicData) {
+  return `${topicData.activeTopic.label} · ${topicData.activeTopic.count}`;
 }
 
 function socialMetadata({ description, lang, title, url }) {
