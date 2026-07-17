@@ -1,5 +1,5 @@
 import { getEntryPages, getJournalData, getLanguageCodes, getTopicPages } from '../src/journal.js';
-import { absoluteUrl } from '../src/site.js';
+import { absoluteUrl, withDefaultLanguage } from '../src/site.js';
 
 export default function sitemap() {
   const languages = getLanguageCodes();
@@ -13,6 +13,7 @@ export default function sitemap() {
       },
     ]),
   );
+  const alternateLookups = buildAlternateLookups(languages, pagesByLanguage);
   const urls = [];
 
   for (const lang of languages) {
@@ -37,7 +38,7 @@ export default function sitemap() {
     for (const date of pages.dates) {
       urls.push(
         sitemapEntry(`/${lang}/${date.date}`, {
-          alternates: dateAlternates(languages, pagesByLanguage, date.date),
+          alternates: alternateLookups.dates.get(date.date) || {},
           changeFrequency: 'weekly',
           lastModified: date.date,
           priority: 0.7,
@@ -48,7 +49,7 @@ export default function sitemap() {
     for (const topic of pages.topics) {
       urls.push(
         sitemapEntry(topic.href, {
-          alternates: topicAlternates(languages, pagesByLanguage, topic.category),
+          alternates: alternateLookups.topics.get(topic.category) || {},
           changeFrequency: 'weekly',
           lastModified: topic.lastModified,
           priority: 0.7,
@@ -59,7 +60,7 @@ export default function sitemap() {
     for (const entry of pages.entries) {
       urls.push(
         sitemapEntry(entry.href, {
-          alternates: entryAlternates(languages, pagesByLanguage, entry),
+          alternates: alternateLookups.entries.get(entryKey(entry)) || {},
           changeFrequency: 'monthly',
           lastModified: entry.date,
           priority: 0.85,
@@ -85,41 +86,35 @@ function staticAlternates(languages, suffix) {
   return Object.fromEntries(languages.map((lang) => [lang, absoluteUrl(`/${lang}${suffix}`)]));
 }
 
-function dateAlternates(languages, pagesByLanguage, date) {
-  return Object.fromEntries(
-    languages
-      .filter((lang) => pagesByLanguage[lang].dates.some((candidate) => candidate.date === date))
-      .map((lang) => [lang, absoluteUrl(`/${lang}/${date}`)]),
-  );
+function buildAlternateLookups(languages, pagesByLanguage) {
+  const lookups = {
+    dates: new Map(),
+    entries: new Map(),
+    topics: new Map(),
+  };
+
+  for (const lang of languages) {
+    const pages = pagesByLanguage[lang];
+    for (const date of pages.dates) {
+      addAlternate(lookups.dates, date.date, lang, `/${lang}/${date.date}`);
+    }
+    for (const topic of pages.topics) {
+      addAlternate(lookups.topics, topic.category, lang, topic.href);
+    }
+    for (const entry of pages.entries) {
+      addAlternate(lookups.entries, entryKey(entry), lang, entry.href);
+    }
+  }
+
+  return lookups;
 }
 
-function topicAlternates(languages, pagesByLanguage, category) {
-  return Object.fromEntries(
-    languages
-      .filter((lang) =>
-        pagesByLanguage[lang].topics.some((candidate) => candidate.category === category),
-      )
-      .map((lang) => [lang, absoluteUrl(`/${lang}/topics/${category}`)]),
-  );
+function addAlternate(lookup, key, lang, href) {
+  const alternates = lookup.get(key) || {};
+  alternates[lang] = absoluteUrl(href);
+  lookup.set(key, alternates);
 }
 
-function entryAlternates(languages, pagesByLanguage, entry) {
-  return Object.fromEntries(
-    languages
-      .map((lang) => {
-        const match = pagesByLanguage[lang].entries.find(
-          (candidate) =>
-            candidate.category === entry.category &&
-            candidate.date === entry.date &&
-            candidate.sourceCanonicalRelative === entry.sourceCanonicalRelative,
-        );
-        return match ? [lang, absoluteUrl(match.href)] : null;
-      })
-      .filter(Boolean),
-  );
-}
-
-function withDefaultLanguage(languages) {
-  const fallback = languages.ko || Object.values(languages)[0];
-  return fallback ? { ...languages, 'x-default': fallback } : languages;
+function entryKey(entry) {
+  return `${entry.category}\u0000${entry.date}\u0000${entry.sourceCanonicalRelative}`;
 }

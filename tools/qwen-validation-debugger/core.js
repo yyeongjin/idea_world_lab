@@ -802,6 +802,7 @@ function getMigrationSourceEvidence(tableName, jsonl) {
 export function validateGeneratedJsonlEvidence({
   tableName,
   expectation,
+  versionKey,
   sourceCode,
   targetCode = '',
   jsonl,
@@ -816,8 +817,14 @@ export function validateGeneratedJsonlEvidence({
         ? `negative api_mapping source evidence matches SOURCE_CODE: ${matchingEvidence}`
         : '';
     }
-    if (!sourceEvidence.some((value) => containsCodeEvidence(sourceCode, value))) {
+    const matchingSourceEvidence = sourceEvidence.find((value) =>
+      containsCodeEvidence(sourceCode, value),
+    );
+    if (requiresSourceEvidence(versionKey) && !matchingSourceEvidence) {
       return 'positive api_mapping has no source evidence present in SOURCE_CODE';
+    }
+    if (!requiresSourceEvidence(versionKey) && matchingSourceEvidence) {
+      return `positive ${versionKey} api_mapping source evidence must not match SOURCE_CODE: ${matchingSourceEvidence}`;
     }
     if (targetCode && !containsCodeEvidence(targetCode, jsonl.target_api)) {
       return 'positive api_mapping target_api is absent from GODOT4_TARGET_CODE';
@@ -838,8 +845,14 @@ export function validateGeneratedJsonlEvidence({
         ? `negative label_prototypes source evidence matches SOURCE_CODE: ${matchingEvidence}`
         : '';
     }
-    if (!sourceEvidence.some((value) => containsCodeEvidence(sourceCode, value))) {
+    const matchingSourceEvidence = sourceEvidence.find((value) =>
+      containsCodeEvidence(sourceCode, value),
+    );
+    if (requiresSourceEvidence(versionKey) && !matchingSourceEvidence) {
       return 'positive label_prototypes has no before evidence present in SOURCE_CODE';
+    }
+    if (!requiresSourceEvidence(versionKey) && matchingSourceEvidence) {
+      return `positive ${versionKey} label_prototypes before evidence must not match SOURCE_CODE: ${matchingSourceEvidence}`;
     }
     if (
       targetCode &&
@@ -853,6 +866,10 @@ export function validateGeneratedJsonlEvidence({
   }
 
   return '';
+}
+
+function requiresSourceEvidence(versionKey) {
+  return versionKey === 'migration' || versionKey === 'godot3';
 }
 
 function collectSchemaErrors(value, schema, pathLabel) {
@@ -969,6 +986,13 @@ function buildTableGenerationRules({ tableName, versionKey, expectation }) {
         'positive JSONL의 negative_patterns는 반드시 빈 배열 []로 작성한다.',
       ];
     }
+    if (versionKey === 'godot3') {
+      return [
+        'source_api와 match_terms는 SOURCE_CODE에서 직접 확인되는 Godot 3 변경 전 API나 문자열과 일치해야 한다.',
+        'target_api와 notes는 해당 변경 전 API를 Godot 4에서 사용할 형태로 바꾸는 관계를 설명한다.',
+        'positive JSONL의 negative_patterns는 반드시 빈 배열 []로 작성한다.',
+      ];
+    }
     return [
       'source_api와 match_terms가 SOURCE_CODE를 변경 전 마이그레이션 대상으로 만들면 안 된다.',
       'target_api, change_type, notes는 이미 적용됐거나 공통이라 추가 변환이 필요 없음을 설명한다.',
@@ -989,6 +1013,13 @@ function buildTableGenerationRules({ tableName, versionKey, expectation }) {
       'validator_rules.required_when_seen_in_code와 validator_rules.before_code는 GODOT3_SOURCE_CODE의 실제 문자열이나 호출 구조와 직접 일치한다.',
       'validator_rules.after_code는 GODOT4_TARGET_CODE의 실제 변경 후 형태와 직접 일치한다.',
       'recommended_action은 before_code를 after_code로 변경하는 방법을 설명한다.',
+      'positive JSONL의 validator_rules.reject_when_seen_in_code는 반드시 빈 배열 []로 작성한다.',
+    ];
+  }
+  if (versionKey === 'godot3') {
+    return [
+      'input_pattern과 validator_rules.required_when_seen_in_code, validator_rules.before_code는 SOURCE_CODE에서 직접 확인되는 Godot 3 변경 전 호출 구조와 일치해야 한다.',
+      'recommended_action과 validator_rules.after_code는 해당 변경 전 구조를 Godot 4 형태로 바꾸는 방법을 설명한다.',
       'positive JSONL의 validator_rules.reject_when_seen_in_code는 반드시 빈 배열 []로 작성한다.',
     ];
   }

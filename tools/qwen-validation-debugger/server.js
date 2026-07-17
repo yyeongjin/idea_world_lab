@@ -112,19 +112,19 @@ const server = createServer(async (request, response) => {
           rejectedCode,
           rejectionDiagnostic,
         });
-        let rawResponse = '';
+        // Transport retries are owned by callQwen. The outer loop only retries
+        // responses that arrived but failed semantic validation.
+        // eslint-disable-next-line no-await-in-loop
+        const rawResponse = await callQwen(body, prompt, {
+          temperature: 0.2,
+          responseSchema: CODE_RESPONSE_SCHEMA,
+          seed: 41 + attempt,
+        });
         let code;
         try {
-          // Each retry changes the seed and includes the previous diagnostic.
-          // eslint-disable-next-line no-await-in-loop
-          rawResponse = await callQwen(body, prompt, {
-            temperature: 0.2,
-            responseSchema: CODE_RESPONSE_SCHEMA,
-            seed: 41 + attempt,
-          });
           code = normalizeGeneratedCode(extractJsonObject(rawResponse));
         } catch (error) {
-          rejectionDiagnostic = `model generation failed: ${error.message}`;
+          rejectionDiagnostic = `model response failed validation: ${error.message}`;
           if (verboseValidation) {
             console.warn(
               `[code-generation attempt=${attempt} target=${targetVersion}] ${rejectionDiagnostic}\n${rawResponse}`,
@@ -188,37 +188,49 @@ const server = createServer(async (request, response) => {
       const tableName = readTableName(body);
       const expectation = readExpectation(body);
       const itemTitle = readRequiredString(body, 'itemTitle');
+      const versionKey = readRequiredString(body, 'versionKey');
+      const sourceCode = readRequiredString(body, 'sourceCode');
+      const targetCode = readOptionalString(body, 'targetCode');
+      if (
+        tableName !== 'docs_chunks' &&
+        expectation === 'positive' &&
+        versionKey === 'migration' &&
+        !targetCode
+      ) {
+        throw new HttpError('targetCode is required for positive migration JSONL generation', 400);
+      }
       const prompt = buildJsonlPrompt({
         itemTitle,
         contrastItemTitle: expectation === 'negative' ? getContrastItemTitle(itemTitle) : '',
         tableName,
         expectation,
-        versionKey: readRequiredString(body, 'versionKey'),
+        versionKey,
         versionLabel: readRequiredString(body, 'versionLabel'),
-        sourceCode: readRequiredString(body, 'sourceCode'),
-        targetCode: typeof body.targetCode === 'string' ? body.targetCode : '',
+        sourceCode,
+        targetCode,
       });
       let generationDiagnostic = '';
       for (let attempt = 1; attempt <= 3; attempt += 1) {
-        let rawResponse = '';
         const attemptPrompt = generationDiagnostic
           ? `${prompt}\n\n이전 생성 결과는 다음 이유로 거부됐다. 같은 오류를 고쳐 JSON 객체를 처음부터 다시 작성하라.\n${generationDiagnostic}`
           : prompt;
+        // Transport retries are owned by callQwen. The outer loop only retries
+        // responses that arrived but failed parsing, schema, or evidence checks.
+        // eslint-disable-next-line no-await-in-loop
+        const rawResponse = await callQwen(body, attemptPrompt, {
+          temperature: 0.2,
+          responseSchema: JSONL_RESPONSE_SCHEMAS[tableName],
+          seed: 41 + attempt,
+        });
         try {
-          // A malformed constrained response is retried with a different seed.
-          // eslint-disable-next-line no-await-in-loop
-          rawResponse = await callQwen(body, attemptPrompt, {
-            temperature: 0.2,
-            responseSchema: JSONL_RESPONSE_SCHEMAS[tableName],
-            seed: 41 + attempt,
-          });
           const parsed = extractJsonObject(rawResponse);
           assertResponseMatchesSchema(parsed, JSONL_RESPONSE_SCHEMAS[tableName]);
           const evidenceDiagnostic = validateGeneratedJsonlEvidence({
             tableName,
             expectation,
-            sourceCode: readRequiredString(body, 'sourceCode'),
-            targetCode: typeof body.targetCode === 'string' ? body.targetCode : '',
+            versionKey,
+            sourceCode,
+            targetCode,
             jsonl: parsed,
           });
           if (evidenceDiagnostic) {
@@ -231,7 +243,7 @@ const server = createServer(async (request, response) => {
             jsonlText: JSON.stringify(parsed),
             expectedAnswer: expectedAnswerForSlot({
               tableName,
-              versionKey: readRequiredString(body, 'versionKey'),
+              versionKey,
               expectation,
             }),
           });

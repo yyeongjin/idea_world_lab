@@ -1,7 +1,8 @@
 /* eslint-disable no-await-in-loop */
 
 import { spawn } from 'node:child_process';
-import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { access, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
@@ -77,7 +78,11 @@ async function resolveGodotBinary(version) {
   const candidates = configured ? [configured, ...config.candidates] : config.candidates;
   for (const candidate of candidates) {
     try {
-      await access(candidate);
+      const candidateStat = await stat(candidate);
+      if (!candidateStat.isFile()) {
+        continue;
+      }
+      await access(candidate, constants.X_OK);
       return candidate;
     } catch {
       // Try the next configured location.

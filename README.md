@@ -52,6 +52,11 @@
 <details open>
 <summary>2026년 7월</summary>
 
+### 2026 년 7 월 17 일
+
+- Markdown -> JSONL Converter로 공식문서 JSONL 변환 수집량을 1328개까지 진행함
+- 파비콘을 생성함
+
 ### 2026 년 7 월 15 일
 
 - 오늘 서울로 올라가는 버스에서 작업을 진행했다.

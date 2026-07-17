@@ -14,6 +14,24 @@ export const SOCIAL_IMAGE = {
   width: 1200,
 };
 
+export function buildBaseMetadata() {
+  return {
+    metadataBase: new URL(SITE_ORIGIN),
+    title: `${SITE_NAME} Dev Journal`,
+    description: 'A multilingual development journal generated from README and docs.',
+    openGraph: {
+      images: [SOCIAL_IMAGE],
+      siteName: SITE_NAME,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      images: [SOCIAL_IMAGE_URL],
+    },
+    verification: buildSiteVerificationMetadata(),
+  };
+}
+
 export function absoluteUrl(path = '/') {
   return new URL(path, `${SITE_ORIGIN}/`).toString();
 }
@@ -70,11 +88,20 @@ export function buildSiteVerificationMetadata() {
   return Object.keys(verification).length > 0 ? verification : undefined;
 }
 
+export function withDefaultLanguage(languages) {
+  const fallback = languages.ko || Object.values(languages)[0];
+  return fallback ? { ...languages, 'x-default': fallback } : languages;
+}
+
 function normalizeOrigin(value) {
   try {
     const url = new URL(value);
     return url.origin;
-  } catch {
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.warn(
+      `Invalid site origin "${value}", falling back to ${DEFAULT_SITE_ORIGIN}: ${error.message}`,
+    );
     return DEFAULT_SITE_ORIGIN;
   }
 }

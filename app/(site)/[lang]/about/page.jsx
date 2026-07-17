@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import JournalApp from '../../../../src/components/JournalApp.jsx';
 import { getJournalData, getLanguageCodes, isSupportedLanguage } from '../../../../src/journal.js';
-import { absoluteUrl, SITE_NAME, SOCIAL_IMAGE } from '../../../../src/site.js';
+import { absoluteUrl, SITE_NAME, SOCIAL_IMAGE, withDefaultLanguage } from '../../../../src/site.js';
 
 export function generateStaticParams() {
   return getLanguageCodes().map((lang) => ({ lang }));
@@ -16,10 +16,9 @@ export async function generateMetadata({ params }) {
   return {
     alternates: {
       canonical: absoluteUrl(`/${lang}/about`),
-      languages: Object.fromEntries([
-        ...getLanguageCodes().map((code) => [code, absoluteUrl(`/${code}/about`)]),
-        ['x-default', absoluteUrl('/ko/about')],
-      ]),
+      languages: withDefaultLanguage(
+        Object.fromEntries(getLanguageCodes().map((code) => [code, absoluteUrl(`/${code}/about`)])),
+      ),
     },
     title: SITE_NAME,
     description: data.copy.subtitle,
