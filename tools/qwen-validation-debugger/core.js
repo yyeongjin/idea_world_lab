@@ -799,6 +799,25 @@ function getMigrationSourceEvidence(tableName, jsonl) {
   ].filter(Boolean);
 }
 
+function checkPositiveSourceEvidence({
+  sourceEvidence,
+  sourceCode,
+  versionKey,
+  tableName,
+  noun,
+}) {
+  const matchingSourceEvidence = sourceEvidence.find((value) =>
+    containsCodeEvidence(sourceCode, value),
+  );
+  if (requiresSourceEvidence(versionKey) && !matchingSourceEvidence) {
+    return `positive ${tableName} has no ${noun} evidence present in SOURCE_CODE`;
+  }
+  if (!requiresSourceEvidence(versionKey) && matchingSourceEvidence) {
+    return `positive ${versionKey} ${tableName} ${noun} evidence must not match SOURCE_CODE: ${matchingSourceEvidence}`;
+  }
+  return '';
+}
+
 export function validateGeneratedJsonlEvidence({
   tableName,
   expectation,
@@ -817,14 +836,15 @@ export function validateGeneratedJsonlEvidence({
         ? `negative api_mapping source evidence matches SOURCE_CODE: ${matchingEvidence}`
         : '';
     }
-    const matchingSourceEvidence = sourceEvidence.find((value) =>
-      containsCodeEvidence(sourceCode, value),
-    );
-    if (requiresSourceEvidence(versionKey) && !matchingSourceEvidence) {
-      return 'positive api_mapping has no source evidence present in SOURCE_CODE';
-    }
-    if (!requiresSourceEvidence(versionKey) && matchingSourceEvidence) {
-      return `positive ${versionKey} api_mapping source evidence must not match SOURCE_CODE: ${matchingSourceEvidence}`;
+    const sourceEvidenceDiagnostic = checkPositiveSourceEvidence({
+      sourceEvidence,
+      sourceCode,
+      versionKey,
+      tableName,
+      noun: 'source',
+    });
+    if (sourceEvidenceDiagnostic) {
+      return sourceEvidenceDiagnostic;
     }
     if (targetCode && !containsCodeEvidence(targetCode, jsonl.target_api)) {
       return 'positive api_mapping target_api is absent from GODOT4_TARGET_CODE';
@@ -845,14 +865,15 @@ export function validateGeneratedJsonlEvidence({
         ? `negative label_prototypes source evidence matches SOURCE_CODE: ${matchingEvidence}`
         : '';
     }
-    const matchingSourceEvidence = sourceEvidence.find((value) =>
-      containsCodeEvidence(sourceCode, value),
-    );
-    if (requiresSourceEvidence(versionKey) && !matchingSourceEvidence) {
-      return 'positive label_prototypes has no before evidence present in SOURCE_CODE';
-    }
-    if (!requiresSourceEvidence(versionKey) && matchingSourceEvidence) {
-      return `positive ${versionKey} label_prototypes before evidence must not match SOURCE_CODE: ${matchingSourceEvidence}`;
+    const sourceEvidenceDiagnostic = checkPositiveSourceEvidence({
+      sourceEvidence,
+      sourceCode,
+      versionKey,
+      tableName,
+      noun: 'before',
+    });
+    if (sourceEvidenceDiagnostic) {
+      return sourceEvidenceDiagnostic;
     }
     if (
       targetCode &&

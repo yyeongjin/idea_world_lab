@@ -68,6 +68,12 @@ export async function generateMetadata({ params }) {
         url: `/${lang}/topics/${topicData.activeTopic.category}`,
       }),
       title: `${topicData.activeTopic.label} | ${SITE_NAME}`,
+      twitter: {
+        card: 'summary_large_image',
+        description,
+        images: [SOCIAL_IMAGE_URL],
+        title: `${topicData.activeTopic.label} | ${SITE_NAME}`,
+      },
     };
   }
 

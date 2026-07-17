@@ -189,6 +189,9 @@ const server = createServer(async (request, response) => {
       const expectation = readExpectation(body);
       const itemTitle = readRequiredString(body, 'itemTitle');
       const versionKey = readRequiredString(body, 'versionKey');
+      if (!['common', 'godot3', 'godot4', 'migration'].includes(versionKey)) {
+        throw new HttpError('versionKey must be common, godot3, godot4, or migration', 400);
+      }
       const sourceCode = readRequiredString(body, 'sourceCode');
       const targetCode = readOptionalString(body, 'targetCode');
       if (
