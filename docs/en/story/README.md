@@ -1,34 +1,38 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=en hash=46c1e0de7759b728c0c8ce8dab36a0027fc288a5e22dde1746e6f49a48d87f1e -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=en hash=5c477e409ccbb7ad53b71e9a9324ea85b5c6bba3bfd6dbf9413601afb802e7ea -->
 
 # Story Keywords
 
-To be able to continue in the direction of game development again, record the story keywords that arise each day by date.
+To be able to continue with game development direction, record the story keywords that arise each day by date.
 
 <details open>
 <summary>July 2026</summary>
 
+### July 17, 2026
+
+- Past Glory
+
 ### July 13, 2026
 
-- Forgotten memory
+- Forgotten Memories
 
 ### July 12, 2026
 
-- An NPC whose lie was the truth
+- NPC Who Was a Lie That Was Truth
 
 ### July 10, 2026
 
-- Maze in the dawn
+- Maze in the Dawn
 
 ### July 8, 2026
 
-- Make a wish upon a star.
+- Make a Wish While Watching the Stars.
 
 ### July 7, 2026
 
-- There was a stylish one among the fruits
+- There Was a Fashionable One Among the Fruits
 
 ### July 6, 2026
 
-- Grandfather’s recollection
+- Grandfather's Recollection
 
 </details>

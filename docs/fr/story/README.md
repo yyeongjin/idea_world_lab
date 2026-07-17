@@ -1,15 +1,19 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=fr hash=46c1e0de7759b728c0c8ce8dab36a0027fc288a5e22dde1746e6f49a48d87f1e -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=fr hash=5c477e409ccbb7ad53b71e9a9324ea85b5c6bba3bfd6dbf9413601afb802e7ea -->
 
 # Mots‑clés de l’histoire
 
-Pour pouvoir reprendre la direction de la création du jeu, je consigne chaque jour le mot‑clé d’histoire qui me vient à l’esprit, classé par date.
+Pour pouvoir reprendre la direction de la création du jeu, notez chaque jour le mot‑clé d’histoire qui vous vient à l’esprit, classé par date.
 
 <details open>
-<summary>juillet 2026</summary>
+<summary>Juillet 2026</summary>
+
+### 17 juillet 2026
+
+- La gloire du passé
 
 ### 13 juillet 2026
 
-- Mémoire oubliée
+- Souvenir oublié
 
 ### 12 juillet 2026
 
@@ -29,6 +33,6 @@ Pour pouvoir reprendre la direction de la création du jeu, je consigne chaque j
 
 ### 6 juillet 2026
 
-- Souvenir du grand‑père
+- Le souvenir du grand‑père
 
 </details>

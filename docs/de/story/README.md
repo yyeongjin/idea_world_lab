@@ -1,23 +1,27 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=de hash=46c1e0de7759b728c0c8ce8dab36a0027fc288a5e22dde1746e6f49a48d87f1e -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=de hash=5c477e409ccbb7ad53b71e9a9324ea85b5c6bba3bfd6dbf9413601afb802e7ea -->
 
-# Story-Schlüsselwörter
+# Story‑Schlüsselwörter
 
-Um die Richtung der Spielentwicklung wieder aufzunehmen, werden täglich auftretende Story‑Schlüsselwörter nach Datum festgehalten.
+Damit wir wieder in Richtung Spielentwicklung weitermachen können, werden die täglich auftauchenden Story‑Schlüsselwörter nach Datum festgehalten.
 
 <details open>
 <summary>Juli 2026</summary>
 
+### 17. Juli 2026
+
+- Der Glanz der Vergangenheit
+
 ### 13. Juli 2026
 
-- Vergessene Erinnerung
+- Vergessene Erinnerungen
 
 ### 12. Juli 2026
 
-- NPC, dessen Lüge die Wahrheit war
+- Der NPC, dessen Lüge die Wahrheit war
 
 ### 10. Juli 2026
 
-- Labyrinth im Morgengrauen
+- Das Labyrinth im Morgengrauen
 
 ### 8. Juli 2026
 
@@ -25,10 +29,10 @@ Um die Richtung der Spielentwicklung wieder aufzunehmen, werden täglich auftret
 
 ### 7. Juli 2026
 
-- Unter den Früchten war ein Anzugträger
+- Unter den Früchten war ein Modebewusster.
 
 ### 6. Juli 2026
 
-- Erinnerungen des Großvaters
+- Die Erinnerung des Großvaters
 
 </details>

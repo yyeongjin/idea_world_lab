@@ -1,15 +1,19 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=pt-BR hash=46c1e0de7759b728c0c8ce8dab36a0027fc288a5e22dde1746e6f49a48d87f1e -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=pt-BR hash=5c477e409ccbb7ad53b71e9a9324ea85b5c6bba3bfd6dbf9413601afb802e7ea -->
 
 # Palavras‑chave da história
 
-Para que possamos retomar a direção da produção do jogo, deixamos as palavras‑chave da história que surgem diariamente, organizadas por data.
+Para que possamos retomar a direção da produção do jogo, registre diariamente as palavras‑chave da história que surgirem, organizadas por data.
 
 <details open>
 <summary>Julho de 2026</summary>
 
+### 17 de julho de 2026
+
+- Glória do passado
+
 ### 13 de julho de 2026
 
-- Memória esquecida
+- Memórias esquecidas
 
 ### 12 de julho de 2026
 
@@ -17,7 +21,7 @@ Para que possamos retomar a direção da produção do jogo, deixamos as palavra
 
 ### 10 de julho de 2026
 
-- Labirinto na madrugada
+- Labirinto ao amanhecer
 
 ### 8 de julho de 2026
 
@@ -29,6 +33,6 @@ Para que possamos retomar a direção da produção do jogo, deixamos as palavra
 
 ### 6 de julho de 2026
 
-- Recordação do avô
+- Recordações do avô
 
 </details>

@@ -1,11 +1,15 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=ja hash=46c1e0de7759b728c0c8ce8dab36a0027fc288a5e22dde1746e6f49a48d87f1e -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=ja hash=5c477e409ccbb7ad53b71e9a9324ea85b5c6bba3bfd6dbf9413601afb802e7ea -->
 
 # ストーリーキーワード
 
-ゲーム制作の方向性に再びつなげられるよう、毎日浮かんだストーリーキーワードを日付別に残す。
+ゲーム制作の方向性を再び続けられるように、毎日浮かんだストーリーキーワードを日付別に残す。
 
 <details open>
 <summary>2026年 7月</summary>
+
+### 2026年 7月 17日
+
+- 過去の栄光
 
 ### 2026年 7月 13日
 
@@ -13,7 +17,7 @@
 
 ### 2026年 7月 12日
 
-- 嘘が真実だった NPC
+- 嘘が真実だった npc
 
 ### 2026年 7月 10日
 
@@ -25,7 +29,7 @@
 
 ### 2026年 7月 7日
 
-- 果物の中にお洒落なやつがいた
+- 果物の中にお洒落な者がいた
 
 ### 2026年 7月 6日
 
