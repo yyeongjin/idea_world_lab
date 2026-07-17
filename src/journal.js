@@ -604,7 +604,7 @@ function buildEntry({
     categoryLabel: categoryLabel(category),
     content,
     date,
-    excerpt: excerptFromMarkdown(content),
+    excerpt: excerptFromMarkdown(stripLeadingMatchingHeading(content, title)),
     id,
     lang,
     sourceCanonicalRelative: sourceCanonicalRelative || sourceRelative,
@@ -1128,6 +1128,7 @@ function excerptFromMarkdown(markdown) {
     .replace(/\[([^\]]+)]\([^)]+\)/g, '$1')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^>\s?/gm, '')
+    .replace(/^\s*(?:[-+*]|\d+[.)])\s+/gm, '')
     .replace(/[*_~|]/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')

@@ -89,7 +89,7 @@ export function buildSiteVerificationMetadata() {
 }
 
 export function withDefaultLanguage(languages) {
-  const fallback = languages.ko || Object.values(languages)[0];
+  const fallback = languages.en || languages.ko || Object.values(languages)[0];
   return fallback ? { ...languages, 'x-default': fallback } : languages;
 }
 
