@@ -56,6 +56,8 @@
 
 - Markdown -> JSONL Converter로 공식문서 JSONL 변환 수집량을 1328개까지 진행함
 - 파비콘을 생성함
+- SEO 알고리즘을 개선함
+- 회고: [docs/retrospectives/2026-07-17.md](docs/ko/retrospectives/2026-07-17.md)
 
 ### 2026 년 7 월 15 일
 
