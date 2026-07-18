@@ -6,6 +6,12 @@ const searchLimitInput = document.querySelector('#searchLimitInput');
 const qwenEndpointInput = document.querySelector('#qwenEndpointInput');
 const qwenModelInput = document.querySelector('#qwenModelInput');
 const qwenApiKeyInput = document.querySelector('#qwenApiKeyInput');
+const fStrategyApiKeyInput = document.querySelector('#fStrategyApiKeyInput');
+const embeddingEndpointInput = document.querySelector('#embeddingEndpointInput');
+const embeddingModelInput = document.querySelector('#embeddingModelInput');
+const rerankEndpointInput = document.querySelector('#rerankEndpointInput');
+const rerankModelInput = document.querySelector('#rerankModelInput');
+const providerStatus = document.querySelector('#providerStatus');
 const sampleButton = document.querySelector('#sampleButton');
 const analyzeButton = document.querySelector('#analyzeButton');
 const summary = document.querySelector('#summary');
@@ -15,6 +21,8 @@ const metricTemplate = document.querySelector('#metricTemplate');
 const fileTemplate = document.querySelector('#fileTemplate');
 const chunkTemplate = document.querySelector('#chunkTemplate');
 const MAX_UPLOAD_FILE_SIZE = 2_000_000;
+
+loadConfiguration();
 
 sampleButton.addEventListener('click', async () => {
   try {
@@ -174,9 +182,52 @@ function renderChunk(chunk) {
     button.addEventListener('click', () => retrieveForChunk(chunk, node, button.dataset.table));
   });
   node
+    .querySelector('.f-strategy-button')
+    .addEventListener('click', () => runFStrategyForChunk(chunk, node));
+  node
     .querySelector('.validate-button')
     .addEventListener('click', () => validateRetrievedJsonl(chunk, node));
   return node;
+}
+
+async function runFStrategyForChunk(chunk, node) {
+  const output = node.querySelector('.f-strategy-output');
+  const retrievalOutput = node.querySelector('.retrieval-output');
+  const validationOutput = node.querySelector('.validation-output');
+  output.textContent = 'Running BM25 → embedding → union → reranker → validator...';
+  retrievalOutput.textContent = '';
+  validationOutput.textContent = '';
+
+  try {
+    const payload = await fetchJson('/api/retrieve-f', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        databaseUrl: dbEndpointInput.value,
+        tables: ['docs_chunks', 'api_mapping', 'label_prototypes'],
+        limit: searchLimitInput.value,
+        userPrompt: promptInput.value,
+        chunkText: chunk.retrieverInput.chunkText,
+        qwenEndpoint: qwenEndpointInput.value,
+        qwenModel: qwenModelInput.value,
+        qwenApiKey: qwenApiKeyInput.value,
+        fStrategy: {
+          apiKey: fStrategyApiKeyInput.value,
+          embeddingEndpoint: embeddingEndpointInput.value,
+          embeddingModel: embeddingModelInput.value,
+          rerankEndpoint: rerankEndpointInput.value,
+          rerankModel: rerankModelInput.value,
+        },
+      }),
+    });
+    node.retrievedJsonl = payload.jsonl;
+    output.textContent = formatFStrategyLog(payload);
+    retrievalOutput.textContent = payload.jsonl || '(accepted JSONL 없음)';
+    validationOutput.textContent = JSON.stringify(payload.stages.validator, null, 2);
+  } catch (error) {
+    node.retrievedJsonl = '';
+    output.textContent = error.message;
+  }
 }
 
 async function retrieveForChunk(chunk, node, table) {
@@ -227,9 +278,6 @@ async function validateRetrievedJsonl(chunk, node) {
     if (!node.retrievedJsonl) {
       throw new Error('Search one table first, then validate the returned JSONL');
     }
-    if (!node.retrievedJsonl) {
-      throw new Error('No JSONL search result to validate');
-    }
 
     const payload = await fetchJson('/api/validate-retrieval', {
       method: 'POST',
@@ -262,5 +310,45 @@ function shouldSkipUpload(path) {
     path.includes('/.godot/') ||
     path.includes('/node_modules/') ||
     /\.(png|jpe?g|webp|gif|ogg|wav|mp3|ttf|otf|zip)$/i.test(path)
+  );
+}
+
+async function loadConfiguration() {
+  try {
+    const config = await fetchJson('/api/config');
+    const strategy = config.fStrategy ?? {};
+    embeddingEndpointInput.value = strategy.embeddingEndpoint ?? '';
+    embeddingModelInput.value = strategy.embeddingModel ?? '';
+    rerankEndpointInput.value = strategy.rerankEndpoint ?? '';
+    rerankModelInput.value = strategy.rerankModel ?? '';
+    qwenEndpointInput.value ||= strategy.validatorEndpoint ?? '';
+    qwenModelInput.value ||= strategy.validatorModel ?? '';
+    providerStatus.textContent = [
+      `NVIDIA key: ${strategy.apiKeyConfigured ? 'server configured' : 'local input required'}`,
+      `Validator key: ${
+        strategy.validatorApiKeyConfigured ? 'server configured' : 'local input or keyless endpoint'
+      }`,
+    ].join(' · ');
+  } catch (error) {
+    providerStatus.textContent = `Provider defaults unavailable: ${error.message}`;
+  }
+}
+
+function formatFStrategyLog(payload) {
+  const stageOrder = ['bm25', 'embedding', 'union', 'reranker', 'validator'];
+  const summaryLines = [
+    `strategy=${payload.strategy} complete=${payload.complete}`,
+    `final_results=${payload.resultCount}`,
+  ];
+  for (const stageName of stageOrder) {
+    const stage = payload.stages[stageName];
+    summaryLines.push(
+      `${stageName}: status=${stage.status} count=${
+        stage.count ?? stage.candidates?.length ?? 0
+      }${stage.reason ? ` reason=${stage.reason}` : ''}`,
+    );
+  }
+  return [...summaryLines, '', 'Full stage data:', JSON.stringify(payload.stages, null, 2)].join(
+    '\n',
   );
 }

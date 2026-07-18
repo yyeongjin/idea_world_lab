@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  applyRerankResponse,
+  buildSearchDocument,
+  mergeCandidateLists,
+  parseEmbeddingVector,
+  parseValidatorContent,
+  rankBm25,
+  sanitizeRecord,
+  tokenizeCodeText,
+} from './retrieval.js';
+
+test('tokenizes code identifiers as full terms and components', () => {
+  const tokens = tokenizeCodeText('Input.isActionPressed("move_left")');
+
+  assert.ok(tokens.includes('input.isactionpressed'));
+  assert.ok(tokens.includes('input'));
+  assert.ok(tokens.includes('is'));
+  assert.ok(tokens.includes('action'));
+  assert.ok(tokens.includes('pressed'));
+  assert.ok(tokens.includes('move_left'));
+  assert.ok(tokens.includes('move'));
+  assert.ok(tokens.includes('left'));
+});
+
+test('real BM25 ranks direct code evidence above generic movement text', () => {
+  const documents = [
+    {
+      key: 'docs_chunks:direct',
+      table: 'docs_chunks',
+      id: 'direct',
+      text: 'Input.is_action_pressed move_left AnimatedSprite2D.play position.clamp',
+      record: { chunk_id: 'direct' },
+    },
+    {
+      key: 'docs_chunks:generic',
+      table: 'docs_chunks',
+      id: 'generic',
+      text: 'This page explains player movement in a three dimensional game.',
+      record: { chunk_id: 'generic' },
+    },
+  ];
+
+  const ranked = rankBm25(
+    'Input.is_action_pressed("move_left")\n$AnimatedSprite2D.play()\nposition.clamp()',
+    documents,
+  );
+
+  assert.equal(ranked[0].id, 'direct');
+  assert.ok(ranked[0].matchedTerms.includes('input.is_action_pressed'));
+  assert.ok(ranked[0].bm25Score > 0);
+});
+
+test('builds table documents without exposing vectors', () => {
+  const document = buildSearchDocument('api_mapping', {
+    mapping_id: 'map-1',
+    source_api: 'KinematicBody2D',
+    target_api: 'CharacterBody2D',
+    embedding: [0.1, 0.2],
+    search_tsv: 'ignored',
+  });
+
+  assert.equal(document.key, 'api_mapping:map-1');
+  assert.match(document.text, /KinematicBody2D/);
+  assert.equal('embedding' in document.record, false);
+  assert.equal('search_tsv' in document.record, false);
+  assert.deepEqual(sanitizeRecord(null), {});
+});
+
+test('unions BM25 and embedding candidates without duplicates', () => {
+  const shared = {
+    key: 'docs_chunks:a',
+    table: 'docs_chunks',
+    id: 'a',
+    text: 'a',
+    record: { chunk_id: 'a' },
+  };
+  const union = mergeCandidateLists(
+    [{ ...shared, bm25Score: 2, bm25Rank: 1 }],
+    [
+      { ...shared, embeddingScore: 0.9, embeddingRank: 1 },
+      {
+        key: 'docs_chunks:b',
+        table: 'docs_chunks',
+        id: 'b',
+        text: 'b',
+        record: { chunk_id: 'b' },
+        embeddingScore: 0.8,
+        embeddingRank: 2,
+      },
+    ],
+  );
+
+  assert.equal(union.length, 2);
+  assert.equal(union[0].id, 'a');
+  assert.deepEqual(union[0].sources.sort(), ['bm25', 'embedding']);
+});
+
+test('maps reranker indices back to the candidate records', () => {
+  const candidates = [
+    { key: 'a', table: 'docs_chunks', id: 'a', record: {}, text: 'a' },
+    { key: 'b', table: 'docs_chunks', id: 'b', record: {}, text: 'b' },
+  ];
+  const ranked = applyRerankResponse(candidates, {
+    rankings: [
+      { index: 1, logit: 3.2 },
+      { index: 0, logit: 1.1 },
+    ],
+  });
+
+  assert.deepEqual(
+    ranked.map((candidate) => candidate.id),
+    ['b', 'a'],
+  );
+  assert.equal(ranked[0].rerankScore, 3.2);
+});
+
+test('parses provider payloads and fenced validator JSON', () => {
+  assert.deepEqual(parseEmbeddingVector({ data: [{ embedding: [0.1, 0.2] }] }), [0.1, 0.2]);
+  assert.deepEqual(parseValidatorContent('```json\n{"accepted_jsonl_lines":[1]}\n```'), {
+    accepted_jsonl_lines: [1],
+  });
+});

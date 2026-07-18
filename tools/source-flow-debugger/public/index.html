@@ -61,6 +61,33 @@
           </div>
         </details>
 
+        <details class="settings-panel qwen-panel" open>
+          <summary>F Strategy Providers</summary>
+          <div class="provider-settings">
+            <label class="field">
+              <span>NVIDIA API Key</span>
+              <input id="fStrategyApiKeyInput" type="password" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Embedding Endpoint</span>
+              <input id="embeddingEndpointInput" type="text" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Embedding Model</span>
+              <input id="embeddingModelInput" type="text" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Reranker Endpoint</span>
+              <input id="rerankEndpointInput" type="text" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Reranker Model</span>
+              <input id="rerankModelInput" type="text" autocomplete="off" />
+            </label>
+          </div>
+          <p id="providerStatus" class="provider-status"></p>
+        </details>
+
         <div class="input-grid">
           <label class="field">
             <span>Qwen Prompt</span>
@@ -116,18 +143,21 @@
             <h3>Retriever Input</h3>
             <pre class="retriever-input"></pre>
             <div class="chunk-actions">
+              <button class="f-strategy-button primary-action" type="button">F 전략 실행</button>
               <button class="table-search-button" type="button" data-table="docs_chunks">
-                docs_chunks 검색
+                docs_chunks BM25
               </button>
               <button class="table-search-button" type="button" data-table="api_mapping">
-                api_mapping 검색
+                api_mapping BM25
               </button>
               <button class="table-search-button" type="button" data-table="label_prototypes">
-                label_prototypes 검색
+                label_prototypes BM25
               </button>
               <button class="validate-button" type="button">Validate JSONL</button>
             </div>
-            <h3>DB Search Result JSONL</h3>
+            <h3>F Strategy Stage Log</h3>
+            <pre class="f-strategy-output"></pre>
+            <h3>Final Result JSONL</h3>
             <pre class="retrieval-output"></pre>
             <details>
               <summary>Qwen Request Preview</summary>
