@@ -401,21 +401,16 @@ export function buildCodePrompt({
   const versionSyntaxContract =
     targetVersion === 'godot3'
       ? [
-          'Godot 3.x GDScript에는 @로 시작하는 어노테이션 문법이 없다.',
-          'Godot 3.x에서 RPC 허용 함수가 필요하면 remote, remotesync, master, mastersync, puppet, puppetsync 같은 선언 키워드를 func 앞에 직접 사용한다.',
-          'RPC가 필요한 TEST_ITEM의 최소 형태는 `remote func receive_value(value):`처럼 remote가 func보다 앞에 오며, 호출은 `rpc("receive_value", value)`처럼 작성한다.',
-          'TEST_ITEM이 rpc_config 자체를 요구하지 않는 한 RPC_MODE 상수나 rpc_config로 우회하지 않는다.',
-          'Godot 4용 @rpc, @export, @onready 같은 어노테이션을 이름만 바꿔 흉내 내지 않는다.',
+          'source_code는 실제 Godot 3.x 엔진 검사에서 오류 없이 통과해야 한다.',
+          '다른 버전에만 존재하는 문법이나 API를 이름만 바꿔 흉내 내지 않는다.',
         ]
       : targetVersion === 'godot4'
         ? [
-            'Godot 4.x GDScript는 RPC 허용 함수에 @rpc 어노테이션을 사용한다.',
-            'RPC가 필요한 TEST_ITEM의 최소 형태는 `@rpc("any_peer", "call_remote", "reliable")` 다음 줄에 `func receive_value(value):`를 쓰고, 호출은 `receive_value.rpc(value)`처럼 작성한다.',
-            '@rpc를 @rpc_mode, @remote 같은 존재하지 않는 어노테이션 이름으로 바꾸지 않는다.',
-            'Godot 3의 remote func, remotesync func, master func, puppet func 선언 문법을 사용하지 않는다.',
+            'source_code는 실제 Godot 4.x 엔진 검사에서 오류 없이 통과해야 한다.',
+            '다른 버전에만 존재하는 문법이나 API를 이름만 바꿔 흉내 내지 않는다.',
           ]
         : [
-            '공통 코드는 어느 한 버전에서만 지원되는 어노테이션이나 함수 선언 키워드를 사용하지 않는다.',
+            '공통 코드는 실제 Godot 3.x와 Godot 4.x 엔진 검사에서 모두 오류 없이 통과해야 한다.',
           ];
   const referenceSection =
     targetVersion === 'godot4' && referenceCode
@@ -441,13 +436,15 @@ ${versionInstruction}
 
 요구사항:
 - 전체 프로젝트가 아니라 하나의 독립된 작은 GDScript 파일로 작성한다.
-- source_code의 첫 번째 실행 문장은 대상 노드 소유 클래스를 명시하는 extends 선언이어야 한다.
-- TEST_ITEM API를 실제로 소유한 엔진 클래스를 extends하고, 소유 클래스가 불분명한 임의 코드를 만들지 않는다.
-- 대상 엔진의 --check-only --script로 파싱 가능한 완전한 코드여야 한다.
-- 모든 일반 함수 선언은 스크립트 최상위 들여쓰기에서 작성하고 다른 함수 안에 중첩하지 않는다.
+- source_code의 첫 번째 실행 문장은 대상 노드의 소유 클래스를 명시해야 한다.
+- 테스트 동작을 실제로 수행할 수 있는 엔진 소유 클래스를 사용하고, 소유 클래스가 불분명한 임의 코드를 만들지 않는다.
+- 대상 엔진이 오류 없이 읽을 수 있는 완전한 코드여야 한다.
+- 선언 구조와 들여쓰기는 대상 엔진이 실행할 수 있는 완전한 형태여야 한다.
 - 테스트 항목과 직접 관련 있는 코드만 작성한다.
-- 테스트 항목과 무관한 네트워크/씬/리소스 초기화나 존재하지 않는 편의 메서드를 발명하지 않는다.
-- TEST_ITEM이 요구한 실제 동작 API를 코드에 사용하고, 로컬 call, pass, 주석 같은 유사 동작으로 대체하지 않는다.
+- 테스트 항목과 무관한 초기화나 존재하지 않는 멤버를 발명하지 않는다.
+- 테스트 항목이 요구한 대상 객체를 코드에서 실제로 만들거나 참조하고 그 상태 또는 결과를 직접 변경한다.
+- 보조 상태값 변경, 설명, 로그 출력만으로 실제 대상 동작을 대신하지 않는다.
+- 테스트 항목이 두 상태의 반복 전환을 요구하면 같은 진입점에서 현재 상태에 따라 양쪽 전환을 모두 구현한다.
 - 코드 안에 버전 판단에 필요한 API/문법이 드러나야 한다.
 - ${alignmentRules.join('\n- ')}
 - ${versionSyntaxContract.join('\n- ')}
@@ -489,13 +486,11 @@ export function buildCodeVerificationPrompt({
       : targetVersion === 'godot3'
         ? [
             'SOURCE_CODE가 Godot 3.x에서 실제로 유효한 GDScript여야 한다.',
-            'Godot 4 전용 어노테이션, 클래스, 시그니처 또는 호출 방식을 하나라도 사용하면 "아니오"다.',
-            'Godot 3.x에는 @로 시작하는 어노테이션 문법이 없으므로 그런 줄이 하나라도 있으면 "아니오"다.',
+            '다른 버전에만 존재하는 문법, 클래스, 시그니처 또는 호출 방식을 하나라도 사용하면 "아니오"다.',
           ]
         : [
             'SOURCE_CODE가 Godot 4.x에서 실제로 유효한 GDScript여야 한다.',
-            'Godot 3 전용 키워드, 클래스, 시그니처 또는 호출 방식을 하나라도 사용하면 "아니오"다.',
-            'Godot 3의 remote func, remotesync func, master func, puppet func 선언 문법이 하나라도 있으면 "아니오"다.',
+            '다른 버전에만 존재하는 문법, 클래스, 시그니처 또는 호출 방식을 하나라도 사용하면 "아니오"다.',
             'REFERENCE_GODOT3_CODE와 같은 기능, 대상 객체, 입력 흐름, 변수 역할과 최종 결과를 구현해야 한다.',
             '버전 차이와 무관한 기능을 추가하거나 제거하면 "아니오"다.',
           ];
@@ -507,6 +502,10 @@ export function buildCodeVerificationPrompt({
 판정 기준:
 - TEST_ITEM을 직접 구현하는 작은 코드 chunk여야 한다.
 - ${versionRules.join('\n- ')}
+- 테스트 항목이 요구한 대상 객체의 상태나 결과를 실제로 변경해야 한다.
+- 보조 상태값, 설명 또는 로그만 바뀌고 실제 대상 객체에는 아무 변화가 없으면 "아니오"다.
+- 테스트 항목이 두 상태의 반복 전환을 요구하는데 한 방향 전환만 있거나 서로 다른 진입점에 나뉘면 "아니오"다.
+- 사용한 모든 엔진 멤버와 호출 형태가 대상 버전에서 유효해야 한다. 확실하지 않으면 "아니오"다.
 - 주석과 코드가 모순되면 "아니오"다.
 - 코드에 존재하는 문법을 주석이 존재하지 않는다고 설명하면 "아니오"다.
 - 버전 차이를 주석으로만 주장하고 실제 코드는 반대 버전 문법이면 "아니오"다.
@@ -826,6 +825,34 @@ export function validateGeneratedJsonlEvidence({
   targetCode = '',
   jsonl,
 }) {
+  if (tableName === 'docs_chunks') {
+    const expectedMajor = getExpectedDocsMajor(versionKey);
+    if (expectedMajor) {
+      const actualMajor = String(jsonl.doc_version ?? '').match(/^\s*(\d+)/)?.[1] ?? '';
+      if (actualMajor !== expectedMajor) {
+        return `docs_chunks doc_version must start with ${expectedMajor} for ${versionKey}, got ${jsonl.doc_version}`;
+      }
+    }
+    if (expectation === 'positive') {
+      const ownerClass = getExtendsClass(sourceCode);
+      const directEvidence = [
+        jsonl.content,
+        jsonl.symbol,
+        jsonl.heading,
+        ...(jsonl.api_symbols ?? []),
+        ...(jsonl.code_blocks ?? []).map((block) =>
+          typeof block === 'string' ? block : block?.code,
+        ),
+      ]
+        .filter(Boolean)
+        .join('\n');
+      if (ownerClass && !containsIdentifier(directEvidence, ownerClass)) {
+        return `positive docs_chunks does not contain SOURCE_CODE owner class ${ownerClass}`;
+      }
+    }
+    return '';
+  }
+
   if (tableName === 'api_mapping') {
     const sourceEvidence = getMigrationSourceEvidence(tableName, jsonl);
     if (expectation === 'negative') {
@@ -887,6 +914,30 @@ export function validateGeneratedJsonlEvidence({
   }
 
   return '';
+}
+
+function getExpectedDocsMajor(versionKey) {
+  if (versionKey === 'godot3') {
+    return '3';
+  }
+  if (versionKey === 'godot4') {
+    return '4';
+  }
+  return '';
+}
+
+function getExtendsClass(sourceCode) {
+  return String(sourceCode ?? '').match(/^\s*extends\s+([A-Za-z_][A-Za-z0-9_]*)/m)?.[1] ?? '';
+}
+
+function containsIdentifier(source, identifier) {
+  if (!identifier) {
+    return false;
+  }
+  const escaped = identifier.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^A-Za-z0-9_])${escaped}([^A-Za-z0-9_]|$)`).test(
+    String(source ?? ''),
+  );
 }
 
 function requiresSourceEvidence(versionKey) {
@@ -976,13 +1027,19 @@ function splitEvidenceLines(value) {
 
 function buildTableGenerationRules({ tableName, versionKey, expectation }) {
   if (tableName === 'docs_chunks') {
+    const versionRule = getExpectedDocsMajor(versionKey)
+      ? `doc_version은 ${getExpectedDocsMajor(versionKey)}으로 시작하는 버전 문자열이어야 한다.`
+      : 'doc_version은 이 코드 근거가 실제로 속한 문서 버전을 나타내야 한다.';
     return expectation === 'positive'
       ? [
+          versionRule,
+          'SOURCE_CODE의 스크립트 소유 클래스 식별자를 한 글자도 바꾸지 않고 content, code_blocks 또는 api_symbols의 직접 근거에 포함한다. 비슷한 이름의 다른 클래스는 사용하지 않는다.',
           'content 또는 code_blocks에 SOURCE_CODE의 실제 API 호출이나 고유 문자열을 하나 이상 포함한다.',
           'content와 code_blocks는 SOURCE_CODE와 같은 핵심 목적, 대상 객체, 입력/인자 흐름, 최종 결과를 설명한다.',
           '반복 실행, 단발 실행, 상태 전환, 리소스 교체 흐름이 SOURCE_CODE와 충돌하면 안 된다.',
         ]
       : [
+          versionRule,
           'content와 code_blocks는 NEGATIVE_TEST_ITEM의 핵심 목적, 대상 객체, 입력 흐름, 최종 결과를 설명한다.',
           'NEGATIVE_TEST_ITEM에 맞는 실제 API 또는 클래스 문자열을 사용한다.',
           '제공되지 않은 현재 코드를 추측하거나 언급하지 않는다.',

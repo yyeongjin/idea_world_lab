@@ -177,10 +177,13 @@ const server = createServer(async (request, response) => {
           : engineValidation.diagnostic;
       }
 
-      throw new HttpError(
+      const generationError = new HttpError(
         `generated code failed validation after 3 attempts: ${rejectionDiagnostic}`,
         422,
       );
+      generationError.code =
+        targetVersion === 'common' ? 'COMMON_CODE_NOT_PORTABLE' : 'CODE_VALIDATION_FAILED';
+      throw generationError;
     }
 
     if (request.method === 'POST' && request.url === '/api/generate-jsonl') {
@@ -315,7 +318,14 @@ const server = createServer(async (request, response) => {
 
     sendJson(response, { error: 'method not allowed' }, 405);
   } catch (error) {
-    sendJson(response, { error: error.message }, error.statusCode ?? 500);
+    sendJson(
+      response,
+      {
+        error: error.message,
+        ...(error.code ? { code: error.code } : {}),
+      },
+      error.statusCode ?? 500,
+    );
   }
 });
 

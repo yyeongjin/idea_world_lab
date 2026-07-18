@@ -177,6 +177,10 @@ async function classifyItem(itemId) {
         itemTitle: item.title,
       }),
     });
+    detail.codes = {};
+    detail.slots = {};
+    detail.codeError = '';
+    detail.classificationEngineOverride = null;
     detail.classification = payload.classification;
     detail.classificationPrompt = payload.prompt;
     detail.classificationRawResponse = payload.rawResponse;
@@ -232,7 +236,33 @@ async function generateCode(itemId, versionKey) {
     resetVersionSlots(detail, versionKey);
     ensureSlots(detail);
   } catch (error) {
-    detail.codeError = error.message;
+    if (
+      versionKey === 'common' &&
+      detail.classification?.syntaxScope === 'common' &&
+      error.code === 'COMMON_CODE_NOT_PORTABLE'
+    ) {
+      detail.classification = {
+        ...detail.classification,
+        syntaxScope: 'separate',
+        label: '엔진 검사에 따른 버전 분리',
+        reason:
+          '공통 코드 후보가 실제 Godot 3/4 엔진 검사를 모두 통과하지 못해 버전별 코드 생성으로 전환했다.',
+        godot3Focus: 'Godot 3 엔진 검사를 통과하는 코드',
+        godot4Focus: 'Godot 4 엔진 검사를 통과하며 같은 기능을 구현하는 대응 코드',
+      };
+      detail.classificationEngineOverride = {
+        from: 'common',
+        to: 'separate',
+        diagnostic: error.message,
+      };
+      detail.codes = {};
+      detail.slots = {};
+      ensureSlots(detail);
+      detail.codeError =
+        '공통 코드가 양쪽 엔진에서 그대로 유효하지 않아 버전 분리로 전환했습니다. Godot 3 코드부터 생성하세요.';
+    } else {
+      detail.codeError = error.message;
+    }
   } finally {
     detail.codeGenerating = '';
     persist();
@@ -465,6 +495,13 @@ function renderClassificationDebug(detail) {
       .filter(Boolean)
       .join('\n');
     box.append(focus);
+  }
+  if (detail.classificationEngineOverride) {
+    const override = document.createElement('p');
+    override.className = 'engine-override';
+    override.textContent =
+      'Qwen의 공통 분류를 실제 Godot 3/4 엔진 검사 결과에 따라 버전 분리로 전환했습니다.';
+    box.append(override);
   }
   const details = document.createElement('details');
   const summary = document.createElement('summary');
@@ -872,7 +909,9 @@ async function fetchJson(url, options) {
     throw new Error(`Invalid JSON response from ${url}`);
   }
   if (!response.ok) {
-    throw new Error(payload.error ?? `Request failed with ${response.status}`);
+    const error = new Error(payload.error ?? `Request failed with ${response.status}`);
+    error.code = payload.code ?? '';
+    throw error;
   }
   return payload;
 }
