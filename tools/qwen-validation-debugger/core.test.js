@@ -16,6 +16,7 @@ import {
   getDeterministicVerificationAnswer,
   getContrastItemTitle,
   getSlotCase,
+  hasSourceLineComments,
   JSONL_RESPONSE_SCHEMAS,
   makeSampleItems,
   normalizeClassification,
@@ -38,13 +39,29 @@ test('sample list contains 50 checklist items', () => {
   assert.equal(items[49].order, 50);
 });
 
-test('negative JSONL contrast item is selected dynamically from the sample sequence', () => {
+test('negative JSONL contrast item minimizes title-token overlap', () => {
   const items = makeSampleItems();
-  assert.equal(getContrastItemTitle(items[46].title), items[47].title);
+  const current = items[42].title;
+  const selected = getContrastItemTitle(current);
+  const tokens = (title) =>
+    new Set(
+      title
+        .toLowerCase()
+        .match(/[a-z0-9가-힣]+/g)
+        ?.filter((token) => token.length > 1) ?? [],
+    );
+  const currentTokens = tokens(current);
+  const overlap = (title) =>
+    [...tokens(title)].filter((token) => currentTokens.has(token)).length;
+  const minimum = Math.min(
+    ...items.filter(({ title }) => title !== current).map(({ title }) => overlap(title)),
+  );
+  assert.equal(overlap(selected), minimum);
+  assert.notEqual(selected, current);
   assert.notEqual(getContrastItemTitle('custom validation item'), 'custom validation item');
 
   const prompt = buildJsonlPrompt({
-    itemTitle: items[46].title,
+    itemTitle: current,
     tableName: 'api_mapping',
     expectation: 'negative',
     versionKey: 'migration',
@@ -53,7 +70,7 @@ test('negative JSONL contrast item is selected dynamically from the sample seque
     targetCode: 'TARGET_SENTINEL',
   });
   assert.match(prompt, /NEGATIVE_TEST_ITEM/);
-  assert.equal(prompt.includes(items[47].title), true);
+  assert.equal(prompt.includes(selected), true);
   assert.doesNotMatch(prompt, /SOURCE_SENTINEL|TARGET_SENTINEL/);
   assert.match(prompt, /현재 코드는 생성 모델에 제공하지 않는다/);
 });
@@ -131,7 +148,14 @@ test('code prompt requires an engine-parseable script with an explicit owner cla
   assert.match(prompt, /로그 출력만으로 실제 대상 동작을 대신하지 않는다/);
   assert.match(prompt, /같은 진입점에서 현재 상태에 따라 양쪽 전환/);
   assert.doesNotMatch(prompt, /extends하고|local call|pass/);
-  assert.match(prompt, /주석에는 반대 버전 설명을 넣지 않는다/);
+  assert.match(prompt, /source_code에는 설명 주석을 작성하지 않는다/);
+  assert.match(prompt, /코드만으로 확인할 수 없는 API 사실을 단정하지 않는다/);
+});
+
+test('generated source line comments are rejected without inspecting domain terms', () => {
+  assert.equal(hasSourceLineComments('extends Node\n\nfunc run():\n\tpass'), false);
+  assert.equal(hasSourceLineComments('extends Node\n# explanation\nfunc run():\n\tpass'), true);
+  assert.equal(hasSourceLineComments('extends Node\nvar marker = "# not a line comment"'), false);
 });
 
 test('engine validation targets both versions only for common code', () => {
@@ -218,6 +242,8 @@ test('versioned docs JSONL requires matching document major version', () => {
     sourceCode,
   });
   assert.match(prompt, /doc_version은 3으로 시작/);
+  assert.match(prompt, /반환형, 내부 구현, 소유 관계, 지원 범위는 아예 설명하지 않고/);
+  assert.match(prompt, /symbol과 api_symbols에는 SOURCE_CODE에 문자 그대로 존재/);
   assert.equal(
     validateGeneratedJsonlEvidence({
       tableName: 'docs_chunks',
@@ -253,15 +279,31 @@ test('versioned docs JSONL requires matching document major version', () => {
       tableName: 'docs_chunks',
       expectation: 'positive',
       versionKey: 'godot3',
-      sourceCode: 'extends CharacterBody\nfunc run():\n\tpass',
+      sourceCode,
       jsonl: {
         doc_version: '3.5-stable',
-        content: 'CharacterBody2D owner class',
+        content: 'Node description',
         code_blocks: [],
-        api_symbols: ['CharacterBody2D'],
+        symbol: 'Node',
+        api_symbols: ['Node', 'UnseenSymbol'],
       },
     }),
-    /does not contain SOURCE_CODE owner class CharacterBody/,
+    /symbols are absent from SOURCE_CODE: UnseenSymbol/,
+  );
+  assert.equal(
+    validateGeneratedJsonlEvidence({
+      tableName: 'docs_chunks',
+      expectation: 'positive',
+      versionKey: 'godot3',
+      sourceCode:
+        'extends SourceOwner\nfunc run():\n\tvar value = SourceOwner.perform()\n\tif value == OK:\n\t\treturn',
+      jsonl: {
+        doc_version: '3.5-stable',
+        symbol: 'OK',
+        api_symbols: ['SourceOwner.perform'],
+      },
+    }),
+    '',
   );
 });
 
@@ -541,6 +583,43 @@ test('positive migration evidence applies source rules by version', () => {
       /must not match SOURCE_CODE/,
     );
   }
+});
+
+test('positive api mapping accepts target API signatures grounded in target calls', () => {
+  const sourceCode = 'extends Node\n\nremote func sync_data(value):\n\tpass';
+  const targetCode = 'extends Node\n\nfunc _ready():\n\tClient.send(value)';
+  assert.equal(
+    validateGeneratedJsonlEvidence({
+      tableName: 'api_mapping',
+      expectation: 'positive',
+      versionKey: 'migration',
+      sourceCode,
+      targetCode,
+      jsonl: {
+        source_api: 'remote func',
+        match_terms: ['remote func'],
+        target_api: 'Client.send(payload)',
+        negative_patterns: [],
+      },
+    }),
+    '',
+  );
+  assert.match(
+    validateGeneratedJsonlEvidence({
+      tableName: 'api_mapping',
+      expectation: 'positive',
+      versionKey: 'migration',
+      sourceCode,
+      targetCode,
+      jsonl: {
+        source_api: 'remote func',
+        match_terms: ['remote func'],
+        target_api: 'Client.receive(payload)',
+        negative_patterns: [],
+      },
+    }),
+    /target_api is absent/,
+  );
 });
 
 test('positive label prototype evidence applies source rules by version', () => {

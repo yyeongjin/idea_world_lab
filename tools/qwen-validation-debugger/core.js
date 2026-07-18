@@ -330,17 +330,37 @@ export function makeSampleItems() {
 }
 
 export function getContrastItemTitle(itemTitle) {
-  const currentIndex = SAMPLE_ITEMS.indexOf(itemTitle);
-  if (currentIndex >= 0) {
-    return SAMPLE_ITEMS[(currentIndex + 1) % SAMPLE_ITEMS.length];
-  }
-
   const hash = Array.from(itemTitle).reduce(
     (value, character) => (value * 31 + character.codePointAt(0)) >>> 0,
     0,
   );
-  const candidate = SAMPLE_ITEMS[hash % SAMPLE_ITEMS.length];
-  return candidate === itemTitle ? SAMPLE_ITEMS[(hash + 1) % SAMPLE_ITEMS.length] : candidate;
+  const currentTokens = new Set(
+    String(itemTitle)
+      .toLowerCase()
+      .match(/[a-z0-9가-힣]+/g)
+      ?.filter((token) => token.length > 1) ?? [],
+  );
+  const candidates = SAMPLE_ITEMS.filter((candidate) => candidate !== itemTitle).map(
+    (candidate) => {
+      const candidateTokens = new Set(
+        candidate
+          .toLowerCase()
+          .match(/[a-z0-9가-힣]+/g)
+          ?.filter((token) => token.length > 1) ?? [],
+      );
+      const sharedTokenCount = [...candidateTokens].filter((token) =>
+        currentTokens.has(token),
+      ).length;
+      return { candidate, sharedTokenCount };
+    },
+  );
+  const minimumSharedTokenCount = Math.min(
+    ...candidates.map(({ sharedTokenCount }) => sharedTokenCount),
+  );
+  const leastRelatedCandidates = candidates.filter(
+    ({ sharedTokenCount }) => sharedTokenCount === minimumSharedTokenCount,
+  );
+  return leastRelatedCandidates[hash % leastRelatedCandidates.length].candidate;
 }
 
 export function buildClassificationPrompt({ itemTitle }) {
@@ -448,8 +468,8 @@ ${versionInstruction}
 - 코드 안에 버전 판단에 필요한 API/문법이 드러나야 한다.
 - ${alignmentRules.join('\n- ')}
 - ${versionSyntaxContract.join('\n- ')}
-- source_code의 주석과 notes는 실제 코드와 모순되면 안 된다. 코드에 존재하는 문법을 존재하지 않는다고 설명하지 않는다.
-- source_code 주석에는 반대 버전 설명을 넣지 않는다. 현재 대상 버전의 코드 사실만 적는다.
+- source_code에는 설명 주석을 작성하지 않는다. 실행에 필요한 코드만 남긴다.
+- notes는 코드에서 직접 관찰할 수 있는 동작만 짧게 설명한다. 반환형, 시그니처, 버전별 지원 여부처럼 코드만으로 확인할 수 없는 API 사실을 단정하지 않는다.
 - 버전 차이를 주석으로만 설명하지 말고 실제 source_code 문법과 API에 반영한다.
 - 답변은 반드시 JSON 객체 하나만 출력한다.
 - Markdown code fence를 쓰지 않는다.
@@ -549,6 +569,10 @@ export function buildJsonlPrompt({
   const schemaShape = buildSchemaShape(tableName);
   const rejectionRule = buildRejectionRule(tableName);
   const identifierRule = buildIdentifierRule(tableName);
+  const factualityRule =
+    expectation === 'positive'
+      ? '설명과 직접 근거 필드는 제공된 코드 줄에서 관찰할 수 있는 호출, 분기, 입력 흐름, 상태와 결과만 순서대로 서술한다. 반환형, 내부 구현, 소유 관계, 지원 범위는 아예 설명하지 않고, 코드에 없는 보조 API도 덧붙이지 않는다.'
+      : '부정 대조 JSONL도 선언한 문서 버전에서 실제로 유효한 독립 예시여야 한다. 확실하지 않은 멤버, 호출 관계나 반환형을 발명하지 않는다.';
   const testContextSection =
     expectation === 'negative'
       ? `NEGATIVE_TEST_ITEM:
@@ -600,6 +624,7 @@ ${table.directFields.map((field) => `- ${field}`).join('\n')}
 - docs_chunks는 설명 근거 매칭이고, api_mapping과 label_prototypes는 마이그레이션 source 근거 매칭이다.
 - 이미 Godot 4 target 형태로 적용된 코드나 공통문법 코드는 api_mapping/label_prototypes의 "변환 필요" 근거가 아니다.
 - ${rejectionRule}
+- ${factualityRule}
 - 넓은 주제어만 맞추지 말고, 실제 문자열/API 호출 기준으로 관련/무관이 갈리게 만든다.
 - 테이블 용도에서 벗어난 필드를 임의로 늘리지 않는다.
 - ${identifierRule}
@@ -834,20 +859,15 @@ export function validateGeneratedJsonlEvidence({
       }
     }
     if (expectation === 'positive') {
-      const ownerClass = getExtendsClass(sourceCode);
-      const directEvidence = [
-        jsonl.content,
-        jsonl.symbol,
-        jsonl.heading,
-        ...(jsonl.api_symbols ?? []),
-        ...(jsonl.code_blocks ?? []).map((block) =>
-          typeof block === 'string' ? block : block?.code,
-        ),
-      ]
-        .filter(Boolean)
-        .join('\n');
-      if (ownerClass && !containsIdentifier(directEvidence, ownerClass)) {
-        return `positive docs_chunks does not contain SOURCE_CODE owner class ${ownerClass}`;
+      const directSymbols = [jsonl.symbol, ...(jsonl.api_symbols ?? [])].filter(Boolean);
+      const unmatchedSymbols = directSymbols.filter(
+        (symbol) => !containsSourceSymbol(sourceCode, symbol),
+      );
+      if (unmatchedSymbols.length > 0) {
+        return `positive docs_chunks symbols are absent from SOURCE_CODE: ${unmatchedSymbols.join(' | ')}`;
+      }
+      if (!directSymbols.some((symbol) => containsSourceSymbol(sourceCode, symbol))) {
+        return 'positive docs_chunks has no direct symbol present in SOURCE_CODE';
       }
     }
     return '';
@@ -873,7 +893,7 @@ export function validateGeneratedJsonlEvidence({
     if (sourceEvidenceDiagnostic) {
       return sourceEvidenceDiagnostic;
     }
-    if (targetCode && !containsCodeEvidence(targetCode, jsonl.target_api)) {
+    if (targetCode && !containsApiEvidence(targetCode, jsonl.target_api)) {
       return 'positive api_mapping target_api is absent from GODOT4_TARGET_CODE';
     }
     return (jsonl.negative_patterns ?? []).length > 0
@@ -924,20 +944,6 @@ function getExpectedDocsMajor(versionKey) {
     return '4';
   }
   return '';
-}
-
-function getExtendsClass(sourceCode) {
-  return String(sourceCode ?? '').match(/^\s*extends\s+([A-Za-z_][A-Za-z0-9_]*)/m)?.[1] ?? '';
-}
-
-function containsIdentifier(source, identifier) {
-  if (!identifier) {
-    return false;
-  }
-  const escaped = identifier.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(^|[^A-Za-z0-9_])${escaped}([^A-Za-z0-9_]|$)`).test(
-    String(source ?? ''),
-  );
 }
 
 function requiresSourceEvidence(versionKey) {
@@ -1011,6 +1017,46 @@ function containsCodeEvidence(sourceCode, candidate) {
   );
 }
 
+function containsApiEvidence(sourceCode, candidate) {
+  if (containsCodeEvidence(sourceCode, candidate)) {
+    return true;
+  }
+  const signatureName = String(candidate ?? '').split('(', 1)[0].trim();
+  return signatureName.length >= 3 && containsSourceSymbol(sourceCode, signatureName);
+}
+
+function containsSourceSymbol(sourceCode, symbol) {
+  if (containsCodeEvidence(sourceCode, symbol)) {
+    return true;
+  }
+  const identifiers = String(symbol ?? '').match(/[A-Za-z_][A-Za-z0-9_]*/g) ?? [];
+  if (identifiers.length === 0) {
+    return false;
+  }
+  const allIdentifiersExist = identifiers.every((identifier) =>
+    containsIdentifier(sourceCode, identifier),
+  );
+  if (!allIdentifiersExist) {
+    return false;
+  }
+  if (identifiers.length === 1) {
+    return true;
+  }
+  const member = identifiers.at(-1);
+  return new RegExp(`\\.\\s*${escapeRegExp(member)}\\b`).test(String(sourceCode ?? ''));
+}
+
+function containsIdentifier(source, identifier) {
+  const escaped = escapeRegExp(identifier);
+  return new RegExp(`(^|[^A-Za-z0-9_])${escaped}([^A-Za-z0-9_]|$)`).test(
+    String(source ?? ''),
+  );
+}
+
+function escapeRegExp(value) {
+  return String(value).replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function normalizeEvidence(value) {
   return String(value ?? '')
     .toLowerCase()
@@ -1033,7 +1079,7 @@ function buildTableGenerationRules({ tableName, versionKey, expectation }) {
     return expectation === 'positive'
       ? [
           versionRule,
-          'SOURCE_CODE의 스크립트 소유 클래스 식별자를 한 글자도 바꾸지 않고 content, code_blocks 또는 api_symbols의 직접 근거에 포함한다. 비슷한 이름의 다른 클래스는 사용하지 않는다.',
+          'symbol과 api_symbols에는 SOURCE_CODE에 문자 그대로 존재하는 직접 식별자만 넣는다. 관련 있어 보여도 코드에 없는 보조 심볼은 넣지 않는다.',
           'content 또는 code_blocks에 SOURCE_CODE의 실제 API 호출이나 고유 문자열을 하나 이상 포함한다.',
           'content와 code_blocks는 SOURCE_CODE와 같은 핵심 목적, 대상 객체, 입력/인자 흐름, 최종 결과를 설명한다.',
           '반복 실행, 단발 실행, 상태 전환, 리소스 교체 흐름이 SOURCE_CODE와 충돌하면 안 된다.',
@@ -1215,6 +1261,12 @@ export function normalizeGeneratedCode(parsed) {
     sourceCode,
     notes: String(parsed.notes ?? ''),
   };
+}
+
+export function hasSourceLineComments(sourceCode) {
+  return String(sourceCode ?? '')
+    .split(/\r?\n/)
+    .some((line) => /^\s*#/.test(line));
 }
 
 export function normalizeYesNo(text) {

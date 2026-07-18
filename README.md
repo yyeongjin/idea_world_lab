@@ -52,6 +52,17 @@
 <details open>
 <summary>2026년 7월</summary>
 
+### 2026 년 7 월 18 일
+
+- `BM25 + embedding + reranker + Qwen direct-evidence validator`를 연결하는 F 전략을 Source Flow Debugger에 구성함
+- PostgreSQL 검색 스키마 마이그레이션과 embedding 인덱싱 스크립트를 추가하고, 검색 후보와 reranker 결과를 디버거에서 확인할 수 있게 함
+- `Qwen Validation Debugger`의 36번부터 45번까지 합성 데이터 E2E 테스트를 진행함
+- 공통 코드 후보도 실제 Godot 3/4 엔진 검사를 모두 통과해야 공통으로 유지하고, 그렇지 않으면 버전별 코드로 분리되도록 확인함
+- 생성된 코드와 `docs_chunks`, `api_mapping`, `label_prototypes` JSONL을 각 청크에서 바로 검사하고, Godot 3/4 교차 검증의 기대 결과와 실제 응답이 모두 일치하는지 확인함
+- 무관 JSONL은 제목 토큰이 가장 적게 겹치는 테스트 항목에서 생성하고, 코드에 없는 설명 주석과 근거 심볼을 구조 검사에서 거부하도록 개선함
+- API 표기에 인자 설명이 포함되어도 실제 대상 코드의 식별자와 호출 구조를 기준으로 검사하도록 개선함
+- 항목별 문법이나 정답을 프롬프트에 직접 등록하지 않고, 생성 코드와 JSONL에서 관찰되는 구조만 검사 기준으로 사용함
+
 ### 2026 년 7 월 17 일
 
 - Markdown -> JSONL Converter로 공식문서 JSONL 변환 수집량을 1328개까지 진행함
