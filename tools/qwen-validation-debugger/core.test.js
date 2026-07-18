@@ -16,6 +16,7 @@ import {
   getDeterministicVerificationAnswer,
   getContrastItemTitle,
   getSlotCase,
+  hasSourceLineComments,
   JSONL_RESPONSE_SCHEMAS,
   makeSampleItems,
   normalizeClassification,
@@ -24,7 +25,11 @@ import {
   TABLE_DEFINITIONS,
   validateGeneratedJsonlEvidence,
 } from './core.js';
-import { getValidationVersions, hasExtendsDeclaration } from './godot-validator.js';
+import {
+  getValidationVersions,
+  hasExtendsDeclaration,
+  hasGodotValidationFailure,
+} from './godot-validator.js';
 
 test('sample list contains 50 checklist items', () => {
   const items = makeSampleItems();
@@ -34,13 +39,29 @@ test('sample list contains 50 checklist items', () => {
   assert.equal(items[49].order, 50);
 });
 
-test('negative JSONL contrast item is selected dynamically from the sample sequence', () => {
+test('negative JSONL contrast item minimizes title-token overlap', () => {
   const items = makeSampleItems();
-  assert.equal(getContrastItemTitle(items[46].title), items[47].title);
+  const current = items[42].title;
+  const selected = getContrastItemTitle(current);
+  const tokens = (title) =>
+    new Set(
+      title
+        .toLowerCase()
+        .match(/[a-z0-9가-힣]+/g)
+        ?.filter((token) => token.length > 1) ?? [],
+    );
+  const currentTokens = tokens(current);
+  const overlap = (title) =>
+    [...tokens(title)].filter((token) => currentTokens.has(token)).length;
+  const minimum = Math.min(
+    ...items.filter(({ title }) => title !== current).map(({ title }) => overlap(title)),
+  );
+  assert.equal(overlap(selected), minimum);
+  assert.notEqual(selected, current);
   assert.notEqual(getContrastItemTitle('custom validation item'), 'custom validation item');
 
   const prompt = buildJsonlPrompt({
-    itemTitle: items[46].title,
+    itemTitle: current,
     tableName: 'api_mapping',
     expectation: 'negative',
     versionKey: 'migration',
@@ -49,7 +70,7 @@ test('negative JSONL contrast item is selected dynamically from the sample seque
     targetCode: 'TARGET_SENTINEL',
   });
   assert.match(prompt, /NEGATIVE_TEST_ITEM/);
-  assert.equal(prompt.includes(items[47].title), true);
+  assert.equal(prompt.includes(selected), true);
   assert.doesNotMatch(prompt, /SOURCE_SENTINEL|TARGET_SENTINEL/);
   assert.match(prompt, /현재 코드는 생성 모델에 제공하지 않는다/);
 });
@@ -77,11 +98,8 @@ test('code prompt does not reuse model-generated classification prose', () => {
   assert.doesNotMatch(prompt, /GODOT4_FOCUS_MUST_NOT_LEAK/);
   assert.match(prompt, /Godot 3.x에서 실제로 유효한 문법과 API만/);
   assert.match(prompt, /반대 버전 전용 클래스/);
-  assert.match(prompt, /Godot 3.x GDScript에는 @로 시작하는 어노테이션 문법이 없다/);
-  assert.match(prompt, /remote, remotesync, master/);
-  assert.match(prompt, /remote func receive_value/);
-  assert.match(prompt, /rpc\(.*receive_value/);
-  assert.match(prompt, /RPC_MODE 상수나 rpc_config로 우회하지 않는다/);
+  assert.match(prompt, /실제 Godot 3.x 엔진 검사에서 오류 없이 통과/);
+  assert.doesNotMatch(prompt, /remote func|@rpc|rpc_config/);
   assert.match(prompt, /같은 기능과 같은 실행 흐름/);
 });
 
@@ -94,10 +112,8 @@ test('Godot 4 code prompt uses Godot 3 code as its reference pair', () => {
   });
   assert.match(prompt, /REFERENCE_GODOT3_CODE/);
   assert.match(prompt, /REFERENCE_GODOT3_SENTINEL/);
-  assert.match(prompt, /Godot 4.x GDScript는 RPC 허용 함수에 @rpc 어노테이션/);
-  assert.match(prompt, /receive_value\.rpc/);
-  assert.match(prompt, /@rpc_mode, @remote 같은 존재하지 않는 어노테이션/);
-  assert.match(prompt, /remote func, remotesync func/);
+  assert.match(prompt, /실제 Godot 4.x 엔진 검사에서 오류 없이 통과/);
+  assert.doesNotMatch(prompt, /remote func|@rpc|receive_value\.rpc/);
   assert.match(prompt, /같은 기능, 같은 대상 객체, 같은 입력 흐름, 같은 최종 결과/);
 });
 
@@ -124,13 +140,22 @@ test('code prompt requires an engine-parseable script with an explicit owner cla
     syntaxScope: 'separate',
     targetVersion: 'godot3',
   });
-  assert.match(prompt, /첫 번째 실행 문장.*extends 선언/);
-  assert.match(prompt, /API를 실제로 소유한 엔진 클래스/);
-  assert.match(prompt, /--check-only --script/);
-  assert.match(prompt, /함수 선언은 스크립트 최상위 들여쓰기/);
-  assert.match(prompt, /존재하지 않는 편의 메서드를 발명하지 않는다/);
-  assert.match(prompt, /로컬 call, pass, 주석 같은 유사 동작으로 대체하지 않는다/);
-  assert.match(prompt, /주석에는 반대 버전 설명을 넣지 않는다/);
+  assert.match(prompt, /첫 번째 실행 문장.*소유 클래스/);
+  assert.match(prompt, /동작을 실제로 수행할 수 있는 엔진 소유 클래스/);
+  assert.match(prompt, /대상 엔진이 오류 없이 읽을 수 있는 완전한 코드/);
+  assert.match(prompt, /존재하지 않는 멤버를 발명하지 않는다/);
+  assert.match(prompt, /대상 객체를 코드에서 실제로 만들거나 참조/);
+  assert.match(prompt, /로그 출력만으로 실제 대상 동작을 대신하지 않는다/);
+  assert.match(prompt, /같은 진입점에서 현재 상태에 따라 양쪽 전환/);
+  assert.doesNotMatch(prompt, /extends하고|local call|pass/);
+  assert.match(prompt, /source_code에는 설명 주석을 작성하지 않는다/);
+  assert.match(prompt, /코드만으로 확인할 수 없는 API 사실을 단정하지 않는다/);
+});
+
+test('generated source line comments are rejected without inspecting domain terms', () => {
+  assert.equal(hasSourceLineComments('extends Node\n\nfunc run():\n\tpass'), false);
+  assert.equal(hasSourceLineComments('extends Node\n# explanation\nfunc run():\n\tpass'), true);
+  assert.equal(hasSourceLineComments('extends Node\nvar marker = "# not a line comment"'), false);
 });
 
 test('engine validation targets both versions only for common code', () => {
@@ -141,6 +166,25 @@ test('engine validation targets both versions only for common code', () => {
   assert.equal(hasExtendsDeclaration('func run():\n\tpass'), false);
 });
 
+test('engine validation treats reported script errors as failures even with a zero exit code', () => {
+  assert.equal(
+    hasGodotValidationFailure(
+      'Godot Engine v4\nSCRIPT ERROR: Parse Error: Could not find base class.\nERROR: Failed to load script.',
+    ),
+    true,
+  );
+  assert.equal(
+    hasGodotValidationFailure('Godot Engine v3\nOpenGL ES 3.0 Renderer\nAsync shader compilation'),
+    false,
+  );
+  assert.equal(
+    hasGodotValidationFailure(
+      `Godot Engine v3\n${String.fromCharCode(27)}[1;31mERROR:${String.fromCharCode(27)}[0;91m invalid call`,
+    ),
+    true,
+  );
+});
+
 test('code validation prompt accepts only yes or no and checks version leakage', () => {
   const prompt = buildCodeVerificationPrompt({
     itemTitle: 'RPC 호출',
@@ -149,8 +193,12 @@ test('code validation prompt accepts only yes or no and checks version leakage',
     sourceCode: 'SOURCE_CODE_SENTINEL',
   });
   assert.match(prompt, /Godot 3.x에서 실제로 유효한 GDScript/);
-  assert.match(prompt, /Godot 4 전용 어노테이션/);
-  assert.match(prompt, /@로 시작하는 어노테이션 문법이 없으므로/);
+  assert.match(prompt, /다른 버전에만 존재하는 문법/);
+  assert.doesNotMatch(prompt, /@rpc|remote func/);
+  assert.match(prompt, /대상 객체의 상태나 결과를 실제로 변경/);
+  assert.match(prompt, /로그만 바뀌고 실제 대상 객체에는 아무 변화가 없으면 "아니오"/);
+  assert.match(prompt, /한 방향 전환만 있거나 서로 다른 진입점에 나뉘면 "아니오"/);
+  assert.match(prompt, /모든 엔진 멤버와 호출 형태가 대상 버전에서 유효/);
   assert.match(prompt, /주석과 코드가 모순되면 "아니오"/);
   assert.match(prompt, /반드시 "예" 또는 "아니오" 하나만/);
   assert.match(prompt, /SOURCE_CODE_SENTINEL/);
@@ -181,6 +229,82 @@ test('jsonl prompt includes table purpose and source code', () => {
   assert.match(prompt, new RegExp(sourceCode));
   assert.match(prompt, /section_path: 문자열 배열/);
   assert.match(prompt, /token_count: 정수 또는 null/);
+});
+
+test('versioned docs JSONL requires matching document major version', () => {
+  const sourceCode = 'extends Node\nfunc run():\n\tpass';
+  const prompt = buildJsonlPrompt({
+    itemTitle: '버전별 문서 근거',
+    tableName: 'docs_chunks',
+    expectation: 'positive',
+    versionKey: 'godot3',
+    versionLabel: 'Godot 3 코드',
+    sourceCode,
+  });
+  assert.match(prompt, /doc_version은 3으로 시작/);
+  assert.match(prompt, /반환형, 내부 구현, 소유 관계, 지원 범위는 아예 설명하지 않고/);
+  assert.match(prompt, /symbol과 api_symbols에는 SOURCE_CODE에 문자 그대로 존재/);
+  assert.equal(
+    validateGeneratedJsonlEvidence({
+      tableName: 'docs_chunks',
+      expectation: 'positive',
+      versionKey: 'godot3',
+      sourceCode,
+      jsonl: {
+        doc_version: '3.5-stable',
+        content: 'Node owner class',
+        code_blocks: [],
+        api_symbols: ['Node'],
+      },
+    }),
+    '',
+  );
+  assert.match(
+    validateGeneratedJsonlEvidence({
+      tableName: 'docs_chunks',
+      expectation: 'positive',
+      versionKey: 'godot3',
+      sourceCode,
+      jsonl: {
+        doc_version: '4.2-stable',
+        content: 'Node owner class',
+        code_blocks: [],
+        api_symbols: ['Node'],
+      },
+    }),
+    /must start with 3/,
+  );
+  assert.match(
+    validateGeneratedJsonlEvidence({
+      tableName: 'docs_chunks',
+      expectation: 'positive',
+      versionKey: 'godot3',
+      sourceCode,
+      jsonl: {
+        doc_version: '3.5-stable',
+        content: 'Node description',
+        code_blocks: [],
+        symbol: 'Node',
+        api_symbols: ['Node', 'UnseenSymbol'],
+      },
+    }),
+    /symbols are absent from SOURCE_CODE: UnseenSymbol/,
+  );
+  assert.equal(
+    validateGeneratedJsonlEvidence({
+      tableName: 'docs_chunks',
+      expectation: 'positive',
+      versionKey: 'godot3',
+      sourceCode:
+        'extends SourceOwner\nfunc run():\n\tvar value = SourceOwner.perform()\n\tif value == OK:\n\t\treturn',
+      jsonl: {
+        doc_version: '3.5-stable',
+        symbol: 'OK',
+        api_symbols: ['SourceOwner.perform'],
+      },
+    }),
+    '',
+  );
 });
 
 test('JSONL generation rules only name fields from the selected table', () => {
@@ -459,6 +583,43 @@ test('positive migration evidence applies source rules by version', () => {
       /must not match SOURCE_CODE/,
     );
   }
+});
+
+test('positive api mapping accepts target API signatures grounded in target calls', () => {
+  const sourceCode = 'extends Node\n\nremote func sync_data(value):\n\tpass';
+  const targetCode = 'extends Node\n\nfunc _ready():\n\tClient.send(value)';
+  assert.equal(
+    validateGeneratedJsonlEvidence({
+      tableName: 'api_mapping',
+      expectation: 'positive',
+      versionKey: 'migration',
+      sourceCode,
+      targetCode,
+      jsonl: {
+        source_api: 'remote func',
+        match_terms: ['remote func'],
+        target_api: 'Client.send(payload)',
+        negative_patterns: [],
+      },
+    }),
+    '',
+  );
+  assert.match(
+    validateGeneratedJsonlEvidence({
+      tableName: 'api_mapping',
+      expectation: 'positive',
+      versionKey: 'migration',
+      sourceCode,
+      targetCode,
+      jsonl: {
+        source_api: 'remote func',
+        match_terms: ['remote func'],
+        target_api: 'Client.receive(payload)',
+        negative_patterns: [],
+      },
+    }),
+    /target_api is absent/,
+  );
 });
 
 test('positive label prototype evidence applies source rules by version', () => {

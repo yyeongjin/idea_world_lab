@@ -13,6 +13,8 @@
     "format:fix": "prettier --write .",
     "source-flow:debug": "node tools/source-flow-debugger/server.js",
     "source-flow:analyze": "node tools/source-flow-debugger/cli.js",
+    "source-flow:f-strategy:migrate": "node scripts/apply_f_strategy_migration.js",
+    "source-flow:f-strategy:index": "node scripts/index_retrieval_embeddings.js",
     "test:source-flow": "node --test tools/source-flow-debugger/*.test.js",
     "validation-debug:debug": "node tools/qwen-validation-debugger/server.js",
     "test:validation-debug": "node --test tools/qwen-validation-debugger/*.test.js"

@@ -20,6 +20,7 @@ import {
   expectedAnswerForVerification,
   getDeterministicVerificationAnswer,
   getContrastItemTitle,
+  hasSourceLineComments,
   JSONL_RESPONSE_SCHEMAS,
   makeSampleItems,
   normalizeClassification,
@@ -37,6 +38,7 @@ const port = Number(process.env.PORT ?? 8520);
 const host = process.env.HOST ?? '127.0.0.1';
 const qwenTimeoutMs = Number(process.env.QWEN_TIMEOUT_MS ?? 180_000);
 const verboseValidation = process.env.VALIDATION_DEBUG_VERBOSE === '1';
+const jsonlGenerationAttempts = 5;
 
 const contentTypes = new Map([
   ['.html', 'text/html; charset=utf-8'],
@@ -103,7 +105,7 @@ const server = createServer(async (request, response) => {
       let rejectedCode = '';
       let rejectionDiagnostic = '';
 
-      for (let attempt = 1; attempt <= 3; attempt += 1) {
+      for (let attempt = 1; attempt <= jsonlGenerationAttempts; attempt += 1) {
         const prompt = buildCodePrompt({
           itemTitle,
           syntaxScope,
@@ -134,14 +136,25 @@ const server = createServer(async (request, response) => {
         }
         const responseMatchesRequest =
           code.godotVersion === targetVersion && code.syntaxScope === syntaxScope;
-        const engineValidation = responseMatchesRequest
-          ? // Each retry validates the code generated immediately above.
-            // eslint-disable-next-line no-await-in-loop
-            await validateGodotSource({ targetVersion, sourceCode: code.sourceCode })
-          : {
-              valid: false,
-              diagnostic: 'response godot_version or syntax_scope did not match the request',
-            };
+        let engineValidation;
+        if (!responseMatchesRequest) {
+          engineValidation = {
+            valid: false,
+            diagnostic: 'response godot_version or syntax_scope did not match the request',
+          };
+        } else if (hasSourceLineComments(code.sourceCode)) {
+          engineValidation = {
+            valid: false,
+            diagnostic: 'source_code contains explanatory line comments',
+          };
+        } else {
+          // Each retry validates the code generated immediately above.
+          // eslint-disable-next-line no-await-in-loop
+          engineValidation = await validateGodotSource({
+            targetVersion,
+            sourceCode: code.sourceCode,
+          });
+        }
         const verificationPrompt = buildCodeVerificationPrompt({
           itemTitle,
           syntaxScope,
@@ -177,10 +190,13 @@ const server = createServer(async (request, response) => {
           : engineValidation.diagnostic;
       }
 
-      throw new HttpError(
+      const generationError = new HttpError(
         `generated code failed validation after 3 attempts: ${rejectionDiagnostic}`,
         422,
       );
+      generationError.code =
+        targetVersion === 'common' ? 'COMMON_CODE_NOT_PORTABLE' : 'CODE_VALIDATION_FAILED';
+      throw generationError;
     }
 
     if (request.method === 'POST' && request.url === '/api/generate-jsonl') {
@@ -260,7 +276,10 @@ const server = createServer(async (request, response) => {
           }
         }
       }
-      throw new HttpError(`JSONL generation failed after 3 attempts: ${generationDiagnostic}`, 422);
+      throw new HttpError(
+        `JSONL generation failed after ${jsonlGenerationAttempts} attempts: ${generationDiagnostic}`,
+        422,
+      );
     }
 
     if (request.method === 'POST' && request.url === '/api/verify-jsonl') {
@@ -315,7 +334,14 @@ const server = createServer(async (request, response) => {
 
     sendJson(response, { error: 'method not allowed' }, 405);
   } catch (error) {
-    sendJson(response, { error: error.message }, error.statusCode ?? 500);
+    sendJson(
+      response,
+      {
+        error: error.message,
+        ...(error.code ? { code: error.code } : {}),
+      },
+      error.statusCode ?? 500,
+    );
   }
 });
 

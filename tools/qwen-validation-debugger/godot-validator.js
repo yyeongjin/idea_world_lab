@@ -23,6 +23,22 @@ const ENGINE_CONFIG = {
       '/Applications/Godot3.app/Contents/MacOS/Godot',
     ],
     args: ['--no-window', '--check-only', '--script'],
+    smokeArgs: ['--no-window', '--script'],
+    runnerSource: `extends SceneTree
+
+var instance = null
+
+func _init():
+	print("QWEN_GODOT_SMOKE_STARTED")
+	var source = load("res://snippet.gd")
+	if source == null:
+		quit(2)
+		return
+	instance = source.new()
+	if instance is Node:
+		get_root().add_child(instance)
+	quit()
+`,
   },
   godot4: {
     envName: 'GODOT4_BIN',
@@ -32,6 +48,22 @@ const ENGINE_CONFIG = {
       '/Applications/Godot.app/Contents/MacOS/Godot',
     ],
     args: ['--headless', '--check-only', '--script'],
+    smokeArgs: ['--headless', '--script'],
+    runnerSource: `extends SceneTree
+
+var instance = null
+
+func _initialize():
+	print("QWEN_GODOT_SMOKE_STARTED")
+	var source = load("res://snippet.gd")
+	if source == null:
+		quit(2)
+		return
+	instance = source.new()
+	if instance is Node:
+		root.add_child(instance)
+	quit()
+`,
   },
 };
 
@@ -47,6 +79,16 @@ export function getValidationVersions(targetVersion) {
     return [targetVersion];
   }
   throw new Error(`unsupported targetVersion: ${targetVersion}`);
+}
+
+export function hasGodotValidationFailure(output) {
+  const normalizedOutput = String(output ?? '').replaceAll(
+    new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g'),
+    '',
+  );
+  return /(?:^|\n)\s*(?:SCRIPT ERROR:|ERROR:)|Parse Error:|Failed to load script/i.test(
+    normalizedOutput,
+  );
 }
 
 export async function validateGodotSource({ targetVersion, sourceCode }) {
@@ -94,18 +136,45 @@ async function resolveGodotBinary(version) {
 async function checkWithEngine({ version, binary, sourceCode }) {
   const tempDirectory = await mkdtemp(path.join(os.tmpdir(), 'qwen-godot-check-'));
   const scriptPath = path.join(tempDirectory, 'snippet.gd');
+  const runnerPath = path.join(tempDirectory, 'runner.gd');
   try {
     await writeFile(scriptPath, `${sourceCode.trim()}\n`, 'utf8');
-    const result = await runProcess(binary, [...ENGINE_CONFIG[version].args, scriptPath], {
+    const syntaxResult = await runProcess(binary, [...ENGINE_CONFIG[version].args, scriptPath], {
       cwd: tempDirectory,
       timeoutMs: 30_000,
     });
-    if (result.exitCode === 0) {
+    if (
+      syntaxResult.exitCode !== 0 ||
+      hasGodotValidationFailure(syntaxResult.output)
+    ) {
+      return {
+        valid: false,
+        diagnostic: sanitizeDiagnostic(syntaxResult.output, tempDirectory, version, 'syntax'),
+      };
+    }
+
+    await writeFile(runnerPath, ENGINE_CONFIG[version].runnerSource, 'utf8');
+    const smokeResult = await runProcess(
+      binary,
+      [...ENGINE_CONFIG[version].smokeArgs, runnerPath],
+      {
+        cwd: tempDirectory,
+        timeoutMs: 30_000,
+      },
+    );
+    if (
+      smokeResult.exitCode === 0 &&
+      smokeResult.output.includes('QWEN_GODOT_SMOKE_STARTED') &&
+      !hasGodotValidationFailure(smokeResult.output)
+    ) {
       return { valid: true, diagnostic: '' };
+    }
+    if (!smokeResult.output.includes('QWEN_GODOT_SMOKE_STARTED')) {
+      smokeResult.output += '\nruntime smoke runner did not start';
     }
     return {
       valid: false,
-      diagnostic: sanitizeDiagnostic(result.output, tempDirectory, version),
+      diagnostic: sanitizeDiagnostic(smokeResult.output, tempDirectory, version, 'runtime smoke'),
     };
   } finally {
     await rm(tempDirectory, { recursive: true, force: true });
@@ -142,7 +211,7 @@ function runProcess(command, args, { cwd, timeoutMs }) {
   });
 }
 
-function sanitizeDiagnostic(output, tempDirectory, version) {
+function sanitizeDiagnostic(output, tempDirectory, version, phase) {
   const withoutPaths = String(output)
     .split(tempDirectory)
     .join('<temp>')
@@ -165,5 +234,5 @@ function sanitizeDiagnostic(output, tempDirectory, version) {
         !line.startsWith('Registered camera '),
     )
     .slice(-12);
-  return `${version} --check-only failed:\n${usefulLines.join('\n')}`.trim();
+  return `${version} ${phase} failed:\n${usefulLines.join('\n')}`.trim();
 }
