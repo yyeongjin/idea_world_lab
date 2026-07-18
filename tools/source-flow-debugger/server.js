@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { analyzeSourceFlow, SAMPLE_INPUT } from './flow.js';
 import {
   applyRerankResponse,
+  buildLexicalWebsearchQuery,
   buildSearchDocument,
   candidateToJsonLine,
   mergeCandidateLists,
@@ -24,6 +25,8 @@ const port = Number(process.env.PORT ?? 8510);
 const host = process.env.HOST ?? '127.0.0.1';
 const MAX_DB_RESULTS = 20;
 const F_STRATEGY_CANDIDATE_LIMIT = 80;
+const MAX_LEXICAL_PREFILTER_RESULTS = 500;
+const EMBEDDING_DIMENSIONS = 1024;
 const DEFAULT_EMBEDDING_ENDPOINT = 'https://integrate.api.nvidia.com/v1/embeddings';
 const DEFAULT_EMBEDDING_MODEL = 'nvidia/nemotron-3-embed-1b';
 const DEFAULT_RERANK_ENDPOINT =
@@ -206,7 +209,12 @@ async function retrieveJsonl(body) {
   return withPostgresClient(databaseUrl, async (client) => {
     const tableResults = [];
     for (const table of tables) {
-      const loaded = await loadTableDocuments(client, table);
+      const loaded = await loadTableDocuments(
+        client,
+        table,
+        chunkText,
+        Math.min(MAX_LEXICAL_PREFILTER_RESULTS, Math.max(100, limit * 20)),
+      );
       tableResults.push({
         table,
         error: loaded.error,
@@ -252,7 +260,11 @@ async function retrieveWithFStrategy(body) {
   }
 
   return withPostgresClient(databaseUrl, async (client) => {
-    const tableLoads = await Promise.all(tables.map((table) => loadTableDocuments(client, table)));
+    const tableLoads = await Promise.all(
+      tables.map((table) =>
+        loadTableDocuments(client, table, chunkText, MAX_LEXICAL_PREFILTER_RESULTS),
+      ),
+    );
     const documents = tableLoads.flatMap((result) => result.documents);
     const tableErrors = tableLoads
       .filter((result) => result.error)
@@ -304,7 +316,7 @@ async function retrieveWithFStrategy(body) {
       stages: {
         bm25: {
           status: 'completed',
-          implementation: 'Okapi BM25',
+          implementation: 'Okapi BM25 over indexed PostgreSQL lexical prefilter',
           count: bm25Candidates.length,
           candidates: bm25Candidates.map(presentCandidate),
         },
@@ -359,8 +371,9 @@ async function withPostgresClient(databaseUrl, callback) {
   }
 }
 
-async function loadTableDocuments(client, table) {
-  const tableName = TABLE_CONFIG[table].relation;
+async function loadTableDocuments(client, table, chunkText, prefilterLimit) {
+  const tableConfig = TABLE_CONFIG[table];
+  const tableName = tableConfig.relation;
   const tableCheck = await client.query('select to_regclass($1) as table_name', [tableName]);
   if (!tableCheck.rows[0].table_name) {
     return {
@@ -369,11 +382,40 @@ async function loadTableDocuments(client, table) {
       error: `${tableName} does not exist`,
     };
   }
+  const [schemaName, relationName] = tableName.split('.');
+  const hasSearchVector = await tableHasColumn(
+    client,
+    schemaName,
+    relationName,
+    'search_tsv',
+  );
+  if (!hasSearchVector) {
+    return {
+      table,
+      documents: [],
+      error: `${tableName}.search_tsv does not exist; run the F strategy migration`,
+    };
+  }
+  const lexicalQuery = buildLexicalWebsearchQuery(chunkText);
+  if (!lexicalQuery) {
+    return { table, documents: [] };
+  }
   const result = await client.query(
     `
-      select to_jsonb(row_data) - 'embedding' - 'search_tsv' as record
+      with lexical_query as (
+        select websearch_to_tsquery('simple', $1) as value
+      )
+      select
+        to_jsonb(row_data) - 'embedding' - 'search_tsv' as record
       from ${tableName} as row_data
+      cross join lexical_query
+      where row_data.search_tsv @@ lexical_query.value
+      order by
+        ts_rank_cd(row_data.search_tsv, lexical_query.value) desc,
+        row_data.${tableConfig.idColumn}
+      limit $2
     `,
+    [lexicalQuery, prefilterLimit],
   );
 
   return {
@@ -437,6 +479,11 @@ async function runEmbeddingStage({ client, tables, chunkText, config }) {
       },
     });
     const vector = parseEmbeddingVector(payload);
+    if (vector.length !== EMBEDDING_DIMENSIONS) {
+      throw new Error(
+        `embedding response used ${vector.length} dimensions; database index expects ${EMBEDDING_DIMENSIONS}`,
+      );
+    }
     const vectorLiteral = `[${vector.join(',')}]`;
     const candidates = [];
 
@@ -444,17 +491,15 @@ async function runEmbeddingStage({ client, tables, chunkText, config }) {
       const tableConfig = TABLE_CONFIG[table];
       const result = await client.query(
         `
-          with matching_embeddings as materialized (
-            select *
-            from ${tableConfig.relation}
-            where embedding is not null
-              and embedding_model = $2
-          )
           select
             to_jsonb(row_data) - 'embedding' - 'search_tsv' as record,
-            1 - (row_data.embedding <=> $1::vector) as score
-          from matching_embeddings as row_data
-          order by row_data.embedding <=> $1::vector
+            1 - (
+              row_data.embedding::vector(1024) <=> $1::vector(1024)
+            ) as score
+          from ${tableConfig.relation} as row_data
+          where row_data.embedding is not null
+            and row_data.embedding_model = $2
+          order by row_data.embedding::vector(1024) <=> $1::vector(1024)
           limit $3
         `,
         [vectorLiteral, config.embeddingModel, F_STRATEGY_CANDIDATE_LIMIT],

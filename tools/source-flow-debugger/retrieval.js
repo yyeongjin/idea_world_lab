@@ -104,6 +104,22 @@ export function tokenizeCodeText(value) {
   return tokens;
 }
 
+export function buildLexicalWebsearchQuery(value, { limit = 64 } = {}) {
+  const terms = [];
+  const seen = new Set();
+  for (const token of tokenizeCodeText(value)) {
+    if (!/^[\p{L}\p{N}_]+$/u.test(token) || seen.has(token)) {
+      continue;
+    }
+    seen.add(token);
+    terms.push(`"${token}"`);
+    if (terms.length >= limit) {
+      break;
+    }
+  }
+  return terms.join(' OR ');
+}
+
 export function rankBm25(query, documents, { limit = 80, k1 = 1.2, b = 0.75 } = {}) {
   const queryTerms = [...new Set(tokenizeCodeText(query))];
   if (queryTerms.length === 0 || documents.length === 0) {
@@ -221,19 +237,22 @@ export function applyRerankResponse(candidates, payload, { limit = 20 } = {}) {
     .map((ranking) => {
       const index = Number(ranking.index);
       if (!Number.isInteger(index) || index < 0 || index >= candidates.length) {
-        return null;
+        throw new Error(`reranker response contained an invalid candidate index: ${ranking.index}`);
       }
       const candidate = candidates[index];
       if (seen.has(candidate.key)) {
-        return null;
+        throw new Error(`reranker response contained a duplicate candidate index: ${index}`);
       }
       seen.add(candidate.key);
+      const rerankScore = Number(ranking.logit ?? ranking.score ?? 0);
+      if (!Number.isFinite(rerankScore)) {
+        throw new Error(`reranker response contained a non-finite score at index ${index}`);
+      }
       return {
         ...candidate,
-        rerankScore: Number(ranking.logit ?? ranking.score ?? 0),
+        rerankScore,
       };
     })
-    .filter(Boolean)
     .slice(0, limit)
     .map((candidate, index) => ({
       ...candidate,

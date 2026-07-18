@@ -14,7 +14,11 @@ const endpoint = String(process.env.F_STRATEGY_EMBEDDING_ENDPOINT ?? DEFAULT_END
 const model = String(process.env.F_STRATEGY_EMBEDDING_MODEL ?? DEFAULT_MODEL).trim();
 const batchSize = normalizeBatchSize(process.env.F_STRATEGY_EMBEDDING_BATCH_SIZE);
 const requestAttempts = normalizeRequestAttempts(process.env.F_STRATEGY_EMBEDDING_REQUEST_ATTEMPTS);
+const embeddingDimensions = normalizeEmbeddingDimensions(
+  process.env.F_STRATEGY_EMBEDDING_DIMENSIONS,
+);
 const RETRYABLE_STATUSES = new Set([429, 502, 503, 504]);
+const MAX_STALE_PASSES = 5;
 
 if (!databaseUrl) {
   throw new Error('DATABASE_URL is required');
@@ -39,51 +43,102 @@ try {
 }
 
 async function indexTable(table, config) {
-  const result = await client.query(
-    `
-      select to_jsonb(row_data) - 'embedding' - 'search_tsv' as record
-      from ${config.relation} as row_data
-      where row_data.embedding is null
-        or row_data.embedding_model is distinct from $1
-      order by row_data.${config.idColumn}
-    `,
-    [model],
-  );
-  console.log(`${table}: ${result.rowCount} row(s) need embeddings.`);
+  let indexedCount = 0;
+  for (let pass = 1; pass <= MAX_STALE_PASSES; pass += 1) {
+    let cursor = '';
+    let scannedCount = 0;
+    let staleCount = 0;
 
-  for (let offset = 0; offset < result.rows.length; offset += batchSize) {
-    const batch = result.rows.slice(offset, offset + batchSize);
-    const documents = batch.map((row) => buildSearchDocument(table, row.record));
-    const vectors = await requestEmbeddings(documents.map((document) => document.text));
-    if (vectors.length !== documents.length) {
-      throw new Error(
-        `${table}: provider returned ${vectors.length} vectors for ${documents.length} inputs`,
+    while (true) {
+      const result = await client.query(
+        `
+          select
+            to_jsonb(row_data) - 'embedding' - 'embedding_model' - 'search_tsv' as record,
+            row_data.${config.idColumn}::text as page_key,
+            md5(
+              (
+                to_jsonb(row_data) - 'embedding' - 'embedding_model' - 'search_tsv'
+              )::text
+            ) as content_fingerprint
+          from ${config.relation} as row_data
+          where (
+            row_data.embedding is null
+            or row_data.embedding_model is distinct from $1
+          )
+            and row_data.${config.idColumn}::text > $2
+          order by row_data.${config.idColumn}::text
+          limit $3
+        `,
+        [model, cursor, batchSize],
+      );
+      if (result.rowCount === 0) {
+        break;
+      }
+
+      const documents = result.rows.map((row) => buildSearchDocument(table, row.record));
+      const vectors = await requestEmbeddings(documents.map((document) => document.text));
+      if (vectors.length !== documents.length) {
+        throw new Error(
+          `${table}: provider returned ${vectors.length} vectors for ${documents.length} inputs`,
+        );
+      }
+      for (const vector of vectors) {
+        if (vector.length !== embeddingDimensions) {
+          throw new Error(
+            `${table}: provider returned ${vector.length} dimensions; expected ${embeddingDimensions}`,
+          );
+        }
+      }
+
+      await client.query('begin');
+      try {
+        for (const [index, document] of documents.entries()) {
+          const updateResult = await client.query(
+            `
+              update ${config.relation} as row_data
+              set embedding = $1::vector,
+                  embedding_model = $2
+              where row_data.${config.idColumn} = $3
+                and md5(
+                  (
+                    to_jsonb(row_data) - 'embedding' - 'embedding_model' - 'search_tsv'
+                  )::text
+                ) = $4
+            `,
+            [
+              `[${vectors[index].join(',')}]`,
+              model,
+              document.id,
+              result.rows[index].content_fingerprint,
+            ],
+          );
+          if (updateResult.rowCount === 0) {
+            staleCount += 1;
+          } else {
+            indexedCount += 1;
+          }
+        }
+        await client.query('commit');
+      } catch (error) {
+        await client.query('rollback');
+        throw error;
+      }
+
+      scannedCount += result.rowCount;
+      cursor = result.rows.at(-1).page_key;
+      console.log(
+        `${table}: pass ${pass} processed ${scannedCount} row(s), indexed ${indexedCount}, stale ${staleCount}`,
       );
     }
 
-    await client.query('begin');
-    try {
-      for (const [index, document] of documents.entries()) {
-        await client.query(
-          `
-            update ${config.relation}
-            set embedding = $1::vector,
-                embedding_model = $2
-            where ${config.idColumn} = $3
-          `,
-          [`[${vectors[index].join(',')}]`, model, document.id],
-        );
-      }
-      await client.query('commit');
-    } catch (error) {
-      await client.query('rollback');
-      throw error;
+    if (staleCount === 0) {
+      console.log(`${table}: indexing complete; ${indexedCount} row(s) updated.`);
+      return;
     }
-
-    console.log(
-      `${table}: indexed ${Math.min(offset + batch.length, result.rows.length)}/${result.rows.length}`,
-    );
+    console.log(`${table}: retrying ${staleCount} row(s) changed during embedding requests.`);
   }
+
+  throw new Error(`${table}: rows kept changing during ${MAX_STALE_PASSES} indexing passes`);
 }
 
 async function requestEmbeddings(inputs) {
@@ -158,6 +213,14 @@ function normalizeRequestAttempts(value) {
     return 3;
   }
   return Math.min(10, Math.max(1, Math.trunc(parsed)));
+}
+
+function normalizeEmbeddingDimensions(value) {
+  const parsed = Number(value ?? 1024);
+  if (!Number.isFinite(parsed)) {
+    return 1024;
+  }
+  return Math.min(16_384, Math.max(1, Math.trunc(parsed)));
 }
 
 function parseRetryAfter(value) {

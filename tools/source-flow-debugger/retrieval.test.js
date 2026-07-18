@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   applyRerankResponse,
+  buildLexicalWebsearchQuery,
   buildSearchDocument,
   mergeCandidateLists,
   parseEmbeddingVector,
@@ -50,6 +51,13 @@ test('real BM25 ranks direct code evidence above generic movement text', () => {
   assert.equal(ranked[0].id, 'direct');
   assert.ok(ranked[0].matchedTerms.includes('input.is_action_pressed'));
   assert.ok(ranked[0].bm25Score > 0);
+});
+
+test('builds a bounded PostgreSQL websearch query from general code tokens', () => {
+  const query = buildLexicalWebsearchQuery('Input.isActionPressed("move_left")', { limit: 4 });
+
+  assert.equal(query, '"input" OR "is" OR "action" OR "pressed"');
+  assert.equal(buildLexicalWebsearchQuery('...'), '');
 });
 
 test('builds table documents without exposing vectors', () => {
@@ -114,6 +122,32 @@ test('maps reranker indices back to the candidate records', () => {
     ['b', 'a'],
   );
   assert.equal(ranked[0].rerankScore, 3.2);
+});
+
+test('rejects malformed reranker rankings instead of silently dropping them', () => {
+  const candidates = [
+    { key: 'a', table: 'docs_chunks', id: 'a', record: {}, text: 'a' },
+    { key: 'b', table: 'docs_chunks', id: 'b', record: {}, text: 'b' },
+  ];
+
+  assert.throws(
+    () => applyRerankResponse(candidates, { rankings: [{ index: 2, score: 1 }] }),
+    /invalid candidate index/,
+  );
+  assert.throws(
+    () =>
+      applyRerankResponse(candidates, {
+        rankings: [
+          { index: 0, score: 2 },
+          { index: 0, score: 1 },
+        ],
+      }),
+    /duplicate candidate index/,
+  );
+  assert.throws(
+    () => applyRerankResponse(candidates, { rankings: [{ index: 0, score: 'NaN' }] }),
+    /non-finite score/,
+  );
 });
 
 test('parses provider payloads and fenced validator JSON', () => {

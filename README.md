@@ -54,6 +54,7 @@
 
 ### 2026 년 7 월 18 일
 
+- Markdown -> JSONL Converter로 공식문서 JSONL 변환 수집량을 1,550개 중 1,383개까지 진행함
 - `BM25 + embedding + reranker + Qwen direct-evidence validator`를 연결하는 F 전략을 Source Flow Debugger에 구성함
 - PostgreSQL 검색 스키마 마이그레이션과 embedding 인덱싱 스크립트를 추가하고, 검색 후보와 reranker 결과를 디버거에서 확인할 수 있게 함
 - `Qwen Validation Debugger`의 36번부터 45번까지 합성 데이터 E2E 테스트를 진행함
@@ -62,6 +63,7 @@
 - 무관 JSONL은 제목 토큰이 가장 적게 겹치는 테스트 항목에서 생성하고, 코드에 없는 설명 주석과 근거 심볼을 구조 검사에서 거부하도록 개선함
 - API 표기에 인자 설명이 포함되어도 실제 대상 코드의 식별자와 호출 구조를 기준으로 검사하도록 개선함
 - 항목별 문법이나 정답을 프롬프트에 직접 등록하지 않고, 생성 코드와 JSONL에서 관찰되는 구조만 검사 기준으로 사용함
+- 회고: [docs/retrospectives/2026-07-18.md](docs/ko/retrospectives/2026-07-18.md)
 
 ### 2026 년 7 월 17 일
 
