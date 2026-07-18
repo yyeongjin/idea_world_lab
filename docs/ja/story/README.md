@@ -1,4 +1,4 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=ja hash=5c477e409ccbb7ad53b71e9a9324ea85b5c6bba3bfd6dbf9413601afb802e7ea -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=ja hash=e72299e1099b60c484f2f8f7a62bd22108fcd0537d5c8af3ea7e7fa41b3d2a3f -->
 
 # ストーリーキーワード
 
@@ -6,6 +6,10 @@
 
 <details open>
 <summary>2026年 7月</summary>
+
+### 2026年 7月 18日
+
+- 純粋な生命力
 
 ### 2026年 7月 17日
 
@@ -17,7 +21,7 @@
 
 ### 2026年 7月 12日
 
-- 嘘が真実だった npc
+- 嘘が真実だった NPC
 
 ### 2026年 7月 10日
 
@@ -29,7 +33,7 @@
 
 ### 2026年 7月 7日
 
-- 果物の中にお洒落な者がいた
+- 果物の中にオシャレな者がいた
 
 ### 2026年 7月 6日
 

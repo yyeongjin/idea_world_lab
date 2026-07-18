@@ -1,11 +1,15 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=es hash=5c477e409ccbb7ad53b71e9a9324ea85b5c6bba3bfd6dbf9413601afb802e7ea -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=es hash=e72299e1099b60c484f2f8f7a62bd22108fcd0537d5c8af3ea7e7fa41b3d2a3f -->
 
 # Palabras clave de la historia
 
-Para poder retomar la dirección de creación del juego, se dejan las palabras clave de la historia que surgen cada día, organizadas por fecha.
+Para poder retomar la dirección de producción del juego, se dejan las palabras clave de la historia que surgen cada día, organizadas por fecha.
 
 <details open>
 <summary>Julio de 2026</summary>
+
+### 18 de julio de 2026
+
+- Pura vitalidad
 
 ### 17 de julio de 2026
 
@@ -13,7 +17,7 @@ Para poder retomar la dirección de creación del juego, se dejan las palabras c
 
 ### 13 de julio de 2026
 
-- Recuerdos olvidados
+- Recuerdo olvidado
 
 ### 12 de julio de 2026
 
@@ -25,14 +29,14 @@ Para poder retomar la dirección de creación del juego, se dejan las palabras c
 
 ### 8 de julio de 2026
 
-- Ver las estrellas y pedir un deseo.
+- Pidiendo un deseo al ver las estrellas.
 
 ### 7 de julio de 2026
 
-- Entre las frutas había un elegante.
+- Entre las frutas había un elegante
 
 ### 6 de julio de 2026
 
-- La reminiscencia del abuelo
+- Recuerdo del abuelo
 
 </details>

@@ -1,11 +1,15 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=pt-BR hash=5c477e409ccbb7ad53b71e9a9324ea85b5c6bba3bfd6dbf9413601afb802e7ea -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=pt-BR hash=e72299e1099b60c484f2f8f7a62bd22108fcd0537d5c8af3ea7e7fa41b3d2a3f -->
 
 # Palavras‑chave da história
 
-Para que possamos retomar a direção da produção do jogo, registre diariamente as palavras‑chave da história que surgirem, organizadas por data.
+Para que possamos retomar a direção de produção do jogo, registre diariamente as palavras‑chave da história que surgirem, organizadas por data.
 
 <details open>
 <summary>Julho de 2026</summary>
+
+### 18 de julho de 2026
+
+- Energia vital pura
 
 ### 17 de julho de 2026
 
@@ -13,7 +17,7 @@ Para que possamos retomar a direção da produção do jogo, registre diariament
 
 ### 13 de julho de 2026
 
-- Memórias esquecidas
+- Memória esquecida
 
 ### 12 de julho de 2026
 
@@ -25,7 +29,7 @@ Para que possamos retomar a direção da produção do jogo, registre diariament
 
 ### 8 de julho de 2026
 
-- Desejo ao ver as estrelas.
+- Fazendo um pedido ao ver as estrelas.
 
 ### 7 de julho de 2026
 
