@@ -322,16 +322,19 @@ async function loadConfiguration() {
     rerankModelInput.value = strategy.rerankModel ?? '';
     qwenEndpointInput.value ||= strategy.validatorEndpoint ?? '';
     qwenModelInput.value ||= strategy.validatorModel ?? '';
-    datasetStatus.textContent = [
-      dataset.file ?? 'godot-rag.sqlite3',
-      `schema v${dataset.schemaVersion ?? '?'}`,
-      `revision ${String(dataset.datasetRevision ?? '').slice(0, 12) || 'unknown'}`,
-      `${Object.values(dataset.storedRows ?? {}).reduce(
-        (total, count) => total + Number(count),
-        0,
-      )} records`,
-      `${dataset.embeddingRows ?? 0} embeddings`,
-    ].join(' · ');
+    datasetStatus.textContent =
+      dataset.available === false
+        ? `${dataset.file ?? 'godot-rag.sqlite3'} · snapshot unavailable`
+        : [
+            dataset.file ?? 'godot-rag.sqlite3',
+            `schema v${dataset.schemaVersion ?? '?'}`,
+            `revision ${String(dataset.datasetRevision ?? '').slice(0, 12) || 'unknown'}`,
+            `${Object.values(dataset.storedRows ?? {}).reduce(
+              (total, count) => total + Number(count),
+              0,
+            )} records`,
+            `${dataset.embeddingRows ?? 0} embeddings`,
+          ].join(' · ');
     providerStatus.textContent = [
       `NVIDIA key: ${strategy.apiKeyConfigured ? 'server configured' : 'local input required'}`,
       `Validator key: ${

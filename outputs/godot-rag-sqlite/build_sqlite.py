@@ -16,10 +16,28 @@ from urllib.parse import urlparse
 
 
 TABLE_CONFIG = {
-    "docs_chunks": ("chunk_id", "docs_chunks"),
-    "api_mapping": ("mapping_id", "api_mapping"),
-    "label_prototypes": ("prototype_id", "label_prototypes"),
-    "validation_errors": (None, "validation_errors"),
+    "docs_chunks": {
+        "id_field": "chunk_id",
+        "select_raw_json": "SELECT raw_json FROM docs_chunks WHERE chunk_id = ?",
+        "count_rows": "SELECT COUNT(*) FROM docs_chunks",
+    },
+    "api_mapping": {
+        "id_field": "mapping_id",
+        "select_raw_json": "SELECT raw_json FROM api_mapping WHERE mapping_id = ?",
+        "count_rows": "SELECT COUNT(*) FROM api_mapping",
+    },
+    "label_prototypes": {
+        "id_field": "prototype_id",
+        "select_raw_json": (
+            "SELECT raw_json FROM label_prototypes WHERE prototype_id = ?"
+        ),
+        "count_rows": "SELECT COUNT(*) FROM label_prototypes",
+    },
+    "validation_errors": {
+        "id_field": None,
+        "select_raw_json": None,
+        "count_rows": "SELECT COUNT(*) FROM validation_errors",
+    },
 }
 
 URL_PATTERN = re.compile(r"https?://[^\s'\"\\)]+")
@@ -96,11 +114,10 @@ def restore_embeddings(
     restored: Counter[str] = Counter()
     for table_name, record_id, model, dimensions, content_sha, vector, indexed_at in rows:
         table_config = TABLE_CONFIG.get(table_name)
-        if not table_config or not table_config[0]:
+        if not table_config or not table_config["select_raw_json"]:
             continue
-        id_column = table_config[0]
         current = connection.execute(
-            f"SELECT raw_json FROM {table_name} WHERE {id_column} = ?",
+            table_config["select_raw_json"],
             (record_id,),
         ).fetchone()
         if not current or sha256_bytes(current[0].encode("utf-8")) != content_sha:
@@ -372,7 +389,7 @@ def main() -> int:
                 if not isinstance(record, dict):
                     raise RuntimeError(f"Expected object at {path.name}:{line_number}")
 
-                id_field, _ = TABLE_CONFIG[table_name]
+                id_field = TABLE_CONFIG[table_name]["id_field"]
                 if id_field:
                     raw_id = record.get(id_field)
                     if not isinstance(raw_id, str) or not raw_id.strip():
@@ -493,9 +510,9 @@ def main() -> int:
 
     stored_rows = {}
     verification_connection = sqlite3.connect(args.output)
-    for table_name in TABLE_CONFIG:
+    for table_name, table_config in TABLE_CONFIG.items():
         stored_rows[table_name] = verification_connection.execute(
-            f"SELECT COUNT(*) FROM {table_name}"
+            table_config["count_rows"]
         ).fetchone()[0]
     fts_rows = {
         "docs_chunks_fts": verification_connection.execute(

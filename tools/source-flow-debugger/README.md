@@ -51,6 +51,10 @@ export F_STRATEGY_VALIDATOR_API_KEY='...'
 npm run source-flow:f-strategy:index
 ```
 
+인덱서는 기본 512개 레코드씩 SQLite를 읽고, 변경된 레코드만 API 배치로
+전송한다. 메모리 사용량을 조절해야 하면 `F_STRATEGY_INDEX_PAGE_SIZE`로
+페이지 크기를 바꿀 수 있다.
+
 도구를 실행한다.
 
 ```bash

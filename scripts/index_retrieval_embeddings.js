@@ -34,6 +34,7 @@ const apiKey = String(process.env.F_STRATEGY_API_KEY ?? process.env.NVIDIA_API_K
 const endpoint = String(process.env.F_STRATEGY_EMBEDDING_ENDPOINT ?? DEFAULT_ENDPOINT).trim();
 const model = String(process.env.F_STRATEGY_EMBEDDING_MODEL ?? DEFAULT_MODEL).trim();
 const batchSize = normalizeBatchSize(process.env.F_STRATEGY_EMBEDDING_BATCH_SIZE);
+const indexPageSize = normalizeIndexPageSize(process.env.F_STRATEGY_INDEX_PAGE_SIZE);
 const requestAttempts = normalizeRequestAttempts(process.env.F_STRATEGY_EMBEDDING_REQUEST_ATTEMPTS);
 const expectedDimensions = normalizeEmbeddingDimensions(
   process.env.F_STRATEGY_EMBEDDING_DIMENSIONS,
@@ -56,33 +57,22 @@ try {
 await refreshManifest();
 
 async function indexTable(databaseHandle, table, config) {
-  const rows = databaseHandle
-    .prepare(
-      `SELECT ${config.idColumn} AS record_id, raw_json
-       FROM ${config.tableName}
-       ORDER BY ${config.idColumn}`,
-    )
-    .all();
-  const existingStatement = databaseHandle.prepare(
-    `SELECT dimensions, content_sha256 FROM record_embeddings
-     WHERE table_name = ? AND record_id = ? AND embedding_model = ?`,
+  const sourceRowCount = Number(
+    databaseHandle.prepare(`SELECT COUNT(*) AS count FROM ${config.tableName}`).get().count,
   );
-  const pending = rows
-    .map((row) => ({
-      ...row,
-      contentSha256: sha256Text(row.raw_json),
-      document: buildSearchDocument(table, JSON.parse(row.raw_json)),
-    }))
-    .filter((row) => {
-      const existing = existingStatement.get(table, row.record_id, model);
-      return (
-        !existing ||
-        existing.content_sha256 !== row.contentSha256 ||
-        Number(existing.dimensions) !== expectedDimensions
-      );
-    });
-
-  let indexedCount = 0;
+  const pageStatement = databaseHandle.prepare(
+    `SELECT records.${config.idColumn} AS record_id, records.raw_json,
+              embeddings.dimensions AS existing_dimensions,
+              embeddings.content_sha256 AS existing_content_sha256
+       FROM ${config.tableName} AS records
+       LEFT JOIN record_embeddings AS embeddings
+         ON embeddings.table_name = ?
+        AND embeddings.embedding_model = ?
+        AND embeddings.record_id = records.${config.idColumn}
+       WHERE records.${config.idColumn} > ?
+       ORDER BY records.${config.idColumn}
+       LIMIT ?`,
+  );
   const upsert = databaseHandle.prepare(
     `INSERT INTO record_embeddings (
        table_name, record_id, embedding_model, dimensions,
@@ -95,41 +85,66 @@ async function indexTable(databaseHandle, table, config) {
        indexed_at = CURRENT_TIMESTAMP`,
   );
 
-  for (let offset = 0; offset < pending.length; offset += batchSize) {
-    const batch = pending.slice(offset, offset + batchSize);
-    const vectors = await requestEmbeddings(batch.map((row) => row.document.text));
-    if (vectors.length !== batch.length) {
-      throw new Error(
-        `${table}: provider returned ${vectors.length} vectors for ${batch.length} inputs`,
-      );
+  let lastRecordId = '';
+  let checkedCount = 0;
+  let indexedCount = 0;
+  while (true) {
+    const rows = pageStatement.all(table, model, lastRecordId, indexPageSize);
+    if (rows.length === 0) {
+      break;
     }
-    for (const vector of vectors) {
-      if (vector.length !== expectedDimensions) {
+    const pending = rows
+      .map((row) => ({
+        ...row,
+        contentSha256: sha256Text(row.raw_json),
+        document: buildSearchDocument(table, JSON.parse(row.raw_json)),
+      }))
+      .filter(
+        (row) =>
+          row.existing_content_sha256 !== row.contentSha256 ||
+          Number(row.existing_dimensions) !== expectedDimensions,
+      );
+
+    for (let offset = 0; offset < pending.length; offset += batchSize) {
+      const batch = pending.slice(offset, offset + batchSize);
+      const vectors = await requestEmbeddings(batch.map((row) => row.document.text));
+      if (vectors.length !== batch.length) {
         throw new Error(
-          `${table}: provider returned ${vector.length} dimensions; expected ${expectedDimensions}`,
+          `${table}: provider returned ${vectors.length} vectors for ${batch.length} inputs`,
         );
       }
-    }
+      for (const vector of vectors) {
+        if (vector.length !== expectedDimensions) {
+          throw new Error(
+            `${table}: provider returned ${vector.length} dimensions; expected ${expectedDimensions}`,
+          );
+        }
+      }
 
-    databaseHandle.exec('BEGIN IMMEDIATE');
-    try {
-      batch.forEach((row, index) => {
-        upsert.run(
-          table,
-          row.record_id,
-          model,
-          vectors[index].length,
-          row.contentSha256,
-          encodeFloat32Vector(vectors[index]),
-        );
-      });
-      databaseHandle.exec('COMMIT');
-    } catch (error) {
-      databaseHandle.exec('ROLLBACK');
-      throw error;
+      databaseHandle.exec('BEGIN IMMEDIATE');
+      try {
+        batch.forEach((row, index) => {
+          upsert.run(
+            table,
+            row.record_id,
+            model,
+            vectors[index].length,
+            row.contentSha256,
+            encodeFloat32Vector(vectors[index]),
+          );
+        });
+        databaseHandle.exec('COMMIT');
+      } catch (error) {
+        databaseHandle.exec('ROLLBACK');
+        throw error;
+      }
+      indexedCount += batch.length;
     }
-    indexedCount += batch.length;
-    console.log(`${table}: indexed ${indexedCount}/${pending.length} pending row(s)`);
+    checkedCount += rows.length;
+    lastRecordId = String(rows.at(-1).record_id);
+    console.log(
+      `${table}: ${checkedCount}/${sourceRowCount} source row(s) checked; ${indexedCount} updated`,
+    );
   }
 
   databaseHandle
@@ -139,7 +154,7 @@ async function indexTable(databaseHandle, table, config) {
          AND record_id NOT IN (SELECT ${config.idColumn} FROM ${config.tableName})`,
     )
     .run(table, model);
-  console.log(`${table}: ${pending.length} row(s) updated; ${rows.length} source row(s) checked.`);
+  console.log(`${table}: ${indexedCount} row(s) updated; ${checkedCount} source row(s) checked.`);
 }
 
 async function requestEmbeddings(inputs) {
@@ -254,6 +269,11 @@ function sha256Bytes(value) {
 function normalizeBatchSize(value) {
   const parsed = Number(value ?? 16);
   return Number.isFinite(parsed) ? Math.min(64, Math.max(1, Math.trunc(parsed))) : 16;
+}
+
+function normalizeIndexPageSize(value) {
+  const parsed = Number(value ?? 512);
+  return Number.isFinite(parsed) ? Math.min(5_000, Math.max(32, Math.trunc(parsed))) : 512;
 }
 
 function normalizeRequestAttempts(value) {

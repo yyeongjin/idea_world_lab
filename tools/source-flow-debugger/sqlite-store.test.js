@@ -45,9 +45,68 @@ test('stores Float32 vectors and ranks SQLite embedding rows by cosine similarit
       minDimensions: 2,
       maxDimensions: 2,
     });
-    const result = loadEmbeddingCandidates(database, ['docs_chunks'], 'test-model', vector, 10);
+    const incompatibleRecord = {
+      chunk_id: 'incompatible',
+      heading: 'Incompatible vector',
+      content: 'This row uses a different vector dimension.',
+      code_blocks: [],
+      language_tags: [],
+      godot_version_tags: [],
+      api_symbols: [],
+      metadata: {},
+    };
+    database
+      .prepare('INSERT INTO docs_chunks (chunk_id, raw_json) VALUES (?, ?)')
+      .run(incompatibleRecord.chunk_id, JSON.stringify(incompatibleRecord));
+    database
+      .prepare(
+        `INSERT INTO record_embeddings
+         (table_name, record_id, embedding_model, dimensions, content_sha256, vector)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        'docs_chunks',
+        incompatibleRecord.chunk_id,
+        'test-model',
+        3,
+        'other-content-hash',
+        encodeFloat32Vector([1, 0, 0]),
+      );
+    const orthogonalRecord = {
+      ...incompatibleRecord,
+      chunk_id: 'orthogonal',
+      heading: 'Orthogonal vector',
+    };
+    database
+      .prepare('INSERT INTO docs_chunks (chunk_id, raw_json) VALUES (?, ?)')
+      .run(orthogonalRecord.chunk_id, JSON.stringify(orthogonalRecord));
+    database
+      .prepare(
+        `INSERT INTO record_embeddings
+         (table_name, record_id, embedding_model, dimensions, content_sha256, vector)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        'docs_chunks',
+        orthogonalRecord.chunk_id,
+        'test-model',
+        2,
+        'orthogonal-content-hash',
+        encodeFloat32Vector([0, 1]),
+      );
+
+    const result = loadEmbeddingCandidates(database, ['docs_chunks'], 'test-model', vector, 1);
+    assert.equal(result.candidates.length, 1);
     assert.equal(result.candidates[0].id, 'direct');
     assert.equal(result.candidates[0].embeddingScore, 1);
+    assert.deepEqual(result.diagnostics, [
+      {
+        table: 'docs_chunks',
+        status: 'completed',
+        count: 2,
+        incompatibleCount: 1,
+      },
+    ]);
   } finally {
     database.close();
   }

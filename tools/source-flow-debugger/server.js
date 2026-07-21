@@ -871,9 +871,15 @@ function resolveFStrategyConfig(body) {
 
 async function getPublicConfig() {
   const databasePath = resolveDatabasePath();
-  const dataset = await withSqliteDatabase(databasePath, async (database) =>
-    readDatasetSummary(database),
-  );
+  let dataset = { available: false };
+  try {
+    dataset = {
+      available: true,
+      ...(await withSqliteDatabase(databasePath, async (database) => readDatasetSummary(database))),
+    };
+  } catch (error) {
+    console.error(`SQLite dataset summary unavailable: ${error.message}`);
+  }
   return {
     dataset: {
       file: path.basename(databasePath),

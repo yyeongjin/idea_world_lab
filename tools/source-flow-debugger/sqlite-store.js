@@ -64,46 +64,74 @@ export function loadEmbeddingCandidates(database, tables, model, queryVector, li
 
   for (const table of tables) {
     const tableConfig = TABLE_CONFIG[table];
+    if (!tableConfig) {
+      throw new Error(`unsupported table: ${table}`);
+    }
+    const counts = database
+      .prepare(
+        `SELECT COUNT(*) AS total_count,
+                SUM(CASE WHEN dimensions = ? THEN 1 ELSE 0 END) AS compatible_count
+         FROM record_embeddings
+         WHERE table_name = ? AND embedding_model = ?`,
+      )
+      .get(queryVector.length, table, model);
     const rows = database
       .prepare(
-        `SELECT embeddings.record_id, embeddings.dimensions, embeddings.vector,
-                records.raw_json
+        `SELECT embeddings.record_id, embeddings.vector, records.raw_json
          FROM record_embeddings AS embeddings
          JOIN ${tableConfig.tableName} AS records
            ON records.${tableConfig.idColumn} = embeddings.record_id
-         WHERE embeddings.table_name = ? AND embeddings.embedding_model = ?`,
+         WHERE embeddings.table_name = ? AND embeddings.embedding_model = ?
+           AND embeddings.dimensions = ?
+         ORDER BY embeddings.record_id`,
       )
-      .all(table, model);
-    let incompatibleCount = 0;
+      .iterate(table, model, queryVector.length);
+    let compatibleCount = 0;
     for (const row of rows) {
-      if (Number(row.dimensions) !== queryVector.length) {
-        incompatibleCount += 1;
-        continue;
-      }
+      compatibleCount += 1;
       const document = buildSearchDocument(table, JSON.parse(row.raw_json));
-      candidates.push({
-        ...document,
-        embeddingScore: cosineSimilarity(queryVector, decodeFloat32Vector(row.vector)),
-      });
+      insertRankedCandidate(
+        candidates,
+        {
+          ...document,
+          embeddingScore: cosineSimilarity(queryVector, decodeFloat32Vector(row.vector)),
+        },
+        limit,
+      );
     }
+    const totalCount = Number(counts.total_count);
     diagnostics.push({
       table,
-      status: rows.length === 0 ? 'skipped' : 'completed',
-      count: rows.length - incompatibleCount,
-      incompatibleCount,
+      status: compatibleCount === 0 ? 'skipped' : 'completed',
+      count: compatibleCount,
+      incompatibleCount: totalCount - compatibleCount,
     });
   }
 
   return {
     diagnostics,
     candidates: candidates
-      .sort(
-        (left, right) =>
-          right.embeddingScore - left.embeddingScore || left.key.localeCompare(right.key),
-      )
       .slice(0, limit)
       .map((candidate, index) => ({ ...candidate, embeddingRank: index + 1 })),
   };
+}
+
+function insertRankedCandidate(candidates, candidate, limit) {
+  const insertionIndex = candidates.findIndex(
+    (existing) => compareEmbeddingCandidates(candidate, existing) < 0,
+  );
+  if (insertionIndex === -1) {
+    candidates.push(candidate);
+  } else {
+    candidates.splice(insertionIndex, 0, candidate);
+  }
+  if (candidates.length > limit) {
+    candidates.pop();
+  }
+}
+
+function compareEmbeddingCandidates(left, right) {
+  return right.embeddingScore - left.embeddingScore || left.key.localeCompare(right.key);
 }
 
 export function readEmbeddingIndexStatus(database, tables, model) {
