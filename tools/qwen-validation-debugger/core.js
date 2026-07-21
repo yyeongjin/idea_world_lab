@@ -317,7 +317,7 @@ export function getSlotCase({ tableName, versionKey, expectation }) {
         ? 'SOURCE_CODE가 이미 Godot 4 target 형태라서 추가 마이그레이션 근거로 판정되면 안 되는 JSONL을 만든다.'
         : 'SOURCE_CODE가 공통문법이라서 api_mapping 또는 label_prototypes 마이그레이션 근거로 판정되면 안 되는 JSONL을 만든다.',
     generationRule:
-      '대상 테이블의 기존 필드 안에서 이미 적용됐거나 변환이 필요 없다는 방향을 담고, SOURCE_CODE를 변환 source로 판정하게 만들면 안 된다.',
+      '대상 테이블의 기존 필드 안에서 이미 적용됐거나 변환이 필요 없다는 방향을 담는다. 변경 전 직접 근거 필드에는 SOURCE_CODE의 식별자나 호출 문자열을 복사하지 말고, SOURCE_CODE를 변환 source로 판정하게 만들면 안 된다.',
   };
 }
 
@@ -327,6 +327,15 @@ export function makeSampleItems() {
     order: index + 1,
     title,
   }));
+}
+
+export function getStableSeed(...parts) {
+  let hash = 2166136261;
+  for (const character of parts.join('\0')) {
+    hash ^= character.codePointAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  return 1 + ((hash >>> 0) % 2147483646);
 }
 
 export function getContrastItemTitle(itemTitle) {
@@ -439,15 +448,15 @@ ${referenceCode}
 
 위 Godot 3 코드와 같은 기능, 같은 대상 객체, 같은 입력 흐름, 같은 최종 결과를 갖는 Godot 4 코드를 작성한다.`
       : '';
-  const rejectedSection = rejectedCode
+  const rejectedSection = rejectedCode || rejectionDiagnostic
     ? `이전 생성 결과는 코드 유효성 판정에서 "아니오"였다.
 같은 결과를 반복하지 말고 처음부터 다시 작성한다.
 
 실패 원인:
 ${rejectionDiagnostic || '대상 버전의 코드 계약을 만족하지 못했다.'}
 
-REJECTED_SOURCE_CODE:
-${rejectedCode}`
+${rejectedCode ? `REJECTED_SOURCE_CODE:
+${rejectedCode}` : ''}`
     : '';
 
   return `너는 Godot 테스트용 코드 chunk 생성기다.
@@ -464,6 +473,15 @@ ${versionInstruction}
 - 테스트 항목과 무관한 초기화나 존재하지 않는 멤버를 발명하지 않는다.
 - 테스트 항목이 요구한 대상 객체를 코드에서 실제로 만들거나 참조하고 그 상태 또는 결과를 직접 변경한다.
 - 보조 상태값 변경, 설명, 로그 출력만으로 실제 대상 동작을 대신하지 않는다.
+- 반환값은 실제 의미에 맞는 변수와 판정에만 사용하고, 정상 데이터 반환값을 오류 코드나 성공 여부처럼 취급하지 않는다.
+- 오류 처리가 필요한 항목은 대상 API가 실제로 제공하는 실패 신호를 확인하고, 이미 닫거나 해제한 대상을 다시 호출해 오류를 유도하는 방식으로 대신하지 않는다.
+- 코드의 정상 실행 경로가 처음부터 끝까지 테스트 항목의 의도된 동작을 완료해야 한다.
+- 상태 확인, 감지 또는 조회 항목은 요청된 대상의 현재 상태를 직접 관찰해야 하며, 준비 작업이나 별도 동작의 성공 여부를 그 상태로 대신하지 않는다.
+- 외부 연결, 사용자 입력, 별도 씬 상태처럼 독립 실행 시 준비되지 않는 조건이 필요한 동작은 초기화 과정에서 강제로 실행하지 말고, 조건이 갖춰진 뒤 호출할 수 있는 함수로 제공한다.
+- 독립된 합성 코드에 실제로 제공되지 않은 프로젝트 자산이나 고정 경로가 있다고 가정하지 않는다. 외부 리소스가 필요한 동작은 호출 시 경로 또는 대상을 전달받아 처리한다.
+- 테스트 항목이 요구한 리소스, 객체 또는 실행 대상의 종류를 다른 종류로 바꿔서 대신하지 않는다.
+- 엔진의 디스패치, 이벤트 또는 원격 호출 메커니즘으로 함수를 호출하는 항목은 수신 함수와 대상 객체가 해당 메커니즘에서 실제 호출 가능하도록 구성한다.
+- 로컬 변수나 보조 함수만 만들고 실제 디스패치가 도달할 수 없는 상태를 동기화 성공처럼 사용하지 않는다.
 - 테스트 항목이 두 상태의 반복 전환을 요구하면 같은 진입점에서 현재 상태에 따라 양쪽 전환을 모두 구현한다.
 - 코드 안에 버전 판단에 필요한 API/문법이 드러나야 한다.
 - ${alignmentRules.join('\n- ')}
@@ -524,6 +542,14 @@ export function buildCodeVerificationPrompt({
 - ${versionRules.join('\n- ')}
 - 테스트 항목이 요구한 대상 객체의 상태나 결과를 실제로 변경해야 한다.
 - 보조 상태값, 설명 또는 로그만 바뀌고 실제 대상 객체에는 아무 변화가 없으면 "아니오"다.
+- 반환값을 실제 의미와 다르게 해석하거나 정상 데이터를 오류 코드, 성공 여부 또는 상태값처럼 취급하면 "아니오"다.
+- 오류 처리가 필요한 항목에서 실제 실패 신호를 확인하지 않거나, 이미 닫거나 해제한 대상을 다시 호출해 오류를 유도하면 "아니오"다.
+- 정상 실행 경로가 도중에 잘못된 객체 상태나 반환값 사용으로 깨질 수 있으면 "아니오"다.
+- 상태 확인, 감지 또는 조회 항목에서 요청된 대상의 현재 상태를 직접 관찰하지 않고 준비 작업이나 별도 동작의 성공 여부로 대신하면 "아니오"다.
+- 외부 연결, 사용자 입력 또는 별도 씬 상태가 필요한 동작을 준비되지 않은 초기화 과정에서 즉시 실행해 독립 실행이 실패하면 "아니오"다.
+- 독립된 합성 코드에 제공되지 않은 프로젝트 자산이나 고정 경로의 존재를 가정해 로드 단계부터 실패하면 "아니오"다.
+- 디스패치, 이벤트 또는 원격 호출 항목에서 수신 함수나 대상 객체가 해당 메커니즘으로 실제 호출 가능하게 구성되지 않았으면 "아니오"다.
+- 실제 디스패치가 도달하지 못하는 로컬 변수 변경을 동기화 성공처럼 사용하면 "아니오"다.
 - 테스트 항목이 두 상태의 반복 전환을 요구하는데 한 방향 전환만 있거나 서로 다른 진입점에 나뉘면 "아니오"다.
 - 사용한 모든 엔진 멤버와 호출 형태가 대상 버전에서 유효해야 한다. 확실하지 않으면 "아니오"다.
 - 주석과 코드가 모순되면 "아니오"다.
@@ -565,12 +591,17 @@ export function buildJsonlPrompt({
   const table = TABLE_DEFINITIONS[tableName];
   const slotCase = getSlotCase({ tableName, versionKey, expectation });
   const isMigrationPair = tableName !== 'docs_chunks' && versionKey === 'migration';
+  const isNoMigrationSourceCase =
+    tableName !== 'docs_chunks' &&
+    expectation === 'positive' &&
+    (versionKey === 'common' || versionKey === 'godot4');
   const tableRules = buildTableGenerationRules({ tableName, versionKey, expectation });
   const schemaShape = buildSchemaShape(tableName);
   const rejectionRule = buildRejectionRule(tableName);
   const identifierRule = buildIdentifierRule(tableName);
-  const factualityRule =
-    expectation === 'positive'
+  const factualityRule = isNoMigrationSourceCase
+    ? '제공된 대조 항목만 독립적으로 설명한다. 현재 코드의 식별자, 호출 문자열 또는 실행 흐름을 추측해서 끌어오지 않는다.'
+    : expectation === 'positive'
       ? '설명과 직접 근거 필드는 제공된 코드 줄에서 관찰할 수 있는 호출, 분기, 입력 흐름, 상태와 결과만 순서대로 서술한다. 반환형, 내부 구현, 소유 관계, 지원 범위는 아예 설명하지 않고, 코드에 없는 보조 API도 덧붙이지 않는다.'
       : '부정 대조 JSONL도 선언한 문서 버전에서 실제로 유효한 독립 예시여야 한다. 확실하지 않은 멤버, 호출 관계나 반환형을 발명하지 않는다.';
   const testContextSection =
@@ -582,11 +613,16 @@ ${contrastItemTitle || getContrastItemTitle(itemTitle)}
 - JSONL의 직접 매칭 필드는 NEGATIVE_TEST_ITEM의 동작을 설명해야 한다.
 - NEGATIVE_TEST_ITEM에 맞는 독립적인 API, 노드, 호출 패턴을 작성한다.
 - 무관성 검사는 생성 후 서버가 현재 코드와 동적으로 비교한다. 현재 코드는 생성 모델에 제공하지 않는다.`
-      : `TEST_ITEM:
+      : isNoMigrationSourceCase
+        ? `NON_SOURCE_TEST_ITEM:
+${contrastItemTitle || getContrastItemTitle(itemTitle)}
+
+현재 코드에 적용할 변경 전 직접 근거가 되지 않는 독립 예시를 만든다.`
+        : `TEST_ITEM:
 ${itemTitle}`;
   const codeContextSection =
-    expectation === 'negative'
-      ? 'CURRENT_CODE: 부정 예시 생성 단계에서는 의도적으로 제공하지 않음'
+    expectation === 'negative' || isNoMigrationSourceCase
+      ? 'CURRENT_CODE: 현재 코드의 직접 근거를 복사하지 않도록 의도적으로 제공하지 않음'
       : isMigrationPair
         ? `GODOT3_SOURCE_CODE:
 ${sourceCode}

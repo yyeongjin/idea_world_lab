@@ -20,6 +20,7 @@ import {
   expectedAnswerForVerification,
   getDeterministicVerificationAnswer,
   getContrastItemTitle,
+  getStableSeed,
   hasSourceLineComments,
   JSONL_RESPONSE_SCHEMAS,
   makeSampleItems,
@@ -87,6 +88,10 @@ const server = createServer(async (request, response) => {
       const targetVersion = readRequiredString(body, 'targetVersion');
       const referenceCode = readOptionalString(body, 'referenceCode');
       const itemTitle = readRequiredString(body, 'itemTitle');
+      const generationRound = Number(body.generationRound ?? 1);
+      if (!Number.isSafeInteger(generationRound) || generationRound < 1) {
+        throw new HttpError('generationRound must be a positive integer', 400);
+      }
       if (!['common', 'separate'].includes(syntaxScope)) {
         throw new HttpError('syntaxScope must be common or separate', 400);
       }
@@ -103,7 +108,7 @@ const server = createServer(async (request, response) => {
         throw new HttpError('referenceCode is required for separate Godot 4 generation', 400);
       }
       let rejectedCode = '';
-      let rejectionDiagnostic = '';
+      let rejectionDiagnostic = readOptionalString(body, 'previousDiagnostic');
 
       for (let attempt = 1; attempt <= jsonlGenerationAttempts; attempt += 1) {
         const prompt = buildCodePrompt({
@@ -120,7 +125,13 @@ const server = createServer(async (request, response) => {
         const rawResponse = await callQwen(body, prompt, {
           temperature: 0.2,
           responseSchema: CODE_RESPONSE_SCHEMA,
-          seed: 41 + attempt,
+          seed: getStableSeed(
+            itemTitle,
+            syntaxScope,
+            targetVersion,
+            String(generationRound),
+            String(attempt),
+          ),
         });
         let code;
         try {
@@ -220,7 +231,13 @@ const server = createServer(async (request, response) => {
       }
       const prompt = buildJsonlPrompt({
         itemTitle,
-        contrastItemTitle: expectation === 'negative' ? getContrastItemTitle(itemTitle) : '',
+        contrastItemTitle:
+          expectation === 'negative' ||
+          (tableName !== 'docs_chunks' &&
+            expectation === 'positive' &&
+            (versionKey === 'common' || versionKey === 'godot4'))
+            ? getContrastItemTitle(itemTitle)
+            : '',
         tableName,
         expectation,
         versionKey,
