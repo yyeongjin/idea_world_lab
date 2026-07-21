@@ -1,37 +1,42 @@
 {
   "collector_status_counts": {
     "converting": 1,
-    "deferred": 39,
-    "done": 1403,
+    "deferred": 45,
+    "done": 1422,
     "error": 7,
-    "pending": 120
+    "pending": 95
   },
-  "dataset_revision": "20017c82c2f632caa293651f1f8ba3f0aaaee74102fa70558d95008cc7a2e6fa",
+  "dataset_revision": "4a06376e4001dfdb92c5a552a80649413fc9b384bed3e0af8de7059e87f2d8c6",
   "duplicate_record_ids": {
     "api_mapping": 5,
     "docs_chunks": 16
   },
+  "embedding_index": {
+    "models": {},
+    "restored_rows_by_model": {},
+    "rows": 0
+  },
   "fts_rows": {
-    "api_mapping_fts": 1124,
-    "docs_chunks_fts": 2196,
+    "api_mapping_fts": 1133,
+    "docs_chunks_fts": 2265,
     "label_prototypes_fts": 2
   },
   "input_rows": {
-    "api_mapping": 1129,
-    "docs_chunks": 2212,
+    "api_mapping": 1138,
+    "docs_chunks": 2281,
     "label_prototypes": 2,
     "validation_errors": 36
   },
   "inputs": [
     {
       "name": "api_mapping/api_mapping.jsonl",
-      "rows": 1129,
-      "sha256": "5d4b2f124a334c2d9b0c009b542bfc1400336076677d4f1e4ac45c03d09ee7e2"
+      "rows": 1138,
+      "sha256": "5970530a2ef12e00344e81cf3d9c8d201b94f400fd96216559eaf5d1df0cde9c"
     },
     {
       "name": "docs_chunks/docs_chunks.jsonl",
-      "rows": 2212,
-      "sha256": "79669ee4bcbcc41ac174446dfeeab59826f3af72df1e72b3a012a23d30953c55"
+      "rows": 2281,
+      "sha256": "82f7fbdd588215b418e791970bf93ba57cd5ac18378899a38d41cc0c950ec73d"
     },
     {
       "name": "label_prototypes/label_prototypes.jsonl",
@@ -47,22 +52,22 @@
   "provenance_verification": {
     "missing_source_reference": 36,
     "sha256_mismatch": 1,
-    "verified": 3342
+    "verified": 3420
   },
-  "schema_version": 1,
+  "schema_version": 2,
   "source_archive": {
     "markdown_files": 1570,
     "name": "pages.zip",
     "sha256": "b7e324c7057dff9ba9820de7231730ff3d5725984cfae3be87921e7c30c2d2d2"
   },
   "sqlite": {
-    "bytes": 23662592,
+    "bytes": 24391680,
     "name": "godot-rag.sqlite3",
-    "sha256": "fc17c7f37fb72ba393f8595b9a9bc1130a1f4ad03e38d4f3289c0b28c1be8d2b"
+    "sha256": "8f527a6f04453bfc140aa180b0addf5ec1d0add77ef580524f47a1dfa238af91"
   },
   "stored_rows": {
-    "api_mapping": 1124,
-    "docs_chunks": 2196,
+    "api_mapping": 1133,
+    "docs_chunks": 2265,
     "label_prototypes": 2,
     "validation_errors": 36
   }

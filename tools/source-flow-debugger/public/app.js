@@ -1,7 +1,6 @@
 const promptInput = document.querySelector('#promptInput');
 const sourceInput = document.querySelector('#sourceInput');
 const fileInput = document.querySelector('#fileInput');
-const dbEndpointInput = document.querySelector('#dbEndpointInput');
 const searchLimitInput = document.querySelector('#searchLimitInput');
 const qwenEndpointInput = document.querySelector('#qwenEndpointInput');
 const qwenModelInput = document.querySelector('#qwenModelInput');
@@ -12,6 +11,7 @@ const embeddingModelInput = document.querySelector('#embeddingModelInput');
 const rerankEndpointInput = document.querySelector('#rerankEndpointInput');
 const rerankModelInput = document.querySelector('#rerankModelInput');
 const providerStatus = document.querySelector('#providerStatus');
+const datasetStatus = document.querySelector('#datasetStatus');
 const sampleButton = document.querySelector('#sampleButton');
 const analyzeButton = document.querySelector('#analyzeButton');
 const summary = document.querySelector('#summary');
@@ -203,7 +203,6 @@ async function runFStrategyForChunk(chunk, node) {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        databaseUrl: dbEndpointInput.value,
         tables: ['docs_chunks', 'api_mapping', 'label_prototypes'],
         limit: searchLimitInput.value,
         userPrompt: promptInput.value,
@@ -241,7 +240,6 @@ async function retrieveForChunk(chunk, node, table) {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        databaseUrl: dbEndpointInput.value,
         tables: [table],
         limit: searchLimitInput.value,
         chunkText: chunk.retrieverInput.chunkText,
@@ -317,12 +315,23 @@ async function loadConfiguration() {
   try {
     const config = await fetchJson('/api/config');
     const strategy = config.fStrategy ?? {};
+    const dataset = config.dataset ?? {};
     embeddingEndpointInput.value = strategy.embeddingEndpoint ?? '';
     embeddingModelInput.value = strategy.embeddingModel ?? '';
     rerankEndpointInput.value = strategy.rerankEndpoint ?? '';
     rerankModelInput.value = strategy.rerankModel ?? '';
     qwenEndpointInput.value ||= strategy.validatorEndpoint ?? '';
     qwenModelInput.value ||= strategy.validatorModel ?? '';
+    datasetStatus.textContent = [
+      dataset.file ?? 'godot-rag.sqlite3',
+      `schema v${dataset.schemaVersion ?? '?'}`,
+      `revision ${String(dataset.datasetRevision ?? '').slice(0, 12) || 'unknown'}`,
+      `${Object.values(dataset.storedRows ?? {}).reduce(
+        (total, count) => total + Number(count),
+        0,
+      )} records`,
+      `${dataset.embeddingRows ?? 0} embeddings`,
+    ].join(' · ');
     providerStatus.textContent = [
       `NVIDIA key: ${strategy.apiKeyConfigured ? 'server configured' : 'local input required'}`,
       `Validator key: ${
@@ -330,6 +339,7 @@ async function loadConfiguration() {
       }`,
     ].join(' · ');
   } catch (error) {
+    datasetStatus.textContent = `SQLite snapshot unavailable: ${error.message}`;
     providerStatus.textContent = `Provider defaults unavailable: ${error.message}`;
   }
 }

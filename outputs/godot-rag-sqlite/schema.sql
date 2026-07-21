@@ -1,5 +1,5 @@
 PRAGMA foreign_keys = ON;
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;
 
 CREATE TABLE dataset_meta (
     key TEXT PRIMARY KEY,
@@ -94,11 +94,23 @@ CREATE TABLE record_provenance (
     PRIMARY KEY (table_name, record_id)
 );
 
+CREATE TABLE record_embeddings (
+    table_name TEXT NOT NULL,
+    record_id TEXT NOT NULL,
+    embedding_model TEXT NOT NULL,
+    dimensions INTEGER NOT NULL,
+    content_sha256 TEXT NOT NULL,
+    vector BLOB NOT NULL,
+    indexed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (table_name, record_id, embedding_model)
+);
+
 CREATE INDEX idx_docs_chunks_source_file ON docs_chunks(source_file);
 CREATE INDEX idx_api_mapping_source_file ON api_mapping(source_file);
 CREATE INDEX idx_label_prototypes_source_file ON label_prototypes(source_file);
 CREATE INDEX idx_provenance_source_file ON record_provenance(source_file);
 CREATE INDEX idx_provenance_status ON record_provenance(verification_status);
+CREATE INDEX idx_embeddings_model_table ON record_embeddings(embedding_model, table_name);
 
 CREATE VIRTUAL TABLE docs_chunks_fts USING fts5(
     chunk_id UNINDEXED,

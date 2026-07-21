@@ -2,7 +2,8 @@ const TOKEN_PATTERN = /[\p{L}\p{N}_.$:/-]+/gu;
 
 export const TABLE_CONFIG = Object.freeze({
   docs_chunks: Object.freeze({
-    relation: 'godot_rag.docs_chunks',
+    tableName: 'docs_chunks',
+    ftsTable: 'docs_chunks_fts',
     idColumn: 'chunk_id',
     searchFields: Object.freeze([
       'source_url',
@@ -20,7 +21,8 @@ export const TABLE_CONFIG = Object.freeze({
     ]),
   }),
   api_mapping: Object.freeze({
-    relation: 'godot_rag.api_mapping',
+    tableName: 'api_mapping',
+    ftsTable: 'api_mapping_fts',
     idColumn: 'mapping_id',
     searchFields: Object.freeze([
       'source_api',
@@ -36,7 +38,8 @@ export const TABLE_CONFIG = Object.freeze({
     ]),
   }),
   label_prototypes: Object.freeze({
-    relation: 'godot_rag.label_prototypes',
+    tableName: 'label_prototypes',
+    ftsTable: 'label_prototypes_fts',
     idColumn: 'prototype_id',
     searchFields: Object.freeze([
       'label',
@@ -225,6 +228,29 @@ export function parseEmbeddingVector(payload) {
     throw new Error('embedding response contained a non-numeric value');
   }
   return vector;
+}
+
+export function cosineSimilarity(left, right) {
+  if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) {
+    throw new Error('embedding vectors must have the same dimensions');
+  }
+  let dotProduct = 0;
+  let leftMagnitude = 0;
+  let rightMagnitude = 0;
+  for (let index = 0; index < left.length; index += 1) {
+    const leftValue = Number(left[index]);
+    const rightValue = Number(right[index]);
+    if (!Number.isFinite(leftValue) || !Number.isFinite(rightValue)) {
+      throw new Error('embedding vectors must contain finite numbers');
+    }
+    dotProduct += leftValue * rightValue;
+    leftMagnitude += leftValue * leftValue;
+    rightMagnitude += rightValue * rightValue;
+  }
+  if (leftMagnitude === 0 || rightMagnitude === 0) {
+    return 0;
+  }
+  return dotProduct / (Math.sqrt(leftMagnitude) * Math.sqrt(rightMagnitude));
 }
 
 export function applyRerankResponse(candidates, payload, { limit = 20 } = {}) {

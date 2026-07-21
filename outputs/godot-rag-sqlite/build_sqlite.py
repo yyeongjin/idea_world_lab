@@ -69,6 +69,53 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def load_preserved_embeddings(
+    database_path: Path,
+) -> list[tuple[str, str, str, int, str, bytes, str]]:
+    if not database_path.exists():
+        return []
+    connection = sqlite3.connect(database_path)
+    try:
+        exists = connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'record_embeddings'"
+        ).fetchone()
+        if not exists:
+            return []
+        return connection.execute(
+            """SELECT table_name, record_id, embedding_model, dimensions,
+            content_sha256, vector, indexed_at FROM record_embeddings"""
+        ).fetchall()
+    finally:
+        connection.close()
+
+
+def restore_embeddings(
+    connection: sqlite3.Connection,
+    rows: list[tuple[str, str, str, int, str, bytes, str]],
+) -> Counter[str]:
+    restored: Counter[str] = Counter()
+    for table_name, record_id, model, dimensions, content_sha, vector, indexed_at in rows:
+        table_config = TABLE_CONFIG.get(table_name)
+        if not table_config or not table_config[0]:
+            continue
+        id_column = table_config[0]
+        current = connection.execute(
+            f"SELECT raw_json FROM {table_name} WHERE {id_column} = ?",
+            (record_id,),
+        ).fetchone()
+        if not current or sha256_bytes(current[0].encode("utf-8")) != content_sha:
+            continue
+        connection.execute(
+            """INSERT INTO record_embeddings (
+                table_name, record_id, embedding_model, dimensions,
+                content_sha256, vector, indexed_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (table_name, record_id, model, dimensions, content_sha, vector, indexed_at),
+        )
+        restored[model] += 1
+    return restored
+
+
 def normalize_source_file(value: object) -> str | None:
     if not isinstance(value, str) or not value.strip():
         return None
@@ -279,6 +326,7 @@ def main() -> int:
     source_casefold = {source_file.casefold(): source_file for source_file in sources}
     collector_statuses = load_collector_status(args.state)
     jsonl_files = discover_jsonl(args.jsonl_root)
+    preserved_embeddings = load_preserved_embeddings(args.output)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.manifest.parent.mkdir(parents=True, exist_ok=True)
@@ -426,8 +474,9 @@ def main() -> int:
         {"archive_sha256": archive_sha, "inputs": input_files}
     ).encode("utf-8")
     dataset_revision = sha256_bytes(revision_payload)
+    restored_embeddings = restore_embeddings(connection, preserved_embeddings)
     metadata = {
-        "schema_version": "1",
+        "schema_version": "2",
         "dataset_revision": dataset_revision,
         "source_archive_sha256": archive_sha,
         "source_document_count": str(len(sources)),
@@ -459,10 +508,20 @@ def main() -> int:
             "SELECT COUNT(*) FROM label_prototypes_fts"
         ).fetchone()[0],
     }
+    embedding_rows = verification_connection.execute(
+        "SELECT COUNT(*) FROM record_embeddings"
+    ).fetchone()[0]
+    embedding_models = {
+        row[0]: {"rows": row[1], "dimensions": row[2]}
+        for row in verification_connection.execute(
+            """SELECT embedding_model, COUNT(*), MAX(dimensions)
+            FROM record_embeddings GROUP BY embedding_model ORDER BY embedding_model"""
+        ).fetchall()
+    }
     verification_connection.close()
 
     manifest = {
-        "schema_version": 1,
+        "schema_version": 2,
         "dataset_revision": dataset_revision,
         "source_archive": {
             "name": args.source_archive.name,
@@ -476,6 +535,11 @@ def main() -> int:
         "duplicate_record_ids": dict(sorted(duplicate_rows.items())),
         "provenance_verification": dict(sorted(provenance_counts.items())),
         "fts_rows": fts_rows,
+        "embedding_index": {
+            "rows": embedding_rows,
+            "models": embedding_models,
+            "restored_rows_by_model": dict(sorted(restored_embeddings.items())),
+        },
         "sqlite": {
             "name": args.output.name,
             "bytes": args.output.stat().st_size,

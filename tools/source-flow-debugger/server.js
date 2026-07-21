@@ -10,23 +10,32 @@ import { fileURLToPath } from 'node:url';
 import { analyzeSourceFlow, SAMPLE_INPUT } from './flow.js';
 import {
   applyRerankResponse,
-  buildLexicalWebsearchQuery,
-  buildSearchDocument,
   candidateToJsonLine,
   mergeCandidateLists,
   parseEmbeddingVector,
   rankBm25,
   TABLE_CONFIG,
 } from './retrieval.js';
+import {
+  loadEmbeddingCandidates,
+  loadTableDocuments,
+  readDatasetSummary,
+  readEmbeddingIndexStatus,
+  withSqliteDatabase,
+} from './sqlite-store.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, 'public');
+const DEFAULT_DATABASE_PATH = path.resolve(
+  __dirname,
+  '../..',
+  'outputs/godot-rag-sqlite/godot-rag.sqlite3',
+);
 const port = Number(process.env.PORT ?? 8510);
 const host = process.env.HOST ?? '127.0.0.1';
 const MAX_DB_RESULTS = 20;
 const F_STRATEGY_CANDIDATE_LIMIT = 80;
 const MAX_LEXICAL_PREFILTER_RESULTS = 500;
-const EMBEDDING_DIMENSIONS = 1024;
 const DEFAULT_EMBEDDING_ENDPOINT = 'https://integrate.api.nvidia.com/v1/embeddings';
 const DEFAULT_EMBEDDING_MODEL = 'nvidia/nemotron-3-embed-1b';
 const DEFAULT_RERANK_ENDPOINT =
@@ -58,7 +67,7 @@ const server = createServer(async (request, response) => {
     }
 
     if (request.method === 'GET' && request.url === '/api/config') {
-      sendJson(response, getPublicConfig());
+      sendJson(response, await getPublicConfig());
       return;
     }
 
@@ -197,7 +206,7 @@ function readJsonBody(request) {
 }
 
 async function retrieveJsonl(body) {
-  const databaseUrl = normalizeDatabaseUrl(body.databaseUrl);
+  const databasePath = resolveDatabasePath();
   const chunkText = String(body.chunkText ?? '');
   const tables = normalizeTables(body.tables);
   const limit = normalizeLimit(body.limit);
@@ -206,11 +215,11 @@ async function retrieveJsonl(body) {
     throw new HttpError('chunkText is required', 400);
   }
 
-  return withPostgresClient(databaseUrl, async (client) => {
+  return withSqliteDatabase(databasePath, async (database) => {
     const tableResults = [];
     for (const table of tables) {
-      const loaded = await loadTableDocuments(
-        client,
+      const loaded = loadTableDocuments(
+        database,
         table,
         chunkText,
         Math.min(MAX_LEXICAL_PREFILTER_RESULTS, Math.max(100, limit * 20)),
@@ -248,7 +257,7 @@ async function retrieveJsonl(body) {
 }
 
 async function retrieveWithFStrategy(body) {
-  const databaseUrl = normalizeDatabaseUrl(body.databaseUrl);
+  const databasePath = resolveDatabasePath();
   const chunkText = String(body.chunkText ?? '');
   const userPrompt = String(body.userPrompt ?? '');
   const tables = normalizeTables(body.tables);
@@ -259,10 +268,10 @@ async function retrieveWithFStrategy(body) {
     throw new HttpError('chunkText is required', 400);
   }
 
-  return withPostgresClient(databaseUrl, async (client) => {
+  return withSqliteDatabase(databasePath, async (database) => {
     const tableLoads = await Promise.all(
       tables.map((table) =>
-        loadTableDocuments(client, table, chunkText, MAX_LEXICAL_PREFILTER_RESULTS),
+        loadTableDocuments(database, table, chunkText, MAX_LEXICAL_PREFILTER_RESULTS),
       ),
     );
     const documents = tableLoads.flatMap((result) => result.documents);
@@ -274,7 +283,7 @@ async function retrieveWithFStrategy(body) {
     });
 
     const embeddingStage = await runEmbeddingStage({
-      client,
+      database,
       tables,
       chunkText,
       config,
@@ -316,7 +325,7 @@ async function retrieveWithFStrategy(body) {
       stages: {
         bm25: {
           status: 'completed',
-          implementation: 'Okapi BM25 over indexed PostgreSQL lexical prefilter',
+          implementation: 'Okapi BM25 over the committed SQLite FTS5 lexical prefilter',
           count: bm25Candidates.length,
           candidates: bm25Candidates.map(presentCandidate),
         },
@@ -347,84 +356,15 @@ async function retrieveWithFStrategy(body) {
   });
 }
 
-async function loadPostgresClient() {
-  const pg = await import('pg');
-  return pg.default ?? pg;
-}
-
-async function withPostgresClient(databaseUrl, callback) {
-  let client;
-  try {
-    const { Client } = await loadPostgresClient();
-    client = new Client({
-      connectionString: databaseUrl,
-      connectionTimeoutMillis: 5_000,
-      query_timeout: 30_000,
-      statement_timeout: 30_000,
-    });
-    await client.connect();
-    return await callback(client);
-  } finally {
-    if (client) {
-      await client.end();
-    }
+async function runEmbeddingStage({ database, tables, chunkText, config }) {
+  const indexStatus = readEmbeddingIndexStatus(database, tables, config.embeddingModel);
+  if (indexStatus.count === 0) {
+    return emptyStage(
+      'skipped',
+      `no SQLite embeddings indexed with model ${config.embeddingModel}; run npm run source-flow:f-strategy:index`,
+      config.embeddingModel,
+    );
   }
-}
-
-async function loadTableDocuments(client, table, chunkText, prefilterLimit) {
-  const tableConfig = TABLE_CONFIG[table];
-  const tableName = tableConfig.relation;
-  const tableCheck = await client.query('select to_regclass($1) as table_name', [tableName]);
-  if (!tableCheck.rows[0].table_name) {
-    return {
-      table,
-      documents: [],
-      error: `${tableName} does not exist`,
-    };
-  }
-  const [schemaName, relationName] = tableName.split('.');
-  const hasSearchVector = await tableHasColumn(
-    client,
-    schemaName,
-    relationName,
-    'search_tsv',
-  );
-  if (!hasSearchVector) {
-    return {
-      table,
-      documents: [],
-      error: `${tableName}.search_tsv does not exist; run the F strategy migration`,
-    };
-  }
-  const lexicalQuery = buildLexicalWebsearchQuery(chunkText);
-  if (!lexicalQuery) {
-    return { table, documents: [] };
-  }
-  const result = await client.query(
-    `
-      with lexical_query as (
-        select websearch_to_tsquery('simple', $1) as value
-      )
-      select
-        to_jsonb(row_data) - 'embedding' - 'search_tsv' as record
-      from ${tableName} as row_data
-      cross join lexical_query
-      where row_data.search_tsv @@ lexical_query.value
-      order by
-        ts_rank_cd(row_data.search_tsv, lexical_query.value) desc,
-        row_data.${tableConfig.idColumn}
-      limit $2
-    `,
-    [lexicalQuery, prefilterLimit],
-  );
-
-  return {
-    table,
-    documents: result.rows.map((row) => buildSearchDocument(table, row.record)),
-  };
-}
-
-async function runEmbeddingStage({ client, tables, chunkText, config }) {
   if (!config.apiKey) {
     return emptyStage(
       'skipped',
@@ -434,40 +374,6 @@ async function runEmbeddingStage({ client, tables, chunkText, config }) {
   }
 
   try {
-    const eligibleTables = [];
-    const diagnostics = [];
-    for (const table of tables) {
-      const tableConfig = TABLE_CONFIG[table];
-      const [schemaName, relationName] = tableConfig.relation.split('.');
-      const hasEmbedding = await tableHasColumn(client, schemaName, relationName, 'embedding');
-      const hasEmbeddingModel = await tableHasColumn(
-        client,
-        schemaName,
-        relationName,
-        'embedding_model',
-      );
-      if (!hasEmbedding || !hasEmbeddingModel) {
-        diagnostics.push({
-          table,
-          status: 'skipped',
-          reason: 'run the F strategy database migration first',
-        });
-        continue;
-      }
-      eligibleTables.push(table);
-    }
-
-    if (eligibleTables.length === 0) {
-      return {
-        ...emptyStage(
-          'skipped',
-          'no selected table has the F strategy embedding columns',
-          config.embeddingModel,
-        ),
-        diagnostics,
-      };
-    }
-
     const payload = await requestJson(config.embeddingEndpoint, {
       headers: authorizationHeaders(config.apiKey),
       body: {
@@ -479,50 +385,21 @@ async function runEmbeddingStage({ client, tables, chunkText, config }) {
       },
     });
     const vector = parseEmbeddingVector(payload);
-    if (vector.length !== EMBEDDING_DIMENSIONS) {
+    if (
+      indexStatus.minDimensions !== indexStatus.maxDimensions ||
+      vector.length !== indexStatus.minDimensions
+    ) {
       throw new Error(
-        `embedding response used ${vector.length} dimensions; database index expects ${EMBEDDING_DIMENSIONS}`,
+        `embedding response used ${vector.length} dimensions; SQLite index expects ${indexStatus.minDimensions}`,
       );
     }
-    const vectorLiteral = `[${vector.join(',')}]`;
-    const candidates = [];
-
-    for (const table of eligibleTables) {
-      const tableConfig = TABLE_CONFIG[table];
-      const result = await client.query(
-        `
-          select
-            to_jsonb(row_data) - 'embedding' - 'search_tsv' as record,
-            1 - (
-              row_data.embedding::vector(1024) <=> $1::vector(1024)
-            ) as score
-          from ${tableConfig.relation} as row_data
-          where row_data.embedding is not null
-            and row_data.embedding_model = $2
-          order by row_data.embedding::vector(1024) <=> $1::vector(1024)
-          limit $3
-        `,
-        [vectorLiteral, config.embeddingModel, F_STRATEGY_CANDIDATE_LIMIT],
-      );
-      diagnostics.push({ table, status: 'completed', count: result.rowCount });
-      candidates.push(
-        ...result.rows.map((row) => ({
-          ...buildSearchDocument(table, row.record),
-          embeddingScore: Number(row.score),
-        })),
-      );
-    }
-
-    const rankedCandidates = candidates
-      .sort(
-        (left, right) =>
-          right.embeddingScore - left.embeddingScore || left.key.localeCompare(right.key),
-      )
-      .slice(0, F_STRATEGY_CANDIDATE_LIMIT)
-      .map((candidate, index) => ({
-        ...candidate,
-        embeddingRank: index + 1,
-      }));
+    const { candidates: rankedCandidates, diagnostics } = loadEmbeddingCandidates(
+      database,
+      tables,
+      config.embeddingModel,
+      vector,
+      F_STRATEGY_CANDIDATE_LIMIT,
+    );
 
     if (rankedCandidates.length === 0) {
       return {
@@ -744,21 +621,6 @@ function authorizationHeaders(apiKey) {
   return apiKey ? { authorization: `Bearer ${apiKey}` } : {};
 }
 
-async function tableHasColumn(client, schemaName, tableName, columnName) {
-  const result = await client.query(
-    `
-      select 1
-      from information_schema.columns
-      where table_schema = $1
-        and table_name = $2
-        and column_name = $3
-      limit 1
-    `,
-    [schemaName, tableName, columnName],
-  );
-  return result.rowCount > 0;
-}
-
 async function validateRetrievalWithQwen(body) {
   const qwenEndpoint = String(
     body.qwenEndpoint ?? process.env.F_STRATEGY_VALIDATOR_ENDPOINT ?? '',
@@ -948,12 +810,8 @@ function normalizeTables(tables) {
   return uniqueTables;
 }
 
-function normalizeDatabaseUrl(value) {
-  const databaseUrl = String(value ?? process.env.DATABASE_URL ?? '').trim();
-  if (!databaseUrl) {
-    throw new HttpError('database endpoint is required', 400);
-  }
-  return databaseUrl;
+function resolveDatabasePath() {
+  return path.resolve(firstNonEmpty(process.env.F_STRATEGY_SQLITE_PATH, DEFAULT_DATABASE_PATH));
 }
 
 function normalizeLimit(value) {
@@ -1011,8 +869,16 @@ function resolveFStrategyConfig(body) {
   };
 }
 
-function getPublicConfig() {
+async function getPublicConfig() {
+  const databasePath = resolveDatabasePath();
+  const dataset = await withSqliteDatabase(databasePath, async (database) =>
+    readDatasetSummary(database),
+  );
   return {
+    dataset: {
+      file: path.basename(databasePath),
+      ...dataset,
+    },
     fStrategy: {
       embeddingEndpoint: firstNonEmpty(
         process.env.F_STRATEGY_EMBEDDING_ENDPOINT,
