@@ -4,6 +4,7 @@ import {
   applyRerankResponse,
   buildLexicalWebsearchQuery,
   buildSearchDocument,
+  cosineSimilarity,
   mergeCandidateLists,
   parseEmbeddingVector,
   parseValidatorContent,
@@ -53,11 +54,17 @@ test('real BM25 ranks direct code evidence above generic movement text', () => {
   assert.ok(ranked[0].bm25Score > 0);
 });
 
-test('builds a bounded PostgreSQL websearch query from general code tokens', () => {
+test('builds a bounded SQLite FTS5 query from general code tokens', () => {
   const query = buildLexicalWebsearchQuery('Input.isActionPressed("move_left")', { limit: 4 });
 
   assert.equal(query, '"input" OR "is" OR "action" OR "pressed"');
   assert.equal(buildLexicalWebsearchQuery('...'), '');
+});
+
+test('calculates cosine similarity without a database-specific vector type', () => {
+  assert.equal(cosineSimilarity([1, 0], [1, 0]), 1);
+  assert.equal(cosineSimilarity([1, 0], [0, 1]), 0);
+  assert.throws(() => cosineSimilarity([1], [1, 2]), /same dimensions/);
 });
 
 test('builds table documents without exposing vectors', () => {

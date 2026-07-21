@@ -14,8 +14,12 @@ raw chunkText
   -> Qwen direct-evidence validator
 ```
 
-- BM25는 PostgreSQL `ts_rank_cd`의 이름을 바꾼 것이 아니라 Node에서 실제
-  Okapi BM25 식으로 계산한다.
+- 커밋된 `outputs/godot-rag-sqlite/godot-rag.sqlite3`를 수집 산출물과
+  검색 실행의 단일 기준 데이터로 사용한다.
+- lexical 후보는 SQLite FTS5로 줄이고 Node에서 실제 Okapi BM25 식으로
+  점수를 계산한다.
+- embedding은 같은 SQLite의 `record_embeddings`에서 읽어 Node에서 cosine
+  similarity를 계산한다.
 - 임베딩과 리랭커는 기본적으로 NVIDIA hosted API 모델을 사용하며 환경변수로
   다른 호환 엔드포인트와 모델을 지정할 수 있다.
 - validator는 최종 후보를 한 줄씩 검사하고 `예` 또는 `아니오` 원시 응답을
@@ -35,19 +39,21 @@ raw chunkText
 실제 값은 `.env` 또는 셸 환경변수에만 둔다.
 
 ```bash
-export DATABASE_URL='postgresql://...'
 export NVIDIA_API_KEY='...'
 export F_STRATEGY_VALIDATOR_ENDPOINT='https://.../v1/chat/completions'
 export F_STRATEGY_VALIDATOR_MODEL='...'
 export F_STRATEGY_VALIDATOR_API_KEY='...'
 ```
 
-기존 DB에 F 전략 컬럼을 추가하고 세 테이블의 검색 문서를 임베딩한다.
+세 테이블의 검색 문서를 커밋된 SQLite에 임베딩한다.
 
 ```bash
-npm run source-flow:f-strategy:migrate
 npm run source-flow:f-strategy:index
 ```
+
+인덱서는 기본 512개 레코드씩 SQLite를 읽고, 변경된 레코드만 API 배치로
+전송한다. 메모리 사용량을 조절해야 하면 `F_STRATEGY_INDEX_PAGE_SIZE`로
+페이지 크기를 바꿀 수 있다.
 
 도구를 실행한다.
 
@@ -55,9 +61,10 @@ npm run source-flow:f-strategy:index
 npm run source-flow:debug
 ```
 
-기본 주소는 `http://127.0.0.1:8510/`이다. DB URL과 API 키를 서버 환경변수로
-설정하지 않았다면 로컬 화면에 입력할 수 있다. 입력한 키는 API 응답이나
-단계 로그에 포함하지 않는다.
+기본 주소는 `http://127.0.0.1:8510/`이다. 별도 DB URL은 받지 않는다.
+화면에는 커밋된 SQLite의 스키마 버전, 데이터 리비전, 레코드 수와 임베딩
+수가 표시된다. API 키를 서버 환경변수로 설정하지 않았다면 로컬 화면에
+입력할 수 있으며, 입력한 키는 API 응답이나 단계 로그에 포함하지 않는다.
 
 ## 단계 로그
 

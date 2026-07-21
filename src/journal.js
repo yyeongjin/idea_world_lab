@@ -528,7 +528,7 @@ function docsFileEntries(filePath, lang) {
 
   const canonicalRelative = `docs/ko/${relativeToLang}`;
   const canonicalMarkdown = readRelativeFile(canonicalRelative);
-  if (!canonicalMarkdown || !hasLevel3DateSections(canonicalMarkdown)) {
+  if (relativeToLang === 'README.md' || !hasDateSections(canonicalMarkdown)) {
     return [];
   }
 
@@ -552,11 +552,11 @@ function sectionEntriesFromPair({
   lang,
   sourceLabel,
 }) {
-  const canonicalSections = splitLevel3Sections(canonicalMarkdown)
+  const canonicalSections = splitDateSections(canonicalMarkdown)
     .map((section) => ({ ...section, date: extractSectionDate(section.heading) }))
     .filter((section) => section.date);
   const activeSectionsByDate = new Map(
-    splitLevel3Sections(activeMarkdown)
+    splitDateSections(activeMarkdown)
       .map((section) => ({ ...section, date: extractSectionDate(section.heading) }))
       .filter((section) => section.date)
       .map((section) => [section.date, section]),
@@ -568,7 +568,8 @@ function sectionEntriesFromPair({
       return [];
     }
 
-    const content = `### ${activeSection.heading}\n\n${activeSection.body}`.trim();
+    const content =
+      `${'#'.repeat(activeSection.level)} ${activeSection.heading}\n\n${activeSection.body}`.trim();
     if (!content) {
       return [];
     }
@@ -866,18 +867,18 @@ function walkFiles(dir) {
   });
 }
 
-function splitLevel3Sections(markdown) {
+function splitDateSections(markdown) {
   const lines = stripTranslationMarker(markdown).split(/\r?\n/);
   const sections = [];
   let current = null;
 
   for (const line of lines) {
-    const match = /^###\s+(.+?)\s*$/.exec(line);
-    if (match) {
+    const match = /^(#{2,3})\s+(.+?)\s*$/.exec(line);
+    if (match && extractSectionDate(match[2])) {
       if (current) {
         sections.push(current);
       }
-      current = { heading: match[1], bodyLines: [] };
+      current = { heading: match[2], level: match[1].length, bodyLines: [] };
     } else if (current) {
       current.bodyLines.push(line);
     }
@@ -890,11 +891,12 @@ function splitLevel3Sections(markdown) {
   return sections.map((section) => ({
     body: section.bodyLines.join('\n').trim(),
     heading: section.heading,
+    level: section.level,
   }));
 }
 
-function hasLevel3DateSections(markdown) {
-  return splitLevel3Sections(markdown).some((section) => extractSectionDate(section.heading));
+function hasDateSections(markdown) {
+  return splitDateSections(markdown).length > 0;
 }
 
 function extractSectionDate(text) {

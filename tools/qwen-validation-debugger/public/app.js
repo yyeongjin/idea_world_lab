@@ -207,8 +207,12 @@ async function generateCode(itemId, versionKey) {
     render();
     return;
   }
+  const previousDiagnostic = detail.codeError;
   detail.codeGenerating = versionKey;
   detail.codeError = '';
+  detail.codeGenerationRounds ??= {};
+  const generationRound = (detail.codeGenerationRounds[versionKey] ?? 0) + 1;
+  detail.codeGenerationRounds[versionKey] = generationRound;
   persist();
   render();
 
@@ -222,6 +226,8 @@ async function generateCode(itemId, versionKey) {
         syntaxScope,
         targetVersion: versionKey,
         referenceCode,
+        generationRound,
+        previousDiagnostic,
       }),
     });
     if (syntaxScope === 'separate' && versionKey === 'godot3') {

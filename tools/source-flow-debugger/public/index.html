@@ -23,15 +23,7 @@
         <div id="uploadFeedback" class="feedback" hidden></div>
 
         <section class="settings-panel">
-          <label class="field">
-            <span>DB Endpoint</span>
-            <input
-              id="dbEndpointInput"
-              type="password"
-              autocomplete="off"
-              placeholder="PostgreSQL connection URL"
-            />
-          </label>
+          <p id="datasetStatus" class="provider-status">Loading committed SQLite snapshot...</p>
           <label class="field compact-field">
             <span>Limit</span>
             <input id="searchLimitInput" type="number" min="1" max="20" value="5" />

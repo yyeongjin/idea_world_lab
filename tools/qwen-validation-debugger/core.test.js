@@ -16,6 +16,7 @@ import {
   getDeterministicVerificationAnswer,
   getContrastItemTitle,
   getSlotCase,
+  getStableSeed,
   hasSourceLineComments,
   JSONL_RESPONSE_SCHEMAS,
   makeSampleItems,
@@ -37,6 +38,14 @@ test('sample list contains 50 checklist items', () => {
   assert.equal(items[0].order, 1);
   assert.match(items[0].title, /_ready/);
   assert.equal(items[49].order, 50);
+});
+
+test('generation seeds are stable while varying by item version and attempt', () => {
+  const seed = getStableSeed('item-a', 'separate', 'godot3', '1');
+  assert.equal(seed, getStableSeed('item-a', 'separate', 'godot3', '1'));
+  assert.notEqual(seed, getStableSeed('item-b', 'separate', 'godot3', '1'));
+  assert.notEqual(seed, getStableSeed('item-a', 'separate', 'godot4', '1'));
+  assert.notEqual(seed, getStableSeed('item-a', 'separate', 'godot3', '2'));
 });
 
 test('negative JSONL contrast item minimizes title-token overlap', () => {
@@ -134,6 +143,17 @@ test('rejected code is supplied only as a rewrite target without changing output
   assert.match(prompt, /"notes"/);
 });
 
+test('a previous engine diagnostic can guide a new generation round without rejected code', () => {
+  const prompt = buildCodePrompt({
+    itemTitle: '동적 로딩',
+    syntaxScope: 'separate',
+    targetVersion: 'godot3',
+    rejectionDiagnostic: 'PREVIOUS_ENGINE_DIAGNOSTIC',
+  });
+  assert.match(prompt, /PREVIOUS_ENGINE_DIAGNOSTIC/);
+  assert.doesNotMatch(prompt, /REJECTED_SOURCE_CODE/);
+});
+
 test('code prompt requires an engine-parseable script with an explicit owner class', () => {
   const prompt = buildCodePrompt({
     itemTitle: 'RPC 호출',
@@ -146,6 +166,15 @@ test('code prompt requires an engine-parseable script with an explicit owner cla
   assert.match(prompt, /존재하지 않는 멤버를 발명하지 않는다/);
   assert.match(prompt, /대상 객체를 코드에서 실제로 만들거나 참조/);
   assert.match(prompt, /로그 출력만으로 실제 대상 동작을 대신하지 않는다/);
+  assert.match(prompt, /정상 데이터 반환값을 오류 코드나 성공 여부처럼 취급하지 않는다/);
+  assert.match(prompt, /실제로 제공하는 실패 신호를 확인/);
+  assert.match(prompt, /정상 실행 경로가 처음부터 끝까지/);
+  assert.match(prompt, /요청된 대상의 현재 상태를 직접 관찰/);
+  assert.match(prompt, /조건이 갖춰진 뒤 호출할 수 있는 함수로 제공/);
+  assert.match(prompt, /실제로 제공되지 않은 프로젝트 자산이나 고정 경로/);
+  assert.match(prompt, /요구한 리소스, 객체 또는 실행 대상의 종류를 다른 종류로 바꿔서 대신하지 않는다/);
+  assert.match(prompt, /수신 함수와 대상 객체가 해당 메커니즘에서 실제 호출 가능/);
+  assert.match(prompt, /실제 디스패치가 도달할 수 없는 상태/);
   assert.match(prompt, /같은 진입점에서 현재 상태에 따라 양쪽 전환/);
   assert.doesNotMatch(prompt, /extends하고|local call|pass/);
   assert.match(prompt, /source_code에는 설명 주석을 작성하지 않는다/);
@@ -197,6 +226,14 @@ test('code validation prompt accepts only yes or no and checks version leakage',
   assert.doesNotMatch(prompt, /@rpc|remote func/);
   assert.match(prompt, /대상 객체의 상태나 결과를 실제로 변경/);
   assert.match(prompt, /로그만 바뀌고 실제 대상 객체에는 아무 변화가 없으면 "아니오"/);
+  assert.match(prompt, /정상 데이터를 오류 코드, 성공 여부 또는 상태값처럼 취급하면 "아니오"/);
+  assert.match(prompt, /실제 실패 신호를 확인하지 않거나/);
+  assert.match(prompt, /정상 실행 경로가 도중에 잘못된 객체 상태나 반환값 사용으로 깨질 수 있으면 "아니오"/);
+  assert.match(prompt, /요청된 대상의 현재 상태를 직접 관찰하지 않고/);
+  assert.match(prompt, /준비되지 않은 초기화 과정에서 즉시 실행/);
+  assert.match(prompt, /제공되지 않은 프로젝트 자산이나 고정 경로의 존재를 가정/);
+  assert.match(prompt, /수신 함수나 대상 객체가 해당 메커니즘으로 실제 호출 가능/);
+  assert.match(prompt, /실제 디스패치가 도달하지 못하는 로컬 변수 변경/);
   assert.match(prompt, /한 방향 전환만 있거나 서로 다른 진입점에 나뉘면 "아니오"/);
   assert.match(prompt, /모든 엔진 멤버와 호출 형태가 대상 버전에서 유효/);
   assert.match(prompt, /주석과 코드가 모순되면 "아니오"/);
@@ -705,8 +742,17 @@ test('godot3 JSONL prompts require source evidence while common and godot4 forbi
   assert.doesNotMatch(godot3Prompt, /변경 전 마이그레이션 대상으로 만들면 안 된다/);
 
   for (const versionKey of ['common', 'godot4']) {
-    const prompt = buildJsonlPrompt({ ...base, versionKey });
+    const prompt = buildJsonlPrompt({
+      ...base,
+      versionKey,
+      contrastItemTitle: 'ALTERNATE_ITEM_SENTINEL',
+    });
     assert.match(prompt, /변경 전 마이그레이션 대상으로 만들면 안 된다/);
+    assert.match(prompt, /변경 전 직접 근거 필드에는 SOURCE_CODE의 식별자나 호출 문자열을 복사하지 말고/);
+    assert.match(prompt, /NON_SOURCE_TEST_ITEM/);
+    assert.match(prompt, /ALTERNATE_ITEM_SENTINEL/);
+    assert.match(prompt, /CURRENT_CODE: 현재 코드의 직접 근거를 복사하지 않도록 의도적으로 제공하지 않음/);
+    assert.doesNotMatch(prompt, /remote func sync_data\(value\): pass/);
   }
 });
 

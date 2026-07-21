@@ -1,0 +1,74 @@
+{
+  "collector_status_counts": {
+    "converting": 1,
+    "deferred": 45,
+    "done": 1422,
+    "error": 7,
+    "pending": 95
+  },
+  "dataset_revision": "4a06376e4001dfdb92c5a552a80649413fc9b384bed3e0af8de7059e87f2d8c6",
+  "duplicate_record_ids": {
+    "api_mapping": 5,
+    "docs_chunks": 16
+  },
+  "embedding_index": {
+    "models": {},
+    "restored_rows_by_model": {},
+    "rows": 0
+  },
+  "fts_rows": {
+    "api_mapping_fts": 1133,
+    "docs_chunks_fts": 2265,
+    "label_prototypes_fts": 2
+  },
+  "input_rows": {
+    "api_mapping": 1138,
+    "docs_chunks": 2281,
+    "label_prototypes": 2,
+    "validation_errors": 36
+  },
+  "inputs": [
+    {
+      "name": "api_mapping/api_mapping.jsonl",
+      "rows": 1138,
+      "sha256": "5970530a2ef12e00344e81cf3d9c8d201b94f400fd96216559eaf5d1df0cde9c"
+    },
+    {
+      "name": "docs_chunks/docs_chunks.jsonl",
+      "rows": 2281,
+      "sha256": "82f7fbdd588215b418e791970bf93ba57cd5ac18378899a38d41cc0c950ec73d"
+    },
+    {
+      "name": "label_prototypes/label_prototypes.jsonl",
+      "rows": 2,
+      "sha256": "798da724bec842f0d18e18b0921f7321362bacdc7040f16a16444295666d952f"
+    },
+    {
+      "name": "validation_errors/errors.jsonl",
+      "rows": 36,
+      "sha256": "c31224f4d4575464051098d2c932e8f4aadaa059f215e831f709e7b4146db591"
+    }
+  ],
+  "provenance_verification": {
+    "missing_source_reference": 36,
+    "sha256_mismatch": 1,
+    "verified": 3420
+  },
+  "schema_version": 2,
+  "source_archive": {
+    "markdown_files": 1570,
+    "name": "pages.zip",
+    "sha256": "b7e324c7057dff9ba9820de7231730ff3d5725984cfae3be87921e7c30c2d2d2"
+  },
+  "sqlite": {
+    "bytes": 24391680,
+    "name": "godot-rag.sqlite3",
+    "sha256": "8f527a6f04453bfc140aa180b0addf5ec1d0add77ef580524f47a1dfa238af91"
+  },
+  "stored_rows": {
+    "api_mapping": 1133,
+    "docs_chunks": 2265,
+    "label_prototypes": 2,
+    "validation_errors": 36
+  }
+}

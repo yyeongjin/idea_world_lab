@@ -1,144 +1,160 @@
 #!/usr/bin/env node
 
-/* eslint-disable no-console */
+/* eslint-disable no-console, no-await-in-loop */
 
+import { createHash } from 'node:crypto';
+import { readFile, stat, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import process from 'node:process';
-import pg from 'pg';
+import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
 import { buildSearchDocument, TABLE_CONFIG } from '../tools/source-flow-debugger/retrieval.js';
+import { encodeFloat32Vector } from '../tools/source-flow-debugger/sqlite-store.js';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ENDPOINT = 'https://integrate.api.nvidia.com/v1/embeddings';
 const DEFAULT_MODEL = 'nvidia/nemotron-3-embed-1b';
-const databaseUrl = String(process.env.DATABASE_URL ?? '').trim();
+const DEFAULT_DATABASE_PATH = path.resolve(
+  __dirname,
+  '..',
+  'outputs/godot-rag-sqlite/godot-rag.sqlite3',
+);
+const DEFAULT_MANIFEST_PATH = path.resolve(
+  __dirname,
+  '..',
+  'outputs/godot-rag-sqlite/manifest.json',
+);
+const databasePath = path.resolve(
+  String(process.env.F_STRATEGY_SQLITE_PATH ?? DEFAULT_DATABASE_PATH).trim(),
+);
+const manifestPath = path.resolve(
+  String(process.env.F_STRATEGY_SQLITE_MANIFEST_PATH ?? DEFAULT_MANIFEST_PATH).trim(),
+);
 const apiKey = String(process.env.F_STRATEGY_API_KEY ?? process.env.NVIDIA_API_KEY ?? '').trim();
 const endpoint = String(process.env.F_STRATEGY_EMBEDDING_ENDPOINT ?? DEFAULT_ENDPOINT).trim();
 const model = String(process.env.F_STRATEGY_EMBEDDING_MODEL ?? DEFAULT_MODEL).trim();
 const batchSize = normalizeBatchSize(process.env.F_STRATEGY_EMBEDDING_BATCH_SIZE);
+const indexPageSize = normalizeIndexPageSize(process.env.F_STRATEGY_INDEX_PAGE_SIZE);
 const requestAttempts = normalizeRequestAttempts(process.env.F_STRATEGY_EMBEDDING_REQUEST_ATTEMPTS);
-const embeddingDimensions = normalizeEmbeddingDimensions(
+const expectedDimensions = normalizeEmbeddingDimensions(
   process.env.F_STRATEGY_EMBEDDING_DIMENSIONS,
 );
 const RETRYABLE_STATUSES = new Set([429, 502, 503, 504]);
-const MAX_STALE_PASSES = 5;
 
-if (!databaseUrl) {
-  throw new Error('DATABASE_URL is required');
-}
 if (!apiKey) {
   throw new Error('F_STRATEGY_API_KEY or NVIDIA_API_KEY is required');
 }
 
-const client = new pg.Client({
-  connectionString: databaseUrl,
-  query_timeout: 60_000,
-  statement_timeout: 60_000,
-});
-
+const database = new DatabaseSync(databasePath);
 try {
-  await client.connect();
+  assertSchema(database);
   for (const [table, config] of Object.entries(TABLE_CONFIG)) {
-    await indexTable(table, config);
+    await indexTable(database, table, config);
   }
 } finally {
-  await client.end();
+  database.close();
 }
+await refreshManifest();
 
-async function indexTable(table, config) {
+async function indexTable(databaseHandle, table, config) {
+  const sourceRowCount = Number(
+    databaseHandle.prepare(`SELECT COUNT(*) AS count FROM ${config.tableName}`).get().count,
+  );
+  const pageStatement = databaseHandle.prepare(
+    `SELECT records.${config.idColumn} AS record_id, records.raw_json,
+              embeddings.dimensions AS existing_dimensions,
+              embeddings.content_sha256 AS existing_content_sha256
+       FROM ${config.tableName} AS records
+       LEFT JOIN record_embeddings AS embeddings
+         ON embeddings.table_name = ?
+        AND embeddings.embedding_model = ?
+        AND embeddings.record_id = records.${config.idColumn}
+       WHERE records.${config.idColumn} > ?
+       ORDER BY records.${config.idColumn}
+       LIMIT ?`,
+  );
+  const upsert = databaseHandle.prepare(
+    `INSERT INTO record_embeddings (
+       table_name, record_id, embedding_model, dimensions,
+       content_sha256, vector, indexed_at
+     ) VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+     ON CONFLICT(table_name, record_id, embedding_model) DO UPDATE SET
+       dimensions = excluded.dimensions,
+       content_sha256 = excluded.content_sha256,
+       vector = excluded.vector,
+       indexed_at = CURRENT_TIMESTAMP`,
+  );
+
+  let lastRecordId = '';
+  let checkedCount = 0;
   let indexedCount = 0;
-  for (let pass = 1; pass <= MAX_STALE_PASSES; pass += 1) {
-    let cursor = '';
-    let scannedCount = 0;
-    let staleCount = 0;
-
-    while (true) {
-      const result = await client.query(
-        `
-          select
-            to_jsonb(row_data) - 'embedding' - 'embedding_model' - 'search_tsv' as record,
-            row_data.${config.idColumn}::text as page_key,
-            md5(
-              (
-                to_jsonb(row_data) - 'embedding' - 'embedding_model' - 'search_tsv'
-              )::text
-            ) as content_fingerprint
-          from ${config.relation} as row_data
-          where (
-            row_data.embedding is null
-            or row_data.embedding_model is distinct from $1
-          )
-            and row_data.${config.idColumn}::text > $2
-          order by row_data.${config.idColumn}::text
-          limit $3
-        `,
-        [model, cursor, batchSize],
+  while (true) {
+    const rows = pageStatement.all(table, model, lastRecordId, indexPageSize);
+    if (rows.length === 0) {
+      break;
+    }
+    const pending = rows
+      .map((row) => ({
+        ...row,
+        contentSha256: sha256Text(row.raw_json),
+        document: buildSearchDocument(table, JSON.parse(row.raw_json)),
+      }))
+      .filter(
+        (row) =>
+          row.existing_content_sha256 !== row.contentSha256 ||
+          Number(row.existing_dimensions) !== expectedDimensions,
       );
-      if (result.rowCount === 0) {
-        break;
-      }
 
-      const documents = result.rows.map((row) => buildSearchDocument(table, row.record));
-      const vectors = await requestEmbeddings(documents.map((document) => document.text));
-      if (vectors.length !== documents.length) {
+    for (let offset = 0; offset < pending.length; offset += batchSize) {
+      const batch = pending.slice(offset, offset + batchSize);
+      const vectors = await requestEmbeddings(batch.map((row) => row.document.text));
+      if (vectors.length !== batch.length) {
         throw new Error(
-          `${table}: provider returned ${vectors.length} vectors for ${documents.length} inputs`,
+          `${table}: provider returned ${vectors.length} vectors for ${batch.length} inputs`,
         );
       }
       for (const vector of vectors) {
-        if (vector.length !== embeddingDimensions) {
+        if (vector.length !== expectedDimensions) {
           throw new Error(
-            `${table}: provider returned ${vector.length} dimensions; expected ${embeddingDimensions}`,
+            `${table}: provider returned ${vector.length} dimensions; expected ${expectedDimensions}`,
           );
         }
       }
 
-      await client.query('begin');
+      databaseHandle.exec('BEGIN IMMEDIATE');
       try {
-        for (const [index, document] of documents.entries()) {
-          const updateResult = await client.query(
-            `
-              update ${config.relation} as row_data
-              set embedding = $1::vector,
-                  embedding_model = $2
-              where row_data.${config.idColumn} = $3
-                and md5(
-                  (
-                    to_jsonb(row_data) - 'embedding' - 'embedding_model' - 'search_tsv'
-                  )::text
-                ) = $4
-            `,
-            [
-              `[${vectors[index].join(',')}]`,
-              model,
-              document.id,
-              result.rows[index].content_fingerprint,
-            ],
+        batch.forEach((row, index) => {
+          upsert.run(
+            table,
+            row.record_id,
+            model,
+            vectors[index].length,
+            row.contentSha256,
+            encodeFloat32Vector(vectors[index]),
           );
-          if (updateResult.rowCount === 0) {
-            staleCount += 1;
-          } else {
-            indexedCount += 1;
-          }
-        }
-        await client.query('commit');
+        });
+        databaseHandle.exec('COMMIT');
       } catch (error) {
-        await client.query('rollback');
+        databaseHandle.exec('ROLLBACK');
         throw error;
       }
-
-      scannedCount += result.rowCount;
-      cursor = result.rows.at(-1).page_key;
-      console.log(
-        `${table}: pass ${pass} processed ${scannedCount} row(s), indexed ${indexedCount}, stale ${staleCount}`,
-      );
+      indexedCount += batch.length;
     }
-
-    if (staleCount === 0) {
-      console.log(`${table}: indexing complete; ${indexedCount} row(s) updated.`);
-      return;
-    }
-    console.log(`${table}: retrying ${staleCount} row(s) changed during embedding requests.`);
+    checkedCount += rows.length;
+    lastRecordId = String(rows.at(-1).record_id);
+    console.log(
+      `${table}: ${checkedCount}/${sourceRowCount} source row(s) checked; ${indexedCount} updated`,
+    );
   }
 
-  throw new Error(`${table}: rows kept changing during ${MAX_STALE_PASSES} indexing passes`);
+  databaseHandle
+    .prepare(
+      `DELETE FROM record_embeddings
+       WHERE table_name = ? AND embedding_model = ?
+         AND record_id NOT IN (SELECT ${config.idColumn} FROM ${config.tableName})`,
+    )
+    .run(table, model);
+  console.log(`${table}: ${indexedCount} row(s) updated; ${checkedCount} source row(s) checked.`);
 }
 
 async function requestEmbeddings(inputs) {
@@ -199,28 +215,75 @@ async function requestEmbeddings(inputs) {
   throw lastError;
 }
 
+async function refreshManifest() {
+  const databaseHandle = new DatabaseSync(databasePath, { readOnly: true });
+  let embeddingRows;
+  let embeddingModels;
+  try {
+    embeddingRows = Number(
+      databaseHandle.prepare('SELECT COUNT(*) AS count FROM record_embeddings').get().count,
+    );
+    embeddingModels = Object.fromEntries(
+      databaseHandle
+        .prepare(
+          `SELECT embedding_model, COUNT(*) AS rows, MAX(dimensions) AS dimensions
+           FROM record_embeddings GROUP BY embedding_model ORDER BY embedding_model`,
+        )
+        .all()
+        .map((row) => [
+          row.embedding_model,
+          { rows: Number(row.rows), dimensions: Number(row.dimensions) },
+        ]),
+    );
+  } finally {
+    databaseHandle.close();
+  }
+
+  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  const fileStats = await stat(databasePath);
+  manifest.schema_version = 2;
+  manifest.embedding_index = { rows: embeddingRows, models: embeddingModels };
+  manifest.sqlite = {
+    ...manifest.sqlite,
+    bytes: fileStats.size,
+    sha256: sha256Bytes(await readFile(databasePath)),
+  };
+  await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+}
+
+function assertSchema(databaseHandle) {
+  const version = Number(databaseHandle.prepare('PRAGMA user_version').get().user_version);
+  if (version < 2) {
+    throw new Error('SQLite snapshot schema is outdated; rebuild godot-rag.sqlite3 first');
+  }
+}
+
+function sha256Text(value) {
+  return sha256Bytes(Buffer.from(value, 'utf8'));
+}
+
+function sha256Bytes(value) {
+  return createHash('sha256').update(value).digest('hex');
+}
+
 function normalizeBatchSize(value) {
   const parsed = Number(value ?? 16);
-  if (!Number.isFinite(parsed)) {
-    return 16;
-  }
-  return Math.min(64, Math.max(1, Math.trunc(parsed)));
+  return Number.isFinite(parsed) ? Math.min(64, Math.max(1, Math.trunc(parsed))) : 16;
+}
+
+function normalizeIndexPageSize(value) {
+  const parsed = Number(value ?? 512);
+  return Number.isFinite(parsed) ? Math.min(5_000, Math.max(32, Math.trunc(parsed))) : 512;
 }
 
 function normalizeRequestAttempts(value) {
   const parsed = Number(value ?? 3);
-  if (!Number.isFinite(parsed)) {
-    return 3;
-  }
-  return Math.min(10, Math.max(1, Math.trunc(parsed)));
+  return Number.isFinite(parsed) ? Math.min(10, Math.max(1, Math.trunc(parsed))) : 3;
 }
 
 function normalizeEmbeddingDimensions(value) {
   const parsed = Number(value ?? 1024);
-  if (!Number.isFinite(parsed)) {
-    return 1024;
-  }
-  return Math.min(16_384, Math.max(1, Math.trunc(parsed)));
+  return Number.isFinite(parsed) ? Math.min(16_384, Math.max(1, Math.trunc(parsed))) : 1024;
 }
 
 function parseRetryAfter(value) {
