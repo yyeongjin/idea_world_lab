@@ -54,12 +54,13 @@
 
 ### 2026 년 7 월 21 일
 
-- 오늘의 키워드: 유럽과 아메리카
 - `Qwen Validation Debugger`의 46번부터 50번까지 이어서 실행하고 생성 코드, Godot 3/4 엔진 검사와 JSONL 검증 결과를 확인함
 - 50번 디버깅 로그 출력 항목은 공통 코드와 JSONL 검증을 완료했고, 48번 씬 리소스 동적 로딩은 모델이 존재하지 않는 고정 리소스 경로를 생성해 엔진 검사에서 계속 거부됨
 - 재시도할 때 직전 엔진 진단을 전달하고, 항목별 문법이나 정답을 직접 등록하지 않은 채 생성 라운드마다 다른 안정적 seed를 사용하도록 디버거를 개선함
 - 8501 수집기의 현재 JSONL을 `outputs/godot-rag-sqlite/godot-rag.sqlite3`로 적재하고, `pages.zip`의 1,570개 원문 URL·도메인·SHA-256과 레코드 출처를 대조함
 - SQLite에 `docs_chunks`, `api_mapping`, `label_prototypes`, 원문 provenance와 FTS5 검색 인덱스를 구성하고, 전체 수집이 끝나기 전에도 같은 빌더로 스냅샷을 다시 만들 수 있게 함
+- F 전략의 입력 데이터가 아직 수집·검증 중인 단계라 PostgreSQL 서버에 바로 고정하지 않고, 별도 서버 없이 재생성·공유·원문 대조가 가능한 SQLite 스냅샷으로 먼저 묶음
+- SQLite FTS5로 로컬 lexical 검색과 데이터 검사를 바로 수행할 수 있게 했으며, 기존 embedding, pgvector와 reranker를 사용하는 온라인 F 전략 실행 경로는 PostgreSQL 구현으로 유지함
 
 ### 2026 년 7 월 18 일
 
