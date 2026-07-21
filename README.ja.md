@@ -1,49 +1,49 @@
-<!-- multilingual-docs: source=README.md lang=ja hash=51c7c0737238848eed33440a3f9edd659a730c70eb14c2cbea161edb9c968083 -->
+<!-- multilingual-docs: source=README.md lang=ja hash=40f9b82fa8e0461960b97685c3280e5268a267770d226e9914b81b967f5da26f -->
 
 # Idea World Lab
 
 [한국어](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [中文](README.zh.md) | [Português (BR)](README.pt-BR.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Русский](README.ru.md)
 
-> `idea_world`を作るために Godot、データ収集、ツール作成を実験し記録する個人ラボ。
+> `idea_world`を作るために Godot、データ収集、ツール制作を実験し記録する個人ラボ。
 
-## 保存庫の方向
+## 保存庫の方向性
 
 最初はゲームを作る保存庫として始めた。農業シミュレーションのように現実でやってみたかったシーンをゲーム内で実装したかった。
 
 今はその過程が Godot をよりよく理解し、Godot のコードを説明・修正・変換するツールを作る方向へ広がった。最終的にはその経験とツールを基に自分が作りたい `idea_world` も作りたい。
 
-だからこの保存庫は `idea_world_lab` に近い。浮かんだアイデアをただ流す場所というより、`idea_world` を作るために必要な実験、振り返り、アーキテクチャ、データ収集、モデル学習準備、ゲーム制作方向をその都度残す作業空間だ。
+だからこの保存庫は `idea_world_lab` に近い。浮かんだアイデアをただ流す場所というより、`idea_world` を作るために必要な実験、振り返り、アーキテクチャ、データ収集、モデル学習準備、ゲーム制作の方向性をその都度残す作業空間である。
 
-ただし完成した製品のように見せるための保存庫ではない。失敗した実験や揺らいだ判断まで含めて、私がどのような方法で考え修正してきたかを残す場所だ。
+ただし完成した製品のように見せるための保存庫ではない。失敗した実験や揺らいだ判断まで含めて、私がどのように考え修正してきたかを残す場所である。
 
 ## プロジェクトの性格
 
 このプロジェクトは Godot 文書を単にコピペした RAG 例で終わらせたくない。公式文書を基に資料を収集し、原文を保存し、テーブルの役割を分離し、根拠をマッチさせ、検証器を付け、デバッガで失敗を確認する制作フローを記録している。
 
-保存庫内の Godot 公式文書と外部アセットは元ライセンスに従い別途告知する。それ以外の振り返り、図、スクリーンショット、検証フロー、説明順序、ツール設計記録は自分で作成した成果物だ。
+保存庫内の Godot 公式文書と外部アセットは元のライセンスに従い別途告知する。それ以外の振り返り、ダイアグラム、スクリーンショット、検証フロー、説明順序、ツール設計記録は自分で作成した作業物である。
 
-このプロジェクトは抽象的な RAG 概念自体を独占しようとしているわけではない。オープンソースエコシステムの中で学び共有しつつ、私が直接経験した失敗記録と設計フローの出所と文脈は明確に残すつもりだ。
+このプロジェクトは抽象的な RAG 概念自体を独占しようとしているわけではない。オープンソースエコシステムの中で学び共有しつつ、私が直接経験した失敗記録と設計フローの出典と文脈は明確に残すつもりである。
 
-ライセンスと外部資料の出所は [LICENSE](LICENSE) と [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) に別途整理する。
+ライセンスと外部資料の出典は [LICENSE](LICENSE) と [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) に別途整理する。
 
 ## 元々作りたかったゲーム
 
-最初に思い浮かんだゲームは農業シミュレーションだった。Stardew Valley で感じた穏やかさ、農場で落ち着いて生活する感覚、現実ではすぐにできない生活をゲーム内で実装したかった。
+最初に思い浮かんだゲームは農業シミュレーションだった。スターデューバレーで感じた平穏さ、農場で落ち着いて生活する感覚、現実ではすぐにできない生活をゲーム内で実装したかった。
 
-今はゲーム制作自体よりもそのゲームをより良く作るための Godot モデルとツールを先に作っている。方向性が失われたのではなく、ゲームを作るための基盤作業として広がった状態だ。
+今はゲーム制作そのものより、そのゲームをより良く作るための Godot モデルとツールを先に作っている。方向性が失われたのではなく、ゲームを作るための基盤作業として広がった状態だ。
 
 ## 現在の関心事
 
 - Godot 公式文書の収集と JSONL 変換
-- Godot 3 → Godot 4 マイグレーション根拠の整理
+- Godot 3 → Godot 4 移行の根拠整理
 - Godot コード説明/変換用データセット設計
 - Retriever、Validator、LLM 呼び出しフロー実験
-- 後でゲーム制作に再びつなげられるツールとモデルの作成
+- 後でゲーム制作に再びつなげられるツールとモデル作り
 
 ## 開発/自動化フロー
 
-- **LLM**: Qwen 3.6 35B 基盤実験。Godot 文書分類、コード説明、マイグレーションデータ生成フローを検証中
-- **AI PR レビュー**: CodeRabbit GitHub App と別に、qwen-code 側の workflow を持ち込み自分好みにカスタムして PR に残すフローを実験中
+- **LLM**: Qwen 3.6 35B ベースの実験。Godot 文書分類、コード説明、移行データ生成フローを検証中
+- **AI PR レビュー**: CodeRabbit GitHub App と別に、qwen-code 側の workflow を持ち込み自分好みにカスタマイズして PR に残すフローを実験中
 - **AI PR レビュー API**: 最初はコスト問題で止めたが、OpenRouter free tier で openai/gpt-oss-120b:free を利用する経路に変更して再挑戦中
 - **Static CI**: GitHub Actions + ESLint
 - **コードスコア**: CodeFactor A~F 自動評価
@@ -54,68 +54,84 @@
 <details open>
 <summary>2026年 7月</summary>
 
-### 2026 年 7 月 18 日
+### 2026 年 7 月 21 日
 
-- Markdown -> JSONL Converter で公式文書 JSONL 変換収集量を 1,550 件中 1,383 件まで進めた
-- `BM25 + embedding + reranker + Qwen direct-evidence validator` を接続する F 戦略を Source Flow Debugger に構成した
-- PostgreSQL 検索スキーマのマイグレーションと embedding インデックス作成スクリプトを追加し、検索候補と reranker 結果をデバッガで確認できるようにした
-- `Qwen Validation Debugger` の 36 番から 45 番まで合成データ E2E テストを実施した
-- 共通コード候補も実際の Godot 3/4 エンジン検査をすべて通過しなければ共通で維持し、通らなければバージョン別コードに分離されることを確認した
-- 生成されたコードと `docs_chunks`、`api_mapping`、`label_prototypes` JSONL を各チャンクで直接検査し、Godot 3/4 クロス検証の期待結果と実際の応答がすべて一致するか確認した
-- 無関係 JSONL はタイトルトークンが最も少なく重なるテスト項目で生成し、コードにない説明コメントと根拠シンボルを構造検査で拒否するよう改善した
-- API 表記に引数説明が含まれていても実際の対象コードの識別子と呼び出し構造を基準に検査するよう改善した
-- 項目別の文法や正解をプロンプトに直接登録せず、生成コードと JSONL で観察される構造のみを検査基準として使用した
-- 振り返り: [docs/retrospectives/2026-07-18.md](docs/ja/retrospectives/2026-07-18.md)
+- Markdown -> JSONL Converter で公式文書 JSONL 変換収集量を 1,550 件中 1,422 件まで進めた
+- `Qwen Validation Debugger` の 46 番から 50 番まで実行し生成コード、Godot 3/4 エンジン検査と JSONL 検証結果を確認した
+- 50 番デバッグログ出力項目は共通コードと JSONL 検証を完了し、48 番シーンリソース動的ロードはモデルが存在しない固定リソースパスを生成してエンジン検査で継続的に拒否された
+- 再挑戦時に直前のエンジン診断を渡し、項目別の文法や正解を直接登録せずに生成ラウンドごとに異なる安定シードを使用するようデバッガを改善した
+- 8501 収集器の現在の JSONL を `outputs/godot-rag-sqlite/godot-rag.sqlite3` に格納し、`pages.zip` の 1,570 件の原文 URL·ドメイン·SHA-256 とレコード出典を照合した
+- SQLite に `docs_chunks`、`api_mapping`、`label_prototypes`、原文 provenance と FTS5 検索インデックスを構成し、全収集が終わる前でも同じビルダーでスナップショットを再作成できるようにした
+- 収集された JSONL を Git に上げる形式で SQLite とベクトル DB ダンプを比較した後、元のレコードと provenance をそのまま保存し別サーバーなしで再生成・共有できる SQLite を選択した
+- 最初は SQLite を Git に上げる基準成果物としてだけ追加し Source Flow Debugger の F 戦略は PostgreSQL を見続けさせ、同じ JSONL を SQLite と PostgreSQL に別々に反映しなければならない整合性問題が生じた
+- 二重管理をなくすために F 戦略の基準データと実行保存庫をコミットされた SQLite 一つに統合し、PostgreSQL 接続設定と移行パスを削除した
+- BM25 候補は SQLite FTS5 で読んだ後 Node で Okapi BM25 計算し、embedding は同じ SQLite の `record_embeddings` にモデル·次元·レコード内容 SHA-256 と Float32 ベクトルを共に保存し、変更されたレコードだけ再インデックスするよう変更した
+- Source Flow Debugger が別 DB URL なしでコミットされた SQLite のリビジョン、レコード数と埋め込み数を直接確認し、保存されたベクトルは Node で cosine similarity で検索するよう接続した
+- ベクトル DB ダンプは埋め込みモデル、次元とインデックス実装に依存するため別基準データとせず、必要なら同じ SQLite で再生成する派生インデックスとして区別する
+</details>
 
-### 2026 年 7 月 17 日
+### 2026年7月18日
 
-- Markdown -> JSONL Converter で公式文書 JSONL 変換収集量を 1,328 件まで進めた
+- Markdown → JSONL Converterで公式ドキュメントJSONL変換の収集量を1,550件中1,383件まで進めた
+- `BM25 + embedding + reranker + Qwen direct-evidence validator`を接続するF戦略をSource Flow Debuggerに構成した
+- PostgreSQL検索スキーマのマイグレーションとembeddingインデックス作成スクリプトを追加し、検索候補とreranker結果をデバッガで確認できるようにした
+- `Qwen Validation Debugger`の36番から45番まで合成データE2Eテストを実施した
+- 共通コード候補も実際のGodot 3/4エンジン検査をすべて通過しなければ共通として維持し、通過しなければバージョン別コードに分離されることを確認した
+- 生成されたコードと `docs_chunks`、`api_mapping`、`label_prototypes` JSONLを各チャンクで直接検査し、Godot 3/4クロス検証の期待結果と実際の応答がすべて一致するか確認した
+- 無関係JSONLはタイトルトークンが最も重複しないテスト項目で生成し、コードにない説明コメントと根拠シンボルを構造検査で拒否するよう改善した
+- API表記に引数説明が含まれていても実際の対象コードの識別子と呼び出し構造を基準に検査するよう改善した
+- 項目ごとの文法や正解をプロンプトに直接登録せず、生成コードとJSONLで観察される構造のみを検査基準として使用した
+- 回顧: [docs/retrospectives/2026-07-18.md](docs/ja/retrospectives/2026-07-18.md)
+
+### 2026年7月17日
+
+- Markdown → JSONL Converterで公式ドキュメントJSONL変換の収集量を1,328件まで進めた
 - ファビコンを生成した
-- SEO アルゴリズムを改善した
-- 振り返り: [docs/retrospectives/2026-07-17.md](docs/ja/retrospectives/2026-07-17.md)
+- SEOアルゴリズムを改善した
+- 回顧: [docs/retrospectives/2026-07-17.md](docs/ja/retrospectives/2026-07-17.md)
 
-### 2026 年 7 月 15 日
+### 2026年7月15日
 
-- 今日、ソウルへ向かうバスの中で作業を進めた。
-- 7 月 13 日に作成した `Qwen Validation Debugger` コード分析文書を基準に、分類、合成コード生成、JSONL 生成、検証フローを最初から再検討した。
-- 分析中に次のような問題点を確認した
-  - `common`/`separate` 分類段階の説明がコード生成入力にそのまま引き継がれ、誤ったバージョン文法が次の生成段階の根拠に混入する可能性があった。
-  - 生成された合成コードが実際に Godot エンジンでパースされるか確認していなかったため、Godot 3 用コードに Godot 4 専用文法が入っていても次の段階へ進むことができていた。
-  - バージョン別のコードを独立して生成しても、二つのコードが同じ機能・入力フロー・対象と結果を維持しているか保証しにくかった。
-  - JSONL 応答のフィールド型と入れ子構造を十分に制限していなかったため、既存スキーマと異なる形が生成される可能性があった。
-  - ネガティブ JSONL 生成に現在のコードが含まれると、モデルが現在のコードの直接根拠を再利用する問題が生じる可能性があった。
-  - バージョンが異なるスロットや変更前に直接根拠がない場合までモデル判定に任せると、誤った `例` が出ることがあった。
-  - HTTP 429、502、503、504、接続終了とリクエストタイムアウトを区別した再試行制限と構造化応答の制約が不足していた。
-- 部分的なプロンプト修正だけで解決するより、根本的なフローから再構築すべきと判断し、合成データ E2E の入力、生成、検査、スキーマと判定順序を定義した文書を新たに作成した。
-- 実際に Retriever と検証器を作る前に合成データで E2E を確認するという `Qwen Validation Debugger` の目的を再整理した。
-- 分類モデルの説明が Godot 3/4 コード生成に誤って混入しないよう、分類結果と合成コード生成入力を分離した。
-- 生成された合成コードを Qwen の自己判定に任せるだけでなく、実際の Godot 3/4 エンジンの `--check-only --script` で即時検査するよう改善した。
-- ネガティブ JSONL は現在のコードをコピーしないよう別のテスト項目を動的に選択して生成し、生成後に現在のコードと直接証拠が重複していないか検査するよう改善した。
-- 既存 JSONL スキーマで必須フィールド、型、enum と追加フィールドの有無を検査し、バージョンと直接文字列根拠だけで確定可能な判定はモデル呼び出し前に処理するよう改善した。
+- 今日、ソウル行きバスで作業を進めた。
+- 7月13日に作成した `Qwen Validation Debugger` コード分析文書を基準に分類、合成コード生成、JSONL生成、検証フローを最初から再検討した
+- 分析中に次の問題点を確認した
+  - `common`/`separate` 分類段階の説明がコード生成入力にそのまま引き継がれ、誤ったバージョン文法が次の生成段階の事実根拠に混入する可能性があった
+  - 生成された合成コードが実際のGodotエンジンでパースされるか確認していなかったため、Godot 3コードにGodot 4専用文法が入っても次の段階へ進められた
+  - バージョン別コードを独立して生成しても、同じ機能・入力フロー・対象と結果を維持しているか保証が難しかった
+  - JSONL応答のフィールド型とネスト構造を十分に制限しておらず、既存スキーマと異なる形が生成される可能性があった
+  - ネガティブJSONL生成時に現在のコードが一緒に入ってしまい、モデルが現在コードの直接根拠を再利用する問題が生じる可能性があった
+  - バージョンが異なるスロットや変更前の直接根拠がない場合までモデル判定に任せると誤った `例` が出ることがあった
+  - HTTP 429、502、503、504、接続終了とリクエストタイムアウトを区別した再試行制限と構造化応答制約が不足していた
+- 部分的なプロンプト修正だけで解決するよりも、根本的なフローから再構築すべきと判断し、合成データE2Eの入力・生成・検査・スキーマ・判定順序を定義した文書を新たに作成した
+- 実際のRetrieverと検証器を作る前に合成データでE2Eを確認するという `Qwen Validation Debugger` の目的を再整理した
+- 分類モデルの説明がGodot 3/4コード生成に誤って混入しないよう、分類結果と合成コード生成入力を分離した
+- 生成された合成コードをQwenの自己判定だけに任せず、実際のGodot 3/4エンジンの `--check-only --script` で即時検査するよう改善した
+- ネガティブJSONLは現在のコードをコピーしないよう別のテスト項目を動的に選択して生成し、生成後に現在コードと直接根拠が重複していないか検査するよう改善した
+- 既存JSONLスキーマで必須フィールド、型、enumと追加フィールドの有無を検査し、バージョンと直接文字列根拠だけで確定可能な判定はモデル呼び出し前に処理するよう改善した
 - 設計と試験記録: [docs/observations/2026-07-15-qwen-validation-debugger-synthetic-e2e-contract.md](docs/ja/observations/2026-07-15-qwen-validation-debugger-synthetic-e2e-contract.md)
-- Cloudflare で購入した `ideaworldlab.com` を Vercel プロジェクトに接続し、DNS 検証と HTTPS 証明書発行を完了した。
-- 文書を個別に登録しなくても README と docs からパースされたページが canonical、hreflang、sitemap、robots、Open Graph、JSON-LD に自動反映されるよう SEO/GEO 基盤を構築した。
-- 韓国語、英語、日本語、中国語、ポルトガル語（ブラジル）、スペイン語、フランス語、ドイツ語、ロシア語、そして `x-default` を含む動的サイトマップを Google Search Console に登録し、`ideaworldlab.com` 基準で 1,074 ページが正常に認識されていることを確認した。
-- Google、Bing、Naver、Yandex に登録した。
-- Baidu はサイト登録に中国の電話番号と中国地域情報が必要なため、今回の検索エンジン登録対象から除外した。
+- Cloudflareで購入した `ideaworldlab.com` をVercelプロジェクトに接続し、DNS検証とHTTPS証明書発行を完了した
+- 文書を個別に登録しなくてもREADMEとdocsからパースされたページがcanonical、hreflang、sitemap、robots、Open Graph、JSON-LDに自動反映されるようSEO/GEO基盤を構築した
+- 韓国語、英語、日本語、中国語、ポルトガル語（ブラジル）、スペイン語、フランス語、ドイツ語、ロシア語と `x-default` を含む動的サイトマップをGoogle Search Consoleに登録し、`ideaworldlab.com` 基準で1,074ページが正常に認識されることを確認した
+- Google、Bing、Naver、Yandexに登録した
+- Baiduはサイト登録に中国の電話番号と地域情報が必要なため、今回の検索エンジン登録対象から除外した
 - 回顧: [docs/retrospectives/2026-07-15.md](docs/ja/retrospectives/2026-07-15.md)
 
-### 2026 年 7 月 13 日
+### 2026年7月13日
 
-- Markdown → JSONL Converter で公式ドキュメント JSONL 変換収集量を 1,260 件から 1,281 件に進めた。
-- `Qwen Validation Debugger` で 33 回目以降、35 回目まで記録した。
-- 検索エンジン登録、デバッグプログラム修正、疲労、ウェブサイトデザイン不満が重なり、バーンアウトが強く訪れ、作業空間と方法も変える必要を感じた。
-- `Qwen Validation Debugger` がプロンプト問題かコード問題か生成問題かを区別するため、コード構造分析文書を作成した: [docs/observations/2026-07-13-qwen-validation-debugger-code-analysis.md](docs/ja/observations/2026-07-13-qwen-validation-debugger-code-analysis.md)
-- 本日は `Qwen Validation Debugger` の整理だけを行った。
+- Markdown → JSONL Converterで公式ドキュメントJSONL変換の収集量を1,260件から1,281件まで進めた
+- `Qwen Validation Debugger`で33番以降35番まで記録した
+- 検索エンジン登録、デバッグプログラム修正、疲労、ウェブサイトデザイン不満が重なり、バーンアウトが強く訪れ、作業環境と方法も変える必要を感じた
+- `Qwen Validation Debugger` がプロンプト問題かコード問題か生成問題かを区別するためにコード構造分析文書を作成した: [docs/observations/2026-07-13-qwen-validation-debugger-code-analysis.md](docs/ja/observations/2026-07-13-qwen-validation-debugger-code-analysis.md)
+- 本日は `Qwen Validation Debugger` の整理のみを行った
 - 回顧: [docs/retrospectives/2026-07-13.md](docs/ja/retrospectives/2026-07-13.md)
 
-### 2026 年 7 月 12 日
+### 2026年7月12日
 
-- Vercel に多言語開発日誌アプリを production としてデプロイした。
+- Vercelに多言語開発日誌アプリをproductionとしてデプロイした
 - デプロイリンク: [https://ideaworldlab.com](https://ideaworldlab.com)
-- Vercel のデフォルトドメインで開始し、その後公式リンクをカスタムドメインに置き換えた。
-- Markdown → JSONL Converter で公式ドキュメント JSONL 変換収集量を 1,230 件から 1,260 件に進めた。
-- 11 日に自動翻訳パイプラインを導入した。
+- Vercelのデフォルトドメインで開始し、後に公式リンクをカスタムドメインに置き換えた
+- Markdown → JSONL Converterで公式ドキュメントJSONL変換の収集量を1,230件から1,260件まで進めた
+- 11日に自動翻訳パイプラインを導入した
 - 回顧: [docs/retrospectives/2026-07-12.md](docs/ja/retrospectives/2026-07-12.md)
 
 ### 2026 年 7 月 10 日

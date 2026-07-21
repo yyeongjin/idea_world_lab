@@ -1,4 +1,4 @@
-<!-- multilingual-docs: source=README.md lang=zh hash=51c7c0737238848eed33440a3f9edd659a730c70eb14c2cbea161edb9c968083 -->
+<!-- multilingual-docs: source=README.md lang=zh hash=40f9b82fa8e0461960b97685c3280e5268a267770d226e9914b81b967f5da26f -->
 
 # Idea World Lab
 
@@ -6,47 +6,47 @@
 
 > 为了创建 `idea_world`，在个人实验室中实验并记录 Godot、数据收集、工具制作。
 
-## 存储方向
+## 存储库方向
 
 最初是作为制作游戏的仓库开始的。想在游戏中实现像农场模拟那样在现实中想尝试的场景。
 
-现在，这个过程已经扩展为更好地理解 Godot、编写解释、修复和转换 Godot 代码的工具。最终希望基于这些经验和工具，制作我想要的 `idea_world`。
+现在，这个过程已经扩展为更好地理解 Godot、编写解释、修复和转换 Godot 代码的工具。最终，我希望基于这些经验和工具，制作我想要的 `idea_world`。
 
-因此，这个仓库更接近 `idea_world_lab`。它不是随意倾泻想法的地方，而是为制作 `idea_world` 所需的实验、回顾、架构、数据收集、模型训练准备、游戏制作方向等随时记录的工作空间。
+因此，这个仓库更接近 `idea_world_lab`。它不是随意倾泻想法的地方，而是一个工作空间，用于记录为制作 `idea_world` 所需的实验、回顾、架构、数据收集、模型训练准备、游戏制作方向等。
 
-但它并不是为了看起来像完成品的仓库。包括失败的实验和动摇的判断，记录我以何种方式思考并修正的空间。
+但它并不是一个看起来像完成品的仓库。它包括失败的实验和动摇的判断，记录我以何种方式思考并改进的过程。
 
 ## 项目性质
 
-本项目并不想仅仅把 Godot 文档当作 RAG 示例来结束。我们基于官方文档收集资料，保留原文，分离表格角色，匹配依据，加入验证器，用调试器确认失败，记录制作流程。
+本项目不想仅仅把 Godot 文档当作 RAG 示例来简单复制。我们基于官方文档收集资料，保留原文，分离表格角色，匹配依据，添加验证器，用调试器确认失败，记录制作流程。
 
-仓库内的 Godot 官方文档和外部资源遵循原始许可证并另行声明。除此之外的回顾、图表、截图、验证流程、说明顺序、工具设计记录均为自行编写的作品。
+仓库内的 Godot 官方文档和外部资源遵循原始许可证并另行声明。其余的回顾、图表、截图、验证流程、说明顺序、工具设计记录均为本人亲自编写的工作成果。
 
-本项目并不企图垄断抽象的 RAG 概念。我们在开源生态中学习并共享，同时明确保留我亲身经历的失败记录和设计流程的来源与背景。
+本项目并不企图垄断抽象的 RAG 概念。我们在开源生态中学习并分享，但明确保留我亲身经历的失败记录和设计流程的来源与上下文。
 
 许可证和外部资料来源分别在 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 中整理。
 
-## 原本想制作的游戏
+## 原本想要制作的游戏
 
-最初想到的游戏是农场模拟。想在游戏中实现《星露谷物语》带来的宁静感、在农场悠闲生活的感觉，以及在现实中难以立即实现的生活。
+最初想到的游戏是农场模拟。想在游戏中实现《星露谷物语》带来的宁静感、在农场里悠闲生活的感觉，以及在现实中难以实现的生活。
 
-现在先制作用于更好地制作该游戏的 Godot 模型和工具，而不是直接制作游戏本身。方向并未消失，而是作为制作游戏的基础工作而扩展。
+现在，我先制作用于更好地制作该游戏的 Godot 模型和工具，而不是直接制作游戏本身。方向并未消失，而是作为制作游戏的基础工作而扩展。
 
 ## 当前兴趣
 
 - 收集 Godot 官方文档并转换为 JSONL
-- 整理 Godot 3 -> Godot 4 迁移的依据
+- 整理 Godot 3 → Godot 4 迁移的依据
 - 设计用于代码解释/转换的数据集
 - 实验 Retriever、Validator、LLM 调用流程
-- 以后能够重新连接到游戏制作的工具和模型
+- 以后能够再次用于游戏制作的工具和模型
 
 ## 开发/自动化 流程
 
 - **LLM**：基于 Qwen 3.6 35B 的实验。正在验证 Godot 文档分类、代码解释、迁移数据生成流程
-- **AI PR 审查**：除 CodeRabbit GitHub App 外，采用 qwen-code 工作流自行定制后在 PR 中留下的流程实验中
-- **AI PR 审核 API**：最初因费用问题中止，后改为在 OpenRouter 免费层使用 openai/gpt-oss-120b:free 的路径重新尝试
+AI PR 审查：除 CodeRabbit GitHub App 外，使用 qwen-code 工作流自行定制后在 PR 中留下的流程实验中
+- **AI PR 审查 API**：起初因费用问题中止，但改为在 OpenRouter 免费层使用 openai/gpt-oss-120b:free 的路径后重新尝试
 - **Static CI**：GitHub Actions + ESLint
-- **代码分数**：CodeFactor A~F 自动评估
+- **代码评分**：CodeFactor A~F 自动评估
 - **资产**：审查 Sprout Lands、FarmLands、SpriteCook、Kenney 等免费/CC0 资源
 
 ## 开发日志
@@ -54,69 +54,84 @@
 <details open>
 <summary>2026年 7月</summary>
 
+### 2026年7月21日
+
+- 使用 Markdown → JSONL Converter 将官方文档的 JSONL 转换收集量从 1,550 条推进到 1,422 条
+- 从第 46 条到第 50 条继续运行 `Qwen Validation Debugger`，并检查生成的代码、Godot 3/4 引擎检查以及 JSONL 验证结果
+- 第 50 条调试日志输出项已完成公共代码和 JSONL 验证，第 48 条场景资源动态加载因模型不存在而生成固定资源路径，导致引擎检查持续被拒绝
+- 重试时传递前一次的引擎诊断，不在每个项目中手动注册语法或答案，而是让调试器在每轮生成时使用不同的稳定 seed
+- 将 8501 收集器当前的 JSONL 写入 `outputs/godot-rag-sqlite/godot-rag.sqlite3`，并对比 `pages.zip` 中的 1,570 条原文 URL·域名·SHA-256 与记录来源
+- 在 SQLite 中构建 `docs_chunks`、`api_mapping`、`label_prototypes`、原文 provenance 与 FTS5 搜索索引，即使在全部收集完成前也能使用相同构建器重新生成快照
+- 将收集的 JSONL 以可上传至 Git 的形式比较 SQLite 与向量 DB 转储后，保留原始记录和 provenance，选择无需额外服务器即可重新生成·共享的 SQLite
+- 起初仅将 SQLite 作为上传至 Git 的基准产出，并让 Source Flow Debugger 的 F 策略继续使用 PostgreSQL，导致同一 JSONL 必须分别映射到 SQLite 与 PostgreSQL，出现一致性问题
+- 为消除双重管理，将 F 策略的基准数据和执行仓库合并为唯一提交的 SQLite，去除 PostgreSQL 连接设置和迁移路径
+- BM25 候选在 SQLite FTS5 中读取后，在 Node 中使用 Okapi BM25 计算，embedding 存储在同一 SQLite 的 `record_embeddings` 中，包含模型·维度·记录内容 SHA-256 与 Float32 向量，仅对变更的记录重新索引
+- Source Flow Debugger 在没有单独 DB URL 的情况下直接检查提交的 SQLite 的修订、记录数和 embedding 数量，存储的向量在 Node 中通过余弦相似度搜索
+- 向量 DB 转储依赖于 embedding 模型、维度和索引实现，因此不作为单独的基准数据，而是需要时在同一 SQLite 中重新生成的派生索引进行区分
+</details>
+
 ### 2026 年 7 月 18 日
 
-- 使用 Markdown -> JSONL Converter 将官方文档的 JSONL 转换收集量从 1,550 项推进至 1,383 项
-- 在 Source Flow Debugger 中配置了连接 `BM25 + embedding + reranker + Qwen direct-evidence validator` 的 F 策略
-- 添加了 PostgreSQL 搜索模式迁移和 embedding 索引脚本，使搜索候选和 reranker 结果可在调试器中查看
-- 对 `Qwen Validation Debugger` 的第 36 至 45 条合成数据进行 E2E 测试
-- 只有在所有 Godot 3/4 引擎检查都通过时，公共代码候选才会保持为公共，否则会按版本分离
-- 在每个块中直接检查生成的代码和 `docs_chunks`、`api_mapping`、`label_prototypes` JSONL，确认 Godot 3/4 交叉验证的预期结果与实际响应完全一致
-- 对无关 JSONL 在标题 token 最少重叠的测试项中生成，并改进结构检查，使代码中不存在的说明注释和依据符号被拒绝
+- 使用 Markdown → JSONL Converter 将官方文档 JSONL 转换的收集量从 1,550 条推进至 1,383 条
+- 在 Source Flow Debugger 中配置了将 `BM25 + embedding + reranker + Qwen direct-evidence validator` 连接的 F 策略
+- 添加了 PostgreSQL 搜索模式迁移和 embedding 索引脚本，并使搜索候选项和 reranker 结果能够在调试器中查看
+- 对 `Qwen Validation Debugger` 的第 36 条至第 45 条合成数据进行 E2E 测试
+- 只有在实际通过 Godot 3/4 引擎检查的公共代码候选才会保持为公共，否则会分离为各版本的代码
+- 在每个块中直接检查生成的代码以及 `docs_chunks`、`api_mapping`、`label_prototypes` JSONL，确认 Godot 3/4 交叉验证的预期结果与实际响应完全一致
+- 对无关 JSONL 在标题 token 重叠最少的测试项中生成，并改进结构检查，使代码中不存在的说明注释和依据符号被拒绝
 - 即使 API 标注中包含参数说明，也改为基于实际目标代码的标识符和调用结构进行检查
 - 不在提示中直接注册每项语法或答案，而是仅使用生成代码和 JSONL 中观察到的结构作为检查依据
 - 回顾: [docs/retrospectives/2026-07-18.md](docs/zh/retrospectives/2026-07-18.md)
 
-### 2026年7月17日
+### 2026 年 7 月 17 日
 
-- 使用 Markdown -> JSONL Converter 将官方文档的 JSONL 转换收集量推进至 1,328 项
+- 使用 Markdown → JSONL Converter 将官方文档 JSONL 转换的收集量推进至 1,328 条
 - 生成了网站图标（favicon）
 - 改进了 SEO 算法
 - 回顾: [docs/retrospectives/2026-07-17.md](docs/zh/retrospectives/2026-07-17.md)
-</details>
 
 ### 2026 年 7 月 15 日
 
-- 今天在去首尔的巴士上进行工作。
-- 以 7 月 13 日编写的 `Qwen Validation Debugger` 代码分析文档为基准，重新审查了分类、合成代码生成、JSONL 生成、验证流程的全部过程。
-- 在分析过程中发现以下问题
-  - `common`/`separate` 分类阶段的说明直接延续到代码生成输入中，导致错误的版本语法可能被混入后续生成阶段的事实依据。
-  - 生成的合成代码未检查是否能在实际的 Godot 引擎中解析，即使 Godot 4 专用语法出现在 Godot 3 代码中，也可能进入下一阶段。
-  - 难以保证为不同版本独立生成的代码在功能、输入流、目标和结果上保持一致。
-  - 未充分限制 JSONL 响应的字段类型和嵌套结构，可能生成与已有模式不同的形式。
-  - 负向 JSONL 生成时，当前代码会一起被包含，导致模型再次使用当前代码的直接依据，出现问题。
-  - 当槽位版本不同或缺少变更前的直接依据时，交由模型判断可能导致错误的 `是` 出现。
-  - 对 HTTP 429、502、503、504、连接中止和请求超时的区分限制、重试以及结构化响应约束不足。
-- 判断仅通过部分提示词修改难以解决，需从根本流程重新把握，于是新建文档定义了合成数据 E2E 的输入、生成、检查、模式与判定顺序。
-- 再次梳理 `Qwen Validation Debugger` 的目标：在实际构建检索器和验证器之前，用合成数据验证 E2E。
-- 将分类模型的说明与 Godot 3/4 代码生成分离，防止错误混入。
-- 改进为生成的合成代码不只交由 Qwen 自己判定，而是立即使用 Godot 3/4 引擎的 `--check-only --script` 进行检查。
-- 对负向 JSONL 进行改进：不复制当前代码，而是动态选择其他测试项生成，生成后检查是否与当前代码的直接证据重叠。
-- 使用现有 JSONL 模式检查必填字段、类型、枚举及额外字段，并在模型调用前处理仅凭版本和直接字符串依据即可确定的判定。
-- 设计与测试记录: [docs/observations/2026-07-15-qwen-validation-debugger-synthetic-e2e-contract.md](docs/zh/observations/2026-07-15-qwen-validation-debugger-synthetic-e2e-contract.md)
-- 在 Cloudflare 购买的 `ideaworldlab.com` 连接到 Vercel 项目，完成 DNS 验证和 HTTPS 证书签发。
-- 配置 SEO/GEO 基础，使即使不逐页注册文档，README 和 docs 中解析的页面也能自动反映到 canonical、hreflang、sitemap、robots、Open Graph 和 JSON-LD 中。
-- 将包含韩语、英语、日语、中文、葡萄牙语（巴西）、西班牙语、法语、德语、俄语以及 `x-default` 的动态站点地图注册到 Google Search Console，确认 `ideaworldlab.com` 共有 1,074 个页面被正常识别。
-- 注册到 Google、Bing、Naver、Yandex。
-- Baidu 需要中国电话号码和地区信息，故本次搜索引擎注册未包括其在内。
+- 今天在前往首尔的巴士上完成了工作。
+- 以 7 月 13 日编写的 `Qwen Validation Debugger` 代码分析文档为基准，重新审视了分类、合成代码生成、JSONL 生成、验证流程的全部步骤
+- 分析过程中发现以下问题
+  - `common`/`separate` 分类阶段的说明直接延续到代码生成输入，导致错误的版本语法可能混入后续生成阶段的事实依据
+  - 未检查生成的合成代码是否在实际的 Godot 引擎中能够解析，导致即使 Godot 3 代码中出现了仅适用于 Godot 4 的语法，也能进入下一阶段
+  - 难以保证为各版本独立生成的代码在功能、输入流、目标和结果上保持一致
+  - 未对 JSONL 响应的字段类型和嵌套结构进行充分限制，可能产生与既有模式不同的形式
+  - 在生成负向 JSONL 时，当前代码被一起加入，导致模型可能再次使用当前代码的直接依据
+  - 当槽位版本不同或缺少变更前的直接依据时，交由模型判断会出现错误的 `是`（yes）结果
+  - 对 HTTP 429、502、503、504、连接中止和请求超时的区分限制、重试以及结构化响应约束不足
+- 认为仅通过局部提示修改难以解决，需从根本流程重新梳理，于是新建文档定义了合成数据 E2E 的输入、生成、检查、模式与判定顺序
+- 再次明确 `Qwen Validation Debugger` 的目标：在实际构建 Retriever 和验证器之前，用合成数据验证 E2E
+- 将分类模型的说明与 Godot 3/4 代码生成分离，防止错误混入
+- 改进为不只依赖 Qwen 的自判定，而是使用实际的 Godot 3/4 引擎的 `--check-only --script` 立即检查生成的合成代码
+- 负向 JSONL 通过动态选择其他测试项生成，避免复制当前代码，并在生成后检查是否与当前代码的直接依据冲突
+- 使用现有 JSONL 模式检查必填字段、类型、枚举及额外字段，并在模型调用前处理仅凭版本和直接字符串依据即可确定的判定
+- 设计与实验记录: [docs/observations/2026-07-15-qwen-validation-debugger-synthetic-e2e-contract.md](docs/zh/observations/2026-07-15-qwen-validation-debugger-synthetic-e2e-contract.md)
+- 将在 Cloudflare 购买的 `ideaworldlab.com` 连接到 Vercel 项目，完成 DNS 验证和 HTTPS 证书签发
+- 配置 SEO/GEO 基础，使得即使不逐页注册文档，README 和 docs 中解析的页面也能自动映射到 canonical、hreflang、sitemap、robots、Open Graph 和 JSON-LD
+- 将包含韩语、英语、日语、中文、葡萄牙语（巴西）、西班牙语、法语、德语、俄语以及 `x-default` 的动态站点地图注册到 Google Search Console，确认 `ideaworldlab.com` 共有 1,074 页被正常识别
+- 同时在 Google、Bing、Naver、Yandex 上注册
+- 由于 Baidu 需要中国电话号码和地区信息，故本次搜索引擎注册未包括 Baidu
 - 回顾: [docs/retrospectives/2026-07-15.md](docs/zh/retrospectives/2026-07-15.md)
 
 ### 2026 年 7 月 13 日
 
-- 使用 Markdown -> JSONL Converter 将官方文档的 JSONL 转换量从 1260 条提升至 1281 条。
-- 在 `Qwen Validation Debugger` 中记录了第 33 条之后的第 35 条。
-- 搜索引擎注册、调试程序修改、疲劳、网站设计不满意等因素叠加，导致严重的倦怠感，感到需要更换工作空间和方式。
-- 为区分 `Qwen Validation Debugger` 是提示词问题、代码问题还是生成问题，编写了代码结构分析文档: [docs/observations/2026-07-13-qwen-validation-debugger-code-analysis.md](docs/zh/observations/2026-07-13-qwen-validation-debugger-code-analysis.md)
-- 今天仅整理了 `Qwen Validation Debugger`。
+- 使用 Markdown → JSONL Converter 将官方文档 JSONL 转换的收集量从 1,260 条提升至 1,281 条
+- 在 `Qwen Validation Debugger` 中记录了第 33 条之后至第 35 条的内容
+- 搜索引擎注册、调试程序修改、疲劳、网站设计不满意等因素叠加导致严重倦怠，感到需要更换工作空间和方式
+- 为区分 `Qwen Validation Debugger` 是提示问题、代码问题还是生成问题，编写了代码结构分析文档: [docs/observations/2026-07-13-qwen-validation-debugger-code-analysis.md](docs/zh/observations/2026-07-13-qwen-validation-debugger-code-analysis.md)
+- 今天仅整理了 `Qwen Validation Debugger`
 - 回顾: [docs/retrospectives/2026-07-13.md](docs/zh/retrospectives/2026-07-13.md)
 
 ### 2026 年 7 月 12 日
 
-- 在 Vercel 上将多语言开发日志应用部署为 production。
+- 将多语言开发日志应用在 Vercel 上部署为 production
 - 部署链接: [https://ideaworldlab.com](https://ideaworldlab.com)
-- 最初使用 Vercel 默认域名，随后将官方链接替换为自定义域名。
-- 使用 Markdown -> JSONL Converter 将官方文档的 JSONL 转换量从 1230 条提升至 1260 条。
-- 11 日引入自动翻译流水线。
+- 最初使用 Vercel 默认域名，随后将官方链接切换为自定义域名
+- 使用 Markdown → JSONL Converter 将官方文档 JSONL 转换的收集量从 1,230 条提升至 1,260 条
+- 11 日引入了自动翻译流水线
 - 回顾: [docs/retrospectives/2026-07-12.md](docs/zh/retrospectives/2026-07-12.md)
 
 ### 2026 年 7 月 10 日

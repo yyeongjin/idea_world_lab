@@ -1,4 +1,4 @@
-<!-- multilingual-docs: source=README.md lang=es hash=51c7c0737238848eed33440a3f9edd659a730c70eb14c2cbea161edb9c968083 -->
+<!-- multilingual-docs: source=README.md lang=es hash=40f9b82fa8e0461960b97685c3280e5268a267770d226e9914b81b967f5da26f -->
 
 # Idea World Lab
 
@@ -8,43 +8,43 @@
 
 ## Dirección del repositorio
 
-Al principio comenzó como un repositorio para crear juegos. Quería implementar en un juego escenas que había querido probar en la vida real, como una simulación de agricultura familiar.
+Al principio comenzó como un repositorio para crear juegos. Quería implementar dentro del juego escenas que había querido probar en la vida real, como una simulación de agricultura.
 
-Ahora el enfoque se ha ampliado a comprender mejor Godot, y a crear herramientas que expliquen, reparen y transformen código de Godot. Finalmente, con esa experiencia y esas herramientas, quiero crear también el `idea_world` que deseo.
+Ahora el proceso se ha ampliado a comprender mejor Godot, crear herramientas para explicar, corregir y transformar código de Godot. Finalmente, con esa experiencia y esas herramientas, quiero crear también el `idea_world` que deseo.
 
-Por eso este repositorio se parece más a un `idea_world_lab`. No es simplemente un lugar donde se dejan fluir ideas, sino un espacio de trabajo donde se anotan experimentos, retrospectivas, arquitectura, recolección de datos, preparación de entrenamiento de modelos y la dirección del desarrollo del juego que se necesiten para crear `idea_world`.
+Por eso este repositorio se parece más a un `idea_world_lab`. No es solo un lugar para dejar pasar ideas, sino un espacio de trabajo donde se anotan experimentos, retrospectivas, arquitectura, recolección de datos, preparación de entrenamiento de modelos y direcciones de desarrollo de juegos necesarios para crear `idea_world`.
 
-No pretende ser un repositorio que parezca un producto terminado. Incluye experimentos fallidos y decisiones vacilantes, dejando constancia de cómo pensé y corregí las cosas.
+No es un repositorio que pretenda verse como un producto terminado. Incluye experimentos fallidos y decisiones vacilantes, dejando constancia de cómo pensé y corregí las cosas.
 
 ## Naturaleza del proyecto
 
-Este proyecto no quiere quedar solo como un ejemplo RAG que copia la documentación de Godot. Recopila material basado en la documentación oficial, conserva el texto original, separa funciones de tabla, empareja evidencias, añade validadores y registra el flujo de producción donde se verifica el fallo con depuradores.
+Este proyecto no quiere quedar solo como un ejemplo RAG que copia la documentación de Godot. Recopila material basado en la documentación oficial, preserva el texto original, separa funciones de tabla, empareja evidencias, agrega validadores y registra el flujo de producción verificando fallos con depuradores.
 
-Los documentos oficiales de Godot y los assets externos dentro del repositorio siguen sus licencias originales y se indican por separado. Todo lo demás — retrospectivas, diagramas, capturas de pantalla, flujos de validación, orden de explicaciones, registros de diseño de herramientas — es trabajo creado directamente por mí.
+La documentación oficial de Godot y los assets externos dentro del repositorio siguen sus licencias originales y se notifican por separado. Las retrospectivas, diagramas, capturas de pantalla, flujos de validación, orden de explicaciones y registros de diseño de herramientas son trabajos creados directamente por mí.
 
-Este proyecto no busca monopolizar el concepto abstracto de RAG. Dentro del ecosistema de código abierto se aprende y se comparte, pero se deja claro el origen y el contexto de los fallos y flujos de diseño que he experimentado.
+Este proyecto no busca monopolizar el concepto abstracto de RAG. Dentro del ecosistema de código abierto se aprende y se comparte, pero se pretende dejar clara la procedencia y el contexto de los registros de fallos y flujos de diseño que he experimentado.
 
 Las licencias y fuentes externas se organizan en [LICENSE](LICENSE) y [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Juego que originalmente quería crear
 
-El juego que imaginé al principio fue una simulación de agricultura familiar. Quería reproducir la tranquilidad que sentí en Stardew Valley, la sensación de vivir calmadamente en una granja, y una vida que en la realidad es difícil de experimentar, dentro de un juego.
+El juego que imaginé al principio fue una simulación de agricultura. Quería recrear la tranquilidad que sentí en Stardew Valley, la sensación de vivir calmadamente en una granja, y una vida que en la realidad es difícil de experimentar, dentro del juego.
 
-Ahora estoy creando primero modelos y herramientas de Godot que permitan hacer ese juego mejor, más que enfocarme en la producción del juego en sí. No es que la dirección se haya perdido, sino que se ha ampliado a trabajos de base para crear el juego.
+Ahora estoy creando primero modelos y herramientas de Godot para hacer ese juego mejor, más que enfocarme en la producción del juego en sí. No es que la dirección haya desaparecido, sino que se ha ampliado a trabajos de base para crear el juego.
 
 ## Intereses actuales
 
 - Recolección de la documentación oficial de Godot y conversión a JSONL
 - Organización de evidencias para la migración de Godot 3 → Godot 4
-- Diseño de conjuntos de datos para explicación y transformación de código Godot
-- Experimentos con flujos de Retriever, Validator y llamadas a LLM
-- Crear herramientas y modelos que más adelante puedan volver a conectarse con la producción del juego
+- Diseño de conjuntos de datos para explicación/transformación de código de Godot
+- Experimentos de flujo de llamadas a Retriever, Validator, LLM
+- Crear herramientas y modelos que más adelante puedan volver a conectarse con la producción de juegos
 
 ## Flujo de desarrollo/automatización
 
-- **LLM**: Experimentos basados en Qwen 3.6 35B. Validando flujos de clasificación de documentación Godot, explicación de código y generación de datos de migración
-- **AI PR review**: Con CodeRabbit GitHub App y, por separado, importando el workflow de qwen-code, lo personalizo para dejar comentarios en los PRs
-- **AI PR review API**: Inicialmente se detuvo por costos, pero se cambió a usar openai/gpt-oss-120b:free en el tier gratuito de OpenRouter y se reintentó
+- **LLM**: Experimento basado en Qwen 3.6 35B. Verificando clasificación de documentación de Godot, explicación de código y generación de datos de migración
+- **AI PR review**: Con la aplicación CodeRabbit GitHub App y por separado, traigo el workflow de qwen-code, lo personalizo a mi gusto y experimento con el flujo de dejar comentarios en PR
+- **AI PR review API**: Inicialmente se detuvo por costos, pero se cambió a usar openai/gpt-oss-120b:free en el nivel gratuito de OpenRouter y se reintentó
 - **Static CI**: GitHub Actions + ESLint
 - **Puntuación de código**: Evaluación automática CodeFactor A~F
 - **Assets**: Revisión de assets gratuitos/CC0 como Sprout Lands, FarmLands, SpriteCook, Kenney, etc.
@@ -52,71 +52,86 @@ Ahora estoy creando primero modelos y herramientas de Godot que permitan hacer e
 ## Diario de desarrollo
 
 <details open>
-<summary>julio de 2026</summary>
+<summary>Julio 2026</summary>
+
+### 21 de julio de 2026
+
+- Con el Conversor Markdown → JSONL convertí 1 422 de 1 550 documentos oficiales a JSONL
+- Continué la ejecución del `Qwen Validation Debugger` del número 46 al 50, verificando código generado, inspección del motor Godot 3/4 y resultados de validación JSONL
+- En el registro de depuración 50 completé la validación de código común y JSONL; la carga dinámica del recurso de escena 48 genera una ruta de recurso fija inexistente, por lo que el motor sigue rechazándolo
+- Al reintentar, transmití el diagnóstico del motor anterior y mejoré el depurador para que, sin registrar manualmente sintaxis o respuestas por ítem, use una semilla estable diferente en cada ronda de generación
+- Guardé el JSONL actual del recolector 8501 en `outputs/godot-rag-sqlite/godot-rag.sqlite3` y cotejé los 1 570 URL originales, dominios y SHA‑256 de `pages.zip` con sus fuentes
+- Configuré en SQLite las tablas `docs_chunks`, `api_mapping`, `label_prototypes`, el provenance original y el índice de búsqueda FTS5, permitiendo crear instantáneas con el mismo constructor antes de que termine la recolección completa
+- Comparé el volcado de SQLite y la base vectorial con el formato para subir JSONL a Git, preservando los registros originales y su provenance, y elegí SQLite para poder regenerar y compartir sin servidor adicional
+- Inicialmente solo añadí SQLite como artefacto de salida en Git; la estrategia F del Source Flow Debugger seguía mirando PostgreSQL, creando inconsistencias al reflejar el mismo JSONL en SQLite y PostgreSQL por separado
+- Para eliminar la doble gestión, unifiqué los datos de referencia y el repositorio de ejecución de la estrategia F en un solo SQLite comprometido, y removí la configuración y rutas de migración de PostgreSQL
+- Cambié la candidata BM25: leí de SQLite FTS5, calculé Okapi BM25 en Node, y guardé los embeddings en `record_embeddings` del mismo SQLite junto con modelo, dimensión, contenido del registro (SHA‑256) y vector Float32, re‑indexando solo los registros modificados
+- El Source Flow Debugger ahora verifica directamente la versión, número de registros y embeddings del SQLite comprometido sin URL de DB externa, y los vectores almacenados se buscan en Node mediante similitud coseno
+- Los volcados de la base vectorial dependen del modelo de embedding, la dimensión y la implementación del índice, por lo que no se usan como datos de referencia separados; si se necesita, se generan nuevamente como índices derivados dentro del mismo SQLite
+</details>
 
 ### 18 de julio de 2026
 
-- Markdown → JSONL Converter convirtió y recopiló 1 383 de 1 550 documentos oficiales a JSONL
-- Configuré la estrategia F que conecta `BM25 + embedding + reranker + Qwen direct-evidence validator` en el Source Flow Debugger
-- Añadí scripts de migración del esquema de búsqueda PostgreSQL y de indexado de embeddings, permitiendo inspeccionar candidatos y resultados del reranker en el depurador
-- Ejecuté pruebas E2E de datos sintéticos del 36 al 45 en `Qwen Validation Debugger`
-- Verifiqué que los candidatos de código común pasen todas las pruebas de los motores Godot 3/4 para mantenerse comunes; de lo contrario se separan por versión
-- Inspeccioné directamente en cada chunk los JSONL `docs_chunks`, `api_mapping`, `label_prototypes` generados, confirmando que los resultados esperados de la validación cruzada Godot 3/4 coincidan con las respuestas reales
-- Mejoré la generación de JSONL irrelevantes usando ítems de prueba con la menor superposición de tokens de título, y rechacé símbolos de evidencia y comentarios explicativos que no aparecen en el código durante la inspección estructural
-- Ajusté la validación de la documentación API para que, aun cuando incluya descripciones de parámetros, se base en los identificadores y la estructura de llamadas del código real
-- En lugar de registrar gramática o respuestas correctas directamente en el prompt, utilizo solo la estructura observada en el código generado y el JSONL como criterio de inspección
+- Con el Convertidor Markdown → JSONL se avanzó en la recolección de la conversión a JSONL de la documentación oficial de 1 550 a 1 383 elementos
+- Se configuró la estrategia F que conecta `BM25 + embedding + reranker + Qwen direct-evidence validator` en el Source Flow Debugger
+- Se añadieron la migración del esquema de búsqueda de PostgreSQL y el script de indexado de embedding, y se permitió ver los candidatos de búsqueda y los resultados del reranker en el depurador
+- Se realizaron pruebas E2E con datos sintéticos del 36 al 45 en el `Qwen Validation Debugger`
+- Se verificó que los candidatos de código común deben pasar todas las pruebas del motor Godot 3/4 para mantenerse comunes; de lo contrario se separan en código por versión
+- Se inspeccionaron directamente los códigos generados y los JSONL `docs_chunks`, `api_mapping`, `label_prototypes` en cada fragmento, comprobando que los resultados esperados de la validación cruzada Godot 3/4 coincidan con las respuestas reales
+- Los JSONL irrelevantes se generan en los ítems de prueba con la menor superposición de tokens de título, y se mejoró la inspección estructural para rechazar comentarios explicativos y símbolos de evidencia que no aparecen en el código
+- Se mejoró la verificación de la documentación de la API para que, aun cuando incluya descripciones de argumentos, se base en los identificadores y la estructura de llamada del código real
+- En lugar de registrar directamente la gramática o respuestas correctas en el prompt, se usan solo las estructuras observadas en el código generado y los JSONL como criterio de inspección
 - Retrospectiva: [docs/retrospectives/2026-07-18.md](docs/es/retrospectives/2026-07-18.md)
 
 ### 17 de julio de 2026
 
-- Markdown → JSONL Converter convirtió y recopiló 1 328 documentos oficiales a JSONL
-- Generé el favicon
-- Mejoré el algoritmo SEO
+- Con el Convertidor Markdown → JSONL se avanzó en la recolección de la conversión a JSONL de la documentación oficial hasta 1 328 elementos
+- Se generó el favicon
+- Se mejoró el algoritmo SEO
 - Retrospectiva: [docs/retrospectives/2026-07-17.md](docs/es/retrospectives/2026-07-17.md)
-</details>
 
 ### 15 de julio de 2026
 
-- Hoy trabajé en el autobús que subía a Seúl.
-- Basándome en el documento de análisis de código `Qwen Validation Debugger` escrito el 13 de julio, revisé desde el principio la clasificación, generación de código sintético, generación de JSONL y el flujo de validación.
-- Al analizar, identifiqué los siguientes problemas:
-  - La explicación de la fase de clasificación `common`/`separate` se trasladó directamente a la entrada de generación de código, lo que permitió que una sintaxis de versión incorrecta se mezclara como base factual en la siguiente fase de generación.
-  - No se verificó si el código sintético generado era parseado por el motor Godot, de modo que sintaxis exclusiva de Godot 4 podía aparecer en código de Godot 3 y aun así pasar a la siguiente etapa.
-  - Resultó difícil garantizar que el código generado por versión de forma independiente mantuviera la misma funcionalidad, flujo de entrada, objetivo y resultados.
-  - No se restringieron suficientemente los tipos de campo y la estructura anidada de la respuesta JSONL, lo que permitió la generación de formas diferentes al esquema existente.
-  - Al generar JSONL negativo, el código actual podía incluirse, lo que provocaba que el modelo reutilizara directamente la evidencia del código actual.
-  - Cuando faltaba una ranura de versión diferente o evidencia directa previa, el modelo podía decidir erróneamente y producir un `sí` incorrecto.
-  - Falta de limitaciones de reintentos estructurados y de respuesta ante HTTP 429, 502, 503, 504, desconexiones y tiempos de espera.
-- En lugar de intentar resolverlo solo con ajustes parciales del prompt, consideré que era necesario replantear el flujo desde cero, por lo que redacté un nuevo documento que define el orden de entrada, generación, inspección, esquema y juicio del E2E de datos sintéticos.
-- Reorganicé el objetivo del `Qwen Validation Debugger` para volver a enfatizar que se verifica el E2E con datos sintéticos antes de crear el Retriever y el validador.
-- Separé la descripción del modelo de clasificación de la entrada de generación de código sintético para evitar que se mezcle con la generación de código Godot 3/4.
-- Mejoré el proceso para que el código sintético generado no solo sea juzgado por Qwen, sino que se inspeccione inmediatamente con `--check-only --script` en los motores Godot 3/4 reales.
-- Ajusté la generación de JSONL negativo para que no copie el código actual, seleccionando dinámicamente otros ítems de prueba y verificando después si la evidencia directa del código actual se superpone.
-- Con el esquema JSONL existente, ahora se validan los campos obligatorios, tipos, enums y la presencia de campos adicionales; los juicios que pueden determinarse solo con la versión y evidencia textual directa se manejan antes de la llamada al modelo.
-- Diseño y registro de pruebas: [docs/observations/2026-07-15-qwen-validation-debugger-synthetic-e2e-contract.md](docs/es/observations/2026-07-15-qwen-validation-debugger-synthetic-e2e-contract.md)
-- Conecté el dominio `ideaworldlab.com` comprado en Cloudflare al proyecto Vercel y completé la verificación DNS y la emisión del certificado HTTPS.
-- Configuré la base SEO/GEO para que, sin registrar cada documento individualmente, las páginas analizadas desde README y docs se reflejen automáticamente en canonical, hreflang, sitemap, robots, Open Graph y JSON‑LD.
-- Registré un sitemap dinámico en Google Search Console que incluye coreano, inglés, japonés, chino, portugués (Brasil), español, francés, alemán, ruso y `x-default`; se confirmaron 1 074 páginas reconocidas correctamente para `ideaworldlab.com`.
-- Registrado en Google, Bing, Naver y Yandex.
-- Baidu requiere número de teléfono y datos regionales chinos para registrar sitios, por lo que quedó excluido de este ciclo de registro de buscadores.
+- Trabajé en el autobús que sube a Seúl.
+- A partir del documento de análisis del código `Qwen Validation Debugger` escrito el 13 de julio, revisé desde el principio la clasificación, generación de código sintético, creación de JSONL y flujo de validación
+- Al analizar, identifiqué los siguientes problemas
+  - La explicación de la fase de clasificación `common`/`separate` se trasladó directamente a la entrada de generación de código, lo que permitió que sintaxis de versión incorrecta se mezclara como evidencia en la siguiente fase
+  - No se verificó si el código sintético generado se parseaba en el motor Godot real, de modo que sintaxis exclusiva de Godot 4 podía aparecer en código de Godot 3 y aun así avanzar al siguiente paso
+  - Resultó difícil garantizar que el código generado por versión mantuviera la misma funcionalidad, flujo de entrada, objetivo y resultados
+  - No se limitaron suficientemente los tipos de campo y la estructura anidada de las respuestas JSONL, lo que permitía la generación de formatos diferentes al esquema existente
+  - Al generar JSONL negativos, el código actual podía incluirse, lo que provocaba que el modelo reutilizara evidencia directa del código actual
+  - Cuando faltaba evidencia directa previa o había ranuras de versión diferentes, el modelo podía producir un `sí` erróneo al confiar en su propio juicio
+  - Falta de reintentos limitados y restricciones de respuesta estructurada para distinguir HTTP 429, 502, 503, 504, cierres de conexión y tiempos de espera
+- Decidí que, en lugar de solucionar solo con ajustes parciales del prompt, era necesario replantear el flujo desde la base; redacté un nuevo documento que define el orden de entrada, generación, inspección, esquema y juicio para los datos sintéticos E2E
+- Reorganicé el objetivo del `Qwen Validation Debugger`: verificar E2E con datos sintéticos antes de crear el Retriever y el validador
+- Separé la salida de clasificación del modelo de la entrada de generación de código sintético para que la explicación del modelo no se mezcle con la generación de código Godot 3/4
+- Mejoré la inspección del código sintético generado para que, además del juicio automático de Qwen, se verifique inmediatamente con `--check-only --script` en los motores Godot 3/4
+- Para los JSONL negativos, ahora se seleccionan dinámicamente otros ítems de prueba para generar el archivo sin copiar el código actual, y después se verifica que no haya superposición de evidencia directa con el código actual
+- Con el esquema JSONL existente se inspeccionan los campos obligatorios, tipos, enum y presencia de campos adicionales; los juicios que pueden resolverse solo con la versión y evidencia textual directa se manejan antes de la llamada al modelo
+- Registro de diseño y pruebas: [docs/observations/2026-07-15-qwen-validation-debugger-synthetic-e2e-contract.md](docs/es/observations/2026-07-15-qwen-validation-debugger-synthetic-e2e-contract.md)
+- Conecté el dominio `ideaworldlab.com` adquirido en Cloudflare al proyecto Vercel y completé la verificación DNS y la emisión del certificado HTTPS
+- Configuré la base SEO/GEO para que las páginas extraídas de README y docs se reflejen automáticamente en canonical, hreflang, sitemap, robots, Open Graph y JSON‑LD sin necesidad de registrarlas manualmente
+- Registré un sitemap dinámico en Google Search Console con coreano, inglés, japonés, chino, portugués (Brasil), español, francés, alemán, ruso y `x-default`; se detectaron correctamente 1 074 páginas bajo `ideaworldlab.com`
+- Registrado en Google, Bing, Naver y Yandex
+- Baidu quedó excluido porque requiere número de teléfono y datos regionales chinos para el registro del sitio
 - Retrospectiva: [docs/retrospectives/2026-07-15.md](docs/es/retrospectives/2026-07-15.md)
 
 ### 13 de julio de 2026
 
-- Con el Markdown → JSONL Converter aumenté la cantidad de documentos oficiales convertidos de 1 260 a 1 281.
-- Continué el registro en `Qwen Validation Debugger` del número 33 al 35.
-- El registro en buscadores, la corrección del programa de depuración, el cansancio y la insatisfacción con el diseño del sitio web se combinaron, provocando un fuerte burnout y la necesidad de cambiar tanto el espacio de trabajo como el método de trabajo.
-- Para distinguir si el problema del `Qwen Validation Debugger` era del prompt, del código o de la generación, redacté un documento de análisis de la estructura del código: [docs/observations/2026-07-13-qwen-validation-debugger-code-analysis.md](docs/es/observations/2026-07-13-qwen-validation-debugger-code-analysis.md)
-- Hoy solo organicé el `Qwen Validation Debugger`.
+- Con el Convertidor Markdown → JSONL se avanzó en la recolección de la conversión a JSONL de la documentación oficial de 1 260 a 1 281 elementos
+- Continué el registro en `Qwen Validation Debugger` del ítem 33 al 35
+- El registro en motores de búsqueda, la corrección del programa de depuración, el cansancio y la insatisfacción con el diseño del sitio web se combinaron y provocaron un fuerte burnout, sintiendo la necesidad de cambiar el espacio y el método de trabajo
+- Redacté un documento de análisis de la estructura del código para distinguir si los problemas del `Qwen Validation Debugger` provienen del prompt, del código o de la generación: [docs/observations/2026-07-13-qwen-validation-debugger-code-analysis.md](docs/es/observations/2026-07-13-qwen-validation-debugger-code-analysis.md)
+- Hoy solo organicé el `Qwen Validation Debugger`
 - Retrospectiva: [docs/retrospectives/2026-07-13.md](docs/es/retrospectives/2026-07-13.md)
 
 ### 12 de julio de 2026
 
-- Desplegué la aplicación de diario de desarrollo multilingüe en Vercel en producción.
+- Desplegué la aplicación multilingüe de diario de desarrollo en Vercel en modo producción
 - Enlace de despliegue: [https://ideaworldlab.com](https://ideaworldlab.com)
-- Comenzó con el dominio predeterminado de Vercel y luego se sustituyó por el enlace oficial en dominio personalizado.
-- Con el Markdown → JSONL Converter aumenté la cantidad de documentos oficiales convertidos de 1 230 a 1 260.
-- El 11 introduje una canalización de traducción automática.
+- Comenzó con el dominio predeterminado de Vercel y luego se sustituyó por el dominio personalizado oficial
+- Con el Convertidor Markdown → JSONL se avanzó en la recolección de la conversión a JSONL de la documentación oficial de 1 230 a 1 260 elementos
+- El 11 se introdujo una canalización de traducción automática
 - Retrospectiva: [docs/retrospectives/2026-07-12.md](docs/es/retrospectives/2026-07-12.md)
 
 ### 10 de julio de 2026
