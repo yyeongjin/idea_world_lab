@@ -59,8 +59,8 @@
 - 재시도할 때 직전 엔진 진단을 전달하고, 항목별 문법이나 정답을 직접 등록하지 않은 채 생성 라운드마다 다른 안정적 seed를 사용하도록 디버거를 개선함
 - 8501 수집기의 현재 JSONL을 `outputs/godot-rag-sqlite/godot-rag.sqlite3`로 적재하고, `pages.zip`의 1,570개 원문 URL·도메인·SHA-256과 레코드 출처를 대조함
 - SQLite에 `docs_chunks`, `api_mapping`, `label_prototypes`, 원문 provenance와 FTS5 검색 인덱스를 구성하고, 전체 수집이 끝나기 전에도 같은 빌더로 스냅샷을 다시 만들 수 있게 함
-- F 전략의 입력 데이터가 아직 수집·검증 중인 단계라 PostgreSQL 서버에 바로 고정하지 않고, 별도 서버 없이 재생성·공유·원문 대조가 가능한 SQLite 스냅샷으로 먼저 묶음
-- SQLite FTS5로 로컬 lexical 검색과 데이터 검사를 바로 수행할 수 있게 했으며, 기존 embedding, pgvector와 reranker를 사용하는 온라인 F 전략 실행 경로는 PostgreSQL 구현으로 유지함
+- 수집된 JSONL을 Git에 올릴 형식으로 SQLite와 벡터 DB 덤프를 비교한 뒤, 원본 레코드와 provenance를 그대로 보존하고 별도 서버 없이 재생성·공유할 수 있는 SQLite를 선택함
+- 벡터 DB 덤프는 embedding 모델, 차원과 인덱스 구현에 종속되어 수집·검증 중인 데이터가 바뀔 때마다 다시 만들어야 하므로, 현재는 SQLite를 기준 산출물로 두고 벡터 인덱스는 이후 이 데이터에서 재생성할 수 있게 함
 
 ### 2026 년 7 월 18 일
 
