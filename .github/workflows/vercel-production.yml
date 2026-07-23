@@ -1,0 +1,165 @@
+name: 'Vercel Production Deploy'
+
+on:
+  push:
+    branches:
+      - 'main'
+  workflow_run:
+    workflows:
+      - 'Multilingual Docs Pipeline'
+    types:
+      - 'completed'
+  workflow_dispatch:
+
+concurrency:
+  group: 'vercel-production-main'
+  cancel-in-progress: true
+
+permissions:
+  contents: 'read'
+
+defaults:
+  run:
+    shell: 'bash'
+
+jobs:
+  prepare:
+    name: 'Select production source'
+    if: >-
+      ${{
+        github.event_name != 'workflow_run' ||
+        (
+          github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.head_branch == 'main'
+        )
+      }}
+    runs-on: 'ubuntu-latest'
+    outputs:
+      deploy: '${{ steps.decision.outputs.deploy }}'
+      reason: '${{ steps.decision.outputs.reason }}'
+    steps:
+      - name: 'Checkout main'
+        uses: 'actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd' # v6.0.2
+        with:
+          ref: 'main'
+          fetch-depth: 0
+
+      - name: 'Decide whether to deploy now'
+        id: 'decision'
+        env:
+          EVENT_NAME: '${{ github.event_name }}'
+          BEFORE_SHA: '${{ github.event.before }}'
+          CURRENT_SHA: '${{ github.sha }}'
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" != 'push' ]; then
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+            echo 'reason=manual or multilingual pipeline completion' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ -z "$BEFORE_SHA" ] || [[ "$BEFORE_SHA" =~ ^0+$ ]] || ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            changed_files="$(git diff-tree --no-commit-id --name-only -r "$CURRENT_SHA")"
+          else
+            changed_files="$(git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA")"
+          fi
+
+          translation_required='false'
+          while IFS= read -r changed_file; do
+            case "$changed_file" in
+              README.md|README.*.md|docs/*|scripts/sync_multilingual_docs.py|.github/workflows/multilingual-docs.yml)
+                translation_required='true'
+                break
+                ;;
+            esac
+          done <<< "$changed_files"
+
+          if [ "$translation_required" = 'true' ]; then
+            echo 'deploy=false' >> "$GITHUB_OUTPUT"
+            echo 'reason=waiting for multilingual pipeline completion' >> "$GITHUB_OUTPUT"
+          else
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+            echo 'reason=main changed without multilingual source changes' >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    name: 'Deploy latest main'
+    needs: 'prepare'
+    if: "${{ needs.prepare.outputs.deploy == 'true' }}"
+    runs-on: 'ubuntu-latest'
+    env:
+      VERCEL_TOKEN: '${{ secrets.VERCEL_TOKEN }}'
+      VERCEL_ORG_ID: '${{ vars.VERCEL_ORG_ID || secrets.VERCEL_ORG_ID }}'
+      VERCEL_PROJECT_ID: '${{ vars.VERCEL_PROJECT_ID || secrets.VERCEL_PROJECT_ID }}'
+    steps:
+      - name: 'Checkout latest main'
+        uses: 'actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd' # v6.0.2
+        with:
+          ref: 'main'
+
+      - name: 'Set up Node.js'
+        uses: 'actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e' # v6.4.0
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+
+      - name: 'Validate Vercel configuration'
+        run: |
+          set -euo pipefail
+
+          missing=()
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!name:-}" ]; then
+              missing+=("$name")
+            fi
+          done
+
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf 'Missing GitHub Actions configuration: %s\n' "${missing[*]}"
+            exit 1
+          fi
+
+      - name: 'Install dependencies'
+        run: 'npm ci'
+
+      - name: 'Pull Vercel production configuration'
+        run: 'npx --yes vercel@55.0.0 pull --yes --environment=production --token "$VERCEL_TOKEN"'
+
+      - name: 'Build production deployment'
+        run: 'npx --yes vercel@55.0.0 build --prod --token "$VERCEL_TOKEN"'
+
+      - name: 'Deploy production build'
+        id: 'deploy'
+        run: |
+          set -euo pipefail
+
+          deployment_url="$(
+            npx --yes vercel@55.0.0 deploy \
+              --prebuilt \
+              --prod \
+              --token "$VERCEL_TOKEN"
+          )"
+          echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
+          {
+            echo '### Vercel production deployment'
+            echo
+            echo "- Source commit: \`$(git rev-parse HEAD)\`"
+            echo "- Trigger: \`${GITHUB_EVENT_NAME}\`"
+            echo "- Deployment URL: ${deployment_url}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  waiting-for-translations:
+    name: 'Wait for multilingual pipeline'
+    needs: 'prepare'
+    if: "${{ needs.prepare.outputs.deploy == 'false' }}"
+    runs-on: 'ubuntu-latest'
+    steps:
+      - name: 'Report deferred deployment'
+        run: |
+          {
+            echo '### Vercel production deployment deferred'
+            echo
+            echo '- The main push changed multilingual source files.'
+            echo '- Deployment will start automatically after Multilingual Docs Pipeline succeeds.'
+          } >> "$GITHUB_STEP_SUMMARY"

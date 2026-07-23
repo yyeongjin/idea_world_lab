@@ -14,7 +14,17 @@ export default function sitemap() {
     ]),
   );
   const alternateLookups = buildAlternateLookups(languages, pagesByLanguage);
-  const urls = [];
+  const urls = [
+    sitemapEntry('/', {
+      alternates: Object.fromEntries([
+        ...languages.map((lang) => [lang, absoluteUrl(`/${lang}/about`)]),
+        ['x-default', absoluteUrl('/')],
+      ]),
+      changeFrequency: 'weekly',
+      lastModified: pagesByLanguage.ko?.dates[0]?.date,
+      priority: 1,
+    }),
+  ];
 
   for (const lang of languages) {
     const pages = pagesByLanguage[lang];
@@ -34,17 +44,6 @@ export default function sitemap() {
         priority: 0.5,
       }),
     );
-
-    for (const date of pages.dates) {
-      urls.push(
-        sitemapEntry(`/${lang}/${date.date}`, {
-          alternates: alternateLookups.dates.get(date.date) || {},
-          changeFrequency: 'weekly',
-          lastModified: date.date,
-          priority: 0.7,
-        }),
-      );
-    }
 
     for (const topic of pages.topics) {
       urls.push(
@@ -88,16 +87,12 @@ function staticAlternates(languages, suffix) {
 
 function buildAlternateLookups(languages, pagesByLanguage) {
   const lookups = {
-    dates: new Map(),
     entries: new Map(),
     topics: new Map(),
   };
 
   for (const lang of languages) {
     const pages = pagesByLanguage[lang];
-    for (const date of pages.dates) {
-      addAlternate(lookups.dates, date.date, lang, `/${lang}/${date.date}`);
-    }
     for (const topic of pages.topics) {
       addAlternate(lookups.topics, topic.category, lang, topic.href);
     }

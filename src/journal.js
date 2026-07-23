@@ -261,6 +261,32 @@ export function getJournalData(lang = 'ko', activeDate, options = {}) {
   };
 }
 
+export function getOverviewData(lang = 'ko') {
+  const data = getJournalData(lang, undefined, { includeOverview: true });
+  return {
+    ...data,
+    activeDate: null,
+    activeIndex: -1,
+    entries: [],
+    nextDate: null,
+    previousDate: null,
+    tags: [],
+    view: 'overview',
+  };
+}
+
+export function getOverviewDescription(lang = 'ko') {
+  const activeLang = isSupportedLanguage(lang) ? lang : 'ko';
+  const markdown = readRelativeFile(rootReadmeRelativePath(activeLang));
+  if (!markdown) {
+    return copyFor(activeLang).subtitle;
+  }
+
+  const overview = extractReadmeOverview(markdown);
+  const summary = /^>\s+(.+?)\s*$/m.exec(overview)?.[1] || overview;
+  return excerptFromMarkdown(summary) || copyFor(activeLang).subtitle;
+}
+
 export function getEntryData(lang = 'ko', date, slug) {
   const data = getJournalData(lang, date);
   if (!data.activeDate || data.activeDate.date !== date) {
