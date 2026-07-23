@@ -31,11 +31,15 @@ export function loadTableDocuments(database, table, chunkText, prefilterLimit) {
       .prepare(
         `SELECT ${tableConfig.idColumn} AS record_id
          FROM ${tableConfig.ftsTable}
+         JOIN record_provenance AS provenance
+           ON provenance.table_name = ?
+          AND provenance.record_id = ${tableConfig.ftsTable}.${tableConfig.idColumn}
+          AND provenance.verification_status = 'verified'
          WHERE ${tableConfig.ftsTable} MATCH ?
          ORDER BY bm25(${tableConfig.ftsTable}), ${tableConfig.idColumn}
          LIMIT ?`,
       )
-      .all(lexicalQuery, prefilterLimit);
+      .all(table, lexicalQuery, prefilterLimit);
     if (matches.length === 0) {
       return { table, documents: [] };
     }
@@ -43,14 +47,24 @@ export function loadTableDocuments(database, table, chunkText, prefilterLimit) {
     const placeholders = matches.map(() => '?').join(', ');
     const records = database
       .prepare(
-        `SELECT ${tableConfig.idColumn} AS record_id, raw_json
-         FROM ${tableConfig.tableName}
-         WHERE ${tableConfig.idColumn} IN (${placeholders})`,
+        `SELECT records.${tableConfig.idColumn} AS record_id, records.raw_json,
+                provenance.source_file, provenance.source_url, provenance.source_host,
+                provenance.declared_sha256, provenance.archive_sha256,
+                provenance.verification_status
+         FROM ${tableConfig.tableName} AS records
+         JOIN record_provenance AS provenance
+           ON provenance.table_name = ?
+          AND provenance.record_id = records.${tableConfig.idColumn}
+          AND provenance.verification_status = 'verified'
+         WHERE records.${tableConfig.idColumn} IN (${placeholders})`,
       )
-      .all(...matches.map((row) => row.record_id));
+      .all(table, ...matches.map((row) => row.record_id));
     const matchOrder = new Map(matches.map((row, index) => [String(row.record_id), index]));
     const documents = records
-      .map((row) => buildSearchDocument(table, JSON.parse(row.raw_json)))
+      .map((row) => ({
+        ...buildSearchDocument(table, JSON.parse(row.raw_json)),
+        provenance: provenanceFromRow(row),
+      }))
       .sort((left, right) => matchOrder.get(left.id) - matchOrder.get(right.id));
     return { table, documents: documents };
   } catch (error) {
@@ -71,16 +85,27 @@ export function loadEmbeddingCandidates(database, tables, model, queryVector, li
       .prepare(
         `SELECT COUNT(*) AS total_count,
                 SUM(CASE WHEN dimensions = ? THEN 1 ELSE 0 END) AS compatible_count
-         FROM record_embeddings
-         WHERE table_name = ? AND embedding_model = ?`,
+         FROM record_embeddings AS embeddings
+         JOIN record_provenance AS provenance
+           ON provenance.table_name = embeddings.table_name
+          AND provenance.record_id = embeddings.record_id
+          AND provenance.verification_status = 'verified'
+         WHERE embeddings.table_name = ? AND embeddings.embedding_model = ?`,
       )
       .get(queryVector.length, table, model);
     const rows = database
       .prepare(
-        `SELECT embeddings.record_id, embeddings.vector, records.raw_json
+        `SELECT embeddings.record_id, embeddings.vector, records.raw_json,
+                provenance.source_file, provenance.source_url, provenance.source_host,
+                provenance.declared_sha256, provenance.archive_sha256,
+                provenance.verification_status
          FROM record_embeddings AS embeddings
          JOIN ${tableConfig.tableName} AS records
            ON records.${tableConfig.idColumn} = embeddings.record_id
+         JOIN record_provenance AS provenance
+           ON provenance.table_name = embeddings.table_name
+          AND provenance.record_id = embeddings.record_id
+          AND provenance.verification_status = 'verified'
          WHERE embeddings.table_name = ? AND embeddings.embedding_model = ?
            AND embeddings.dimensions = ?
          ORDER BY embeddings.record_id`,
@@ -94,6 +119,7 @@ export function loadEmbeddingCandidates(database, tables, model, queryVector, li
         candidates,
         {
           ...document,
+          provenance: provenanceFromRow(row),
           embeddingScore: cosineSimilarity(queryVector, decodeFloat32Vector(row.vector)),
         },
         limit,
@@ -193,6 +219,17 @@ export function decodeFloat32Vector(value) {
     vector.push(buffer.readFloatLE(offset));
   }
   return vector;
+}
+
+function provenanceFromRow(row) {
+  return {
+    sourceFile: row.source_file,
+    sourceUrl: row.source_url,
+    sourceHost: row.source_host,
+    declaredSha256: row.declared_sha256,
+    archiveSha256: row.archive_sha256,
+    verificationStatus: row.verification_status,
+  };
 }
 
 function assertSupportedSchema(database) {

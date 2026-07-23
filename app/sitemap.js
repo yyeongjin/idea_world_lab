@@ -14,6 +14,11 @@ export default function sitemap() {
     ]),
   );
   const alternateLookups = buildAlternateLookups(languages, pagesByLanguage);
+  const latestSiteDate = languages
+    .map((lang) => pagesByLanguage[lang].dates[0]?.date)
+    .filter(Boolean)
+    .sort()
+    .at(-1);
   const urls = [
     sitemapEntry('/', {
       alternates: Object.fromEntries([
@@ -21,7 +26,7 @@ export default function sitemap() {
         ['x-default', absoluteUrl('/')],
       ]),
       changeFrequency: 'weekly',
-      lastModified: pagesByLanguage.ko?.dates[0]?.date,
+      lastModified: latestSiteDate,
       priority: 1,
     }),
   ];

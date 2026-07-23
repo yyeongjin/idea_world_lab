@@ -50,38 +50,110 @@ jobs:
           EVENT_NAME: '${{ github.event_name }}'
           BEFORE_SHA: '${{ github.event.before }}'
           CURRENT_SHA: '${{ github.sha }}'
+          WORKFLOW_HEAD_SHA: '${{ github.event.workflow_run.head_sha }}'
         run: |
           set -euo pipefail
 
-          if [ "$EVENT_NAME" != 'push' ]; then
+          is_translation_commit() {
+            local commit="$1"
+            [ "$(git show -s --format='%ae' "$commit")" = '41898282+github-actions[bot]@users.noreply.github.com' ] &&
+              [ "$(git show -s --format='%s' "$commit")" = 'Sync multilingual docs [skip ci]' ]
+          }
+
+          find_translation_source_commit() {
+            local base_sha="$1"
+            local head_sha="$2"
+
+            while IFS= read -r commit; do
+              if is_translation_commit "$commit"; then
+                continue
+              fi
+
+              while IFS= read -r changed_file; do
+                case "$changed_file" in
+                  README.md|README.*.md|docs/*|scripts/sync_multilingual_docs.py|.github/workflows/multilingual-docs.yml)
+                    echo "$commit"
+                    return 0
+                    ;;
+                esac
+              done < <(git diff-tree --no-commit-id --name-only -r "${commit}^1" "$commit")
+            done < <(git rev-list --reverse --first-parent "${base_sha}..${head_sha}")
+          }
+
+          if [ "$EVENT_NAME" = 'workflow_dispatch' ]; then
             echo 'deploy=true' >> "$GITHUB_OUTPUT"
-            echo 'reason=manual or multilingual pipeline completion' >> "$GITHUB_OUTPUT"
+            echo 'reason=manual production deployment' >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          if [ -z "$BEFORE_SHA" ] || [[ "$BEFORE_SHA" =~ ^0+$ ]] || ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
-            changed_files="$(git diff-tree --no-commit-id --name-only -r "$CURRENT_SHA")"
-          else
-            changed_files="$(git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA")"
-          fi
+          if [ "$EVENT_NAME" = 'workflow_run' ]; then
+            latest_main_sha="$(git rev-parse HEAD)"
 
-          translation_required='false'
-          while IFS= read -r changed_file; do
-            case "$changed_file" in
-              README.md|README.*.md|docs/*|scripts/sync_multilingual_docs.py|.github/workflows/multilingual-docs.yml)
-                translation_required='true'
-                break
-                ;;
-            esac
-          done <<< "$changed_files"
+            if [ -z "$WORKFLOW_HEAD_SHA" ] || ! git cat-file -e "${WORKFLOW_HEAD_SHA}^{commit}" 2>/dev/null; then
+              echo 'deploy=false' >> "$GITHUB_OUTPUT"
+              echo 'reason=multilingual source revision is unavailable' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
 
-          if [ "$translation_required" = 'true' ]; then
-            echo 'deploy=false' >> "$GITHUB_OUTPUT"
-            echo 'reason=waiting for multilingual pipeline completion' >> "$GITHUB_OUTPUT"
-          else
+            if ! git merge-base --is-ancestor "$WORKFLOW_HEAD_SHA" "$latest_main_sha"; then
+              echo 'deploy=false' >> "$GITHUB_OUTPUT"
+              echo 'reason=multilingual completion is not an ancestor of latest main' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            newer_source_commit="$(
+              find_translation_source_commit "$WORKFLOW_HEAD_SHA" "$latest_main_sha"
+            )"
+            if [ -n "$newer_source_commit" ]; then
+              echo 'deploy=false' >> "$GITHUB_OUTPUT"
+              echo "reason=latest main contains newer multilingual source commit ${newer_source_commit}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
             echo 'deploy=true' >> "$GITHUB_OUTPUT"
-            echo 'reason=main changed without multilingual source changes' >> "$GITHUB_OUTPUT"
+            echo 'reason=completed multilingual source is still current' >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+
+          latest_main_sha="$(git rev-parse HEAD)"
+          translation_base="$(
+            git log --format='%H%x09%ae%x09%s' "$latest_main_sha" |
+              awk -F '\t' '
+                $2 == "41898282+github-actions[bot]@users.noreply.github.com" &&
+                $3 == "Sync multilingual docs [skip ci]" {
+                  print $1
+                  exit
+                }
+              '
+          )"
+          if [ -n "$translation_base" ]; then
+            pending_source_commit="$(
+              find_translation_source_commit "$translation_base" "$latest_main_sha"
+            )"
+            if [ -n "$pending_source_commit" ]; then
+              echo 'deploy=false' >> "$GITHUB_OUTPUT"
+              echo "reason=waiting for multilingual source commit ${pending_source_commit}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          if [ -z "$translation_base" ]; then
+            if [ -z "$BEFORE_SHA" ] || [[ "$BEFORE_SHA" =~ ^0+$ ]] || ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+              BEFORE_SHA="${CURRENT_SHA}^1"
+            fi
+
+            pending_source_commit="$(
+              find_translation_source_commit "$BEFORE_SHA" "$CURRENT_SHA"
+            )"
+            if [ -n "$pending_source_commit" ]; then
+              echo 'deploy=false' >> "$GITHUB_OUTPUT"
+              echo "reason=waiting for multilingual source commit ${pending_source_commit}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          echo 'reason=latest main has no pending multilingual source changes' >> "$GITHUB_OUTPUT"
 
   deploy:
     name: 'Deploy latest main'
@@ -131,6 +203,8 @@ jobs:
 
       - name: 'Deploy production build'
         id: 'deploy'
+        env:
+          DEPLOY_REASON: '${{ needs.prepare.outputs.reason }}'
         run: |
           set -euo pipefail
 
@@ -146,6 +220,7 @@ jobs:
             echo
             echo "- Source commit: \`$(git rev-parse HEAD)\`"
             echo "- Trigger: \`${GITHUB_EVENT_NAME}\`"
+            echo "- Reason: ${DEPLOY_REASON}"
             echo "- Deployment URL: ${deployment_url}"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -156,10 +231,12 @@ jobs:
     runs-on: 'ubuntu-latest'
     steps:
       - name: 'Report deferred deployment'
+        env:
+          DEPLOY_REASON: '${{ needs.prepare.outputs.reason }}'
         run: |
           {
             echo '### Vercel production deployment deferred'
             echo
-            echo '- The main push changed multilingual source files.'
+            echo "- Reason: ${DEPLOY_REASON}"
             echo '- Deployment will start automatically after Multilingual Docs Pipeline succeeds.'
           } >> "$GITHUB_STEP_SUMMARY"

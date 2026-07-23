@@ -569,6 +569,7 @@ function presentCandidate(candidate) {
       reranker: candidate.rerankScore ?? null,
     },
     matchedTerms: candidate.matchedTerms ?? [],
+    provenance: candidate.provenance ?? null,
     record: candidate.record,
   };
 }

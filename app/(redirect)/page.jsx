@@ -1,4 +1,3 @@
-import { headers } from 'next/headers';
 import JournalApp from '../../src/components/JournalApp.jsx';
 import {
   getLanguageCodes,
@@ -6,7 +5,7 @@ import {
   getOverviewDescription,
   LANGUAGES,
 } from '../../src/journal.js';
-import { selectPreferredLanguage } from '../../src/locale.js';
+import { getRequestLanguage } from '../../src/request-language.js';
 import {
   absoluteUrl,
   buildWebsiteStructuredData,
@@ -17,7 +16,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
-  const language = await preferredLanguage();
+  const language = await getRequestLanguage();
   const data = getOverviewData(language);
   const description = getOverviewDescription(language);
   const title = `${SITE_NAME} | ${data.copy.journal}`;
@@ -44,7 +43,7 @@ export async function generateMetadata() {
 }
 
 export default async function HomePage() {
-  const language = await preferredLanguage();
+  const language = await getRequestLanguage();
   const structuredData = buildWebsiteStructuredData(LANGUAGES);
 
   return (
@@ -56,11 +55,6 @@ export default async function HomePage() {
       <JournalApp data={getOverviewData(language)} />
     </>
   );
-}
-
-async function preferredLanguage() {
-  const acceptLanguage = (await headers()).get('accept-language');
-  return selectPreferredLanguage(acceptLanguage, LANGUAGES);
 }
 
 function serializeJsonLd(value) {

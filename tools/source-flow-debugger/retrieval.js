@@ -296,6 +296,7 @@ export function candidateToJsonLine(candidate) {
       fusion: candidate.fusionScore ?? null,
       reranker: candidate.rerankScore ?? null,
     },
+    provenance: candidate.provenance ?? null,
     payload: candidate.record,
   });
 }

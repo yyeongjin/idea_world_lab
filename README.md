@@ -60,6 +60,9 @@
 - 문서 경로를 직접 등록하지 않고 9개 언어의 모든 개별 글과 sitemap을 검사하는 검색 메타데이터 감사 스크립트를 추가함
 - Vercel production 배포를 self-hosted Mac 번역 작업에서 분리하고 GitHub-hosted Actions에서 실행하도록 변경함
 - 코드만 변경된 `main`은 즉시 배포하고, README나 docs가 변경되면 다국어 번역 파이프라인이 끝난 뒤 최신 `main`을 자동으로 빌드·배포하도록 구성함
+- 커밋된 SQLite와 실제 원문 Markdown 1,570개의 SHA-256, 세 테이블과 FTS5 행 수를 다시 대조하고, 레코드 내용에서 자동으로 만든 질의로 실제 JSONL 검색을 검사함
+- `docs_chunks` 60건, `api_mapping` 60건, `label_prototypes` 2건의 동적 표본이 모두 BM25 1위로 다시 검색됐고, SHA-256이 잘못 선언된 `api_mapping` 1건은 검색 후보에서 제외하도록 개선함
+- 현재 `record_embeddings`는 0건이므로 SQLite lexical/BM25 검색까지 검증했으며, embedding, reranker와 Qwen validator를 연결한 전체 F 전략 E2E는 실제 인덱스 생성 뒤 이어서 확인해야 함
 
 ### 2026 년 7 월 21 일
 
