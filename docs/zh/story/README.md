@@ -1,15 +1,19 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=zh hash=839cefda9495fc49de305fd111b2ddf50128b0fb28c5019bf2c02f16f1c657c2 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=zh hash=a93fa8f5bfc67abae7e475c44d172588a6334fbf58162c0c595e8756b14e19d9 -->
 
 # 故事关键词
 
-为了能够重新继续游戏制作方向，按日期记录每天浮现的故事关键词。
+为了能够重新继续游戏制作方向，每天将出现的故事关键词按日期记录下来。
 
 <details open>
 <summary>2026年 7月</summary>
 
+## 2026年 7月 23日
+
+- 梦中的秘密任务
+
 ## 2026年 7月 21日
 
-- 欧洲和美洲
+- 欧洲与美洲
 
 ## 2026年 7月 18日
 
@@ -37,10 +41,10 @@
 
 ## 2026年 7月 7日
 
-- 水果中有个时尚达人
+- 水果中有时尚达人
 
 ## 2026年 7月 6日
 
-- 爷爷的回想
+- 祖父的回想
 
 </details>

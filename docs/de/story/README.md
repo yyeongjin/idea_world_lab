@@ -1,11 +1,15 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=de hash=839cefda9495fc49de305fd111b2ddf50128b0fb28c5019bf2c02f16f1c657c2 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=de hash=a93fa8f5bfc67abae7e475c44d172588a6334fbf58162c0c595e8756b14e19d9 -->
 
 # Story-Schlüsselwörter
 
-Um die Spielentwicklungsrichtung wieder aufzunehmen, werden die täglich auftauchenden Story‑Schlüsselwörter nach Datum festgehalten.
+Um die Richtung der Spielentwicklung wieder aufzunehmen, werden die täglich auftauchenden Story‑Schlüsselwörter nach Datum festgehalten.
 
 <details open>
 <summary>Juli 2026</summary>
+
+## 23. Juli 2026
+
+- Geheime Quest im Traum
 
 ## 21. Juli 2026
 
@@ -17,7 +21,7 @@ Um die Spielentwicklungsrichtung wieder aufzunehmen, werden die täglich auftauc
 
 ## 17. Juli 2026
 
-- Der Ruhm der Vergangenheit
+- Der Glanz der Vergangenheit
 
 ## 13. Juli 2026
 
@@ -25,7 +29,7 @@ Um die Spielentwicklungsrichtung wieder aufzunehmen, werden die täglich auftauc
 
 ## 12. Juli 2026
 
-- NPC, bei dem Lüge Wahrheit war
+- Ein NPC, dessen Lüge Wahrheit war
 
 ## 10. Juli 2026
 
@@ -37,7 +41,7 @@ Um die Spielentwicklungsrichtung wieder aufzunehmen, werden die täglich auftauc
 
 ## 7. Juli 2026
 
-- Unter den Früchten war ein Anzugträger.
+- Unter den Früchten war ein Anzugträger
 
 ## 6. Juli 2026
 

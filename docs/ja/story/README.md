@@ -1,11 +1,15 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=ja hash=839cefda9495fc49de305fd111b2ddf50128b0fb28c5019bf2c02f16f1c657c2 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=ja hash=a93fa8f5bfc67abae7e475c44d172588a6334fbf58162c0c595e8756b14e19d9 -->
 
 # ストーリーキーワード
 
-ゲーム制作の方向性に再びつなげられるよう、毎日浮かんだストーリーキーワードを日付別に残す。
+ゲーム制作の方向へ再びつなげられるよう、毎日浮かんだストーリーキーワードを日付別に残す。
 
 <details open>
 <summary>2026年 7月</summary>
+
+## 2026年 7月 23日
+
+- 夢の中の秘密クエスト
 
 ## 2026年 7月 21日
 
@@ -37,7 +41,7 @@
 
 ## 2026年 7月 7日
 
-- 果物の中にお洒落なものがいた
+- 果物の中にお洒落なものがあった
 
 ## 2026年 7月 6日
 

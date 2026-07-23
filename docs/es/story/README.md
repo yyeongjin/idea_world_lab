@@ -1,11 +1,15 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=es hash=839cefda9495fc49de305fd111b2ddf50128b0fb28c5019bf2c02f16f1c657c2 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=es hash=a93fa8f5bfc67abae7e475c44d172588a6334fbf58162c0c595e8756b14e19d9 -->
 
 # Palabras clave de la historia
 
-Para poder retomar la dirección de creación del juego, se dejan las palabras clave de la historia que aparecen cada día, organizadas por fecha.
+Para poder retomar la dirección de creación del juego, se dejan registradas las palabras clave de la historia que surgen cada día, organizadas por fecha.
 
 <details open>
 <summary>Julio de 2026</summary>
+
+## 23 de julio de 2026
+
+- Misión secreta en el sueño
 
 ## 21 de julio de 2026
 
@@ -17,7 +21,7 @@ Para poder retomar la dirección de creación del juego, se dejan las palabras c
 
 ## 17 de julio de 2026
 
-- La gloria del pasado
+- Gloria del pasado
 
 ## 13 de julio de 2026
 
@@ -25,7 +29,7 @@ Para poder retomar la dirección de creación del juego, se dejan las palabras c
 
 ## 12 de julio de 2026
 
-- Un NPC cuya mentira era la verdad
+- NPC cuya mentira era la verdad
 
 ## 10 de julio de 2026
 
@@ -41,6 +45,6 @@ Para poder retomar la dirección de creación del juego, se dejan las palabras c
 
 ## 6 de julio de 2026
 
-- Recuerdo del abuelo
+- Recuerdos del abuelo
 
 </details>

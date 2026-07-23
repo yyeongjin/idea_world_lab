@@ -1,4 +1,4 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=pt-BR hash=839cefda9495fc49de305fd111b2ddf50128b0fb28c5019bf2c02f16f1c657c2 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=pt-BR hash=a93fa8f5bfc67abae7e475c44d172588a6334fbf58162c0c595e8756b14e19d9 -->
 
 # Palavras‑chave da história
 
@@ -7,13 +7,17 @@ Para que possamos retomar a direção de produção do jogo, registre diariament
 <details open>
 <summary>Julho de 2026</summary>
 
+## 23 de julho de 2026
+
+- Missão secreta no sonho
+
 ## 21 de julho de 2026
 
 - Europa e América
 
 ## 18 de julho de 2026
 
-- Vida pura
+- Energia vital pura
 
 ## 17 de julho de 2026
 
@@ -33,11 +37,11 @@ Para que possamos retomar a direção de produção do jogo, registre diariament
 
 ## 8 de julho de 2026
 
-- Fazendo um pedido ao ver as estrelas.
+- Fazendo um pedido ao ver as estrelas
 
 ## 7 de julho de 2026
 
-- Havia um estiloso entre as frutas
+- Havia um elegante entre as frutas
 
 ## 6 de julho de 2026
 
