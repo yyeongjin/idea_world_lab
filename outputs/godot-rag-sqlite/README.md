@@ -57,3 +57,15 @@ npm run source-flow:f-strategy:index
 5. 결과를 `record_provenance.verification_status`와 `manifest.json`에 기록한다.
 
 현재 파일은 전체 수집 완료 전의 중간 스냅샷이다. 8501 수집기가 남은 문서를 완료하면 같은 명령으로 다시 생성한다.
+
+## 검색과 원문 정합성 감사
+
+커밋된 SQLite가 원문과 맞고 검색 후보를 제대로 반환하는지는 아래 명령으로 다시 확인한다.
+
+```bash
+npm run source-flow:sqlite:audit
+```
+
+이 감사는 SQLite 무결성과 외래 키, 세 테이블과 FTS5 행 수, 1,570개 원문 Markdown의 SHA-256, 검색 결과의 provenance를 확인한다. 검색어는 특정 문법이나 문서 경로를 등록하지 않고 각 레코드의 검색 필드에서 희소 토큰을 자동으로 골라 만들며, 표본 레코드가 BM25 상위 10개 안에 다시 검색되는지도 측정한다. `verified`가 아닌 레코드는 FTS5와 embedding 후보에서 제외된다.
+
+`record_embeddings`가 비어 있으면 이 명령은 lexical 검색 검증 결과와 함께 전체 F 전략이 아직 준비되지 않았다고 별도로 표시한다. 실제 embedding, reranker와 Qwen validator까지 연결하는 E2E는 해당 인덱스와 외부 모델 endpoint가 준비된 뒤 진행한다.

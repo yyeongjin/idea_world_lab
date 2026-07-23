@@ -2,7 +2,7 @@ import '../../globals.css';
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import {
   buildBaseMetadata,
-  buildWebsiteStructuredData,
+  buildBlogStructuredData,
   absoluteUrl,
   SITE_NAME,
 } from '../../../src/site.js';
@@ -12,7 +12,7 @@ export const metadata = buildBaseMetadata();
 
 export default async function LangLayout({ children, params }) {
   const { lang } = await params;
-  const structuredData = buildWebsiteStructuredData(lang, LANGUAGES);
+  const structuredData = buildBlogStructuredData(lang, LANGUAGES);
 
   return (
     <html lang={lang}>

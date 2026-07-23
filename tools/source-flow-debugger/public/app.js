@@ -12,6 +12,15 @@ const rerankEndpointInput = document.querySelector('#rerankEndpointInput');
 const rerankModelInput = document.querySelector('#rerankModelInput');
 const providerStatus = document.querySelector('#providerStatus');
 const datasetStatus = document.querySelector('#datasetStatus');
+const questionInput = document.querySelector('#questionInput');
+const questionSearchButton = document.querySelector('#questionSearchButton');
+const questionSearchStatus = document.querySelector('#questionSearchStatus');
+const questionSearchResults = document.querySelector('#questionSearchResults');
+const questionStageOutput = document.querySelector('#questionStageOutput');
+const embeddingIndexButton = document.querySelector('#embeddingIndexButton');
+const embeddingIndexOutput = document.querySelector('#embeddingIndexOutput');
+const godotE2EButton = document.querySelector('#godotE2EButton');
+const godotE2EOutput = document.querySelector('#godotE2EOutput');
 const sampleButton = document.querySelector('#sampleButton');
 const analyzeButton = document.querySelector('#analyzeButton');
 const summary = document.querySelector('#summary');
@@ -35,6 +44,14 @@ sampleButton.addEventListener('click', async () => {
 });
 
 analyzeButton.addEventListener('click', analyze);
+questionSearchButton.addEventListener('click', searchQuestion);
+embeddingIndexButton.addEventListener('click', buildEmbeddingIndex);
+godotE2EButton.addEventListener('click', runActualGodotE2E);
+questionInput.addEventListener('keydown', (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+    searchQuestion();
+  }
+});
 
 fileInput.addEventListener('click', () => {
   fileInput.value = '';
@@ -207,6 +224,9 @@ async function runFStrategyForChunk(chunk, node) {
         limit: searchLimitInput.value,
         userPrompt: promptInput.value,
         chunkText: chunk.retrieverInput.chunkText,
+        sourceFile: chunk.sourceFile,
+        chunkKind: chunk.chunkKind,
+        lineRange: chunk.lineRange,
         qwenEndpoint: qwenEndpointInput.value,
         qwenModel: qwenModelInput.value,
         qwenApiKey: qwenApiKeyInput.value,
@@ -229,6 +249,180 @@ async function runFStrategyForChunk(chunk, node) {
   }
 }
 
+async function searchQuestion() {
+  const question = questionInput.value.trim();
+  questionSearchResults.replaceChildren();
+  questionStageOutput.textContent = '';
+  if (!question) {
+    questionSearchStatus.textContent = 'Question is required.';
+    return;
+  }
+
+  questionSearchButton.disabled = true;
+  questionSearchStatus.textContent =
+    'Running BM25 → embedding → union → reranker → Qwen validator...';
+  try {
+    const payload = await fetchJson('/api/search-question', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        question,
+        tables: ['docs_chunks', 'api_mapping', 'label_prototypes'],
+        limit: searchLimitInput.value,
+        qwenEndpoint: qwenEndpointInput.value,
+        qwenModel: qwenModelInput.value,
+        qwenApiKey: qwenApiKeyInput.value,
+        fStrategy: {
+          apiKey: fStrategyApiKeyInput.value,
+          embeddingEndpoint: embeddingEndpointInput.value,
+          embeddingModel: embeddingModelInput.value,
+          rerankEndpoint: rerankEndpointInput.value,
+          rerankModel: rerankModelInput.value,
+        },
+      }),
+    });
+    questionSearchStatus.textContent = payload.complete
+      ? `${payload.resultCount} verified document(s)`
+      : `F strategy incomplete · ${describeIncompleteStages(payload.stages)}`;
+    questionStageOutput.textContent = formatFStrategyLog(payload);
+    questionSearchResults.replaceChildren(...payload.results.map(renderQuestionResult));
+    if (payload.results.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'question-empty';
+      empty.textContent = payload.complete
+        ? 'No verified related documents.'
+        : 'No result is exposed until every F strategy stage completes.';
+      questionSearchResults.append(empty);
+    }
+  } catch (error) {
+    questionSearchStatus.textContent = error.message;
+  } finally {
+    questionSearchButton.disabled = false;
+  }
+}
+
+async function buildEmbeddingIndex() {
+  embeddingIndexButton.disabled = true;
+  embeddingIndexOutput.textContent = 'Starting embedding index...';
+  try {
+    await fetchJson('/api/embedding-index', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        fStrategy: {
+          apiKey: fStrategyApiKeyInput.value,
+          embeddingEndpoint: embeddingEndpointInput.value,
+          embeddingModel: embeddingModelInput.value,
+        },
+      }),
+    });
+    await pollEmbeddingIndex();
+  } catch (error) {
+    embeddingIndexOutput.textContent = error.message;
+    embeddingIndexButton.disabled = false;
+  }
+}
+
+async function pollEmbeddingIndex() {
+  const status = await fetchJson('/api/embedding-index');
+  embeddingIndexOutput.textContent = [`status=${status.status}`, ...(status.output ?? [])].join(
+    '\n',
+  );
+  if (status.status === 'running') {
+    window.setTimeout(pollEmbeddingIndex, 1500);
+    return;
+  }
+  embeddingIndexButton.disabled = false;
+  await loadConfiguration();
+}
+
+async function runActualGodotE2E() {
+  godotE2EButton.disabled = true;
+  godotE2EOutput.textContent =
+    'Crawling one actual .gd file and running every chunk through the existing SQLite JSONL...';
+  try {
+    const payload = await fetchJson('/api/e2e/godot-source', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        limit: searchLimitInput.value,
+        qwenEndpoint: qwenEndpointInput.value,
+        qwenModel: qwenModelInput.value,
+        qwenApiKey: qwenApiKeyInput.value,
+        fStrategy: {
+          apiKey: fStrategyApiKeyInput.value,
+          embeddingEndpoint: embeddingEndpointInput.value,
+          embeddingModel: embeddingModelInput.value,
+          rerankEndpoint: rerankEndpointInput.value,
+          rerankModel: rerankModelInput.value,
+        },
+      }),
+    });
+    godotE2EOutput.textContent = JSON.stringify(payload, null, 2);
+  } catch (error) {
+    godotE2EOutput.textContent = error.message;
+  } finally {
+    godotE2EButton.disabled = false;
+  }
+}
+
+function renderQuestionResult(result) {
+  const article = document.createElement('article');
+  article.className = 'question-result';
+
+  const header = document.createElement('header');
+  const heading = document.createElement('h3');
+  heading.textContent = result.document?.title || result.id;
+  const table = document.createElement('span');
+  table.className = 'result-table';
+  table.textContent = result.table;
+  header.append(heading, table);
+
+  const excerpt = document.createElement('p');
+  excerpt.textContent = result.document?.excerpt || 'No text preview.';
+
+  const metadata = document.createElement('div');
+  metadata.className = 'result-metadata';
+  metadata.append(
+    metadataItem('reranker', formatScore(result.scores?.reranker)),
+    metadataItem('embedding', formatScore(result.scores?.embedding)),
+    metadataItem('provenance', result.provenance?.verificationStatus || 'unknown'),
+  );
+
+  const sourceUrl = result.document?.sourceUrl;
+  if (/^https?:\/\//u.test(sourceUrl ?? '')) {
+    const sourceLink = document.createElement('a');
+    sourceLink.href = sourceUrl;
+    sourceLink.target = '_blank';
+    sourceLink.rel = 'noreferrer';
+    sourceLink.textContent = 'Open source';
+    article.append(header, excerpt, metadata, sourceLink);
+  } else {
+    const sourceFile = document.createElement('code');
+    sourceFile.textContent = result.document?.sourceFile || result.id;
+    article.append(header, excerpt, metadata, sourceFile);
+  }
+  return article;
+}
+
+function metadataItem(label, value) {
+  const item = document.createElement('span');
+  item.textContent = `${label}: ${value}`;
+  return item;
+}
+
+function formatScore(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number.toFixed(4) : 'n/a';
+}
+
+function describeIncompleteStages(stages) {
+  return Object.entries(stages)
+    .filter(([, stage]) => stage.status !== 'completed')
+    .map(([name, stage]) => `${name}: ${stage.reason ?? stage.status}`)
+    .join(' · ');
+}
+
 async function retrieveForChunk(chunk, node, table) {
   const output = node.querySelector('.retrieval-output');
   const validationOutput = node.querySelector('.validation-output');
@@ -243,6 +437,9 @@ async function retrieveForChunk(chunk, node, table) {
         tables: [table],
         limit: searchLimitInput.value,
         chunkText: chunk.retrieverInput.chunkText,
+        sourceFile: chunk.sourceFile,
+        chunkKind: chunk.chunkKind,
+        lineRange: chunk.lineRange,
       }),
     });
     node.retrievedJsonl = payload.jsonl;
@@ -341,6 +538,11 @@ async function loadConfiguration() {
         strategy.validatorApiKeyConfigured ? 'server configured' : 'local input or keyless endpoint'
       }`,
     ].join(' · ');
+    const indexStatus = await fetchJson('/api/embedding-index');
+    if (indexStatus.status === 'running') {
+      embeddingIndexButton.disabled = true;
+      pollEmbeddingIndex();
+    }
   } catch (error) {
     datasetStatus.textContent = `SQLite snapshot unavailable: ${error.message}`;
     providerStatus.textContent = `Provider defaults unavailable: ${error.message}`;
@@ -352,6 +554,7 @@ function formatFStrategyLog(payload) {
   const summaryLines = [
     `strategy=${payload.strategy} complete=${payload.complete}`,
     `final_results=${payload.resultCount}`,
+    `version_classification=${payload.versionEvidence?.classification ?? '근거 부족'}`,
   ];
   for (const stageName of stageOrder) {
     const stage = payload.stages[stageName];

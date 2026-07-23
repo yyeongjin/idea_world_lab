@@ -22,6 +22,32 @@ test('loads lexical candidates from SQLite FTS5', () => {
     assert.equal(result.error, undefined);
     assert.equal(result.documents.length, 1);
     assert.equal(result.documents[0].id, 'direct');
+    assert.equal(result.documents[0].provenance.verificationStatus, 'verified');
+  } finally {
+    database.close();
+  }
+});
+
+test('excludes records whose source provenance is not verified', () => {
+  const database = createTestDatabase();
+  try {
+    database
+      .prepare(
+        `UPDATE record_provenance
+         SET verification_status = 'sha256_mismatch'
+         WHERE table_name = 'docs_chunks' AND record_id = 'direct'`,
+      )
+      .run();
+
+    const result = loadTableDocuments(
+      database,
+      'docs_chunks',
+      'Input.is_action_pressed move_left',
+      20,
+    );
+
+    assert.equal(result.error, undefined);
+    assert.deepEqual(result.documents, []);
   } finally {
     database.close();
   }
@@ -58,6 +84,7 @@ test('stores Float32 vectors and ranks SQLite embedding rows by cosine similarit
     database
       .prepare('INSERT INTO docs_chunks (chunk_id, raw_json) VALUES (?, ?)')
       .run(incompatibleRecord.chunk_id, JSON.stringify(incompatibleRecord));
+    insertVerifiedProvenance(database, incompatibleRecord.chunk_id);
     database
       .prepare(
         `INSERT INTO record_embeddings
@@ -80,6 +107,7 @@ test('stores Float32 vectors and ranks SQLite embedding rows by cosine similarit
     database
       .prepare('INSERT INTO docs_chunks (chunk_id, raw_json) VALUES (?, ?)')
       .run(orthogonalRecord.chunk_id, JSON.stringify(orthogonalRecord));
+    insertVerifiedProvenance(database, orthogonalRecord.chunk_id);
     database
       .prepare(
         `INSERT INTO record_embeddings
@@ -118,6 +146,17 @@ function createTestDatabase() {
     CREATE TABLE docs_chunks (chunk_id TEXT PRIMARY KEY, raw_json TEXT NOT NULL);
     CREATE TABLE api_mapping (mapping_id TEXT PRIMARY KEY, raw_json TEXT NOT NULL);
     CREATE TABLE label_prototypes (prototype_id TEXT PRIMARY KEY, raw_json TEXT NOT NULL);
+    CREATE TABLE record_provenance (
+      table_name TEXT NOT NULL,
+      record_id TEXT NOT NULL,
+      source_file TEXT,
+      source_url TEXT,
+      source_host TEXT,
+      declared_sha256 TEXT,
+      archive_sha256 TEXT,
+      verification_status TEXT NOT NULL,
+      PRIMARY KEY (table_name, record_id)
+    );
     CREATE TABLE record_embeddings (
       table_name TEXT NOT NULL,
       record_id TEXT NOT NULL,
@@ -145,6 +184,7 @@ function createTestDatabase() {
   database
     .prepare('INSERT INTO docs_chunks (chunk_id, raw_json) VALUES (?, ?)')
     .run(record.chunk_id, JSON.stringify(record));
+  insertVerifiedProvenance(database, record.chunk_id);
   database
     .prepare(
       `INSERT INTO docs_chunks_fts (chunk_id, heading, content, symbol, api_symbols)
@@ -152,4 +192,24 @@ function createTestDatabase() {
     )
     .run(record.chunk_id, record.heading, record.content, '', JSON.stringify(record.api_symbols));
   return database;
+}
+
+function insertVerifiedProvenance(database, recordId) {
+  database
+    .prepare(
+      `INSERT INTO record_provenance (
+         table_name, record_id, source_file, source_url, source_host,
+         declared_sha256, archive_sha256, verification_status
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      'docs_chunks',
+      recordId,
+      `pages/${recordId}.md`,
+      `https://docs.example.test/${recordId}`,
+      'docs.example.test',
+      'source-hash',
+      'source-hash',
+      'verified',
+    );
 }

@@ -58,15 +58,28 @@ await refreshManifest();
 
 async function indexTable(databaseHandle, table, config) {
   const sourceRowCount = Number(
-    databaseHandle.prepare(`SELECT COUNT(*) AS count FROM ${config.tableName}`).get().count,
+    databaseHandle
+      .prepare(
+        `SELECT COUNT(*) AS count
+         FROM ${config.tableName} AS records
+         JOIN record_provenance AS provenance
+           ON provenance.table_name = ?
+          AND provenance.record_id = records.${config.idColumn}
+          AND provenance.verification_status = 'verified'`,
+      )
+      .get(table).count,
   );
   const pageStatement = databaseHandle.prepare(
     `SELECT records.${config.idColumn} AS record_id, records.raw_json,
               embeddings.dimensions AS existing_dimensions,
               embeddings.content_sha256 AS existing_content_sha256
        FROM ${config.tableName} AS records
+       JOIN record_provenance AS provenance
+         ON provenance.table_name = ?
+        AND provenance.record_id = records.${config.idColumn}
+        AND provenance.verification_status = 'verified'
        LEFT JOIN record_embeddings AS embeddings
-         ON embeddings.table_name = ?
+         ON embeddings.table_name = provenance.table_name
         AND embeddings.embedding_model = ?
         AND embeddings.record_id = records.${config.idColumn}
        WHERE records.${config.idColumn} > ?
@@ -151,9 +164,16 @@ async function indexTable(databaseHandle, table, config) {
     .prepare(
       `DELETE FROM record_embeddings
        WHERE table_name = ? AND embedding_model = ?
-         AND record_id NOT IN (SELECT ${config.idColumn} FROM ${config.tableName})`,
+         AND record_id NOT IN (
+           SELECT records.${config.idColumn}
+           FROM ${config.tableName} AS records
+           JOIN record_provenance AS provenance
+             ON provenance.table_name = ?
+            AND provenance.record_id = records.${config.idColumn}
+            AND provenance.verification_status = 'verified'
+         )`,
     )
-    .run(table, model);
+    .run(table, model, table);
   console.log(`${table}: ${indexedCount} row(s) updated; ${checkedCount} source row(s) checked.`);
 }
 

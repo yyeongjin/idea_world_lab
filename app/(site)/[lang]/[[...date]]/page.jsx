@@ -15,6 +15,7 @@ import {
 } from '../../../../src/journal.js';
 import {
   absoluteUrl,
+  buildEntryPageTitle,
   SITE_NAME,
   SOCIAL_IMAGE,
   SOCIAL_IMAGE_URL,
@@ -85,6 +86,7 @@ export async function generateMetadata({ params }) {
     if (!entryData) {
       return {};
     }
+    const title = buildEntryPageTitle(entryData.currentEntry);
     return {
       alternates: {
         canonical: absoluteUrl(entryData.currentEntry.href),
@@ -97,16 +99,16 @@ export async function generateMetadata({ params }) {
         locale: languageLocale(lang),
         publishedTime: entryData.currentEntry.date,
         siteName: SITE_NAME,
-        title: `${entryData.currentEntry.title} | ${SITE_NAME}`,
+        title,
         type: 'article',
         url: absoluteUrl(entryData.currentEntry.href),
       },
-      title: `${entryData.currentEntry.title} | ${SITE_NAME}`,
+      title,
       twitter: {
         card: 'summary_large_image',
         description: entryData.currentEntry.excerpt,
         images: [SOCIAL_IMAGE_URL],
-        title: `${entryData.currentEntry.title} | ${SITE_NAME}`,
+        title,
       },
     };
   }
@@ -132,6 +134,10 @@ export async function generateMetadata({ params }) {
       title,
       url: `/${lang}/${data.activeDate.date}`,
     }),
+    robots: {
+      follow: true,
+      index: false,
+    },
     title,
     twitter: {
       card: 'summary_large_image',
@@ -275,7 +281,10 @@ function languageLocale(lang) {
 }
 
 function topicDescription(topicData) {
-  return `${topicData.activeTopic.label} · ${topicData.activeTopic.count}`;
+  const entryTitles = topicData.topicEntries.slice(0, 3).map((entry) => entry.title);
+  return entryTitles.length
+    ? entryTitles.join(' · ')
+    : `${topicData.activeTopic.label} | ${SITE_NAME}`;
 }
 
 function socialMetadata({ description, lang, title, url }) {

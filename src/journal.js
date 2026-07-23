@@ -23,6 +23,7 @@ const fileContentCache = new Map();
 const rawEntriesCache = new Map();
 const visibleEntriesCache = new Map();
 const overviewHtmlCache = new Map();
+const overviewDescriptionCache = new Map();
 const markdownHtmlCache = new Map();
 let sharedDateSetCache = null;
 const MARKDOWN_HTML_CACHE_LIMIT = 64;
@@ -259,6 +260,40 @@ export function getJournalData(lang = 'ko', activeDate, options = {}) {
     tags: tagsForEntries(activeEntries),
     topicNav: topicNavForEntries(entries, activeLang),
   };
+}
+
+export function getOverviewData(lang = 'ko') {
+  const data = getJournalData(lang, undefined, { includeOverview: true });
+  return {
+    ...data,
+    activeDate: null,
+    activeIndex: -1,
+    entries: [],
+    nextDate: null,
+    previousDate: null,
+    tags: [],
+    view: 'overview',
+  };
+}
+
+export function getOverviewDescription(lang = 'ko') {
+  const activeLang = isSupportedLanguage(lang) ? lang : 'ko';
+  if (overviewDescriptionCache.has(activeLang)) {
+    return overviewDescriptionCache.get(activeLang);
+  }
+
+  const markdown = readRelativeFile(rootReadmeRelativePath(activeLang));
+  if (!markdown) {
+    const fallback = copyFor(activeLang).subtitle;
+    overviewDescriptionCache.set(activeLang, fallback);
+    return fallback;
+  }
+
+  const overview = extractReadmeOverview(markdown);
+  const summary = /^>\s+(.+?)\s*$/m.exec(overview)?.[1] || overview;
+  const description = excerptFromMarkdown(summary) || copyFor(activeLang).subtitle;
+  overviewDescriptionCache.set(activeLang, description);
+  return description;
 }
 
 export function getEntryData(lang = 'ko', date, slug) {

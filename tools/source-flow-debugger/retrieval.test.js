@@ -5,11 +5,15 @@ import {
   buildLexicalWebsearchQuery,
   buildSearchDocument,
   cosineSimilarity,
+  hasDirectStructuredEvidence,
   mergeCandidateLists,
+  normalizeVersionClassification,
   parseEmbeddingVector,
   parseValidatorContent,
+  preserveTopLexicalCandidate,
   rankBm25,
   sanitizeRecord,
+  summarizeVersionClassifications,
   tokenizeCodeText,
 } from './retrieval.js';
 
@@ -54,10 +58,35 @@ test('real BM25 ranks direct code evidence above generic movement text', () => {
   assert.ok(ranked[0].bm25Score > 0);
 });
 
+test('boosts an exact structural file token above broad word overlap', () => {
+  const documents = [
+    {
+      key: 'docs_chunks:exact',
+      table: 'docs_chunks',
+      id: 'exact',
+      text: 'The project.godot file stores project settings.',
+      record: { chunk_id: 'exact' },
+    },
+    {
+      key: 'docs_chunks:broad',
+      table: 'docs_chunks',
+      id: 'broad',
+      text: 'Godot project project Godot editor project configuration icon tags.',
+      record: { chunk_id: 'broad' },
+    },
+  ];
+
+  const ranked = rankBm25('project.godot project configuration icon tags', documents, {
+    boostText: 'project.godot',
+  });
+
+  assert.equal(ranked[0].id, 'exact');
+});
+
 test('builds a bounded SQLite FTS5 query from general code tokens', () => {
   const query = buildLexicalWebsearchQuery('Input.isActionPressed("move_left")', { limit: 4 });
 
-  assert.equal(query, '"input" OR "is" OR "action" OR "pressed"');
+  assert.equal(query, '"input isactionpressed" OR "move left" OR "input" OR "is"');
   assert.equal(buildLexicalWebsearchQuery('...'), '');
 });
 
@@ -72,15 +101,58 @@ test('builds table documents without exposing vectors', () => {
     mapping_id: 'map-1',
     source_api: 'KinematicBody2D',
     target_api: 'CharacterBody2D',
+    negative_patterns: ['move_and_slide'],
     embedding: [0.1, 0.2],
     search_tsv: 'ignored',
   });
 
   assert.equal(document.key, 'api_mapping:map-1');
   assert.match(document.text, /KinematicBody2D/);
+  assert.doesNotMatch(document.text, /move_and_slide/);
   assert.equal('embedding' in document.record, false);
   assert.equal('search_tsv' in document.record, false);
   assert.deepEqual(sanitizeRecord(null), {});
+});
+
+test('requires direct positive evidence for structured tables', () => {
+  const source = 'func _physics_process(delta):\n\tmove_and_slide()';
+  const matching = {
+    table: 'api_mapping',
+    record: {
+      source_api: '_physics_process',
+      target_api: '_physics_process',
+      match_terms: ['_physics_process'],
+      negative_patterns: [],
+    },
+  };
+  const negativeOnly = {
+    table: 'api_mapping',
+    record: {
+      source_api: 'body_test_motion',
+      target_api: 'body_test_motion',
+      match_terms: ['body_test_motion'],
+      negative_patterns: ['move_and_slide'],
+    },
+  };
+  const unrelatedPrototype = {
+    table: 'label_prototypes',
+    record: {
+      input_pattern: 'class OpenXRSpatialComponentPlaneSemanticLabelList',
+      validator_rules: { godot_version: '4.6' },
+    },
+  };
+  const componentOnly = {
+    table: 'api_mapping',
+    record: {
+      source_api: 'OpenXRInterface.get_hand_joint_linear_velocity',
+      target_api: 'XRHandTracker.get_hand_joint_linear_velocity',
+    },
+  };
+
+  assert.equal(hasDirectStructuredEvidence(source, matching), true);
+  assert.equal(hasDirectStructuredEvidence(source, negativeOnly), false);
+  assert.equal(hasDirectStructuredEvidence(source, unrelatedPrototype), false);
+  assert.equal(hasDirectStructuredEvidence('velocity += motion', componentOnly), false);
 });
 
 test('unions BM25 and embedding candidates without duplicates', () => {
@@ -154,6 +226,67 @@ test('rejects malformed reranker rankings instead of silently dropping them', ()
   assert.throws(
     () => applyRerankResponse(candidates, { rankings: [{ index: 0, score: 'NaN' }] }),
     /non-finite score/,
+  );
+});
+
+test('preserves the strongest lexical candidate when the reranker drops it', () => {
+  const bm25Candidates = [
+    { key: 'exact', table: 'docs_chunks', id: 'exact', record: {}, text: 'exact', bm25Rank: 1 },
+    { key: 'broad', table: 'docs_chunks', id: 'broad', record: {}, text: 'broad', bm25Rank: 2 },
+  ];
+  const rerankedCandidates = [
+    { key: 'broad', table: 'docs_chunks', id: 'broad', record: {}, text: 'broad' },
+    { key: 'other', table: 'docs_chunks', id: 'other', record: {}, text: 'other' },
+  ];
+
+  const preserved = preserveTopLexicalCandidate(rerankedCandidates, bm25Candidates, { limit: 2 });
+
+  assert.deepEqual(
+    preserved.map((candidate) => candidate.id),
+    ['broad', 'exact'],
+  );
+  assert.equal(preserved[1].lexicalSafeguard, true);
+});
+
+test('normalizes and summarizes JSONL-grounded version classifications', () => {
+  assert.equal(normalizeVersionClassification('`Godot 4`'), 'Godot 4');
+  assert.equal(normalizeVersionClassification('maybe'), null);
+  assert.deepEqual(
+    summarizeVersionClassifications([
+      {
+        line: 1,
+        table: 'docs_chunks',
+        id: 'a',
+        classification: 'Godot 4',
+        formatValid: true,
+      },
+      {
+        line: 2,
+        table: 'docs_chunks',
+        id: 'b',
+        classification: '관련 없음',
+        formatValid: true,
+      },
+    ]),
+    {
+      classification: 'Godot 4',
+      versionLabels: ['Godot 4'],
+      evidence: [
+        {
+          line: 1,
+          table: 'docs_chunks',
+          id: 'a',
+          classification: 'Godot 4',
+        },
+      ],
+    },
+  );
+  assert.equal(
+    summarizeVersionClassifications([
+      { classification: 'Godot 3', formatValid: true },
+      { classification: 'Godot 4', formatValid: true },
+    ]).classification,
+    '근거 부족',
   );
 });
 

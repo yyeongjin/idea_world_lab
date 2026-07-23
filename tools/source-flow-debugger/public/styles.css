@@ -141,6 +141,101 @@ input[type='number'] {
   min-height: 120px;
 }
 
+.question-search {
+  border-block: 1px solid #d9dfeb;
+  margin: 20px 0;
+  padding: 20px 0;
+}
+
+.question-search-controls {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+#questionInput {
+  min-height: 92px;
+}
+
+.question-search-controls button {
+  min-height: 42px;
+  min-width: 108px;
+}
+
+.question-search-controls button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.question-results {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.question-result {
+  border: 1px solid #d9dfeb;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 14px;
+}
+
+.question-result header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.question-result h3,
+.question-result p {
+  margin: 0;
+}
+
+.question-result h3 {
+  font-size: 1rem;
+}
+
+.question-result p {
+  color: #4b5565;
+  margin-top: 8px;
+}
+
+.question-result a,
+.question-result code {
+  display: inline-block;
+  margin-top: 10px;
+}
+
+.result-table {
+  border-radius: 999px;
+  background: #eef3ff;
+  color: #315083;
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+}
+
+.result-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: #657084;
+  font-size: 0.78rem;
+  margin-top: 10px;
+}
+
+.question-empty {
+  color: #657084;
+  margin: 0;
+}
+
+.question-stage-details {
+  margin-top: 14px;
+}
+
 .settings-panel {
   display: grid;
   grid-template-columns: minmax(320px, 1fr) minmax(92px, 0.2fr);
@@ -179,6 +274,28 @@ input[type='number'] {
   color: #657084;
   font-size: 0.84rem;
   margin: 10px 0 0;
+}
+
+.provider-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.provider-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.provider-output {
+  margin-top: 10px;
+  max-height: 420px;
+  overflow: auto;
+}
+
+.provider-output:empty {
+  display: none;
 }
 
 .primary-action {
@@ -343,6 +460,7 @@ summary {
   .toolbar,
   .input-grid,
   .settings-panel,
+  .question-search-controls,
   .qwen-settings,
   .provider-settings,
   .chunk-columns {

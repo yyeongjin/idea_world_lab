@@ -77,8 +77,36 @@
               <input id="rerankModelInput" type="text" autocomplete="off" />
             </label>
           </div>
+          <div class="provider-actions">
+            <button id="embeddingIndexButton" type="button">Build embedding index</button>
+            <button id="godotE2EButton" class="primary-action" type="button">
+              Run actual Godot E2E
+            </button>
+          </div>
           <p id="providerStatus" class="provider-status"></p>
+          <pre id="embeddingIndexOutput" class="provider-output"></pre>
+          <pre id="godotE2EOutput" class="provider-output"></pre>
         </details>
+
+        <section class="question-search">
+          <div class="question-search-controls">
+            <label class="field">
+              <span>Question</span>
+              <textarea
+                id="questionInput"
+                spellcheck="false"
+                placeholder="검색할 질문을 입력"
+              ></textarea>
+            </label>
+            <button id="questionSearchButton" class="primary-action" type="button">Search</button>
+          </div>
+          <p id="questionSearchStatus" class="provider-status"></p>
+          <div id="questionSearchResults" class="question-results"></div>
+          <details class="question-stage-details">
+            <summary>F Strategy Stage Log</summary>
+            <pre id="questionStageOutput"></pre>
+          </details>
+        </section>
 
         <div class="input-grid">
           <label class="field">

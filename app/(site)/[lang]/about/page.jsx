@@ -1,6 +1,11 @@
 import { notFound } from 'next/navigation';
 import JournalApp from '../../../../src/components/JournalApp.jsx';
-import { getJournalData, getLanguageCodes, isSupportedLanguage } from '../../../../src/journal.js';
+import {
+  getLanguageCodes,
+  getOverviewData,
+  getOverviewDescription,
+  isSupportedLanguage,
+} from '../../../../src/journal.js';
 import { absoluteUrl, SITE_NAME, SOCIAL_IMAGE, withDefaultLanguage } from '../../../../src/site.js';
 
 export function generateStaticParams() {
@@ -12,7 +17,9 @@ export async function generateMetadata({ params }) {
   if (!isSupportedLanguage(lang)) {
     return {};
   }
-  const data = getJournalData(lang);
+  const data = getOverviewData(lang);
+  const description = getOverviewDescription(lang);
+  const title = `${SITE_NAME} | ${data.copy.overview}`;
   return {
     alternates: {
       canonical: absoluteUrl(`/${lang}/about`),
@@ -20,13 +27,13 @@ export async function generateMetadata({ params }) {
         Object.fromEntries(getLanguageCodes().map((code) => [code, absoluteUrl(`/${code}/about`)])),
       ),
     },
-    title: SITE_NAME,
-    description: data.copy.subtitle,
+    title,
+    description,
     openGraph: {
-      description: data.copy.subtitle,
+      description,
       images: [SOCIAL_IMAGE],
       siteName: SITE_NAME,
-      title: SITE_NAME,
+      title,
       type: 'website',
       url: absoluteUrl(`/${lang}/about`),
     },
@@ -40,18 +47,4 @@ export default async function AboutPage({ params }) {
   }
 
   return <JournalApp data={getOverviewData(lang)} />;
-}
-
-function getOverviewData(lang) {
-  const data = getJournalData(lang, undefined, { includeOverview: true });
-  return {
-    ...data,
-    activeDate: null,
-    activeIndex: -1,
-    entries: [],
-    nextDate: null,
-    previousDate: null,
-    tags: [],
-    view: 'overview',
-  };
 }
