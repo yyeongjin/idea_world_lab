@@ -3,6 +3,7 @@
 /* eslint-disable no-console */
 
 import { createServer } from 'node:http';
+import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
@@ -10,11 +11,17 @@ import { fileURLToPath } from 'node:url';
 import { analyzeSourceFlow, SAMPLE_INPUT } from './flow.js';
 import {
   applyRerankResponse,
+  buildSearchDocument,
   candidateToJsonLine,
+  hasDirectStructuredEvidence,
   mergeCandidateLists,
+  normalizeVersionClassification,
   parseEmbeddingVector,
+  preserveTopLexicalCandidate,
   rankBm25,
+  summarizeVersionClassifications,
   TABLE_CONFIG,
+  tokenizeCodeText,
 } from './retrieval.js';
 import {
   loadEmbeddingCandidates,
@@ -31,6 +38,10 @@ const DEFAULT_DATABASE_PATH = path.resolve(
   '../..',
   'outputs/godot-rag-sqlite/godot-rag.sqlite3',
 );
+const EMBEDDING_INDEX_SCRIPT = path.resolve(
+  __dirname,
+  '../../scripts/index_retrieval_embeddings.js',
+);
 const port = Number(process.env.PORT ?? 8510);
 const host = process.env.HOST ?? '127.0.0.1';
 const MAX_DB_RESULTS = 20;
@@ -44,6 +55,13 @@ const DEFAULT_RERANK_MODEL = 'nvidia/llama-nemotron-rerank-1b-v2';
 const REQUEST_TIMEOUT_MS = 120_000;
 const PROVIDER_REQUEST_ATTEMPTS = 3;
 const RETRYABLE_PROVIDER_STATUSES = new Set([429, 502, 503, 504]);
+let embeddingIndexJob = {
+  status: 'idle',
+  startedAt: null,
+  finishedAt: null,
+  exitCode: null,
+  output: [],
+};
 
 const contentTypes = new Map([
   ['.html', 'text/html; charset=utf-8'],
@@ -71,6 +89,17 @@ const server = createServer(async (request, response) => {
       return;
     }
 
+    if (request.method === 'GET' && request.url === '/api/embedding-index') {
+      sendJson(response, publicEmbeddingIndexJob());
+      return;
+    }
+
+    if (request.method === 'POST' && request.url === '/api/embedding-index') {
+      const body = await readJsonBody(request);
+      sendJson(response, startEmbeddingIndex(body), 202);
+      return;
+    }
+
     if (request.method === 'POST' && request.url === '/api/analyze') {
       const body = await readJsonBody(request);
       const result = analyzeSourceFlow({
@@ -91,6 +120,20 @@ const server = createServer(async (request, response) => {
     if (request.method === 'POST' && request.url === '/api/retrieve-f') {
       const body = await readJsonBody(request);
       const result = await retrieveWithFStrategy(body);
+      sendJson(response, result);
+      return;
+    }
+
+    if (request.method === 'POST' && request.url === '/api/search-question') {
+      const body = await readJsonBody(request);
+      const result = await searchQuestion(body);
+      sendJson(response, result);
+      return;
+    }
+
+    if (request.method === 'POST' && request.url === '/api/e2e/source') {
+      const body = await readJsonBody(request);
+      const result = await runSourceE2E(body);
       sendJson(response, result);
       return;
     }
@@ -116,6 +159,86 @@ const server = createServer(async (request, response) => {
 server.listen(port, host, () => {
   console.log(`Source flow debugger: http://${host}:${port}`);
 });
+
+function startEmbeddingIndex(body) {
+  if (embeddingIndexJob.status === 'running') {
+    throw new HttpError('embedding index job is already running', 409);
+  }
+  const settings = body.fStrategy && typeof body.fStrategy === 'object' ? body.fStrategy : {};
+  const apiKey = firstNonEmpty(
+    settings.apiKey,
+    process.env.F_STRATEGY_API_KEY,
+    process.env.NVIDIA_API_KEY,
+  );
+  if (!apiKey) {
+    throw new HttpError('NVIDIA API key is required to build the embedding index', 400);
+  }
+  const embeddingEndpoint = firstNonEmpty(
+    settings.embeddingEndpoint,
+    process.env.F_STRATEGY_EMBEDDING_ENDPOINT,
+    DEFAULT_EMBEDDING_ENDPOINT,
+  );
+  const embeddingModel = firstNonEmpty(
+    settings.embeddingModel,
+    process.env.F_STRATEGY_EMBEDDING_MODEL,
+    DEFAULT_EMBEDDING_MODEL,
+  );
+  embeddingIndexJob = {
+    status: 'running',
+    startedAt: new Date().toISOString(),
+    finishedAt: null,
+    exitCode: null,
+    output: [],
+  };
+  const child = spawn(process.execPath, [EMBEDDING_INDEX_SCRIPT], {
+    cwd: path.resolve(__dirname, '../..'),
+    env: {
+      ...process.env,
+      F_STRATEGY_API_KEY: apiKey,
+      F_STRATEGY_EMBEDDING_ENDPOINT: embeddingEndpoint,
+      F_STRATEGY_EMBEDDING_MODEL: embeddingModel,
+      F_STRATEGY_SQLITE_PATH: resolveDatabasePath(),
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  child.stdout.on('data', (chunk) => appendEmbeddingIndexOutput(chunk));
+  child.stderr.on('data', (chunk) => appendEmbeddingIndexOutput(chunk));
+  child.on('error', (error) => {
+    appendEmbeddingIndexOutput(error.message);
+    embeddingIndexJob = {
+      ...embeddingIndexJob,
+      status: 'failed',
+      finishedAt: new Date().toISOString(),
+    };
+  });
+  child.on('exit', (exitCode) => {
+    embeddingIndexJob = {
+      ...embeddingIndexJob,
+      status: exitCode === 0 ? 'completed' : 'failed',
+      finishedAt: new Date().toISOString(),
+      exitCode,
+    };
+  });
+  return publicEmbeddingIndexJob();
+}
+
+function appendEmbeddingIndexOutput(chunk) {
+  const lines = String(chunk)
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  embeddingIndexJob.output = [...embeddingIndexJob.output, ...lines].slice(-80);
+}
+
+function publicEmbeddingIndexJob() {
+  return {
+    status: embeddingIndexJob.status,
+    startedAt: embeddingIndexJob.startedAt,
+    finishedAt: embeddingIndexJob.finishedAt,
+    exitCode: embeddingIndexJob.exitCode,
+    output: [...embeddingIndexJob.output],
+  };
+}
 
 async function serveStatic(request, response) {
   const url = new URL(request.url, `http://${request.headers.host}`);
@@ -208,6 +331,9 @@ function readJsonBody(request) {
 async function retrieveJsonl(body) {
   const databasePath = resolveDatabasePath();
   const chunkText = String(body.chunkText ?? '');
+  const sourceFile = String(body.sourceFile ?? '').trim();
+  const chunkKind = String(body.chunkKind ?? '').trim();
+  const lineRange = String(body.lineRange ?? '').trim();
   const tables = normalizeTables(body.tables);
   const limit = normalizeLimit(body.limit);
 
@@ -215,23 +341,31 @@ async function retrieveJsonl(body) {
     throw new HttpError('chunkText is required', 400);
   }
 
+  const retrievalQuery = [sourceFile, chunkKind, chunkText].filter(Boolean).join('\n');
+
   return withSqliteDatabase(databasePath, async (database) => {
     const tableResults = [];
     for (const table of tables) {
       const loaded = loadTableDocuments(
         database,
         table,
-        chunkText,
-        Math.min(MAX_LEXICAL_PREFILTER_RESULTS, Math.max(100, limit * 20)),
+        retrievalQuery,
+        MAX_LEXICAL_PREFILTER_RESULTS,
       );
       tableResults.push({
         table,
         error: loaded.error,
-        rows: rankBm25(chunkText, loaded.documents, { limit }).map((candidate) => ({
-          score: candidate.bm25Score,
-          matchedTerms: candidate.matchedTerms,
-          record: candidate.record,
-        })),
+        rows: rankBm25(retrievalQuery, loaded.documents, {
+          limit: F_STRATEGY_CANDIDATE_LIMIT,
+          boostText: sourceFile,
+        })
+          .filter((candidate) => hasDirectStructuredEvidence(retrievalQuery, candidate))
+          .slice(0, limit)
+          .map((candidate) => ({
+            score: candidate.bm25Score,
+            matchedTerms: candidate.matchedTerms,
+            record: candidate.record,
+          })),
       });
     }
     const jsonl = tableResults
@@ -249,6 +383,13 @@ async function retrieveJsonl(body) {
     return {
       tables,
       limit,
+      input: {
+        chunkText,
+        retrievalQuery,
+        sourceFile,
+        chunkKind,
+        lineRange,
+      },
       resultCount: tableResults.reduce((count, tableResult) => count + tableResult.rows.length, 0),
       results: tableResults,
       jsonl,
@@ -256,10 +397,155 @@ async function retrieveJsonl(body) {
   });
 }
 
-async function retrieveWithFStrategy(body) {
+async function searchQuestion(body) {
+  const question = String(body.question ?? '').trim();
+  if (!question) {
+    throw new HttpError('question is required', 400);
+  }
+  return retrieveWithFStrategy(
+    {
+      ...body,
+      chunkText: question,
+      tables:
+        Array.isArray(body.tables) && body.tables.length > 0
+          ? body.tables
+          : Object.keys(TABLE_CONFIG),
+    },
+    { mode: 'question' },
+  );
+}
+
+async function runSourceE2E(body) {
+  const sourceText = String(body.sourceText ?? '');
+  if (!sourceText.trim()) {
+    throw new HttpError('expanded source is required', 400);
+  }
+  const analysis = analyzeSourceFlow({ sourceText });
+  if (analysis.chunks.length === 0) {
+    throw new HttpError('expanded Godot source produced no chunks', 400);
+  }
+  const config = resolveFStrategyConfig(body);
+  const chunkReports = [];
+
+  for (const chunk of analysis.chunks) {
+    const chunkText = chunk.retrieverInput.chunkText;
+    const retrieval = await retrieveWithFStrategy(
+      {
+        ...body,
+        tables: ['docs_chunks', 'api_mapping', 'label_prototypes'],
+        chunkText,
+        sourceFile: chunk.sourceFile,
+        chunkKind: chunk.chunkKind,
+        lineRange: chunk.lineRange,
+      },
+      { mode: 'code' },
+    );
+    const negative = await selectNegativeControl(chunkText);
+    const negativeValidation = await runValidatorStage({
+      chunkText,
+      candidates: [negative],
+      config,
+      mode: 'code',
+    });
+    const rejectedKeys = new Set(
+      retrieval.stages.validator.rejectedCandidates.map((candidate) => candidate.key),
+    );
+    const finalKeys = new Set(retrieval.results.map((candidate) => candidate.key));
+    const criteria = {
+      relevantEvidenceReturned: retrieval.complete && retrieval.resultCount > 0,
+      jsonlJudgmentsValid:
+        retrieval.stages.validator.count > 0 &&
+        retrieval.stages.validator.invalidDecisionCount === 0,
+      unrelatedJsonlRejected:
+        negativeValidation.rejectedCount === 1 &&
+        [...rejectedKeys].every((key) => !finalKeys.has(key)),
+    };
+    chunkReports.push({
+      sourceFile: chunk.sourceFile,
+      lineRange: chunk.lineRange,
+      chunkText,
+      criteria,
+      negativeControl: {
+        key: negative.key,
+        sourceUrl: negative.provenance?.sourceUrl ?? null,
+        decision: negativeValidation.decisions[0] ?? null,
+      },
+      retrieval,
+    });
+  }
+
+  const criteria = {
+    allChunksReturnedEvidence: chunkReports.every(
+      (report) => report.criteria.relevantEvidenceReturned,
+    ),
+    allQwenJudgmentsValid: chunkReports.every((report) => report.criteria.jsonlJudgmentsValid),
+    allUnrelatedJsonlRejected: chunkReports.every(
+      (report) => report.criteria.unrelatedJsonlRejected,
+    ),
+  };
+  return {
+    complete: Object.values(criteria).every(Boolean),
+    analysis: analysis.summary,
+    criteria,
+    chunks: chunkReports,
+  };
+}
+
+async function selectNegativeControl(chunkText) {
+  const queryTokens = new Set(tokenizeCodeText(chunkText));
+  const candidates = await withSqliteDatabase(resolveDatabasePath(), async (database) =>
+    database
+      .prepare(
+        `SELECT records.chunk_id AS record_id, records.raw_json,
+                  provenance.source_file, provenance.source_url, provenance.source_host,
+                  provenance.declared_sha256, provenance.archive_sha256,
+                  provenance.verification_status
+           FROM docs_chunks AS records
+           JOIN record_provenance AS provenance
+             ON provenance.table_name = 'docs_chunks'
+            AND provenance.record_id = records.chunk_id
+            AND provenance.verification_status = 'verified'
+           ORDER BY random()
+           LIMIT 120`,
+      )
+      .all()
+      .map(databaseRowToCandidate),
+  );
+  return candidates.sort((left, right) => {
+    return tokenOverlap(queryTokens, left.text) - tokenOverlap(queryTokens, right.text);
+  })[0];
+}
+
+function databaseRowToCandidate(row) {
+  const record = JSON.parse(row.raw_json);
+  return {
+    ...buildSearchDocument('docs_chunks', record),
+    provenance: {
+      sourceFile: row.source_file,
+      sourceUrl: row.source_url,
+      sourceHost: row.source_host,
+      declaredSha256: row.declared_sha256,
+      archiveSha256: row.archive_sha256,
+      verificationStatus: row.verification_status,
+    },
+  };
+}
+
+function tokenOverlap(queryTokens, candidateText) {
+  const candidateTokens = new Set(tokenizeCodeText(candidateText));
+  let overlap = 0;
+  for (const token of candidateTokens) {
+    overlap += Number(queryTokens.has(token));
+  }
+  return overlap / Math.max(1, Math.min(queryTokens.size, candidateTokens.size));
+}
+
+async function retrieveWithFStrategy(body, { mode = 'code' } = {}) {
   const databasePath = resolveDatabasePath();
   const chunkText = String(body.chunkText ?? '');
-  const userPrompt = String(body.userPrompt ?? '');
+  const sourceFile = String(body.sourceFile ?? '').trim();
+  const chunkKind = String(body.chunkKind ?? '').trim();
+  const lineRange = String(body.lineRange ?? '').trim();
   const tables = normalizeTables(body.tables);
   const finalLimit = normalizeLimit(body.limit);
   const config = resolveFStrategyConfig(body);
@@ -268,46 +554,58 @@ async function retrieveWithFStrategy(body) {
     throw new HttpError('chunkText is required', 400);
   }
 
+  const retrievalQuery =
+    mode === 'code' ? [sourceFile, chunkKind, chunkText].filter(Boolean).join('\n') : chunkText;
+
   return withSqliteDatabase(databasePath, async (database) => {
     const tableLoads = await Promise.all(
       tables.map((table) =>
-        loadTableDocuments(database, table, chunkText, MAX_LEXICAL_PREFILTER_RESULTS),
+        loadTableDocuments(database, table, retrievalQuery, MAX_LEXICAL_PREFILTER_RESULTS),
       ),
     );
     const documents = tableLoads.flatMap((result) => result.documents);
     const tableErrors = tableLoads
       .filter((result) => result.error)
       .map((result) => ({ table: result.table, error: result.error }));
-    const bm25Candidates = rankBm25(chunkText, documents, {
-      limit: F_STRATEGY_CANDIDATE_LIMIT,
-    });
+    const bm25Candidates = rankBm25(retrievalQuery, documents, {
+      limit: F_STRATEGY_CANDIDATE_LIMIT * 2,
+      boostText: sourceFile,
+    })
+      .filter((candidate) => hasDirectStructuredEvidence(retrievalQuery, candidate))
+      .slice(0, F_STRATEGY_CANDIDATE_LIMIT)
+      .map((candidate, index) => ({
+        ...candidate,
+        bm25Rank: index + 1,
+      }));
 
     const embeddingStage = await runEmbeddingStage({
       database,
       tables,
-      chunkText,
+      chunkText: retrievalQuery,
       config,
     });
     const unionCandidates = mergeCandidateLists(bm25Candidates, embeddingStage.candidates, {
       limit: F_STRATEGY_CANDIDATE_LIMIT * 2,
     });
     const rerankerStage = await runRerankerStage({
-      chunkText,
+      chunkText: retrievalQuery,
       candidates: unionCandidates,
+      bm25Candidates,
       finalLimit,
       config,
     });
     const candidatesForValidation =
       rerankerStage.status === 'completed' ? rerankerStage.candidates : [];
     const validatorStage = await runValidatorStage({
-      userPrompt,
       chunkText,
       candidates: candidatesForValidation,
       config,
+      mode,
     });
     const finalCandidates = validatorStage.decisions.length
       ? validatorStage.acceptedCandidates
       : [];
+    const versionEvidence = summarizeVersionClassifications(validatorStage.decisions);
 
     return {
       strategy: 'F',
@@ -318,7 +616,13 @@ async function retrieveWithFStrategy(body) {
       tables,
       tableErrors,
       input: {
+        mode,
+        query: chunkText,
         chunkText,
+        retrievalQuery,
+        sourceFile,
+        chunkKind,
+        lineRange,
         candidateLimit: F_STRATEGY_CANDIDATE_LIMIT,
         finalLimit,
       },
@@ -351,6 +655,7 @@ async function retrieveWithFStrategy(body) {
       },
       resultCount: finalCandidates.length,
       results: finalCandidates.map(presentCandidate),
+      versionEvidence,
       jsonl: finalCandidates.map(candidateToJsonLine).join('\n'),
     };
   });
@@ -428,7 +733,7 @@ async function runEmbeddingStage({ database, tables, chunkText, config }) {
   }
 }
 
-async function runRerankerStage({ chunkText, candidates, finalLimit, config }) {
+async function runRerankerStage({ chunkText, candidates, bm25Candidates, finalLimit, config }) {
   if (candidates.length === 0) {
     return emptyStage('skipped', 'candidate union is empty', config.rerankModel);
   }
@@ -450,12 +755,16 @@ async function runRerankerStage({ chunkText, candidates, finalLimit, config }) {
         truncate: 'END',
       },
     });
-    const rankedCandidates = applyRerankResponse(candidates, payload, {
+    const rerankedCandidates = applyRerankResponse(candidates, payload, {
+      limit: finalLimit,
+    });
+    const rankedCandidates = preserveTopLexicalCandidate(rerankedCandidates, bm25Candidates, {
       limit: finalLimit,
     });
     return {
       status: 'completed',
       model: config.rerankModel,
+      lexicalSafeguardApplied: rankedCandidates.some((candidate) => candidate.lexicalSafeguard),
       count: rankedCandidates.length,
       usage: payload.usage ?? null,
       candidates: rankedCandidates,
@@ -468,7 +777,7 @@ async function runRerankerStage({ chunkText, candidates, finalLimit, config }) {
   }
 }
 
-async function runValidatorStage({ userPrompt, chunkText, candidates, config }) {
+async function runValidatorStage({ chunkText, candidates, config, mode }) {
   if (candidates.length === 0) {
     return emptyValidatorStage('skipped', 'reranker produced no candidates');
   }
@@ -483,18 +792,25 @@ async function runValidatorStage({ userPrompt, chunkText, candidates, config }) 
         endpoint: config.validatorEndpoint,
         model: config.validatorModel,
         apiKey: config.validatorApiKey,
-        userPrompt,
         chunkText,
         candidate,
+        mode,
       });
-      const answer = normalizeYesNoAnswer(response.content);
+      const classification =
+        mode === 'question'
+          ? normalizeYesNoAnswer(response.content)
+          : normalizeVersionClassification(response.content);
       decisions.push({
         line: index + 1,
         table: candidate.table,
         id: candidate.id,
-        answer,
-        accepted: answer === '예',
-        formatValid: answer !== null,
+        classification,
+        answer: classification,
+        accepted:
+          mode === 'question'
+            ? classification === '예'
+            : classification !== null && classification !== '관련 없음',
+        formatValid: classification !== null,
         rawResponse: response.content,
       });
     } catch (error) {
@@ -502,6 +818,7 @@ async function runValidatorStage({ userPrompt, chunkText, candidates, config }) 
         line: index + 1,
         table: candidate.table,
         id: candidate.id,
+        classification: null,
         answer: null,
         accepted: false,
         formatValid: false,
@@ -570,8 +887,44 @@ function presentCandidate(candidate) {
     },
     matchedTerms: candidate.matchedTerms ?? [],
     provenance: candidate.provenance ?? null,
+    document: presentDocument(candidate),
     record: candidate.record,
   };
+}
+
+function presentDocument(candidate) {
+  const record = candidate.record ?? {};
+  const title = firstNonEmpty(
+    record.heading,
+    record.symbol,
+    record.label,
+    joinMappingTitle(record.source_api, record.target_api),
+    record.section_path,
+    record.source_file,
+    candidate.id,
+  );
+  const excerpt = firstNonEmpty(
+    record.content,
+    record.notes,
+    record.expected_finding,
+    record.recommended_action,
+    record.input_pattern,
+  );
+  return {
+    title,
+    excerpt: excerpt.length > 600 ? `${excerpt.slice(0, 597)}...` : excerpt,
+    sourceUrl: firstNonEmpty(record.source_url, candidate.provenance?.sourceUrl),
+    sourceFile: firstNonEmpty(record.source_file, candidate.provenance?.sourceFile),
+  };
+}
+
+function joinMappingTitle(sourceApi, targetApi) {
+  const source = String(sourceApi ?? '').trim();
+  const target = String(targetApi ?? '').trim();
+  if (source && target) {
+    return `${source} -> ${target}`;
+  }
+  return source || target;
 }
 
 async function requestJson(endpoint, { headers = {}, body }) {
@@ -719,30 +1072,36 @@ async function requestDirectEvidenceDecision({
   endpoint,
   model,
   apiKey,
-  userPrompt,
   chunkText,
   candidate,
+  mode,
 }) {
+  if (mode === 'question') {
+    return requestQuestionEvidenceDecision({
+      endpoint,
+      model,
+      apiKey,
+      question: chunkText,
+      candidate,
+    });
+  }
   const tableRule = {
     docs_chunks:
-      'content, code_blocks, api_symbols 중 하나 이상이 SOURCE_CODE의 실제 문자열/API/호출 패턴을 직접 설명해야 한다.',
+      'content, code_blocks, api_symbols 중 하나 이상이 SOURCE_CODE와 직접 맞을 때만 관련 근거로 본다. 직접 맞는 근거의 godot_version_tags가 한 메이저 버전을 명확히 가리키면 그 버전을, 버전이 없거나 서로 섞이면 근거 부족을 출력한다.',
     api_mapping:
-      'source_api 또는 match_terms가 SOURCE_CODE에 실제로 있고, negative_patterns에 해당하지 않아야 한다. target_api만 비슷한 것은 근거가 아니다.',
+      'source_api, target_api, match_terms 중 SOURCE_CODE와 직접 맞는 쪽을 찾고, 그쪽에 대응하는 godot_from 또는 godot_to의 메이저 버전을 출력한다. negative_patterns에 해당하거나 어느 쪽인지 정할 수 없으면 각각 관련 없음 또는 근거 부족을 출력한다.',
     label_prototypes:
-      'input_pattern, validator_rules.required_when_seen_in_code, validator_rules.before_code 중 하나가 SOURCE_CODE의 실제 호출 패턴과 직접 맞아야 하며 reject_when_seen_in_code에 해당하면 거절한다.',
+      'input_pattern 또는 validator_rules의 근거가 SOURCE_CODE와 직접 맞을 때만 관련 근거로 본다. 직접 맞아도 JSONL만으로 메이저 버전을 정할 수 없으면 근거 부족을 출력하고, reject_when_seen_in_code에 해당하면 관련 없음을 출력한다.',
   }[candidate.table];
   const messages = [
     {
       role: 'system',
       content:
-        '너는 JSONL 근거 매칭 판정기다. 모델이 알고 있는 Godot 지식이나 넓은 주제 유사성을 사용하지 말고, SOURCE_CODE와 JSONL 한 줄 안에 적힌 직접 문자열/API/패턴만 비교한다. 답변은 반드시 예 또는 아니오 한 단어만 출력한다.',
+        '너는 JSONL 근거 기반 버전 판정기다. 모델의 사전 지식이나 넓은 주제 유사성을 사용하지 말고, SOURCE_CODE와 JSONL 한 줄에 실제로 적힌 내용 및 버전 필드만 비교한다. 직접 일치하는 근거가 특정 메이저 버전을 명확히 가리키면 Godot 3 또는 Godot 4, 직접 관련은 있지만 버전을 정할 수 없거나 근거가 충돌하면 근거 부족, 직접 관련이 없으면 관련 없음을 출력한다. 답변은 허용된 네 값 중 하나만 출력한다.',
     },
     {
       role: 'user',
       content: [
-        'USER_PROMPT:',
-        userPrompt || '(비어 있음)',
-        '',
         `TABLE: ${candidate.table}`,
         `TABLE_RULE: ${tableRule}`,
         '',
@@ -752,7 +1111,49 @@ async function requestDirectEvidenceDecision({
         'SOURCE_CODE:',
         chunkText,
         '',
-        '이 JSONL이 SOURCE_CODE의 직접적인 설명 근거 또는 지금 적용해야 하는 변환 근거를 포함하면 예, 아니면 아니오.',
+        'JSONL에 적힌 직접 근거만 사용해 SOURCE_CODE의 메이저 버전을 판정하라.',
+      ].join('\n'),
+    },
+  ];
+
+  const responseJson = await requestJson(endpoint, {
+    headers: authorizationHeaders(apiKey),
+    body: {
+      model,
+      messages,
+      temperature: 0,
+      max_tokens: 16,
+      seed: 42,
+      chat_template_kwargs: { enable_thinking: false },
+      grammar: 'root ::= "Godot 3" | "Godot 4" | "관련 없음" | "근거 부족"',
+    },
+  });
+  const content = readCompletionContent(responseJson);
+  if (typeof content !== 'string' || !content.trim()) {
+    throw new HttpError('Qwen response did not contain message content', 502);
+  }
+  return { content, responseJson };
+}
+
+async function requestQuestionEvidenceDecision({ endpoint, model, apiKey, question, candidate }) {
+  const messages = [
+    {
+      role: 'system',
+      content:
+        '너는 검색 결과 근거 판정기다. 모델의 일반 지식이나 추측을 사용하지 말고, QUERY와 JSONL 한 줄 안에 적힌 내용만 비교한다. JSONL이 질문에 답하거나 질문을 조사하는 데 직접 필요한 근거를 포함하면 예, 단어만 겹치거나 주제만 넓게 비슷하면 아니오라고 판정한다. 답변은 반드시 예 또는 아니오 한 단어만 출력한다.',
+    },
+    {
+      role: 'user',
+      content: [
+        'QUERY:',
+        question,
+        '',
+        `TABLE: ${candidate.table}`,
+        '',
+        'JSONL:',
+        candidateToJsonLine(candidate),
+        '',
+        '이 JSONL이 QUERY와 직접 관련된 문서 근거이면 예, 아니면 아니오.',
       ].join('\n'),
     },
   ];
@@ -766,7 +1167,6 @@ async function requestDirectEvidenceDecision({
       max_tokens: 8,
       seed: 42,
       chat_template_kwargs: { enable_thinking: false },
-      grammar: 'root ::= "예" | "아니오"',
     },
   });
   const content = readCompletionContent(responseJson);

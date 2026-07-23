@@ -22,8 +22,14 @@ raw chunkText
   similarity를 계산한다.
 - 임베딩과 리랭커는 기본적으로 NVIDIA hosted API 모델을 사용하며 환경변수로
   다른 호환 엔드포인트와 모델을 지정할 수 있다.
-- validator는 최종 후보를 한 줄씩 검사하고 `예` 또는 `아니오` 원시 응답을
-  후보의 테이블과 ID에 연결해 남긴다.
+- validator는 최종 후보를 한 줄씩 검사하고 `Godot 3`, `Godot 4`,
+  `관련 없음`, `근거 부족` 중 하나를 후보의 테이블과 ID에 연결해 남긴다.
+- 검색에는 raw `chunkText`와 파일명, 청크 종류를 사용하지만 Qwen에는 원본
+  청크와 검색된 JSONL 한 줄만 전달한다.
+- 연결된 구조 토큰은 FTS5 구문 후보로 우선 사용하고, `api_mapping`의
+  `negative_patterns`는 검색 점수가 아니라 validator 거절 근거로만 사용한다.
+- `api_mapping`과 `label_prototypes`는 양성 근거 필드가 원본 청크와 직접
+  일치할 때만 BM25 후보로 남긴다.
 - 특정 문서 경로나 특정 Godot 단어 목록은 등록하지 않는다. 세 테이블의
   스키마 필드만 검색 문서 어댑터로 정의한다.
 
@@ -75,9 +81,32 @@ BM25: score, rank, matched terms
 embedding: similarity, rank, model, vector dimensions
 union: source flags, fusion score, rank
 reranker: score, old/new rank
-validator: table, candidate ID, 예/아니오, raw response, format validity
-final: validator가 예로 승인한 JSONL
+validator: table, candidate ID, 4분류 결과, raw response, format validity
+final: validator가 관련 근거로 분류한 JSONL
 ```
 
 임베딩 인덱스나 provider 설정이 없으면 해당 단계를 성공으로 가장하지 않고
 `skipped` 또는 `failed`와 이유를 표시한다.
+
+## 실제 프로젝트 검색 검사
+
+2026년 7월 23일에는 MIT 라이선스의
+[`godotengine/godot-demo-projects`](https://github.com/godotengine/godot-demo-projects)
+커밋 `cae8dc567a56d3e7936f171bcb85f0ccb9634ad0`에서
+`2d/hexagonal_map` 프로젝트를 사용했다.
+
+GUI에서 `project.godot`, `map.tscn`, `tileset.tres`,
+`tileset_edit.tscn`, `troll.gd`, `troll.tscn`을 134개 청크로 나누고
+커밋된 SQLite를 검색했다.
+
+- `project.godot` 애플리케이션 청크에서 `Manually editing project.godot`
+  문서가 상위 5개 안에 포함됐다.
+- 이동 함수 청크에서 2D 이동, `CharacterBody2D`와 물리 이동 문서가 상위
+  결과에 포함됐다.
+- 클래스 선언 청크의 `api_mapping`은 직접 맞는
+  `KinematicBody2D -> CharacterBody2D` 한 건만 반환했다.
+- 직접 맞는 `label_prototypes`가 없는 이동 함수 청크는 0건을 반환했다.
+
+이 실행에서는 Qwen 엔드포인트가 임시 중단되어 lexical/BM25 검색까지만
+검사했다. 4분류 validator와 전체 F 전략은 엔드포인트와 embedding 인덱스를
+준비한 뒤 같은 프로젝트로 다시 실행한다.
