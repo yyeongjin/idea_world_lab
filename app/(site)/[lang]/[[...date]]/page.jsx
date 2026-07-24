@@ -1,4 +1,4 @@
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import JournalApp from '../../../../src/components/JournalApp.jsx';
 import {
   getDateDescription,
@@ -6,6 +6,7 @@ import {
   getDefaultDate,
   getEntryData,
   getEntryPages,
+  getHomeData,
   getJournalData,
   getLanguageCodes,
   getTopicData,
@@ -25,6 +26,7 @@ import {
 export function generateStaticParams() {
   return getLanguageCodes().flatMap((lang) => {
     const data = getJournalData(lang);
+    const homeParam = { lang, date: [] };
     const dateParams = data.dates.map((date) => ({ lang, date: [date.date] }));
     const topicParams = getTopicPages(lang).map((topic) => ({
       lang,
@@ -35,7 +37,7 @@ export function generateStaticParams() {
       date: [entry.date, entry.slug],
     }));
 
-    return [...dateParams, ...topicParams, ...entryParams];
+    return [homeParam, ...dateParams, ...topicParams, ...entryParams];
   });
 }
 
@@ -45,6 +47,33 @@ export async function generateMetadata({ params }) {
     return {};
   }
   const segments = normalizeDateSegments(date);
+
+  if (segments.length === 0) {
+    const data = getHomeData(lang);
+    const description = data.homeEntries[0]?.excerpt || data.copy.subtitle;
+    const title = `${SITE_NAME} | ${data.copy.journal}`;
+    return {
+      alternates: {
+        canonical: absoluteUrl(`/${lang}`),
+        languages: homeLanguageAlternates(),
+      },
+      description,
+      openGraph: socialMetadata({
+        description,
+        lang,
+        title,
+        url: `/${lang}`,
+      }),
+      title,
+      twitter: {
+        card: 'summary_large_image',
+        description,
+        images: [SOCIAL_IMAGE_URL],
+        title,
+      },
+    };
+  }
+
   const activeDate = segments[0] || getDefaultDate(lang);
 
   if (segments[0] === 'topics') {
@@ -156,6 +185,10 @@ export default async function JournalPage({ params }) {
 
   const segments = normalizeDateSegments(date);
 
+  if (segments.length === 0) {
+    return <JournalPageContent data={getHomeData(lang)} />;
+  }
+
   if (segments[0] === 'topics') {
     if (segments.length !== 2) {
       notFound();
@@ -192,10 +225,6 @@ export default async function JournalPage({ params }) {
 
   if (!data.activeDate || (segments[0] && data.activeDate.date !== activeDate)) {
     notFound();
-  }
-
-  if (!segments[0]) {
-    redirect(`/${lang}/${data.activeDate.date}`);
   }
 
   const description = getDateDescription(data);
@@ -249,6 +278,13 @@ function decodeSegment(segment) {
 function languageAlternates(alternates) {
   const languages = Object.fromEntries(
     Object.entries(alternates).map(([code, href]) => [code, absoluteUrl(href)]),
+  );
+  return withDefaultLanguage(languages);
+}
+
+function homeLanguageAlternates() {
+  const languages = Object.fromEntries(
+    getLanguageCodes().map((code) => [code, absoluteUrl(`/${code}`)]),
   );
   return withDefaultLanguage(languages);
 }

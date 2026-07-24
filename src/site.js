@@ -63,12 +63,12 @@ export function buildBlogStructuredData(lang, languages) {
 
   return {
     '@context': 'https://schema.org',
-    '@id': `${absoluteUrl(`/${lang}/about`)}#blog`,
+    '@id': `${absoluteUrl(`/${lang}`)}#blog`,
     '@type': 'Blog',
     inLanguage: activeLanguage?.locale || lang,
     isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
     name: `${SITE_NAME} Dev Journal`,
-    url: absoluteUrl(`/${lang}/about`),
+    url: absoluteUrl(`/${lang}`),
   };
 }
 
