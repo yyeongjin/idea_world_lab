@@ -1040,18 +1040,6 @@ button {
     gap: 0;
   }
 
-  .mobile-topic-strip {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-    scrollbar-width: none;
-  }
-
-  .mobile-topic-strip::-webkit-scrollbar {
-    display: none;
-  }
-
   .mobile-date-chip,
   .mobile-topic-chip {
     align-items: center;

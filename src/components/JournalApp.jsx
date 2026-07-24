@@ -80,7 +80,12 @@ export default function JournalApp({ data }) {
   }, [mobileNavOpen]);
 
   useLayoutEffect(() => {
-    setOpenMonths(readStoredOpenMonths(data.lang));
+    const stored = readStoredOpenMonths(data.lang);
+    const activeMonthKey = data.activeDate?.date.slice(0, 7);
+    const hasActiveMonth = data.monthGroups.some((group) => group.key === activeMonthKey);
+    setOpenMonths(
+      hasActiveMonth && !stored.includes(activeMonthKey) ? [...stored, activeMonthKey] : stored,
+    );
     setOpenMonthsLoadedLang(data.lang);
   }, [data.lang]);
 

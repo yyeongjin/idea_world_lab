@@ -17,6 +17,7 @@ import {
 import {
   absoluteUrl,
   buildEntryPageTitle,
+  buildHomeMetadata,
   SITE_NAME,
   SOCIAL_IMAGE,
   SOCIAL_IMAGE_URL,
@@ -50,28 +51,12 @@ export async function generateMetadata({ params }) {
 
   if (segments.length === 0) {
     const data = getHomeData(lang);
-    const description = data.homeEntries[0]?.excerpt || data.copy.subtitle;
-    const title = `${SITE_NAME} | ${data.copy.journal}`;
-    return {
-      alternates: {
-        canonical: absoluteUrl(`/${lang}`),
-        languages: homeLanguageAlternates(),
-      },
-      description,
-      openGraph: socialMetadata({
-        description,
-        lang,
-        title,
-        url: `/${lang}`,
-      }),
-      title,
-      twitter: {
-        card: 'summary_large_image',
-        description,
-        images: [SOCIAL_IMAGE_URL],
-        title,
-      },
-    };
+    return buildHomeMetadata({
+      canonicalPath: `/${lang}`,
+      data,
+      languageCodes: getLanguageCodes(),
+      xDefaultPath: '/en',
+    });
   }
 
   const activeDate = segments[0] || getDefaultDate(lang);
@@ -278,13 +263,6 @@ function decodeSegment(segment) {
 function languageAlternates(alternates) {
   const languages = Object.fromEntries(
     Object.entries(alternates).map(([code, href]) => [code, absoluteUrl(href)]),
-  );
-  return withDefaultLanguage(languages);
-}
-
-function homeLanguageAlternates() {
-  const languages = Object.fromEntries(
-    getLanguageCodes().map((code) => [code, absoluteUrl(`/${code}`)]),
   );
   return withDefaultLanguage(languages);
 }

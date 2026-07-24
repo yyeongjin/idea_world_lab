@@ -39,6 +39,44 @@ export function buildEntryPageTitle(entry) {
   return `${entry.title} - ${label} | ${SITE_NAME}`;
 }
 
+export function buildHomeMetadata({
+  canonicalPath,
+  data,
+  languageCodes,
+  xDefaultPath,
+}) {
+  const description = data.homeEntries[0]?.excerpt || data.copy.subtitle;
+  const title = `${SITE_NAME} | ${data.copy.journal}`;
+  const locale = data.languages.find((language) => language.code === data.lang)?.locale;
+
+  return {
+    alternates: {
+      canonical: absoluteUrl(canonicalPath),
+      languages: Object.fromEntries([
+        ...languageCodes.map((code) => [code, absoluteUrl(`/${code}`)]),
+        ['x-default', absoluteUrl(xDefaultPath)],
+      ]),
+    },
+    description,
+    openGraph: {
+      description,
+      images: [SOCIAL_IMAGE],
+      ...(locale ? { locale } : {}),
+      siteName: SITE_NAME,
+      title,
+      type: 'website',
+      url: absoluteUrl(canonicalPath),
+    },
+    title,
+    twitter: {
+      card: 'summary_large_image',
+      description,
+      images: [SOCIAL_IMAGE_URL],
+      title,
+    },
+  };
+}
+
 export function absoluteUrl(path = '/') {
   return new URL(path, `${SITE_ORIGIN}/`).toString();
 }

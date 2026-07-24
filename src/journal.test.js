@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getHomeData } from './journal.js';
+import { getHomeData, getJournalData } from './journal.js';
 
 test('home lists one journal card per date', () => {
   const data = getHomeData('ko');
@@ -11,7 +11,9 @@ test('home lists one journal card per date', () => {
   assert.deepEqual(dates, data.dates.slice(0, 12).map((date) => date.date));
 
   for (const entry of data.homeEntries) {
+    const dateData = getJournalData('ko', entry.date);
     assert.equal(entry.href, `/ko/${entry.date}`);
+    assert.equal(entry.excerpt, dateData.entries[0].excerpt);
     assert.ok(entry.excerpt);
     assert.equal('category' in entry, false);
   }

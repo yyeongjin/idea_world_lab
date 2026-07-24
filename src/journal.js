@@ -366,7 +366,7 @@ export function getHomeData(lang = 'ko', limit = 12) {
   const data = getJournalData(lang);
   const entriesByDate = groupEntriesByDate(visibleEntriesForLang(data.lang));
   const homeEntries = data.dates.slice(0, limit).map((date) => {
-    const dateEntries = entriesByDate.get(date.date) || [];
+    const dateEntries = [...(entriesByDate.get(date.date) || [])].sort(compareEntries);
     const journalEntry =
       dateEntries.find((entry) => entry.category === 'readme-journal') || dateEntries[0];
 
