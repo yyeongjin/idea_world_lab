@@ -1,49 +1,35 @@
+import { cache } from 'react';
 import JournalApp from '../../src/components/JournalApp.jsx';
 import {
+  getHomeData,
   getLanguageCodes,
-  getOverviewData,
-  getOverviewDescription,
   LANGUAGES,
 } from '../../src/journal.js';
 import { getRequestLanguage } from '../../src/request-language.js';
 import {
-  absoluteUrl,
+  buildHomeMetadata,
   buildWebsiteStructuredData,
-  SITE_NAME,
-  SOCIAL_IMAGE,
 } from '../../src/site.js';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata() {
+const getRequestHomeData = cache(async () => {
   const language = await getRequestLanguage();
-  const data = getOverviewData(language);
-  const description = getOverviewDescription(language);
-  const title = `${SITE_NAME} | ${data.copy.journal}`;
+  return getHomeData(language);
+});
 
-  return {
-    alternates: {
-      canonical: absoluteUrl('/'),
-      languages: Object.fromEntries([
-        ...getLanguageCodes().map((code) => [code, absoluteUrl(`/${code}/about`)]),
-        ['x-default', absoluteUrl('/')],
-      ]),
-    },
-    description,
-    openGraph: {
-      description,
-      images: [SOCIAL_IMAGE],
-      siteName: SITE_NAME,
-      title,
-      type: 'website',
-      url: absoluteUrl('/'),
-    },
-    title,
-  };
+export async function generateMetadata() {
+  const data = await getRequestHomeData();
+  return buildHomeMetadata({
+    canonicalPath: '/',
+    data,
+    languageCodes: getLanguageCodes(),
+    xDefaultPath: '/',
+  });
 }
 
 export default async function HomePage() {
-  const language = await getRequestLanguage();
+  const data = await getRequestHomeData();
   const structuredData = buildWebsiteStructuredData(LANGUAGES);
 
   return (
@@ -52,7 +38,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <JournalApp data={getOverviewData(language)} />
+      <JournalApp data={data} />
     </>
   );
 }

@@ -77,6 +77,7 @@ const COPY = {
   ko: {
     sidebarTitle: '날짜별 기록',
     subtitle: 'README와 docs에서 자동으로 읽어온 다국어 개발 일지',
+    home: '기록',
     journal: '개발 일지',
     overview: '페이지 소개',
     license: '라이선스',
@@ -88,6 +89,7 @@ const COPY = {
   en: {
     sidebarTitle: 'Journal Dates',
     subtitle: 'A multilingual journal generated from README and docs',
+    home: 'Journal',
     journal: 'Dev Journal',
     overview: 'Page Intro',
     license: 'License',
@@ -95,6 +97,90 @@ const COPY = {
     previous: 'Previous date',
     next: 'Next date',
     empty: 'No entries for this date.',
+  },
+  ja: {
+    sidebarTitle: '日付別記録',
+    subtitle: 'READMEとdocsから自動で読み込んだ多言語開発日誌',
+    home: '日誌',
+    journal: '開発日誌',
+    overview: 'ページ紹介',
+    license: 'ライセンス',
+    close: '閉じる',
+    previous: '前の日付',
+    next: '次の日付',
+    empty: 'この日付に表示する記録はありません。',
+  },
+  zh: {
+    sidebarTitle: '按日期记录',
+    subtitle: '从 README 和 docs 自动读取的多语言开发日志',
+    home: '日志',
+    journal: '开发日志',
+    overview: '页面介绍',
+    license: '许可证',
+    close: '关闭',
+    previous: '上一个日期',
+    next: '下一个日期',
+    empty: '此日期没有可显示的记录。',
+  },
+  'pt-BR': {
+    sidebarTitle: 'Registros por data',
+    subtitle: 'Diário de desenvolvimento multilíngue lido automaticamente do README e de docs',
+    home: 'Diário',
+    journal: 'Diário de desenvolvimento',
+    overview: 'Sobre a página',
+    license: 'Licença',
+    close: 'Fechar',
+    previous: 'Data anterior',
+    next: 'Próxima data',
+    empty: 'Não há registros para esta data.',
+  },
+  es: {
+    sidebarTitle: 'Registros por fecha',
+    subtitle: 'Diario de desarrollo multilingüe leído automáticamente desde README y docs',
+    home: 'Diario',
+    journal: 'Diario de desarrollo',
+    overview: 'Acerca de la página',
+    license: 'Licencia',
+    close: 'Cerrar',
+    previous: 'Fecha anterior',
+    next: 'Fecha siguiente',
+    empty: 'No hay registros para esta fecha.',
+  },
+  fr: {
+    sidebarTitle: 'Archives par date',
+    subtitle: 'Journal de développement multilingue lu automatiquement depuis README et docs',
+    home: 'Journal',
+    journal: 'Journal de développement',
+    overview: 'Présentation',
+    license: 'Licence',
+    close: 'Fermer',
+    previous: 'Date précédente',
+    next: 'Date suivante',
+    empty: 'Aucun article pour cette date.',
+  },
+  de: {
+    sidebarTitle: 'Einträge nach Datum',
+    subtitle: 'Mehrsprachiges Entwicklungstagebuch, automatisch aus README und docs eingelesen',
+    home: 'Journal',
+    journal: 'Entwicklungstagebuch',
+    overview: 'Seiteninfo',
+    license: 'Lizenz',
+    close: 'Schließen',
+    previous: 'Vorheriges Datum',
+    next: 'Nächstes Datum',
+    empty: 'Keine Einträge für dieses Datum.',
+  },
+  ru: {
+    sidebarTitle: 'Записи по датам',
+    subtitle: 'Многоязычный журнал разработки, автоматически загружаемый из README и docs',
+    home: 'Журнал',
+    journal: 'Журнал разработки',
+    overview: 'О странице',
+    license: 'Лицензия',
+    close: 'Закрыть',
+    previous: 'Предыдущая дата',
+    next: 'Следующая дата',
+    empty: 'За эту дату записей нет.',
   },
 };
 
@@ -273,6 +359,37 @@ export function getOverviewData(lang = 'ko') {
     previousDate: null,
     tags: [],
     view: 'overview',
+  };
+}
+
+export function getHomeData(lang = 'ko', limit = 12) {
+  const data = getJournalData(lang);
+  const entriesByDate = groupEntriesByDate(visibleEntriesForLang(data.lang));
+  const homeEntries = data.dates.slice(0, limit).map((date) => {
+    const dateEntries = [...(entriesByDate.get(date.date) || [])].sort(compareEntries);
+    const journalEntry =
+      dateEntries.find((entry) => entry.category === 'readme-journal') || dateEntries[0];
+
+    return {
+      date: date.date,
+      dateLabel: date.fullLabel,
+      excerpt: journalEntry?.excerpt || '',
+      href: `/${encodeURIComponent(data.lang)}/${date.date}`,
+      id: `journal-${date.date}`,
+      title: date.label,
+    };
+  });
+
+  return {
+    ...data,
+    activeDate: null,
+    activeIndex: -1,
+    entries: [],
+    homeEntries,
+    nextDate: null,
+    previousDate: null,
+    tags: [],
+    view: 'home',
   };
 }
 
@@ -1187,7 +1304,7 @@ function entryStructuredData(entry, data) {
         description: entry.excerpt,
         headline: entry.title,
         inLanguage: data.lang,
-        isPartOf: { '@id': `${absoluteUrl(`/${data.lang}/about`)}#blog` },
+        isPartOf: { '@id': `${absoluteUrl(`/${data.lang}`)}#blog` },
         mainEntityOfPage: pageUrl,
         publisher: {
           '@type': 'Organization',
@@ -1202,7 +1319,7 @@ function entryStructuredData(entry, data) {
         itemListElement: [
           {
             '@type': 'ListItem',
-            item: absoluteUrl(`/${data.lang}/about`),
+            item: absoluteUrl(`/${data.lang}`),
             name: SITE_NAME,
             position: 1,
           },

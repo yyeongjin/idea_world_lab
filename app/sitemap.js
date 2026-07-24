@@ -22,7 +22,7 @@ export default function sitemap() {
   const urls = [
     sitemapEntry('/', {
       alternates: Object.fromEntries([
-        ...languages.map((lang) => [lang, absoluteUrl(`/${lang}/about`)]),
+        ...languages.map((lang) => [lang, absoluteUrl(`/${lang}`)]),
         ['x-default', absoluteUrl('/')],
       ]),
       changeFrequency: 'weekly',
@@ -34,6 +34,14 @@ export default function sitemap() {
   for (const lang of languages) {
     const pages = pagesByLanguage[lang];
     const latestDate = pages.dates[0]?.date;
+    urls.push(
+      sitemapEntry(`/${lang}`, {
+        alternates: staticAlternates(languages, ''),
+        changeFrequency: 'weekly',
+        lastModified: latestDate,
+        priority: 0.9,
+      }),
+    );
     urls.push(
       sitemapEntry(`/${lang}/about`, {
         alternates: staticAlternates(languages, '/about'),

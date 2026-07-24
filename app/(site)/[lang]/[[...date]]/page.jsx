@@ -1,4 +1,4 @@
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import JournalApp from '../../../../src/components/JournalApp.jsx';
 import {
   getDateDescription,
@@ -6,6 +6,7 @@ import {
   getDefaultDate,
   getEntryData,
   getEntryPages,
+  getHomeData,
   getJournalData,
   getLanguageCodes,
   getTopicData,
@@ -16,6 +17,7 @@ import {
 import {
   absoluteUrl,
   buildEntryPageTitle,
+  buildHomeMetadata,
   SITE_NAME,
   SOCIAL_IMAGE,
   SOCIAL_IMAGE_URL,
@@ -25,6 +27,7 @@ import {
 export function generateStaticParams() {
   return getLanguageCodes().flatMap((lang) => {
     const data = getJournalData(lang);
+    const homeParam = { lang, date: [] };
     const dateParams = data.dates.map((date) => ({ lang, date: [date.date] }));
     const topicParams = getTopicPages(lang).map((topic) => ({
       lang,
@@ -35,7 +38,7 @@ export function generateStaticParams() {
       date: [entry.date, entry.slug],
     }));
 
-    return [...dateParams, ...topicParams, ...entryParams];
+    return [homeParam, ...dateParams, ...topicParams, ...entryParams];
   });
 }
 
@@ -45,6 +48,17 @@ export async function generateMetadata({ params }) {
     return {};
   }
   const segments = normalizeDateSegments(date);
+
+  if (segments.length === 0) {
+    const data = getHomeData(lang);
+    return buildHomeMetadata({
+      canonicalPath: `/${lang}`,
+      data,
+      languageCodes: getLanguageCodes(),
+      xDefaultPath: '/en',
+    });
+  }
+
   const activeDate = segments[0] || getDefaultDate(lang);
 
   if (segments[0] === 'topics') {
@@ -156,6 +170,10 @@ export default async function JournalPage({ params }) {
 
   const segments = normalizeDateSegments(date);
 
+  if (segments.length === 0) {
+    return <JournalPageContent data={getHomeData(lang)} />;
+  }
+
   if (segments[0] === 'topics') {
     if (segments.length !== 2) {
       notFound();
@@ -192,10 +210,6 @@ export default async function JournalPage({ params }) {
 
   if (!data.activeDate || (segments[0] && data.activeDate.date !== activeDate)) {
     notFound();
-  }
-
-  if (!segments[0]) {
-    redirect(`/${lang}/${data.activeDate.date}`);
   }
 
   const description = getDateDescription(data);
