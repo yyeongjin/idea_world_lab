@@ -46,7 +46,7 @@ sampleButton.addEventListener('click', async () => {
 analyzeButton.addEventListener('click', analyze);
 questionSearchButton.addEventListener('click', searchQuestion);
 embeddingIndexButton.addEventListener('click', buildEmbeddingIndex);
-godotE2EButton.addEventListener('click', runActualGodotE2E);
+godotE2EButton.addEventListener('click', runSourceE2E);
 questionInput.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
     searchQuestion();
@@ -336,7 +336,7 @@ async function pollEmbeddingIndex() {
   await loadConfiguration();
 }
 
-async function runActualGodotE2E() {
+async function runSourceE2E() {
   godotE2EButton.disabled = true;
   godotE2EOutput.textContent =
     'Running the currently analyzed source chunks through the existing SQLite JSONL...';

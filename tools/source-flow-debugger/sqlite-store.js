@@ -41,11 +41,10 @@ export function loadTableDocuments(database, table, chunkText, prefilterLimit) {
        LIMIT ?`,
     );
     const matchesById = new Map();
-    const collectMatches = (query, limit, anchorOffset = null, protectAnchor = false) => {
+    const collectMatches = (query, limit, anchorOffset = null) => {
       for (const [index, row] of statement.all(table, query, limit).entries()) {
         const recordId = String(row.record_id);
-        const lexicalAnchorRank =
-          protectAnchor && anchorOffset !== null ? anchorOffset + index + 1 : null;
+        const lexicalAnchorRank = anchorOffset === null ? null : anchorOffset + index + 1;
         const existing = matchesById.get(recordId);
         if (!existing) {
           matchesById.set(recordId, {
@@ -64,7 +63,7 @@ export function loadTableDocuments(database, table, chunkText, prefilterLimit) {
     collectMatches(lexicalQuery, prefilterLimit);
     const anchorLimit = Math.min(24, prefilterLimit);
     for (const [index, anchorQuery] of buildLexicalAnchorQueries(chunkText).entries()) {
-      collectMatches(anchorQuery, anchorLimit, index * anchorLimit, index === 0);
+      collectMatches(anchorQuery, anchorLimit, index * anchorLimit);
     }
     const matches = [...matchesById.values()];
     if (matches.length === 0) {
@@ -221,6 +220,20 @@ export function readEmbeddingIndexStatus(database, tables, model) {
     minDimensions: row.min_dimensions === null ? null : Number(row.min_dimensions),
     maxDimensions: row.max_dimensions === null ? null : Number(row.max_dimensions),
   };
+}
+
+export function readStoredEmbeddingDimensions(database, table, model) {
+  const row = database
+    .prepare(
+      `SELECT dimensions, COUNT(*) AS row_count
+       FROM record_embeddings
+       WHERE table_name = ? AND embedding_model = ?
+       GROUP BY dimensions
+       ORDER BY row_count DESC, dimensions DESC
+       LIMIT 1`,
+    )
+    .get(table, model);
+  return row ? Number(row.dimensions) : null;
 }
 
 export function readDatasetSummary(database) {

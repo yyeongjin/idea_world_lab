@@ -7,6 +7,7 @@ import {
   loadEmbeddingCandidates,
   loadTableDocuments,
   readEmbeddingIndexStatus,
+  readStoredEmbeddingDimensions,
 } from './sqlite-store.js';
 
 test('loads lexical candidates from SQLite FTS5', () => {
@@ -58,6 +59,37 @@ test('keeps an exact path anchor outside the broad prefilter result', () => {
     );
 
     assert.ok(result.documents.some((document) => document.id === 'project-settings'));
+  } finally {
+    database.close();
+  }
+});
+
+test('ranks matches from every lexical anchor query', () => {
+  const database = createTestDatabase();
+  try {
+    const directRecord = {
+      chunk_id: 'hexagonal-map',
+      heading: 'Hexagonal map',
+      content: 'Hexagonal map project example.',
+      code_blocks: [],
+      language_tags: [],
+      godot_version_tags: [],
+      api_symbols: [],
+      metadata: {},
+    };
+    insertDocsChunk(database, directRecord);
+
+    const result = loadTableDocuments(
+      database,
+      'docs_chunks',
+      'demo/project.godot hexagonal_map',
+      20,
+    );
+    const directDocument = result.documents.find((document) => document.id === 'hexagonal-map');
+
+    assert.ok(directDocument);
+    assert.ok(Number.isFinite(directDocument.lexicalAnchorRank));
+    assert.ok(directDocument.lexicalAnchorRank > 20);
   } finally {
     database.close();
   }
@@ -170,6 +202,37 @@ test('stores Float32 vectors and ranks SQLite embedding rows by cosine similarit
         incompatibleCount: 1,
       },
     ]);
+  } finally {
+    database.close();
+  }
+});
+
+test('reads the dominant stored dimension for an embedding model', () => {
+  const database = createTestDatabase();
+  try {
+    for (const [recordId, dimensions] of [
+      ['direct', 2048],
+      ['second', 2048],
+      ['legacy', 1024],
+    ]) {
+      database
+        .prepare(
+          `INSERT INTO record_embeddings
+           (table_name, record_id, embedding_model, dimensions, content_sha256, vector)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+        )
+        .run(
+          'docs_chunks',
+          recordId,
+          'test-model',
+          dimensions,
+          `${recordId}-hash`,
+          encodeFloat32Vector(Array(dimensions).fill(0)),
+        );
+    }
+
+    assert.equal(readStoredEmbeddingDimensions(database, 'docs_chunks', 'test-model'), 2048);
+    assert.equal(readStoredEmbeddingDimensions(database, 'api_mapping', 'test-model'), null);
   } finally {
     database.close();
   }

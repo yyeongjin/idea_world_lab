@@ -9,7 +9,10 @@ import process from 'node:process';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { buildSearchDocument, TABLE_CONFIG } from '../tools/source-flow-debugger/retrieval.js';
-import { encodeFloat32Vector } from '../tools/source-flow-debugger/sqlite-store.js';
+import {
+  encodeFloat32Vector,
+  readStoredEmbeddingDimensions,
+} from '../tools/source-flow-debugger/sqlite-store.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ENDPOINT = 'https://integrate.api.nvidia.com/v1/embeddings';
@@ -98,6 +101,10 @@ async function indexTable(databaseHandle, table, config) {
        vector = excluded.vector,
        indexed_at = CURRENT_TIMESTAMP`,
   );
+
+  if (indexDimensions === null) {
+    indexDimensions = readStoredEmbeddingDimensions(databaseHandle, table, model);
+  }
 
   let lastRecordId = '';
   let checkedCount = 0;
