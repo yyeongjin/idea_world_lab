@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getHomeData, getJournalData } from './journal.js';
+import entryRouteRegistry from './entry-route-registry.json' with { type: 'json' };
+import { getHomeData, getJournalData, getLanguageCodes } from './journal.js';
 
 test('home lists one journal card per date', () => {
   const data = getHomeData('ko');
@@ -8,7 +9,10 @@ test('home lists one journal card per date', () => {
 
   assert.equal(data.homeEntries.length, 12);
   assert.equal(new Set(dates).size, data.homeEntries.length);
-  assert.deepEqual(dates, data.dates.slice(0, 12).map((date) => date.date));
+  assert.deepEqual(
+    dates,
+    data.dates.slice(0, 12).map((date) => date.date),
+  );
 
   for (const entry of data.homeEntries) {
     const dateData = getJournalData('ko', entry.date);
@@ -24,4 +28,27 @@ test('home date links follow the selected language', () => {
 
   assert.equal(data.homeEntries.length, 3);
   assert.ok(data.homeEntries.every((entry) => entry.href.startsWith('/ja/')));
+});
+
+test('registered entry routes preserve every existing public slug and content id', () => {
+  const seenRoutes = new Set();
+
+  for (const lang of getLanguageCodes()) {
+    for (const date of getJournalData(lang).dates) {
+      for (const entry of getJournalData(lang, date.date).entries) {
+        const routeKey = [lang, entry.category, entry.date, entry.sourceCanonicalRelative].join(
+          '\0',
+        );
+        const registered = entryRouteRegistry[routeKey];
+
+        assert.ok(registered, `missing route registry entry: ${routeKey}`);
+        assert.equal(entry.id, registered.id);
+        assert.equal(entry.slug, registered.slug);
+        assert.equal(seenRoutes.has(`${lang}\0${entry.date}\0${entry.slug}`), false);
+        seenRoutes.add(`${lang}\0${entry.date}\0${entry.slug}`);
+      }
+    }
+  }
+
+  assert.equal(seenRoutes.size, Object.keys(entryRouteRegistry).length);
 });
