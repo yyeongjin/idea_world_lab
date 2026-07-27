@@ -339,12 +339,16 @@ async function pollEmbeddingIndex() {
 async function runActualGodotE2E() {
   godotE2EButton.disabled = true;
   godotE2EOutput.textContent =
-    'Crawling one actual .gd file and running every chunk through the existing SQLite JSONL...';
+    'Running the currently analyzed source chunks through the existing SQLite JSONL...';
   try {
-    const payload = await fetchJson('/api/e2e/godot-source', {
+    if (!sourceInput.value.trim()) {
+      throw new Error('Upload and analyze source files first.');
+    }
+    const payload = await fetchJson('/api/e2e/source', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
+        sourceText: sourceInput.value,
         limit: searchLimitInput.value,
         qwenEndpoint: qwenEndpointInput.value,
         qwenModel: qwenModelInput.value,

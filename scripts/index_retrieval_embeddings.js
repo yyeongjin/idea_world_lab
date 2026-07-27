@@ -36,9 +36,10 @@ const model = String(process.env.F_STRATEGY_EMBEDDING_MODEL ?? DEFAULT_MODEL).tr
 const batchSize = normalizeBatchSize(process.env.F_STRATEGY_EMBEDDING_BATCH_SIZE);
 const indexPageSize = normalizeIndexPageSize(process.env.F_STRATEGY_INDEX_PAGE_SIZE);
 const requestAttempts = normalizeRequestAttempts(process.env.F_STRATEGY_EMBEDDING_REQUEST_ATTEMPTS);
-const expectedDimensions = normalizeEmbeddingDimensions(
+const configuredDimensions = normalizeEmbeddingDimensions(
   process.env.F_STRATEGY_EMBEDDING_DIMENSIONS,
 );
+let indexDimensions = configuredDimensions;
 const RETRYABLE_STATUSES = new Set([429, 502, 503, 504]);
 
 if (!apiKey) {
@@ -115,7 +116,8 @@ async function indexTable(databaseHandle, table, config) {
       .filter(
         (row) =>
           row.existing_content_sha256 !== row.contentSha256 ||
-          Number(row.existing_dimensions) !== expectedDimensions,
+          row.existing_dimensions === null ||
+          (indexDimensions !== null && Number(row.existing_dimensions) !== indexDimensions),
       );
 
     for (let offset = 0; offset < pending.length; offset += batchSize) {
@@ -126,10 +128,13 @@ async function indexTable(databaseHandle, table, config) {
           `${table}: provider returned ${vectors.length} vectors for ${batch.length} inputs`,
         );
       }
+      if (indexDimensions === null) {
+        indexDimensions = vectors[0]?.length ?? null;
+      }
       for (const vector of vectors) {
-        if (vector.length !== expectedDimensions) {
+        if (vector.length !== indexDimensions) {
           throw new Error(
-            `${table}: provider returned ${vector.length} dimensions; expected ${expectedDimensions}`,
+            `${table}: provider returned ${vector.length} dimensions; expected ${indexDimensions}`,
           );
         }
       }
@@ -302,8 +307,14 @@ function normalizeRequestAttempts(value) {
 }
 
 function normalizeEmbeddingDimensions(value) {
-  const parsed = Number(value ?? 1024);
-  return Number.isFinite(parsed) ? Math.min(16_384, Math.max(1, Math.trunc(parsed))) : 1024;
+  if (value === undefined || String(value).trim() === '') {
+    return null;
+  }
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) {
+    throw new Error('F_STRATEGY_EMBEDDING_DIMENSIONS must be a finite number');
+  }
+  return Math.min(16_384, Math.max(1, Math.trunc(parsed)));
 }
 
 function parseRetryAfter(value) {

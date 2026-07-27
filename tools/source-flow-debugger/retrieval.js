@@ -144,6 +144,50 @@ export function buildLexicalWebsearchQuery(value, { limit = 64 } = {}) {
   return terms.join(' OR ');
 }
 
+export function buildLexicalAnchorQueries(value, { limit = 24 } = {}) {
+  const queries = [];
+  const seen = new Set();
+
+  for (const match of String(value ?? '')
+    .normalize('NFKC')
+    .match(TOKEN_PATTERN) ?? []) {
+    const matchParts = match
+      .split(/[_.:/-]+/u)
+      .map((part) => part.toLocaleLowerCase('en-US'))
+      .filter(Boolean);
+    if (matchParts.length === 2) {
+      const query = `"${matchParts.join(' ')}"`;
+      if (!seen.has(query)) {
+        seen.add(query);
+        queries.push(query);
+        if (queries.length >= limit) {
+          return queries;
+        }
+      }
+    }
+    for (const segment of match.split('/').reverse()) {
+      const parts = segment
+        .split(/[_.:-]+/u)
+        .map((part) => part.toLocaleLowerCase('en-US'))
+        .filter(Boolean);
+      if (parts.length < 2) {
+        continue;
+      }
+      const query = `"${parts.join(' ')}"`;
+      if (seen.has(query)) {
+        continue;
+      }
+      seen.add(query);
+      queries.push(query);
+      if (queries.length >= limit) {
+        return queries;
+      }
+    }
+  }
+
+  return queries;
+}
+
 export function rankBm25(
   query,
   documents,
@@ -175,7 +219,7 @@ export function rankBm25(
     ]),
   );
 
-  return preparedDocuments
+  const sortedCandidates = preparedDocuments
     .map(({ document, tokens, termFrequency }) => {
       let score = 0;
       const matchedTerms = [];
@@ -207,7 +251,22 @@ export function rankBm25(
       };
     })
     .filter((candidate) => candidate.bm25Score > 0)
-    .sort((left, right) => right.bm25Score - left.bm25Score || left.key.localeCompare(right.key))
+    .sort((left, right) => right.bm25Score - left.bm25Score || left.key.localeCompare(right.key));
+  const anchorCandidates = sortedCandidates
+    .filter((candidate) => Number.isFinite(candidate.lexicalAnchorRank))
+    .sort(
+      (left, right) =>
+        left.lexicalAnchorRank - right.lexicalAnchorRank ||
+        right.bm25Score - left.bm25Score ||
+        left.key.localeCompare(right.key),
+    )
+    .slice(0, Math.min(3, limit));
+  const anchorKeys = new Set(anchorCandidates.map((candidate) => candidate.key));
+
+  return [
+    ...anchorCandidates,
+    ...sortedCandidates.filter((candidate) => !anchorKeys.has(candidate.key)),
+  ]
     .slice(0, limit)
     .map((candidate, index) => ({
       ...candidate,
@@ -340,32 +399,42 @@ export function applyRerankResponse(candidates, payload, { limit = 20 } = {}) {
     }));
 }
 
-export function preserveTopLexicalCandidate(
+export function preserveTopLexicalCandidates(
   rerankedCandidates,
   bm25Candidates,
-  { limit = 20 } = {},
+  { limit = 20, minimum = 3 } = {},
 ) {
   const boundedLimit = Math.max(1, Number(limit) || 1);
   const selected = rerankedCandidates.slice(0, boundedLimit);
-  const strongestLexicalCandidate = bm25Candidates[0];
+  const lexicalCandidates = bm25Candidates.slice(
+    0,
+    Math.min(boundedLimit, Math.max(1, Number(minimum) || 1)),
+  );
+  const protectedKeys = new Set(lexicalCandidates.map((candidate) => candidate.key));
 
-  if (
-    !strongestLexicalCandidate ||
-    selected.some((candidate) => candidate.key === strongestLexicalCandidate.key)
-  ) {
-    return selected.map((candidate, index) => ({
-      ...candidate,
-      rerankRank: index + 1,
-    }));
+  for (const candidate of lexicalCandidates) {
+    if (selected.some((selectedCandidate) => selectedCandidate.key === candidate.key)) {
+      continue;
+    }
+    if (selected.length < boundedLimit) {
+      selected.push({
+        ...candidate,
+        lexicalSafeguard: true,
+      });
+      continue;
+    }
+    const replacementIndex = selected.findLastIndex(
+      (selectedCandidate) => !protectedKeys.has(selectedCandidate.key),
+    );
+    if (replacementIndex !== -1) {
+      selected.splice(replacementIndex, 1, {
+        ...candidate,
+        lexicalSafeguard: true,
+      });
+    }
   }
 
-  return [
-    ...selected.slice(0, Math.max(0, boundedLimit - 1)),
-    {
-      ...strongestLexicalCandidate,
-      lexicalSafeguard: true,
-    },
-  ].map((candidate, index) => ({
+  return selected.map((candidate, index) => ({
     ...candidate,
     rerankRank: index + 1,
   }));
@@ -384,6 +453,18 @@ export function normalizeVersionClassification(content) {
     return classification;
   }
   return null;
+}
+
+export function isAcceptedVersionClassification(classification) {
+  return classification === 'Godot 3' || classification === 'Godot 4';
+}
+
+export function isRelatedEvidenceClassification(classification) {
+  return isAcceptedVersionClassification(classification) || classification === '근거 부족';
+}
+
+export function isRejectedVersionClassification(classification) {
+  return classification === '관련 없음' || classification === '근거 부족';
 }
 
 export function summarizeVersionClassifications(decisions) {

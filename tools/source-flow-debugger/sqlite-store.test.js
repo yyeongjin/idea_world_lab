@@ -28,6 +28,41 @@ test('loads lexical candidates from SQLite FTS5', () => {
   }
 });
 
+test('keeps an exact path anchor outside the broad prefilter result', () => {
+  const database = createTestDatabase();
+  try {
+    const broadRecord = {
+      chunk_id: 'broad',
+      heading: 'Application configuration',
+      content: 'application config name tags icon features',
+      code_blocks: [],
+      language_tags: [],
+      godot_version_tags: [],
+      api_symbols: [],
+      metadata: {},
+    };
+    const directRecord = {
+      ...broadRecord,
+      chunk_id: 'project-settings',
+      heading: 'Manually editing project.godot',
+      content: 'The project.godot file stores project settings.',
+    };
+    insertDocsChunk(database, broadRecord);
+    insertDocsChunk(database, directRecord);
+
+    const result = loadTableDocuments(
+      database,
+      'docs_chunks',
+      'hexagonal_map/project.godot\napplication config name tags icon features',
+      1,
+    );
+
+    assert.ok(result.documents.some((document) => document.id === 'project-settings'));
+  } finally {
+    database.close();
+  }
+});
+
 test('excludes records whose source provenance is not verified', () => {
   const database = createTestDatabase();
   try {
@@ -211,5 +246,24 @@ function insertVerifiedProvenance(database, recordId) {
       'source-hash',
       'source-hash',
       'verified',
+    );
+}
+
+function insertDocsChunk(database, record) {
+  database
+    .prepare('INSERT INTO docs_chunks (chunk_id, raw_json) VALUES (?, ?)')
+    .run(record.chunk_id, JSON.stringify(record));
+  insertVerifiedProvenance(database, record.chunk_id);
+  database
+    .prepare(
+      `INSERT INTO docs_chunks_fts (chunk_id, heading, content, symbol, api_symbols)
+       VALUES (?, ?, ?, ?, ?)`,
+    )
+    .run(
+      record.chunk_id,
+      record.heading,
+      record.content,
+      record.symbol ?? '',
+      JSON.stringify(record.api_symbols),
     );
 }

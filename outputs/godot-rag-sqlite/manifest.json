@@ -12,9 +12,13 @@
     "docs_chunks": 16
   },
   "embedding_index": {
-    "models": {},
-    "restored_rows_by_model": {},
-    "rows": 0
+    "rows": 3399,
+    "models": {
+      "nvidia/nemotron-3-embed-1b": {
+        "rows": 3399,
+        "dimensions": 2048
+      }
+    }
   },
   "fts_rows": {
     "api_mapping_fts": 1133,
@@ -61,9 +65,9 @@
     "sha256": "b7e324c7057dff9ba9820de7231730ff3d5725984cfae3be87921e7c30c2d2d2"
   },
   "sqlite": {
-    "bytes": 24391680,
+    "bytes": 54616064,
     "name": "godot-rag.sqlite3",
-    "sha256": "8f527a6f04453bfc140aa180b0addf5ec1d0add77ef580524f47a1dfa238af91"
+    "sha256": "b86ed116d2c516510d609f962c299e6784e6f9887c529793f0d95fe2262046fe"
   },
   "stored_rows": {
     "api_mapping": 1133,
