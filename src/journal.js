@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { marked } from 'marked';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
@@ -15,6 +16,7 @@ import yamlLang from '@shikijs/langs/yaml';
 import githubDarkTheme from '@shikijs/themes/github-dark';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import { createHighlighterCoreSync } from 'shiki/core';
+import entryRouteRegistry from './entry-route-registry.json' with { type: 'json' };
 import { absoluteUrl, GITHUB_URL, SITE_NAME, SITE_ORIGIN } from './site.js';
 
 const ROOT = process.cwd();
@@ -751,7 +753,13 @@ function buildEntry({
   title,
   sourceCanonicalRelative,
 }) {
-  const id = entryId(`${sourceRelative}:${date}:${title}`);
+  const routeKey = entryRouteKey({
+    category,
+    date,
+    lang,
+    sourceCanonicalRelative: sourceCanonicalRelative || sourceRelative,
+  });
+  const id = entryRouteRegistry[routeKey]?.id || stableEntryId(routeKey);
   return {
     category,
     categoryLabel: categoryLabel(category),
@@ -806,13 +814,20 @@ function assignEntryUrls(entries, lang) {
   const usedByDate = new Map();
 
   return entries.map((entry) => {
-    const used = usedByDate.get(entry.date) || new Map();
-    const baseSlug = slugify(`${entry.title} ${entry.category}`, entry.id.replace(/^entry-/, ''));
-    const count = used.get(baseSlug) || 0;
-    used.set(baseSlug, count + 1);
+    const used = usedByDate.get(entry.date) || new Set();
+    const routeKey = entryRouteKey({
+      category: entry.category,
+      date: entry.date,
+      lang,
+      sourceCanonicalRelative: entry.sourceCanonicalRelative,
+    });
+    const slug = entryRouteRegistry[routeKey]?.slug || stableEntrySlug(entry, routeKey);
+    if (used.has(slug)) {
+      throw new Error(`Duplicate journal route for ${lang}/${entry.date}/${slug}`);
+    }
+    used.add(slug);
     usedByDate.set(entry.date, used);
 
-    const slug = count ? `${baseSlug}-${count + 1}` : baseSlug;
     return {
       ...entry,
       href: `/${encodeURIComponent(lang)}/${entry.date}/${encodeURIComponent(slug)}`,
@@ -1377,8 +1392,25 @@ function toRelative(filePath) {
   return path.relative(ROOT, filePath).split(path.sep).join('/');
 }
 
-function entryId(value) {
-  return `entry-${Buffer.from(value).toString('base64url')}`;
+function entryRouteKey({ category, date, lang, sourceCanonicalRelative }) {
+  return [lang, category, date, sourceCanonicalRelative].join('\0');
+}
+
+function stableEntryId(routeKey) {
+  return `entry-${routeHash(routeKey, 24)}`;
+}
+
+function stableEntrySlug(entry, routeKey) {
+  const sourceName = path.basename(
+    entry.sourceCanonicalRelative,
+    path.extname(entry.sourceCanonicalRelative),
+  );
+  const baseSlug = slugify(`${sourceName} ${entry.category}`, 'entry');
+  return `${baseSlug}-${routeHash(routeKey, 10)}`;
+}
+
+function routeHash(routeKey, length) {
+  return createHash('sha256').update(routeKey).digest('hex').slice(0, length);
 }
 
 function copyFor(lang) {

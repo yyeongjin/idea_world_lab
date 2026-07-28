@@ -7,6 +7,7 @@ import {
   loadEmbeddingCandidates,
   loadTableDocuments,
   readEmbeddingIndexStatus,
+  readStoredEmbeddingDimensions,
 } from './sqlite-store.js';
 
 test('loads lexical candidates from SQLite FTS5', () => {
@@ -23,6 +24,72 @@ test('loads lexical candidates from SQLite FTS5', () => {
     assert.equal(result.documents.length, 1);
     assert.equal(result.documents[0].id, 'direct');
     assert.equal(result.documents[0].provenance.verificationStatus, 'verified');
+  } finally {
+    database.close();
+  }
+});
+
+test('keeps an exact path anchor outside the broad prefilter result', () => {
+  const database = createTestDatabase();
+  try {
+    const broadRecord = {
+      chunk_id: 'broad',
+      heading: 'Application configuration',
+      content: 'application config name tags icon features',
+      code_blocks: [],
+      language_tags: [],
+      godot_version_tags: [],
+      api_symbols: [],
+      metadata: {},
+    };
+    const directRecord = {
+      ...broadRecord,
+      chunk_id: 'project-settings',
+      heading: 'Manually editing project.godot',
+      content: 'The project.godot file stores project settings.',
+    };
+    insertDocsChunk(database, broadRecord);
+    insertDocsChunk(database, directRecord);
+
+    const result = loadTableDocuments(
+      database,
+      'docs_chunks',
+      'hexagonal_map/project.godot\napplication config name tags icon features',
+      1,
+    );
+
+    assert.ok(result.documents.some((document) => document.id === 'project-settings'));
+  } finally {
+    database.close();
+  }
+});
+
+test('ranks matches from every lexical anchor query', () => {
+  const database = createTestDatabase();
+  try {
+    const directRecord = {
+      chunk_id: 'hexagonal-map',
+      heading: 'Hexagonal map',
+      content: 'Hexagonal map project example.',
+      code_blocks: [],
+      language_tags: [],
+      godot_version_tags: [],
+      api_symbols: [],
+      metadata: {},
+    };
+    insertDocsChunk(database, directRecord);
+
+    const result = loadTableDocuments(
+      database,
+      'docs_chunks',
+      'demo/project.godot hexagonal_map',
+      20,
+    );
+    const directDocument = result.documents.find((document) => document.id === 'hexagonal-map');
+
+    assert.ok(directDocument);
+    assert.ok(Number.isFinite(directDocument.lexicalAnchorRank));
+    assert.ok(directDocument.lexicalAnchorRank > 20);
   } finally {
     database.close();
   }
@@ -140,6 +207,37 @@ test('stores Float32 vectors and ranks SQLite embedding rows by cosine similarit
   }
 });
 
+test('reads the dominant stored dimension for an embedding model', () => {
+  const database = createTestDatabase();
+  try {
+    for (const [recordId, dimensions] of [
+      ['direct', 2048],
+      ['second', 2048],
+      ['legacy', 1024],
+    ]) {
+      database
+        .prepare(
+          `INSERT INTO record_embeddings
+           (table_name, record_id, embedding_model, dimensions, content_sha256, vector)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+        )
+        .run(
+          'docs_chunks',
+          recordId,
+          'test-model',
+          dimensions,
+          `${recordId}-hash`,
+          encodeFloat32Vector(Array(dimensions).fill(0)),
+        );
+    }
+
+    assert.equal(readStoredEmbeddingDimensions(database, 'docs_chunks', 'test-model'), 2048);
+    assert.equal(readStoredEmbeddingDimensions(database, 'api_mapping', 'test-model'), null);
+  } finally {
+    database.close();
+  }
+});
+
 function createTestDatabase() {
   const database = new DatabaseSync(':memory:');
   database.exec(`
@@ -211,5 +309,24 @@ function insertVerifiedProvenance(database, recordId) {
       'source-hash',
       'source-hash',
       'verified',
+    );
+}
+
+function insertDocsChunk(database, record) {
+  database
+    .prepare('INSERT INTO docs_chunks (chunk_id, raw_json) VALUES (?, ?)')
+    .run(record.chunk_id, JSON.stringify(record));
+  insertVerifiedProvenance(database, record.chunk_id);
+  database
+    .prepare(
+      `INSERT INTO docs_chunks_fts (chunk_id, heading, content, symbol, api_symbols)
+       VALUES (?, ?, ?, ?, ?)`,
+    )
+    .run(
+      record.chunk_id,
+      record.heading,
+      record.content,
+      record.symbol ?? '',
+      JSON.stringify(record.api_symbols),
     );
 }

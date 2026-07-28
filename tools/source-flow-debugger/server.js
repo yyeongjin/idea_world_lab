@@ -14,10 +14,13 @@ import {
   buildSearchDocument,
   candidateToJsonLine,
   hasDirectStructuredEvidence,
+  isAcceptedVersionClassification,
+  isRejectedVersionClassification,
+  isRelatedEvidenceClassification,
   mergeCandidateLists,
   normalizeVersionClassification,
   parseEmbeddingVector,
-  preserveTopLexicalCandidate,
+  preserveTopLexicalCandidates,
   rankBm25,
   summarizeVersionClassifications,
   TABLE_CONFIG,
@@ -447,18 +450,20 @@ async function runSourceE2E(body) {
       config,
       mode: 'code',
     });
-    const rejectedKeys = new Set(
-      retrieval.stages.validator.rejectedCandidates.map((candidate) => candidate.key),
-    );
-    const finalKeys = new Set(retrieval.results.map((candidate) => candidate.key));
+    const negativeDecision = negativeValidation.decisions[0] ?? null;
     const criteria = {
-      relevantEvidenceReturned: retrieval.complete && retrieval.resultCount > 0,
+      relevantEvidenceReturned:
+        retrieval.complete &&
+        retrieval.stages.validator.decisions.some(
+          (decision) =>
+            decision.formatValid && isRelatedEvidenceClassification(decision.classification),
+        ),
       jsonlJudgmentsValid:
         retrieval.stages.validator.count > 0 &&
         retrieval.stages.validator.invalidDecisionCount === 0,
       unrelatedJsonlRejected:
-        negativeValidation.rejectedCount === 1 &&
-        [...rejectedKeys].every((key) => !finalKeys.has(key)),
+        negativeDecision?.formatValid === true &&
+        isRejectedVersionClassification(negativeDecision.classification),
     };
     chunkReports.push({
       sourceFile: chunk.sourceFile,
@@ -468,7 +473,7 @@ async function runSourceE2E(body) {
       negativeControl: {
         key: negative.key,
         sourceUrl: negative.provenance?.sourceUrl ?? null,
-        decision: negativeValidation.decisions[0] ?? null,
+        decision: negativeDecision,
       },
       retrieval,
     });
@@ -584,7 +589,10 @@ async function retrieveWithFStrategy(body, { mode = 'code' } = {}) {
       chunkText: retrievalQuery,
       config,
     });
-    const unionCandidates = mergeCandidateLists(bm25Candidates, embeddingStage.candidates, {
+    const embeddingCandidates = embeddingStage.candidates.filter((candidate) =>
+      hasDirectStructuredEvidence(retrievalQuery, candidate),
+    );
+    const unionCandidates = mergeCandidateLists(bm25Candidates, embeddingCandidates, {
       limit: F_STRATEGY_CANDIDATE_LIMIT * 2,
     });
     const rerankerStage = await runRerankerStage({
@@ -635,7 +643,8 @@ async function retrieveWithFStrategy(body, { mode = 'code' } = {}) {
         },
         embedding: {
           ...embeddingStage,
-          candidates: embeddingStage.candidates.map(presentCandidate),
+          count: embeddingCandidates.length,
+          candidates: embeddingCandidates.map(presentCandidate),
         },
         union: {
           status: 'completed',
@@ -758,7 +767,7 @@ async function runRerankerStage({ chunkText, candidates, bm25Candidates, finalLi
     const rerankedCandidates = applyRerankResponse(candidates, payload, {
       limit: finalLimit,
     });
-    const rankedCandidates = preserveTopLexicalCandidate(rerankedCandidates, bm25Candidates, {
+    const rankedCandidates = preserveTopLexicalCandidates(rerankedCandidates, bm25Candidates, {
       limit: finalLimit,
     });
     return {
@@ -809,7 +818,7 @@ async function runValidatorStage({ chunkText, candidates, config, mode }) {
         accepted:
           mode === 'question'
             ? classification === '예'
-            : classification !== null && classification !== '관련 없음',
+            : isAcceptedVersionClassification(classification),
         formatValid: classification !== null,
         rawResponse: response.content,
       });

@@ -2,15 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   applyRerankResponse,
+  buildLexicalAnchorQueries,
   buildLexicalWebsearchQuery,
   buildSearchDocument,
   cosineSimilarity,
   hasDirectStructuredEvidence,
+  isAcceptedVersionClassification,
+  isRejectedVersionClassification,
+  isRelatedEvidenceClassification,
   mergeCandidateLists,
   normalizeVersionClassification,
   parseEmbeddingVector,
   parseValidatorContent,
-  preserveTopLexicalCandidate,
+  preserveTopLexicalCandidates,
   rankBm25,
   sanitizeRecord,
   summarizeVersionClassifications,
@@ -90,10 +94,47 @@ test('builds a bounded SQLite FTS5 query from general code tokens', () => {
   assert.equal(buildLexicalWebsearchQuery('...'), '');
 });
 
+test('builds generic lexical anchors from file paths and structured identifiers', () => {
+  assert.deepEqual(
+    buildLexicalAnchorQueries(
+      'hexagonal_map/project.godot\nproject_section\nconfig/features=PackedStringArray("4.7")',
+    ),
+    ['"project godot"', '"hexagonal map"', '"project section"', '"config features"', '"4 7"'],
+  );
+});
+
 test('calculates cosine similarity without a database-specific vector type', () => {
   assert.equal(cosineSimilarity([1, 0], [1, 0]), 1);
   assert.equal(cosineSimilarity([1, 0], [0, 1]), 0);
   assert.throws(() => cosineSimilarity([1], [1, 2]), /same dimensions/);
+});
+
+test('keeps generic exact-phrase anchors in the bounded BM25 candidates', () => {
+  const documents = [
+    {
+      key: 'docs_chunks:broad',
+      table: 'docs_chunks',
+      id: 'broad',
+      text: 'application config name tags icon features features features',
+      record: { chunk_id: 'broad' },
+    },
+    {
+      key: 'docs_chunks:direct',
+      table: 'docs_chunks',
+      id: 'direct',
+      text: 'The project.godot file stores project settings.',
+      lexicalAnchorRank: 1,
+      record: { chunk_id: 'direct' },
+    },
+  ];
+
+  const ranked = rankBm25(
+    'hexagonal_map/project.godot application config name tags icon features',
+    documents,
+    { limit: 1 },
+  );
+
+  assert.equal(ranked[0].id, 'direct');
 });
 
 test('builds table documents without exposing vectors', () => {
@@ -229,28 +270,47 @@ test('rejects malformed reranker rankings instead of silently dropping them', ()
   );
 });
 
-test('preserves the strongest lexical candidate when the reranker drops it', () => {
+test('preserves multiple top lexical candidates when the reranker drops them', () => {
   const bm25Candidates = [
     { key: 'exact', table: 'docs_chunks', id: 'exact', record: {}, text: 'exact', bm25Rank: 1 },
     { key: 'broad', table: 'docs_chunks', id: 'broad', record: {}, text: 'broad', bm25Rank: 2 },
+    { key: 'syntax', table: 'docs_chunks', id: 'syntax', record: {}, text: 'syntax', bm25Rank: 3 },
   ];
   const rerankedCandidates = [
     { key: 'broad', table: 'docs_chunks', id: 'broad', record: {}, text: 'broad' },
     { key: 'other', table: 'docs_chunks', id: 'other', record: {}, text: 'other' },
+    { key: 'generic', table: 'docs_chunks', id: 'generic', record: {}, text: 'generic' },
   ];
 
-  const preserved = preserveTopLexicalCandidate(rerankedCandidates, bm25Candidates, { limit: 2 });
+  const preserved = preserveTopLexicalCandidates(rerankedCandidates, bm25Candidates, { limit: 3 });
 
   assert.deepEqual(
     preserved.map((candidate) => candidate.id),
-    ['broad', 'exact'],
+    ['broad', 'syntax', 'exact'],
   );
+  assert.equal(preserved[0].lexicalSafeguard, undefined);
   assert.equal(preserved[1].lexicalSafeguard, true);
+  assert.equal(preserved[2].lexicalSafeguard, true);
 });
 
 test('normalizes and summarizes JSONL-grounded version classifications', () => {
   assert.equal(normalizeVersionClassification('`Godot 4`'), 'Godot 4');
   assert.equal(normalizeVersionClassification('maybe'), null);
+  assert.equal(isAcceptedVersionClassification('Godot 3'), true);
+  assert.equal(isAcceptedVersionClassification('Godot 4'), true);
+  assert.equal(isAcceptedVersionClassification('근거 부족'), false);
+  assert.equal(isAcceptedVersionClassification('관련 없음'), false);
+  assert.equal(isAcceptedVersionClassification(null), false);
+  assert.equal(isRelatedEvidenceClassification('Godot 3'), true);
+  assert.equal(isRelatedEvidenceClassification('Godot 4'), true);
+  assert.equal(isRelatedEvidenceClassification('근거 부족'), true);
+  assert.equal(isRelatedEvidenceClassification('관련 없음'), false);
+  assert.equal(isRelatedEvidenceClassification(null), false);
+  assert.equal(isRejectedVersionClassification('근거 부족'), true);
+  assert.equal(isRejectedVersionClassification('관련 없음'), true);
+  assert.equal(isRejectedVersionClassification('Godot 3'), false);
+  assert.equal(isRejectedVersionClassification('Godot 4'), false);
+  assert.equal(isRejectedVersionClassification(null), false);
   assert.deepEqual(
     summarizeVersionClassifications([
       {

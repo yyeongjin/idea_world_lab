@@ -15,6 +15,7 @@ export async function GET(_request, context) {
   return Response.json(entry, {
     headers: {
       'Cache-Control': 'public, max-age=3600',
+      'X-Robots-Tag': 'noindex, nofollow',
     },
   });
 }
