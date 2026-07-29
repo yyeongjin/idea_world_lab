@@ -110,3 +110,8 @@ GUI에서 `project.godot`, `map.tscn`, `tileset.tres`,
 이 실행에서는 Qwen 엔드포인트가 임시 중단되어 lexical/BM25 검색까지만
 검사했다. 4분류 validator와 전체 F 전략은 엔드포인트와 embedding 인덱스를
 준비한 뒤 같은 프로젝트로 다시 실행한다.
+
+134개 전체 청크의 상위 후보, SQLite 원문 대조와 순위 문제는
+[실제 소스 검색 보고서](../../docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md)와
+[기계 판독 결과](../../outputs/source-flow-reports/2026-07-28-hexagonal-map-retrieval.json)에
+기록한다.
