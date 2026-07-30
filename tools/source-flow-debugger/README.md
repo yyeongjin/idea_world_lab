@@ -133,3 +133,17 @@ GUI에서 `project.godot`, `map.tscn`, `tileset.tres`,
 [실제 소스 검색 보고서](../../docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md)와
 [기계 판독 결과](../../outputs/source-flow-reports/2026-07-28-hexagonal-map-retrieval.json)에
 기록한다.
+
+2026년 7월 30일에는 `project.godot`의 여러 설정을 한 섹션 청크에 함께
+넣지 않고, 원문 설정 항목 단위의 `project_entry` 청크로 나누도록 개선했다.
+특정 설정명 목록은 두지 않고 최상위 설정 항목의 구조만 사용한다. 같은 실제
+파일 6개는 146개 청크가 되었고, 전체 retrieval audit에서 146개를 모두
+처리했다. BM25, embedding, union, reranker의 실패나 생략은 없었으며,
+반환된 SQLite 후보의 레코드 존재 여부, provenance와 원문 JSON도 모두
+일치했다.
+
+Qwen 검증에는 원본 청크에서 기계적으로 추출한 `SOURCE_TOKEN_SET`을 함께
+전달하고, 후보 payload의 `api_symbols`를 원본 코드로 오인하지 않도록 경계를
+명시했다. 실제 `[gd_scene ...]` 헤더가 검색한 무관 클래스 문서 5개는 모두
+거절했고, `extends CharacterBody2D` 청크에서는 클래스 자체 문서만 채택하고
+별도 절차를 다루는 튜토리얼 4개는 거절했다.

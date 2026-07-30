@@ -40,6 +40,40 @@ test('excludes markdown by default and direct-chunks scene files', () => {
   assert.equal(result.chunks[0].chunkSource, 'direct');
 });
 
+test('splits project settings into raw entry-level chunks', () => {
+  const result = analyzeSourceFlow({
+    sourceText: `# project.godot
+[application]
+
+config/name="Demo"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.7")
+
+[input]
+
+move_left={
+"deadzone": 0.2,
+"events": []
+}
+move_right={
+"deadzone": 0.2,
+"events": []
+}
+`,
+  });
+  const chunkTexts = result.chunks.map((chunk) => chunk.text);
+
+  assert.deepEqual(chunkTexts, [
+    '[application]\n\nconfig/name="Demo"',
+    'run/main_scene="res://main.tscn"',
+    'config/features=PackedStringArray("4.7")',
+    '[input]\n\nmove_left={\n"deadzone": 0.2,\n"events": []\n}',
+    'move_right={\n"deadzone": 0.2,\n"events": []\n}',
+  ]);
+  assert.ok(result.chunks.every((chunk) => chunk.chunkKind === 'project_entry'));
+  assert.ok(result.chunks.every((chunk) => chunk.retrieverInput.chunkText === chunk.text));
+});
+
 test('does not emit reversed line ranges for header-only files', () => {
   const result = analyzeSourceFlow({
     sourceText: '# empty.gd\n# next.gd\nfunc run():\n\tpass\n',

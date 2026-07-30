@@ -1316,11 +1316,12 @@ async function requestQwenValidation({
   chunkText,
   retrievedJsonl,
 }) {
+  const sourceTokens = [...new Set(tokenizeCodeText(chunkText))];
   const messages = [
     {
       role: 'system',
       content:
-        '당신은 코드 RAG의 직접 근거 검증기입니다. 일반 지식이나 추측을 사용하지 말고 SOURCE_CODE와 각 JSONL payload 안에서 확인되는 직접 근거만 판정하세요. docs_chunks는 현재 코드에 명시된 구조, 호출, 값 또는 동작 흐름을 직접 설명하는 근거일 때만 채택합니다. 타입이나 기반 구조가 일치한다는 사실만으로 SOURCE_CODE에 나타나지 않은 멤버, 상태 또는 동작까지 확장해 채택하지 마세요. 타입 식별자만 공유하는 절차 또는 예제 문서는 그 문서의 중심 동작에 해당하는 호출, 값 또는 제어 흐름도 SOURCE_CODE에 함께 나타날 때만 채택합니다. SOURCE_CODE가 타입 또는 기반 구조 선언만 담고 있다면 중심 주제가 그 타입 자체의 정의인 문서만 채택하고, 그 타입을 사용하는 별도 절차나 예제 문서는 거절합니다. 각 채택 근거는 payload에만 있는 표현이 아니라 SOURCE_CODE에서도 확인되는 표현을 함께 지목해야 합니다. api_mapping과 label_prototypes는 현재 코드에 실제로 나타난 이전 패턴과 지금 적용해야 할 변경 근거가 함께 있을 때만 채택합니다. 대상 또는 변경 후 표현만 비슷한 후보는 거절합니다. 반드시 JSON 객체만 반환하세요.',
+        '당신은 코드 RAG의 직접 근거 검증기입니다. 일반 지식이나 추측을 사용하지 말고 SOURCE_CODE와 각 JSONL payload 안에서 확인되는 직접 근거만 판정하세요. SOURCE_TOKEN_SET은 SOURCE_CODE에서 기계적으로 추출한 토큰이며 후보 payload의 필드나 api_symbols는 SOURCE_CODE가 아닙니다. 후보에만 있는 표현을 SOURCE_CODE에 있었다고 말하지 마세요. docs_chunks는 현재 코드에 명시된 구조, 호출, 값 또는 동작 흐름을 직접 설명하는 근거일 때만 채택합니다. 타입이나 기반 구조가 일치한다는 사실만으로 SOURCE_CODE에 나타나지 않은 멤버, 상태 또는 동작까지 확장해 채택하지 마세요. 타입 식별자만 공유하는 절차 또는 예제 문서는 그 문서의 중심 동작에 해당하는 호출, 값 또는 제어 흐름도 SOURCE_CODE에 함께 나타날 때만 채택합니다. SOURCE_CODE가 타입 또는 기반 구조 선언만 담고 있다면 중심 주제가 그 타입 자체의 정의인 문서만 채택하고, 그 타입을 사용하는 별도 절차나 예제 문서는 거절합니다. 각 채택 근거는 payload에만 있는 표현이 아니라 SOURCE_CODE와 SOURCE_TOKEN_SET에서도 확인되는 표현을 함께 지목해야 합니다. api_mapping과 label_prototypes는 현재 코드에 실제로 나타난 이전 패턴과 지금 적용해야 할 변경 근거가 함께 있을 때만 채택합니다. 대상 또는 변경 후 표현만 비슷한 후보는 거절합니다. 반드시 JSON 객체만 반환하세요.',
     },
     {
       role: 'user',
@@ -1333,6 +1334,12 @@ async function requestQwenValidation({
         '',
         'RERANKED_JSONL:',
         retrievedJsonl,
+        '',
+        'SOURCE_CODE_REPEAT:',
+        chunkText,
+        '',
+        'SOURCE_TOKEN_SET:',
+        JSON.stringify(sourceTokens),
         '',
         '각 줄은 1부터 시작합니다. 채택하거나 거절한 줄 번호와 payload에서 확인한 직접 근거를 반환하세요.',
         'OUTPUT_SCHEMA:',

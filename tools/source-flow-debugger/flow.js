@@ -262,12 +262,83 @@ export function chunkGdscriptFile(file) {
  */
 export function chunkDirectTextFile(file) {
   if (file.sourceKind === 'project_config') {
-    return chunkBracketBlocks(file, 'project_section');
+    return chunkProjectConfig(file);
   }
   if (['scene', 'resource', 'import_metadata', 'uid'].includes(file.sourceKind)) {
     return chunkBracketBlocks(file, 'resource_block');
   }
   return chunkLineWindows(file, 40);
+}
+
+function chunkProjectConfig(file) {
+  const lines = file.lines;
+  const chunks = [];
+  let index = 0;
+
+  while (index < lines.length) {
+    while (index < lines.length && !lines[index].text.trim()) {
+      index += 1;
+    }
+    if (index >= lines.length) {
+      break;
+    }
+
+    const startIndex = index;
+    const startsSection = lines[index].text.trim().startsWith('[');
+    let contentStartIndex = startIndex;
+    if (startsSection) {
+      index += 1;
+      while (index < lines.length && !lines[index].text.trim()) {
+        index += 1;
+      }
+      contentStartIndex = index;
+    } else {
+      index += 1;
+    }
+
+    let endIndex = startIndex;
+    const sectionHasEntry =
+      !startsSection || (index < lines.length && !lines[index].text.trim().startsWith('['));
+    if (sectionHasEntry) {
+      endIndex = startsSection ? index : startIndex;
+      for (; index < lines.length; index += 1) {
+        const trimmed = lines[index].text.trim();
+        if (
+          index > contentStartIndex &&
+          (trimmed.startsWith('[') || isProjectConfigEntryStart(lines[index].text))
+        ) {
+          break;
+        }
+        if (!startsSection && trimmed.startsWith('[')) {
+          break;
+        }
+        endIndex = index;
+      }
+    }
+
+    chunks.push(
+      buildChunk(
+        file,
+        lines,
+        startIndex,
+        trimTrailingBlankLines(lines, startIndex, endIndex),
+        'direct',
+        'project_entry',
+      ),
+    );
+  }
+
+  return chunks.map(({ endIndex: _endIndex, ...chunk }) => chunk);
+}
+
+function isProjectConfigEntryStart(text) {
+  const trimmed = text.trimStart();
+  return (
+    countIndent(text) === 0 &&
+    Boolean(trimmed) &&
+    ![';', '#', '['].includes(trimmed[0]) &&
+    trimmed.includes('=')
+  );
 }
 
 /**
