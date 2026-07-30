@@ -19,6 +19,8 @@ const questionSearchResults = document.querySelector('#questionSearchResults');
 const questionStageOutput = document.querySelector('#questionStageOutput');
 const embeddingIndexButton = document.querySelector('#embeddingIndexButton');
 const embeddingIndexOutput = document.querySelector('#embeddingIndexOutput');
+const retrievalAuditButton = document.querySelector('#retrievalAuditButton');
+const retrievalAuditOutput = document.querySelector('#retrievalAuditOutput');
 const godotE2EButton = document.querySelector('#godotE2EButton');
 const godotE2EOutput = document.querySelector('#godotE2EOutput');
 const sampleButton = document.querySelector('#sampleButton');
@@ -30,6 +32,8 @@ const metricTemplate = document.querySelector('#metricTemplate');
 const fileTemplate = document.querySelector('#fileTemplate');
 const chunkTemplate = document.querySelector('#chunkTemplate');
 const MAX_UPLOAD_FILE_SIZE = 2_000_000;
+const RETRIEVAL_AUDIT_TIMEOUT_MS = 31 * 60_000;
+let retrievalAuditController = null;
 
 loadConfiguration();
 
@@ -46,6 +50,7 @@ sampleButton.addEventListener('click', async () => {
 analyzeButton.addEventListener('click', analyze);
 questionSearchButton.addEventListener('click', searchQuestion);
 embeddingIndexButton.addEventListener('click', buildEmbeddingIndex);
+retrievalAuditButton.addEventListener('click', runSourceRetrievalAudit);
 godotE2EButton.addEventListener('click', runSourceE2E);
 questionInput.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
@@ -211,7 +216,7 @@ async function runFStrategyForChunk(chunk, node) {
   const output = node.querySelector('.f-strategy-output');
   const retrievalOutput = node.querySelector('.retrieval-output');
   const validationOutput = node.querySelector('.validation-output');
-  output.textContent = 'Running BM25 → embedding → union → reranker → validator...';
+  output.textContent = 'Running BM25 → embedding → union → reranker...';
   retrievalOutput.textContent = '';
   validationOutput.textContent = '';
 
@@ -227,9 +232,7 @@ async function runFStrategyForChunk(chunk, node) {
         sourceFile: chunk.sourceFile,
         chunkKind: chunk.chunkKind,
         lineRange: chunk.lineRange,
-        qwenEndpoint: qwenEndpointInput.value,
-        qwenModel: qwenModelInput.value,
-        qwenApiKey: qwenApiKeyInput.value,
+        skipValidation: true,
         fStrategy: {
           apiKey: fStrategyApiKeyInput.value,
           embeddingEndpoint: embeddingEndpointInput.value,
@@ -239,13 +242,121 @@ async function runFStrategyForChunk(chunk, node) {
         },
       }),
     });
-    node.retrievedJsonl = payload.jsonl;
+    node.retrievedJsonl = payload.retrievalJsonl;
     output.textContent = formatFStrategyLog(payload);
-    retrievalOutput.textContent = payload.jsonl || '(accepted JSONL 없음)';
-    validationOutput.textContent = JSON.stringify(payload.stages.validator, null, 2);
+    retrievalOutput.textContent = payload.retrievalJsonl || '(검색된 JSONL 없음)';
+    validationOutput.textContent = 'Qwen validation was not run.';
   } catch (error) {
     node.retrievedJsonl = '';
     output.textContent = error.message;
+  }
+}
+
+async function runSourceRetrievalAudit() {
+  if (retrievalAuditController) {
+    retrievalAuditController.abort();
+    return;
+  }
+
+  const controller = new AbortController();
+  let timedOut = false;
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, RETRIEVAL_AUDIT_TIMEOUT_MS);
+  retrievalAuditController = controller;
+  retrievalAuditButton.textContent = 'Cancel retrieval audit';
+  retrievalAuditOutput.textContent =
+    'Running source chunks through BM25 → embedding → union → reranker...';
+  try {
+    if (!sourceInput.value.trim()) {
+      throw new Error('Upload and analyze source files first.');
+    }
+    const payload = await fetchJson('/api/e2e/retrieval', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        sourceText: sourceInput.value,
+        limit: searchLimitInput.value,
+        fStrategy: {
+          apiKey: fStrategyApiKeyInput.value,
+          embeddingEndpoint: embeddingEndpointInput.value,
+          embeddingModel: embeddingModelInput.value,
+          rerankEndpoint: rerankEndpointInput.value,
+          rerankModel: rerankModelInput.value,
+        },
+      }),
+      signal: controller.signal,
+    });
+    renderRetrievalAudit(payload);
+  } catch (error) {
+    retrievalAuditOutput.textContent =
+      error.name === 'AbortError'
+        ? timedOut
+          ? 'Retrieval audit reached the client timeout.'
+          : 'Retrieval audit cancelled.'
+        : error.message;
+  } finally {
+    clearTimeout(timeoutId);
+    if (retrievalAuditController === controller) {
+      retrievalAuditController = null;
+      retrievalAuditButton.textContent = 'Run current source retrieval audit';
+    }
+  }
+}
+
+function renderRetrievalAudit(payload) {
+  retrievalAuditOutput.replaceChildren();
+  const summary = document.createElement('pre');
+  const audit = payload.audit ?? {};
+  const sqliteAudit = payload.sqliteAudit ?? {};
+  summary.textContent = [
+    `complete=${payload.complete} degraded=${payload.degraded}`,
+    `chunks=${audit.processedChunks ?? payload.chunks?.length ?? 0}/${audit.totalChunks ?? '?'}`,
+    `truncated=${audit.truncated ?? false}${
+      audit.truncationReason ? ` reason=${audit.truncationReason}` : ''
+    }`,
+    `skipped_stages=${(payload.skippedStages ?? []).join(',') || 'none'}`,
+    `failed_stages=${(payload.failedStages ?? []).join(',') || 'none'}`,
+    `sqlite_unique=${sqliteAudit.uniqueCandidates ?? 0}`,
+    `sqlite_missing=${sqliteAudit.missingCandidates ?? 0}`,
+    `sqlite_unverified=${sqliteAudit.unverifiedCandidates ?? 0}`,
+    `sqlite_mismatched=${sqliteAudit.rawJsonMismatches ?? 0}`,
+  ].join('\n');
+  retrievalAuditOutput.append(summary);
+
+  for (const chunk of payload.chunks ?? []) {
+    const details = document.createElement('details');
+    details.className = 'retrieval-audit-chunk';
+    const heading = document.createElement('summary');
+    heading.textContent = [
+      chunk.sourceFile,
+      chunk.lineRange,
+      chunk.chunkKind,
+      `${chunk.resultCount} result(s)`,
+      chunk.degraded ? 'degraded' : 'complete',
+    ].join(' · ');
+    const output = document.createElement('pre');
+    details.append(heading, output);
+    details.addEventListener('toggle', () => {
+      if (!details.open || details.dataset.rendered === 'true') {
+        return;
+      }
+      details.dataset.rendered = 'true';
+      output.textContent = JSON.stringify(
+        {
+          retrievalComplete: chunk.retrievalComplete,
+          degraded: chunk.degraded,
+          skippedStages: chunk.skippedStages,
+          failedStages: chunk.failedStages,
+          stages: chunk.stages,
+          results: chunk.results,
+        },
+        null,
+        2,
+      );
+    });
+    retrievalAuditOutput.append(details);
   }
 }
 
@@ -555,11 +666,26 @@ async function loadConfiguration() {
 
 function formatFStrategyLog(payload) {
   const stageOrder = ['bm25', 'embedding', 'union', 'reranker', 'validator'];
+  const validationSkipped =
+    payload.validationSkipped === true || payload.stages.validator.status === 'skipped';
   const summaryLines = [
     `strategy=${payload.strategy} complete=${payload.complete}`,
-    `final_results=${payload.resultCount}`,
-    `version_classification=${payload.versionEvidence?.classification ?? '근거 부족'}`,
+    `retrieval_complete=${payload.retrievalComplete}`,
+    `retrieval_stage=${payload.retrievalStage}`,
+    `retrieval_degraded=${payload.degraded ?? false}`,
+    `retrieval_results=${payload.retrievalResultCount}`,
   ];
+  if (validationSkipped) {
+    summaryLines.push(
+      `validation=skipped reason=${payload.stages.validator.reason ?? 'retrieval-only request'}`,
+    );
+  } else {
+    summaryLines.push(
+      `validation_complete=${payload.validationComplete}`,
+      `validated_results=${payload.resultCount}`,
+      `version_classification=${payload.versionEvidence?.classification ?? '근거 부족'}`,
+    );
+  }
   for (const stageName of stageOrder) {
     const stage = payload.stages[stageName];
     summaryLines.push(

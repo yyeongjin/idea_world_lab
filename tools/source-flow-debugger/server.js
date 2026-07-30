@@ -20,6 +20,7 @@ import {
   mergeCandidateLists,
   normalizeVersionClassification,
   parseEmbeddingVector,
+  prioritizeExactIdentityCandidates,
   preserveTopLexicalCandidates,
   rankBm25,
   summarizeVersionClassifications,
@@ -56,6 +57,9 @@ const DEFAULT_RERANK_ENDPOINT =
   'https://ai.api.nvidia.com/v1/retrieval/nvidia/llama-nemotron-rerank-1b-v2/reranking';
 const DEFAULT_RERANK_MODEL = 'nvidia/llama-nemotron-rerank-1b-v2';
 const REQUEST_TIMEOUT_MS = 120_000;
+const SOURCE_AUDIT_MAX_CHUNKS = 200;
+const SOURCE_AUDIT_DEFAULT_DEADLINE_MS = 30 * 60_000;
+const SOURCE_AUDIT_MAX_DEADLINE_MS = 60 * 60_000;
 const PROVIDER_REQUEST_ATTEMPTS = 3;
 const RETRYABLE_PROVIDER_STATUSES = new Set([429, 502, 503, 504]);
 let embeddingIndexJob = {
@@ -141,6 +145,26 @@ const server = createServer(async (request, response) => {
       return;
     }
 
+    if (request.method === 'POST' && request.url === '/api/e2e/retrieval') {
+      const body = await readJsonBody(request);
+      const controller = new AbortController();
+      const abortOnDisconnect = () => {
+        if (!response.writableEnded) {
+          controller.abort();
+        }
+      };
+      response.once('close', abortOnDisconnect);
+      try {
+        const result = await runSourceRetrievalAudit(body, { signal: controller.signal });
+        if (!response.destroyed) {
+          sendJson(response, result);
+        }
+      } finally {
+        response.off('close', abortOnDisconnect);
+      }
+      return;
+    }
+
     if (request.method === 'POST' && request.url === '/api/validate-retrieval') {
       const body = await readJsonBody(request);
       const result = await validateRetrievalWithQwen(body);
@@ -155,7 +179,9 @@ const server = createServer(async (request, response) => {
 
     sendJson(response, { error: 'method not allowed' }, 405);
   } catch (error) {
-    sendJson(response, { error: error.message }, error.statusCode ?? 500);
+    if (!response.destroyed && !response.writableEnded) {
+      sendJson(response, { error: error.message }, error.statusCode ?? 500);
+    }
   }
 });
 
@@ -496,6 +522,207 @@ async function runSourceE2E(body) {
   };
 }
 
+async function runSourceRetrievalAudit(body, { signal } = {}) {
+  const sourceText = String(body.sourceText ?? '');
+  if (!sourceText.trim()) {
+    throw new HttpError('expanded source is required', 400);
+  }
+  const analysis = analyzeSourceFlow({ sourceText });
+  if (analysis.chunks.length === 0) {
+    throw new HttpError('expanded Godot source produced no chunks', 400);
+  }
+
+  const maxChunks = normalizeBoundedInteger(
+    body.maxChunks,
+    SOURCE_AUDIT_MAX_CHUNKS,
+    SOURCE_AUDIT_MAX_CHUNKS,
+  );
+  const deadlineMs = normalizeBoundedInteger(
+    body.deadlineMs,
+    SOURCE_AUDIT_DEFAULT_DEADLINE_MS,
+    SOURCE_AUDIT_MAX_DEADLINE_MS,
+  );
+  const startedAt = Date.now();
+  const chunksToProcess = analysis.chunks.slice(0, maxChunks);
+  let truncated = chunksToProcess.length < analysis.chunks.length;
+  let truncationReason = truncated ? 'max_chunks' : null;
+  const chunkReports = [];
+  for (const chunk of chunksToProcess) {
+    if (signal?.aborted) {
+      truncated = true;
+      truncationReason = 'client_abort';
+      break;
+    }
+    if (Date.now() - startedAt >= deadlineMs) {
+      truncated = true;
+      truncationReason = 'deadline';
+      break;
+    }
+    // Keep provider calls sequential so a source audit does not create a request burst.
+    // eslint-disable-next-line no-await-in-loop
+    const retrieval = await retrieveWithFStrategy(
+      {
+        ...body,
+        tables: ['docs_chunks', 'api_mapping', 'label_prototypes'],
+        chunkText: chunk.retrieverInput.chunkText,
+        sourceFile: chunk.sourceFile,
+        chunkKind: chunk.chunkKind,
+        lineRange: chunk.lineRange,
+        skipValidation: true,
+      },
+      { mode: 'code', signal },
+    );
+    chunkReports.push({
+      sourceFile: chunk.sourceFile,
+      lineRange: chunk.lineRange,
+      chunkKind: chunk.chunkKind,
+      chunkText: chunk.retrieverInput.chunkText,
+      retrievalComplete: retrieval.retrievalComplete,
+      degraded: retrieval.degraded,
+      skippedStages: retrieval.skippedStages,
+      failedStages: retrieval.failedStages,
+      resultCount: retrieval.retrievalResultCount,
+      stages: {
+        bm25: summarizeRetrievalStage(retrieval.stages.bm25),
+        embedding: summarizeRetrievalStage(retrieval.stages.embedding),
+        union: summarizeRetrievalStage(retrieval.stages.union),
+        reranker: summarizeRetrievalStage(retrieval.stages.reranker),
+      },
+      results: retrieval.retrievalResults,
+    });
+  }
+
+  const stageNames = ['bm25', 'embedding', 'union', 'reranker'];
+  const stageSummary = Object.fromEntries(
+    stageNames.map((stageName) => {
+      const reports = chunkReports.map((report) => report.stages[stageName]);
+      return [
+        stageName,
+        {
+          completedChunks: reports.filter((stage) => stage.status === 'completed').length,
+          failedChunks: reports.filter((stage) => stage.status === 'failed').length,
+          skippedChunks: reports.filter((stage) => stage.status === 'skipped').length,
+          returnedCandidates: reports.reduce((total, stage) => total + stage.count, 0),
+        },
+      ];
+    }),
+  );
+  const sqliteAudits = await auditRetrievalResultsAgainstSqlite(chunkReports);
+  for (const report of chunkReports) {
+    report.results = report.results.map((result) => ({
+      ...result,
+      sqliteAudit: sqliteAudits.byKey[result.key],
+    }));
+  }
+
+  return {
+    complete:
+      !truncated &&
+      chunkReports.length === analysis.chunks.length &&
+      chunkReports.every((report) => report.retrievalComplete),
+    degraded: chunkReports.some((report) => report.degraded),
+    skippedStages: stageNames.filter((stageName) => stageSummary[stageName].skippedChunks > 0),
+    failedStages: stageNames.filter((stageName) => stageSummary[stageName].failedChunks > 0),
+    analysis: analysis.summary,
+    audit: {
+      totalChunks: analysis.chunks.length,
+      processedChunks: chunkReports.length,
+      maxChunks,
+      deadlineMs,
+      elapsedMs: Date.now() - startedAt,
+      truncated,
+      truncationReason,
+    },
+    queryPolicy: 'chunkText only',
+    validation: {
+      status: 'not_run',
+      reason: 'retrieval-only audit',
+    },
+    stages: stageSummary,
+    sqliteAudit: sqliteAudits.summary,
+    chunks: chunkReports,
+  };
+}
+
+async function auditRetrievalResultsAgainstSqlite(chunkReports) {
+  const uniqueResults = new Map();
+  let returnedCandidateOccurrences = 0;
+  for (const report of chunkReports) {
+    for (const result of report.results) {
+      returnedCandidateOccurrences += 1;
+      uniqueResults.set(result.key, result);
+    }
+  }
+
+  return withSqliteDatabase(resolveDatabasePath(), async (database) => {
+    const statements = new Map();
+    const byKey = {};
+    for (const result of uniqueResults.values()) {
+      const tableConfig = TABLE_CONFIG[result.table];
+      if (!tableConfig) {
+        byKey[result.key] = {
+          exists: false,
+          provenanceVerified: false,
+          rawJsonMatches: false,
+          error: 'unsupported_table',
+        };
+        continue;
+      }
+      let statement = statements.get(result.table);
+      if (!statement) {
+        statement = database.prepare(
+          `SELECT records.raw_json, provenance.verification_status
+             FROM ${tableConfig.tableName} AS records
+             LEFT JOIN record_provenance AS provenance
+               ON provenance.table_name = ?
+              AND provenance.record_id = records.${tableConfig.idColumn}
+            WHERE records.${tableConfig.idColumn} = ?`,
+        );
+        statements.set(result.table, statement);
+      }
+      const row = statement.get(result.table, result.id);
+      let storedRecord = null;
+      let auditError = null;
+      if (row) {
+        try {
+          storedRecord = buildSearchDocument(result.table, JSON.parse(row.raw_json)).record;
+        } catch {
+          auditError = 'malformed_raw_json';
+        }
+      }
+      byKey[result.key] = {
+        exists: Boolean(row),
+        provenanceVerified: row?.verification_status === 'verified',
+        rawJsonMatches:
+          storedRecord !== null &&
+          JSON.stringify(storedRecord) === JSON.stringify(result.record ?? {}),
+        ...(auditError ? { error: auditError } : {}),
+      };
+    }
+
+    const audits = Object.values(byKey);
+    return {
+      byKey,
+      summary: {
+        returnedCandidateOccurrences,
+        uniqueCandidates: audits.length,
+        missingCandidates: audits.filter((audit) => !audit.exists).length,
+        unverifiedCandidates: audits.filter((audit) => !audit.provenanceVerified).length,
+        rawJsonMismatches: audits.filter((audit) => !audit.rawJsonMatches).length,
+      },
+    };
+  });
+}
+
+function summarizeRetrievalStage(stage) {
+  return {
+    status: stage.status,
+    count: stage.count ?? stage.candidates?.length ?? 0,
+    reason: stage.reason ?? null,
+    model: stage.model ?? null,
+  };
+}
+
 async function selectNegativeControl(chunkText) {
   const queryTokens = new Set(tokenizeCodeText(chunkText));
   const candidates = await withSqliteDatabase(resolveDatabasePath(), async (database) =>
@@ -545,7 +772,7 @@ function tokenOverlap(queryTokens, candidateText) {
   return overlap / Math.max(1, Math.min(queryTokens.size, candidateTokens.size));
 }
 
-async function retrieveWithFStrategy(body, { mode = 'code' } = {}) {
+async function retrieveWithFStrategy(body, { mode = 'code', signal } = {}) {
   const databasePath = resolveDatabasePath();
   const chunkText = String(body.chunkText ?? '');
   const sourceFile = String(body.sourceFile ?? '').trim();
@@ -554,13 +781,13 @@ async function retrieveWithFStrategy(body, { mode = 'code' } = {}) {
   const tables = normalizeTables(body.tables);
   const finalLimit = normalizeLimit(body.limit);
   const config = resolveFStrategyConfig(body);
+  const skipValidation = body.skipValidation === true;
 
   if (!chunkText.trim()) {
     throw new HttpError('chunkText is required', 400);
   }
 
-  const retrievalQuery =
-    mode === 'code' ? [sourceFile, chunkKind, chunkText].filter(Boolean).join('\n') : chunkText;
+  const retrievalQuery = chunkText;
 
   return withSqliteDatabase(databasePath, async (database) => {
     const tableLoads = await Promise.all(
@@ -574,7 +801,6 @@ async function retrieveWithFStrategy(body, { mode = 'code' } = {}) {
       .map((result) => ({ table: result.table, error: result.error }));
     const bm25Candidates = rankBm25(retrievalQuery, documents, {
       limit: F_STRATEGY_CANDIDATE_LIMIT * 2,
-      boostText: sourceFile,
     })
       .filter((candidate) => hasDirectStructuredEvidence(retrievalQuery, candidate))
       .slice(0, F_STRATEGY_CANDIDATE_LIMIT)
@@ -588,6 +814,7 @@ async function retrieveWithFStrategy(body, { mode = 'code' } = {}) {
       tables,
       chunkText: retrievalQuery,
       config,
+      signal,
     });
     const embeddingCandidates = embeddingStage.candidates.filter((candidate) =>
       hasDirectStructuredEvidence(retrievalQuery, candidate),
@@ -601,26 +828,64 @@ async function retrieveWithFStrategy(body, { mode = 'code' } = {}) {
       bm25Candidates,
       finalLimit,
       config,
+      signal,
     });
+    const retrievalStage =
+      rerankerStage.status === 'completed'
+        ? 'reranker'
+        : unionCandidates.length > 0
+          ? 'union'
+          : 'bm25';
+    const retrievalCandidates =
+      retrievalStage === 'reranker'
+        ? rerankerStage.candidates
+        : retrievalStage === 'union'
+          ? unionCandidates.slice(0, finalLimit)
+          : bm25Candidates.slice(0, finalLimit);
     const candidatesForValidation =
       rerankerStage.status === 'completed' ? rerankerStage.candidates : [];
-    const validatorStage = await runValidatorStage({
-      chunkText,
-      candidates: candidatesForValidation,
-      config,
-      mode,
-    });
+    const validatorStage = skipValidation
+      ? emptyValidatorStage('skipped', 'retrieval-only request')
+      : await runValidatorStage({
+          chunkText,
+          candidates: candidatesForValidation,
+          config,
+          mode,
+          signal,
+        });
     const finalCandidates = validatorStage.decisions.length
       ? validatorStage.acceptedCandidates
       : [];
     const versionEvidence = summarizeVersionClassifications(validatorStage.decisions);
+    const retrievalStages = {
+      embedding: embeddingStage,
+      reranker: rerankerStage,
+    };
+    const skippedStages = Object.entries(retrievalStages)
+      .filter(([, stage]) => stage.status === 'skipped')
+      .map(([stageName]) => stageName);
+    const failedStages = Object.entries(retrievalStages)
+      .filter(([, stage]) => stage.status === 'failed')
+      .map(([stageName]) => stageName);
+    const retrievalComplete = tableLoads.some((result) => !result.error);
+    const degraded =
+      tableErrors.length > 0 ||
+      skippedStages.length > 0 ||
+      failedStages.length > 0 ||
+      retrievalStage !== 'reranker';
+    const validationComplete = validatorStage.status === 'completed';
+    const validationSkipped = skipValidation;
 
     return {
       strategy: 'F',
-      complete:
-        embeddingStage.status === 'completed' &&
-        rerankerStage.status === 'completed' &&
-        validatorStage.status === 'completed',
+      complete: retrievalComplete && (validationComplete || validationSkipped),
+      retrievalComplete,
+      retrievalStage,
+      degraded,
+      skippedStages,
+      failedStages,
+      validationComplete,
+      validationSkipped,
       tables,
       tableErrors,
       input: {
@@ -662,6 +927,9 @@ async function retrieveWithFStrategy(body, { mode = 'code' } = {}) {
           rejectedCandidates: validatorStage.rejectedCandidates.map(presentCandidate),
         },
       },
+      retrievalResultCount: retrievalCandidates.length,
+      retrievalResults: retrievalCandidates.map(presentCandidate),
+      retrievalJsonl: retrievalCandidates.map(candidateToJsonLine).join('\n'),
       resultCount: finalCandidates.length,
       results: finalCandidates.map(presentCandidate),
       versionEvidence,
@@ -670,7 +938,7 @@ async function retrieveWithFStrategy(body, { mode = 'code' } = {}) {
   });
 }
 
-async function runEmbeddingStage({ database, tables, chunkText, config }) {
+async function runEmbeddingStage({ database, tables, chunkText, config, signal }) {
   const indexStatus = readEmbeddingIndexStatus(database, tables, config.embeddingModel);
   if (indexStatus.count === 0) {
     return emptyStage(
@@ -690,6 +958,7 @@ async function runEmbeddingStage({ database, tables, chunkText, config }) {
   try {
     const payload = await requestJson(config.embeddingEndpoint, {
       headers: authorizationHeaders(config.apiKey),
+      signal,
       body: {
         model: config.embeddingModel,
         input: [chunkText],
@@ -742,7 +1011,14 @@ async function runEmbeddingStage({ database, tables, chunkText, config }) {
   }
 }
 
-async function runRerankerStage({ chunkText, candidates, bm25Candidates, finalLimit, config }) {
+async function runRerankerStage({
+  chunkText,
+  candidates,
+  bm25Candidates,
+  finalLimit,
+  config,
+  signal,
+}) {
   if (candidates.length === 0) {
     return emptyStage('skipped', 'candidate union is empty', config.rerankModel);
   }
@@ -757,6 +1033,7 @@ async function runRerankerStage({ chunkText, candidates, bm25Candidates, finalLi
   try {
     const payload = await requestJson(config.rerankEndpoint, {
       headers: authorizationHeaders(config.apiKey),
+      signal,
       body: {
         model: config.rerankModel,
         query: { text: chunkText },
@@ -767,9 +1044,13 @@ async function runRerankerStage({ chunkText, candidates, bm25Candidates, finalLi
     const rerankedCandidates = applyRerankResponse(candidates, payload, {
       limit: finalLimit,
     });
-    const rankedCandidates = preserveTopLexicalCandidates(rerankedCandidates, bm25Candidates, {
-      limit: finalLimit,
-    });
+    const rankedCandidates = prioritizeExactIdentityCandidates(
+      chunkText,
+      preserveTopLexicalCandidates(rerankedCandidates, bm25Candidates, {
+        limit: finalLimit,
+      }),
+      { limit: finalLimit },
+    );
     return {
       status: 'completed',
       model: config.rerankModel,
@@ -786,7 +1067,7 @@ async function runRerankerStage({ chunkText, candidates, bm25Candidates, finalLi
   }
 }
 
-async function runValidatorStage({ chunkText, candidates, config, mode }) {
+async function runValidatorStage({ chunkText, candidates, config, mode, signal }) {
   if (candidates.length === 0) {
     return emptyValidatorStage('skipped', 'reranker produced no candidates');
   }
@@ -804,6 +1085,7 @@ async function runValidatorStage({ chunkText, candidates, config, mode }) {
         chunkText,
         candidate,
         mode,
+        signal,
       });
       const classification =
         mode === 'question'
@@ -895,6 +1177,7 @@ function presentCandidate(candidate) {
       reranker: candidate.rerankScore ?? null,
     },
     matchedTerms: candidate.matchedTerms ?? [],
+    matchedIdentityTerms: candidate.matchedIdentityTerms ?? [],
     provenance: candidate.provenance ?? null,
     document: presentDocument(candidate),
     record: candidate.record,
@@ -936,10 +1219,13 @@ function joinMappingTitle(sourceApi, targetApi) {
   return source || target;
 }
 
-async function requestJson(endpoint, { headers = {}, body }) {
+async function requestJson(endpoint, { headers = {}, body, signal }) {
   let lastError;
   for (let attempt = 1; attempt <= PROVIDER_REQUEST_ATTEMPTS; attempt += 1) {
     try {
+      const requestSignal = signal
+        ? AbortSignal.any([signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)])
+        : AbortSignal.timeout(REQUEST_TIMEOUT_MS);
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
@@ -947,7 +1233,7 @@ async function requestJson(endpoint, { headers = {}, body }) {
           ...headers,
         },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        signal: requestSignal,
       });
       const rawResponse = await response.text();
       if (!response.ok) {
@@ -966,6 +1252,9 @@ async function requestJson(endpoint, { headers = {}, body }) {
       }
     } catch (error) {
       lastError = error;
+      if (signal?.aborted) {
+        throw error;
+      }
       const retryable =
         error.retryable === true ||
         error.name === 'AbortError' ||
@@ -1031,7 +1320,7 @@ async function requestQwenValidation({
     {
       role: 'system',
       content:
-        '당신은 코드 RAG의 직접 근거 검증기입니다. 일반 지식이나 추측을 사용하지 말고 SOURCE_CODE와 각 JSONL payload 안에서 확인되는 직접 근거만 판정하세요. docs_chunks는 현재 코드 동작을 직접 설명하는 근거일 때만 채택합니다. api_mapping과 label_prototypes는 현재 코드에 실제로 나타난 이전 패턴과 지금 적용해야 할 변경 근거가 함께 있을 때만 채택합니다. 대상 또는 변경 후 표현만 비슷한 후보는 거절합니다. 반드시 JSON 객체만 반환하세요.',
+        '당신은 코드 RAG의 직접 근거 검증기입니다. 일반 지식이나 추측을 사용하지 말고 SOURCE_CODE와 각 JSONL payload 안에서 확인되는 직접 근거만 판정하세요. docs_chunks는 현재 코드에 명시된 구조, 호출, 값 또는 동작 흐름을 직접 설명하는 근거일 때만 채택합니다. 타입이나 기반 구조가 일치한다는 사실만으로 SOURCE_CODE에 나타나지 않은 멤버, 상태 또는 동작까지 확장해 채택하지 마세요. 타입 식별자만 공유하는 절차 또는 예제 문서는 그 문서의 중심 동작에 해당하는 호출, 값 또는 제어 흐름도 SOURCE_CODE에 함께 나타날 때만 채택합니다. SOURCE_CODE가 타입 또는 기반 구조 선언만 담고 있다면 중심 주제가 그 타입 자체의 정의인 문서만 채택하고, 그 타입을 사용하는 별도 절차나 예제 문서는 거절합니다. 각 채택 근거는 payload에만 있는 표현이 아니라 SOURCE_CODE에서도 확인되는 표현을 함께 지목해야 합니다. api_mapping과 label_prototypes는 현재 코드에 실제로 나타난 이전 패턴과 지금 적용해야 할 변경 근거가 함께 있을 때만 채택합니다. 대상 또는 변경 후 표현만 비슷한 후보는 거절합니다. 반드시 JSON 객체만 반환하세요.',
     },
     {
       role: 'user',
@@ -1084,6 +1373,7 @@ async function requestDirectEvidenceDecision({
   chunkText,
   candidate,
   mode,
+  signal,
 }) {
   if (mode === 'question') {
     return requestQuestionEvidenceDecision({
@@ -1092,6 +1382,7 @@ async function requestDirectEvidenceDecision({
       apiKey,
       question: chunkText,
       candidate,
+      signal,
     });
   }
   const tableRule = {
@@ -1127,6 +1418,7 @@ async function requestDirectEvidenceDecision({
 
   const responseJson = await requestJson(endpoint, {
     headers: authorizationHeaders(apiKey),
+    signal,
     body: {
       model,
       messages,
@@ -1144,7 +1436,14 @@ async function requestDirectEvidenceDecision({
   return { content, responseJson };
 }
 
-async function requestQuestionEvidenceDecision({ endpoint, model, apiKey, question, candidate }) {
+async function requestQuestionEvidenceDecision({
+  endpoint,
+  model,
+  apiKey,
+  question,
+  candidate,
+  signal,
+}) {
   const messages = [
     {
       role: 'system',
@@ -1169,6 +1468,7 @@ async function requestQuestionEvidenceDecision({ endpoint, model, apiKey, questi
 
   const responseJson = await requestJson(endpoint, {
     headers: authorizationHeaders(apiKey),
+    signal,
     body: {
       model,
       messages,
@@ -1230,6 +1530,14 @@ function normalizeLimit(value) {
     return 5;
   }
   return Math.min(MAX_DB_RESULTS, Math.max(1, Math.trunc(limit)));
+}
+
+function normalizeBoundedInteger(value, fallback, maximum) {
+  const number = Number(value ?? fallback);
+  if (!Number.isFinite(number)) {
+    return fallback;
+  }
+  return Math.min(maximum, Math.max(1, Math.trunc(number)));
 }
 
 function resolveFStrategyConfig(body) {

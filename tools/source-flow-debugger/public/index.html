@@ -79,12 +79,16 @@
           </div>
           <div class="provider-actions">
             <button id="embeddingIndexButton" type="button">Build embedding index</button>
+            <button id="retrievalAuditButton" type="button">
+              Run current source retrieval audit
+            </button>
             <button id="godotE2EButton" class="primary-action" type="button">
               Run current source E2E
             </button>
           </div>
           <p id="providerStatus" class="provider-status"></p>
           <pre id="embeddingIndexOutput" class="provider-output"></pre>
+          <div id="retrievalAuditOutput" class="provider-output retrieval-audit-output"></div>
           <pre id="godotE2EOutput" class="provider-output"></pre>
         </details>
 
@@ -177,7 +181,7 @@
             </div>
             <h3>F Strategy Stage Log</h3>
             <pre class="f-strategy-output"></pre>
-            <h3>Final Result JSONL</h3>
+            <h3>Hybrid Retrieval Result JSONL</h3>
             <pre class="retrieval-output"></pre>
             <details>
               <summary>Qwen Request Preview</summary>

@@ -11,7 +11,8 @@ raw chunkText
   -> embedding top 80
   -> reciprocal-rank-fusion union
   -> reranker
-  -> Qwen direct-evidence validator
+  -> retrieval result
+  -> optional Qwen direct-evidence validator
 ```
 
 - 커밋된 `outputs/godot-rag-sqlite/godot-rag.sqlite3`를 수집 산출물과
@@ -24,12 +25,16 @@ raw chunkText
   다른 호환 엔드포인트와 모델을 지정할 수 있다.
 - validator는 최종 후보를 한 줄씩 검사하고 `Godot 3`, `Godot 4`,
   `관련 없음`, `근거 부족` 중 하나를 후보의 테이블과 ID에 연결해 남긴다.
-- 검색에는 raw `chunkText`와 파일명, 청크 종류를 사용하지만 Qwen에는 원본
-  청크와 검색된 JSONL 한 줄만 전달한다.
+- 검색 질의에는 raw `chunkText`만 사용한다. 파일명과 청크 종류는 보고서의
+  출처 정보로만 남기며 검색 점수에 넣지 않는다.
+- Qwen에는 원본 청크와 검색된 JSONL 한 줄만 전달한다.
 - 연결된 구조 토큰은 FTS5 구문 후보로 우선 사용하고, `api_mapping`의
   `negative_patterns`는 검색 점수가 아니라 validator 거절 근거로만 사용한다.
 - `api_mapping`과 `label_prototypes`는 양성 근거 필드가 원본 청크와 직접
   일치할 때만 BM25 후보로 남긴다.
+- 청크에서 동적으로 추출한 완전한 구조 식별자가 JSONL의 식별 필드와 정확히
+  일치하면 lexical guard로 보존한다. 특정 Godot 문법명이나 API명 목록은
+  사용하지 않는다.
 - 특정 문서 경로나 특정 Godot 단어 목록은 등록하지 않는다. 세 테이블의
   스키마 필드만 검색 문서 어댑터로 정의한다.
 
@@ -82,11 +87,24 @@ embedding: similarity, rank, model, vector dimensions
 union: source flags, fusion score, rank
 reranker: score, old/new rank
 validator: table, candidate ID, 4분류 결과, raw response, format validity
-final: validator가 관련 근거로 분류한 JSONL
+retrieval: reranker까지 완료된 JSONL
+validated: validator가 관련 근거로 분류한 JSONL
 ```
 
 임베딩 인덱스나 provider 설정이 없으면 해당 단계를 성공으로 가장하지 않고
-`skipped` 또는 `failed`와 이유를 표시한다.
+`skipped` 또는 `failed`와 이유를 표시한다. 이때도 BM25 결과는 별도로
+노출되며 Qwen이 없어도 검색 단계와 SQLite 원문 정합성을 검사할 수 있다.
+BM25 또는 union fallback 자체가 정상 실행됐으면 retrieval은 완료로 기록하고,
+실행하지 못한 embedding이나 reranker는 `degraded`, `skippedStages`,
+`failedStages`로 따로 구분한다. retrieval-only 요청에서는 validator를 실패로
+표시하지 않고 명시적으로 생략했다고 기록한다.
+
+`Run current source retrieval audit`는 현재 소스의 모든 청크를 Qwen 없이
+BM25, embedding, union, reranker까지 실행한다. 반환 후보는 SQLite에서 다시
+조회해 레코드 존재 여부, `verified` provenance와 원문 JSON 일치 여부를
+청크별 결과에 함께 기록한다. 한 요청은 최대 200개 청크와 기본 30분 실행
+시간으로 제한하며, 화면에서 진행 중인 감사를 취소할 수 있다. 전체 결과는
+요약을 먼저 표시하고 청크별 후보는 필요한 항목만 펼쳐 확인한다.
 
 ## 실제 프로젝트 검색 검사
 
@@ -110,3 +128,8 @@ GUI에서 `project.godot`, `map.tscn`, `tileset.tres`,
 이 실행에서는 Qwen 엔드포인트가 임시 중단되어 lexical/BM25 검색까지만
 검사했다. 4분류 validator와 전체 F 전략은 엔드포인트와 embedding 인덱스를
 준비한 뒤 같은 프로젝트로 다시 실행한다.
+
+134개 전체 청크의 상위 후보, SQLite 원문 대조와 순위 문제는
+[실제 소스 검색 보고서](../../docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md)와
+[기계 판독 결과](../../outputs/source-flow-reports/2026-07-28-hexagonal-map-retrieval.json)에
+기록한다.
