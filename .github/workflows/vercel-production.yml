@@ -119,10 +119,11 @@ jobs:
           translation_base="$(
             git log --format='%H%x09%ae%x09%s' "$latest_main_sha" |
               awk -F '\t' '
+                !found &&
                 $2 == "41898282+github-actions[bot]@users.noreply.github.com" &&
                 $3 == "Sync multilingual docs [skip ci]" {
                   print $1
-                  exit
+                  found = 1
                 }
               '
           )"
