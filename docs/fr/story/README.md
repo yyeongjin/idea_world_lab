@@ -1,11 +1,15 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=fr hash=a93fa8f5bfc67abae7e475c44d172588a6334fbf58162c0c595e8756b14e19d9 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=fr hash=873be2291b983bb37ebd28648241654f028cd69a8c4e6310832ec9a386449acb -->
 
 # Mots‑clés de l’histoire
 
-Pour pouvoir reprendre la direction de la création du jeu, on note chaque jour le mot‑clé d’histoire qui nous vient à l’esprit, classé par date.
+Pour pouvoir reprendre la direction de la création du jeu, les mots‑clés d’histoire qui surgissent chaque jour sont consignés par date.
 
 <details open>
 <summary>Juillet 2026</summary>
+
+## 30 juillet 2026
+
+- Horloge biologique instable
 
 ## 23 juillet 2026
 
@@ -41,7 +45,7 @@ Pour pouvoir reprendre la direction de la création du jeu, on note chaque jour 
 
 ## 7 juillet 2026
 
-- Il y avait un élégant parmi les fruits
+- Un élégant parmi les fruits
 
 ## 6 juillet 2026
 

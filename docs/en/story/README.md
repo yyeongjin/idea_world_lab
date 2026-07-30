@@ -1,4 +1,4 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=en hash=a93fa8f5bfc67abae7e475c44d172588a6334fbf58162c0c595e8756b14e19d9 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=en hash=873be2291b983bb37ebd28648241654f028cd69a8c4e6310832ec9a386449acb -->
 
 # Story Keywords
 
@@ -6,6 +6,10 @@ To be able to continue toward game development direction again, record the story
 
 <details open>
 <summary>July 2026</summary>
+
+## July 30, 2026
+
+- Unstable biological clock
 
 ## July 23, 2026
 
@@ -37,7 +41,7 @@ To be able to continue toward game development direction again, record the story
 
 ## July 8, 2026
 
-- Make a wish upon a star.
+- Make a wish while looking at the stars.
 
 ## July 7, 2026
 
@@ -45,6 +49,6 @@ To be able to continue toward game development direction again, record the story
 
 ## July 6, 2026
 
-- Grandfather's reminiscence
+- Grandfather's recollection
 
 </details>

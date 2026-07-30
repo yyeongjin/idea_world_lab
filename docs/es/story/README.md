@@ -1,11 +1,15 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=es hash=a93fa8f5bfc67abae7e475c44d172588a6334fbf58162c0c595e8756b14e19d9 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=es hash=873be2291b983bb37ebd28648241654f028cd69a8c4e6310832ec9a386449acb -->
 
 # Palabras clave de la historia
 
-Para poder retomar la dirección de creación del juego, se dejan registradas las palabras clave de la historia que surgen cada día, organizadas por fecha.
+Para poder retomar la dirección de creación del juego, se anotan las palabras clave de la historia que surgen cada día, organizadas por fecha.
 
 <details open>
 <summary>Julio de 2026</summary>
+
+## 30 de julio de 2026
+
+- Reloj biológico inestable
 
 ## 23 de julio de 2026
 
@@ -17,7 +21,7 @@ Para poder retomar la dirección de creación del juego, se dejan registradas la
 
 ## 18 de julio de 2026
 
-- Vitalidad pura
+- Fuerza vital pura
 
 ## 17 de julio de 2026
 
@@ -45,6 +49,6 @@ Para poder retomar la dirección de creación del juego, se dejan registradas la
 
 ## 6 de julio de 2026
 
-- Recuerdos del abuelo
+- Recuerdo del abuelo
 
 </details>

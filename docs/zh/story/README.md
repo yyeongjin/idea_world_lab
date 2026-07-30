@@ -1,11 +1,15 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=zh hash=a93fa8f5bfc67abae7e475c44d172588a6334fbf58162c0c595e8756b14e19d9 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=zh hash=873be2291b983bb37ebd28648241654f028cd69a8c4e6310832ec9a386449acb -->
 
 # 故事关键词
 
-为了能够重新继续游戏制作方向，每天将出现的故事关键词按日期记录下来。
+为了能够重新以游戏制作方向继续，每天将出现的故事关键词按日期记录下来。
 
 <details open>
 <summary>2026年 7月</summary>
+
+## 2026年 7月 30日
+
+- 不稳定的生物时钟
 
 ## 2026年 7月 23日
 
@@ -37,14 +41,14 @@
 
 ## 2026年 7月 8日
 
-- 许愿看星星。
+- 看星星许愿。
 
 ## 2026年 7月 7日
 
-- 水果中有时尚达人
+- 水果中有个时尚达人
 
 ## 2026年 7月 6日
 
-- 祖父的回想
+- 爷爷的回想
 
 </details>

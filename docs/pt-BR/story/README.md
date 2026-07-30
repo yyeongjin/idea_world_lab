@@ -1,15 +1,19 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=pt-BR hash=a93fa8f5bfc67abae7e475c44d172588a6334fbf58162c0c595e8756b14e19d9 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=pt-BR hash=873be2291b983bb37ebd28648241654f028cd69a8c4e6310832ec9a386449acb -->
 
-# Palavras‑chave da história
+# Palavras‑chave da História
 
 Para que possamos retomar a direção de produção do jogo, registre diariamente as palavras‑chave da história que surgirem, organizadas por data.
 
 <details open>
 <summary>Julho de 2026</summary>
 
+## 30 de julho de 2026
+
+- Relógio biológico instável
+
 ## 23 de julho de 2026
 
-- Missão secreta no sonho
+- Missão secreta nos sonhos
 
 ## 21 de julho de 2026
 
@@ -33,7 +37,7 @@ Para que possamos retomar a direção de produção do jogo, registre diariament
 
 ## 10 de julho de 2026
 
-- Labirinto ao amanhecer
+- Labirinto da madrugada
 
 ## 8 de julho de 2026
 

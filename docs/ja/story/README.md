@@ -1,11 +1,15 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=ja hash=a93fa8f5bfc67abae7e475c44d172588a6334fbf58162c0c595e8756b14e19d9 -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=ja hash=873be2291b983bb37ebd28648241654f028cd69a8c4e6310832ec9a386449acb -->
 
 # ストーリーキーワード
 
-ゲーム制作の方向へ再びつなげられるよう、毎日浮かんだストーリーキーワードを日付別に残す。
+ゲーム制作の方向性に再びつなげられるよう、毎日浮かんだストーリーキーワードを日付別に残す。
 
 <details open>
 <summary>2026年 7月</summary>
+
+## 2026年 7月 30日
+
+- 不安定な生体時計
 
 ## 2026年 7月 23日
 
@@ -29,7 +33,7 @@
 
 ## 2026年 7月 12日
 
-- 嘘が真実だった NPC
+- 嘘が真実だったNPC
 
 ## 2026年 7月 10日
 
@@ -41,7 +45,7 @@
 
 ## 2026年 7月 7日
 
-- 果物の中にお洒落なものがあった
+- 果物の中にお洒落なものがいた
 
 ## 2026年 7月 6日
 
