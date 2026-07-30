@@ -88,6 +88,34 @@ test('prioritizes exact structured identities without a domain term list', () =>
   );
 });
 
+test('reserves the first BM25 anchor slot for an exact structured identity', () => {
+  const documents = [
+    {
+      key: 'docs_chunks:identity',
+      table: 'docs_chunks',
+      id: 'identity',
+      text: 'WidgetRenderer2D render reference',
+      record: { heading: 'WidgetRenderer2D' },
+    },
+    {
+      key: 'docs_chunks:lexical-anchor',
+      table: 'docs_chunks',
+      id: 'lexical-anchor',
+      text: 'render render reference concepts',
+      record: { heading: 'Rendering concepts' },
+      lexicalAnchorRank: 1,
+    },
+  ];
+
+  const ranked = rankBm25('WidgetRenderer2D render reference', documents, { limit: 2 });
+
+  assert.deepEqual(
+    ranked.map((candidate) => candidate.id),
+    ['identity', 'lexical-anchor'],
+  );
+  assert.deepEqual(ranked[0].matchedIdentityTerms, ['widgetrenderer2d']);
+});
+
 test('boosts an exact structural file token above broad word overlap', () => {
   const documents = [
     {

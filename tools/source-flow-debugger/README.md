@@ -94,11 +94,17 @@ validated: validator가 관련 근거로 분류한 JSONL
 임베딩 인덱스나 provider 설정이 없으면 해당 단계를 성공으로 가장하지 않고
 `skipped` 또는 `failed`와 이유를 표시한다. 이때도 BM25 결과는 별도로
 노출되며 Qwen이 없어도 검색 단계와 SQLite 원문 정합성을 검사할 수 있다.
+BM25 또는 union fallback 자체가 정상 실행됐으면 retrieval은 완료로 기록하고,
+실행하지 못한 embedding이나 reranker는 `degraded`, `skippedStages`,
+`failedStages`로 따로 구분한다. retrieval-only 요청에서는 validator를 실패로
+표시하지 않고 명시적으로 생략했다고 기록한다.
 
 `Run current source retrieval audit`는 현재 소스의 모든 청크를 Qwen 없이
 BM25, embedding, union, reranker까지 실행한다. 반환 후보는 SQLite에서 다시
 조회해 레코드 존재 여부, `verified` provenance와 원문 JSON 일치 여부를
-청크별 결과에 함께 기록한다.
+청크별 결과에 함께 기록한다. 한 요청은 최대 200개 청크와 기본 30분 실행
+시간으로 제한하며, 화면에서 진행 중인 감사를 취소할 수 있다. 전체 결과는
+요약을 먼저 표시하고 청크별 후보는 필요한 항목만 펼쳐 확인한다.
 
 ## 실제 프로젝트 검색 검사
 

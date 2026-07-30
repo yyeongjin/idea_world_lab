@@ -32,6 +32,8 @@ const metricTemplate = document.querySelector('#metricTemplate');
 const fileTemplate = document.querySelector('#fileTemplate');
 const chunkTemplate = document.querySelector('#chunkTemplate');
 const MAX_UPLOAD_FILE_SIZE = 2_000_000;
+const RETRIEVAL_AUDIT_TIMEOUT_MS = 31 * 60_000;
+let retrievalAuditController = null;
 
 loadConfiguration();
 
@@ -251,7 +253,19 @@ async function runFStrategyForChunk(chunk, node) {
 }
 
 async function runSourceRetrievalAudit() {
-  retrievalAuditButton.disabled = true;
+  if (retrievalAuditController) {
+    retrievalAuditController.abort();
+    return;
+  }
+
+  const controller = new AbortController();
+  let timedOut = false;
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, RETRIEVAL_AUDIT_TIMEOUT_MS);
+  retrievalAuditController = controller;
+  retrievalAuditButton.textContent = 'Cancel retrieval audit';
   retrievalAuditOutput.textContent =
     'Running source chunks through BM25 → embedding → union → reranker...';
   try {
@@ -272,12 +286,77 @@ async function runSourceRetrievalAudit() {
           rerankModel: rerankModelInput.value,
         },
       }),
+      signal: controller.signal,
     });
-    retrievalAuditOutput.textContent = JSON.stringify(payload, null, 2);
+    renderRetrievalAudit(payload);
   } catch (error) {
-    retrievalAuditOutput.textContent = error.message;
+    retrievalAuditOutput.textContent =
+      error.name === 'AbortError'
+        ? timedOut
+          ? 'Retrieval audit reached the client timeout.'
+          : 'Retrieval audit cancelled.'
+        : error.message;
   } finally {
-    retrievalAuditButton.disabled = false;
+    clearTimeout(timeoutId);
+    if (retrievalAuditController === controller) {
+      retrievalAuditController = null;
+      retrievalAuditButton.textContent = 'Run current source retrieval audit';
+    }
+  }
+}
+
+function renderRetrievalAudit(payload) {
+  retrievalAuditOutput.replaceChildren();
+  const summary = document.createElement('pre');
+  const audit = payload.audit ?? {};
+  const sqliteAudit = payload.sqliteAudit ?? {};
+  summary.textContent = [
+    `complete=${payload.complete} degraded=${payload.degraded}`,
+    `chunks=${audit.processedChunks ?? payload.chunks?.length ?? 0}/${audit.totalChunks ?? '?'}`,
+    `truncated=${audit.truncated ?? false}${
+      audit.truncationReason ? ` reason=${audit.truncationReason}` : ''
+    }`,
+    `skipped_stages=${(payload.skippedStages ?? []).join(',') || 'none'}`,
+    `failed_stages=${(payload.failedStages ?? []).join(',') || 'none'}`,
+    `sqlite_unique=${sqliteAudit.uniqueCandidates ?? 0}`,
+    `sqlite_missing=${sqliteAudit.missingCandidates ?? 0}`,
+    `sqlite_unverified=${sqliteAudit.unverifiedCandidates ?? 0}`,
+    `sqlite_mismatched=${sqliteAudit.rawJsonMismatches ?? 0}`,
+  ].join('\n');
+  retrievalAuditOutput.append(summary);
+
+  for (const chunk of payload.chunks ?? []) {
+    const details = document.createElement('details');
+    details.className = 'retrieval-audit-chunk';
+    const heading = document.createElement('summary');
+    heading.textContent = [
+      chunk.sourceFile,
+      chunk.lineRange,
+      chunk.chunkKind,
+      `${chunk.resultCount} result(s)`,
+      chunk.degraded ? 'degraded' : 'complete',
+    ].join(' · ');
+    const output = document.createElement('pre');
+    details.append(heading, output);
+    details.addEventListener('toggle', () => {
+      if (!details.open || details.dataset.rendered === 'true') {
+        return;
+      }
+      details.dataset.rendered = 'true';
+      output.textContent = JSON.stringify(
+        {
+          retrievalComplete: chunk.retrievalComplete,
+          degraded: chunk.degraded,
+          skippedStages: chunk.skippedStages,
+          failedStages: chunk.failedStages,
+          stages: chunk.stages,
+          results: chunk.results,
+        },
+        null,
+        2,
+      );
+    });
+    retrievalAuditOutput.append(details);
   }
 }
 
@@ -587,15 +666,26 @@ async function loadConfiguration() {
 
 function formatFStrategyLog(payload) {
   const stageOrder = ['bm25', 'embedding', 'union', 'reranker', 'validator'];
+  const validationSkipped =
+    payload.validationSkipped === true || payload.stages.validator.status === 'skipped';
   const summaryLines = [
     `strategy=${payload.strategy} complete=${payload.complete}`,
     `retrieval_complete=${payload.retrievalComplete}`,
     `retrieval_stage=${payload.retrievalStage}`,
+    `retrieval_degraded=${payload.degraded ?? false}`,
     `retrieval_results=${payload.retrievalResultCount}`,
-    `validation_complete=${payload.validationComplete}`,
-    `validated_results=${payload.resultCount}`,
-    `version_classification=${payload.versionEvidence?.classification ?? '근거 부족'}`,
   ];
+  if (validationSkipped) {
+    summaryLines.push(
+      `validation=skipped reason=${payload.stages.validator.reason ?? 'retrieval-only request'}`,
+    );
+  } else {
+    summaryLines.push(
+      `validation_complete=${payload.validationComplete}`,
+      `validated_results=${payload.resultCount}`,
+      `version_classification=${payload.versionEvidence?.classification ?? '근거 부족'}`,
+    );
+  }
   for (const stageName of stageOrder) {
     const stage = payload.stages[stageName];
     summaryLines.push(

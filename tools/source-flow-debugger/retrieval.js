@@ -194,6 +194,7 @@ export function rankBm25(
   { limit = 80, k1 = 1.2, b = 0.75, boostText = '' } = {},
 ) {
   const queryTerms = [...new Set(tokenizeCodeText(query))];
+  const identityQueryTokens = new Set(structuredAtomicTokens(query));
   const boostedTerms = new Set(
     tokenizeCodeText(boostText).filter((token) => /[.$:/-]/u.test(token)),
   );
@@ -248,7 +249,7 @@ export function rankBm25(
         ...document,
         bm25Score: score,
         matchedTerms,
-        matchedIdentityTerms: findExactIdentityMatches(query, document),
+        matchedIdentityTerms: findExactIdentityMatches(query, document, identityQueryTokens),
       };
     })
     .filter((candidate) => candidate.bm25Score > 0)
@@ -261,7 +262,9 @@ export function rankBm25(
         right.bm25Score - left.bm25Score ||
         left.key.localeCompare(right.key),
     );
-  const anchorCandidates = [
+  const anchorCandidates = [];
+  const seenAnchorKeys = new Set();
+  const orderedAnchorCandidates = [
     ...identityCandidates,
     ...sortedCandidates
       .filter((candidate) => Number.isFinite(candidate.lexicalAnchorRank))
@@ -271,12 +274,17 @@ export function rankBm25(
           right.bm25Score - left.bm25Score ||
           left.key.localeCompare(right.key),
       ),
-  ]
-    .filter(
-      (candidate, index, candidates) =>
-        candidates.findIndex((item) => item.key === candidate.key) === index,
-    )
-    .slice(0, Math.min(3, limit));
+  ];
+  for (const candidate of orderedAnchorCandidates) {
+    if (seenAnchorKeys.has(candidate.key)) {
+      continue;
+    }
+    seenAnchorKeys.add(candidate.key);
+    anchorCandidates.push(candidate);
+    if (anchorCandidates.length >= Math.min(3, limit)) {
+      break;
+    }
+  }
   const anchorKeys = new Set(anchorCandidates.map((candidate) => candidate.key));
 
   return [
@@ -290,8 +298,8 @@ export function rankBm25(
     }));
 }
 
-export function findExactIdentityMatches(query, candidate) {
-  const queryTokens = new Set(structuredAtomicTokens(query));
+export function findExactIdentityMatches(query, candidate, queryTokenSet) {
+  const queryTokens = queryTokenSet ?? new Set(structuredAtomicTokens(query));
   const record = candidate.record ?? {};
   const identityText =
     candidate.table === 'api_mapping'

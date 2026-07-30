@@ -298,6 +298,25 @@ input[type='number'] {
   display: none;
 }
 
+.retrieval-audit-output {
+  display: grid;
+  gap: 8px;
+}
+
+.retrieval-audit-output > pre {
+  margin: 0;
+}
+
+.retrieval-audit-chunk {
+  min-width: 0;
+}
+
+.retrieval-audit-chunk pre {
+  margin: 0;
+  max-height: 320px;
+  overflow: auto;
+}
+
 .primary-action {
   border-color: #315083;
   background: #315083;
