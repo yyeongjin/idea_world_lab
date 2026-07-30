@@ -20,6 +20,7 @@ import {
   mergeCandidateLists,
   normalizeVersionClassification,
   parseEmbeddingVector,
+  prioritizeExactIdentityCandidates,
   preserveTopLexicalCandidates,
   rankBm25,
   summarizeVersionClassifications,
@@ -137,6 +138,13 @@ const server = createServer(async (request, response) => {
     if (request.method === 'POST' && request.url === '/api/e2e/source') {
       const body = await readJsonBody(request);
       const result = await runSourceE2E(body);
+      sendJson(response, result);
+      return;
+    }
+
+    if (request.method === 'POST' && request.url === '/api/e2e/retrieval') {
+      const body = await readJsonBody(request);
+      const result = await runSourceRetrievalAudit(body);
       sendJson(response, result);
       return;
     }
@@ -496,6 +504,149 @@ async function runSourceE2E(body) {
   };
 }
 
+async function runSourceRetrievalAudit(body) {
+  const sourceText = String(body.sourceText ?? '');
+  if (!sourceText.trim()) {
+    throw new HttpError('expanded source is required', 400);
+  }
+  const analysis = analyzeSourceFlow({ sourceText });
+  if (analysis.chunks.length === 0) {
+    throw new HttpError('expanded Godot source produced no chunks', 400);
+  }
+
+  const chunkReports = [];
+  for (const chunk of analysis.chunks) {
+    // Keep provider calls sequential so a source audit does not create a request burst.
+    // eslint-disable-next-line no-await-in-loop
+    const retrieval = await retrieveWithFStrategy(
+      {
+        ...body,
+        tables: ['docs_chunks', 'api_mapping', 'label_prototypes'],
+        chunkText: chunk.retrieverInput.chunkText,
+        sourceFile: chunk.sourceFile,
+        chunkKind: chunk.chunkKind,
+        lineRange: chunk.lineRange,
+        skipValidation: true,
+      },
+      { mode: 'code' },
+    );
+    chunkReports.push({
+      sourceFile: chunk.sourceFile,
+      lineRange: chunk.lineRange,
+      chunkKind: chunk.chunkKind,
+      chunkText: chunk.retrieverInput.chunkText,
+      retrievalComplete: retrieval.retrievalComplete,
+      resultCount: retrieval.retrievalResultCount,
+      stages: {
+        bm25: summarizeRetrievalStage(retrieval.stages.bm25),
+        embedding: summarizeRetrievalStage(retrieval.stages.embedding),
+        union: summarizeRetrievalStage(retrieval.stages.union),
+        reranker: summarizeRetrievalStage(retrieval.stages.reranker),
+      },
+      results: retrieval.retrievalResults,
+    });
+  }
+
+  const stageNames = ['bm25', 'embedding', 'union', 'reranker'];
+  const stageSummary = Object.fromEntries(
+    stageNames.map((stageName) => {
+      const reports = chunkReports.map((report) => report.stages[stageName]);
+      return [
+        stageName,
+        {
+          completedChunks: reports.filter((stage) => stage.status === 'completed').length,
+          failedChunks: reports.filter((stage) => stage.status === 'failed').length,
+          skippedChunks: reports.filter((stage) => stage.status === 'skipped').length,
+          returnedCandidates: reports.reduce((total, stage) => total + stage.count, 0),
+        },
+      ];
+    }),
+  );
+  const sqliteAudits = await auditRetrievalResultsAgainstSqlite(chunkReports);
+  for (const report of chunkReports) {
+    report.results = report.results.map((result) => ({
+      ...result,
+      sqliteAudit: sqliteAudits.byKey[result.key],
+    }));
+  }
+
+  return {
+    complete: chunkReports.every((report) => report.retrievalComplete),
+    analysis: analysis.summary,
+    queryPolicy: 'chunkText only',
+    validation: {
+      status: 'not_run',
+      reason: 'retrieval-only audit',
+    },
+    stages: stageSummary,
+    sqliteAudit: sqliteAudits.summary,
+    chunks: chunkReports,
+  };
+}
+
+async function auditRetrievalResultsAgainstSqlite(chunkReports) {
+  const uniqueResults = new Map();
+  let returnedCandidateOccurrences = 0;
+  for (const report of chunkReports) {
+    for (const result of report.results) {
+      returnedCandidateOccurrences += 1;
+      uniqueResults.set(result.key, result);
+    }
+  }
+
+  return withSqliteDatabase(resolveDatabasePath(), async (database) => {
+    const statements = new Map();
+    const byKey = {};
+    for (const result of uniqueResults.values()) {
+      const tableConfig = TABLE_CONFIG[result.table];
+      let statement = statements.get(result.table);
+      if (!statement) {
+        statement = database.prepare(
+          `SELECT records.raw_json, provenance.verification_status
+             FROM ${tableConfig.tableName} AS records
+             LEFT JOIN record_provenance AS provenance
+               ON provenance.table_name = ?
+              AND provenance.record_id = records.${tableConfig.idColumn}
+            WHERE records.${tableConfig.idColumn} = ?`,
+        );
+        statements.set(result.table, statement);
+      }
+      const row = statement.get(result.table, result.id);
+      const storedRecord = row
+        ? buildSearchDocument(result.table, JSON.parse(row.raw_json)).record
+        : null;
+      byKey[result.key] = {
+        exists: Boolean(row),
+        provenanceVerified: row?.verification_status === 'verified',
+        rawJsonMatches:
+          storedRecord !== null &&
+          JSON.stringify(storedRecord) === JSON.stringify(result.record ?? {}),
+      };
+    }
+
+    const audits = Object.values(byKey);
+    return {
+      byKey,
+      summary: {
+        returnedCandidateOccurrences,
+        uniqueCandidates: audits.length,
+        missingCandidates: audits.filter((audit) => !audit.exists).length,
+        unverifiedCandidates: audits.filter((audit) => !audit.provenanceVerified).length,
+        rawJsonMismatches: audits.filter((audit) => !audit.rawJsonMatches).length,
+      },
+    };
+  });
+}
+
+function summarizeRetrievalStage(stage) {
+  return {
+    status: stage.status,
+    count: stage.count ?? stage.candidates?.length ?? 0,
+    reason: stage.reason ?? null,
+    model: stage.model ?? null,
+  };
+}
+
 async function selectNegativeControl(chunkText) {
   const queryTokens = new Set(tokenizeCodeText(chunkText));
   const candidates = await withSqliteDatabase(resolveDatabasePath(), async (database) =>
@@ -554,13 +705,13 @@ async function retrieveWithFStrategy(body, { mode = 'code' } = {}) {
   const tables = normalizeTables(body.tables);
   const finalLimit = normalizeLimit(body.limit);
   const config = resolveFStrategyConfig(body);
+  const skipValidation = body.skipValidation === true;
 
   if (!chunkText.trim()) {
     throw new HttpError('chunkText is required', 400);
   }
 
-  const retrievalQuery =
-    mode === 'code' ? [sourceFile, chunkKind, chunkText].filter(Boolean).join('\n') : chunkText;
+  const retrievalQuery = chunkText;
 
   return withSqliteDatabase(databasePath, async (database) => {
     const tableLoads = await Promise.all(
@@ -574,7 +725,6 @@ async function retrieveWithFStrategy(body, { mode = 'code' } = {}) {
       .map((result) => ({ table: result.table, error: result.error }));
     const bm25Candidates = rankBm25(retrievalQuery, documents, {
       limit: F_STRATEGY_CANDIDATE_LIMIT * 2,
-      boostText: sourceFile,
     })
       .filter((candidate) => hasDirectStructuredEvidence(retrievalQuery, candidate))
       .slice(0, F_STRATEGY_CANDIDATE_LIMIT)
@@ -602,25 +752,42 @@ async function retrieveWithFStrategy(body, { mode = 'code' } = {}) {
       finalLimit,
       config,
     });
+    const retrievalStage =
+      rerankerStage.status === 'completed'
+        ? 'reranker'
+        : unionCandidates.length > 0
+          ? 'union'
+          : 'bm25';
+    const retrievalCandidates =
+      retrievalStage === 'reranker'
+        ? rerankerStage.candidates
+        : retrievalStage === 'union'
+          ? unionCandidates.slice(0, finalLimit)
+          : bm25Candidates.slice(0, finalLimit);
     const candidatesForValidation =
       rerankerStage.status === 'completed' ? rerankerStage.candidates : [];
-    const validatorStage = await runValidatorStage({
-      chunkText,
-      candidates: candidatesForValidation,
-      config,
-      mode,
-    });
+    const validatorStage = skipValidation
+      ? emptyValidatorStage('skipped', 'retrieval-only request')
+      : await runValidatorStage({
+          chunkText,
+          candidates: candidatesForValidation,
+          config,
+          mode,
+        });
     const finalCandidates = validatorStage.decisions.length
       ? validatorStage.acceptedCandidates
       : [];
     const versionEvidence = summarizeVersionClassifications(validatorStage.decisions);
+    const retrievalComplete =
+      embeddingStage.status === 'completed' && rerankerStage.status === 'completed';
+    const validationComplete = validatorStage.status === 'completed';
 
     return {
       strategy: 'F',
-      complete:
-        embeddingStage.status === 'completed' &&
-        rerankerStage.status === 'completed' &&
-        validatorStage.status === 'completed',
+      complete: retrievalComplete && validationComplete,
+      retrievalComplete,
+      retrievalStage,
+      validationComplete,
       tables,
       tableErrors,
       input: {
@@ -662,6 +829,9 @@ async function retrieveWithFStrategy(body, { mode = 'code' } = {}) {
           rejectedCandidates: validatorStage.rejectedCandidates.map(presentCandidate),
         },
       },
+      retrievalResultCount: retrievalCandidates.length,
+      retrievalResults: retrievalCandidates.map(presentCandidate),
+      retrievalJsonl: retrievalCandidates.map(candidateToJsonLine).join('\n'),
       resultCount: finalCandidates.length,
       results: finalCandidates.map(presentCandidate),
       versionEvidence,
@@ -767,9 +937,13 @@ async function runRerankerStage({ chunkText, candidates, bm25Candidates, finalLi
     const rerankedCandidates = applyRerankResponse(candidates, payload, {
       limit: finalLimit,
     });
-    const rankedCandidates = preserveTopLexicalCandidates(rerankedCandidates, bm25Candidates, {
-      limit: finalLimit,
-    });
+    const rankedCandidates = prioritizeExactIdentityCandidates(
+      chunkText,
+      preserveTopLexicalCandidates(rerankedCandidates, bm25Candidates, {
+        limit: finalLimit,
+      }),
+      { limit: finalLimit },
+    );
     return {
       status: 'completed',
       model: config.rerankModel,
@@ -895,6 +1069,7 @@ function presentCandidate(candidate) {
       reranker: candidate.rerankScore ?? null,
     },
     matchedTerms: candidate.matchedTerms ?? [],
+    matchedIdentityTerms: candidate.matchedIdentityTerms ?? [],
     provenance: candidate.provenance ?? null,
     document: presentDocument(candidate),
     record: candidate.record,

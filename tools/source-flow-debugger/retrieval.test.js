@@ -6,6 +6,7 @@ import {
   buildLexicalWebsearchQuery,
   buildSearchDocument,
   cosineSimilarity,
+  findExactIdentityMatches,
   hasDirectStructuredEvidence,
   isAcceptedVersionClassification,
   isRejectedVersionClassification,
@@ -14,6 +15,7 @@ import {
   normalizeVersionClassification,
   parseEmbeddingVector,
   parseValidatorContent,
+  prioritizeExactIdentityCandidates,
   preserveTopLexicalCandidates,
   rankBm25,
   sanitizeRecord,
@@ -60,6 +62,30 @@ test('real BM25 ranks direct code evidence above generic movement text', () => {
   assert.equal(ranked[0].id, 'direct');
   assert.ok(ranked[0].matchedTerms.includes('input.is_action_pressed'));
   assert.ok(ranked[0].bm25Score > 0);
+});
+
+test('prioritizes exact structured identities without a domain term list', () => {
+  const query = 'node_type=WidgetRenderer2D';
+  const direct = {
+    key: 'docs_chunks:direct',
+    table: 'docs_chunks',
+    id: 'direct',
+    record: { heading: 'WidgetRenderer2D' },
+    rerankRank: 3,
+  };
+  const broad = {
+    key: 'docs_chunks:broad',
+    table: 'docs_chunks',
+    id: 'broad',
+    record: { heading: 'Renderer concepts' },
+    rerankRank: 1,
+  };
+
+  assert.deepEqual(findExactIdentityMatches(query, direct), ['widgetrenderer2d']);
+  assert.deepEqual(
+    prioritizeExactIdentityCandidates(query, [broad, direct]).map((candidate) => candidate.id),
+    ['direct', 'broad'],
+  );
 });
 
 test('boosts an exact structural file token above broad word overlap', () => {

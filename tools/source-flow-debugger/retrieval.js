@@ -248,17 +248,33 @@ export function rankBm25(
         ...document,
         bm25Score: score,
         matchedTerms,
+        matchedIdentityTerms: findExactIdentityMatches(query, document),
       };
     })
     .filter((candidate) => candidate.bm25Score > 0)
     .sort((left, right) => right.bm25Score - left.bm25Score || left.key.localeCompare(right.key));
-  const anchorCandidates = sortedCandidates
-    .filter((candidate) => Number.isFinite(candidate.lexicalAnchorRank))
+  const identityCandidates = sortedCandidates
+    .filter((candidate) => candidate.matchedIdentityTerms.length > 0)
     .sort(
       (left, right) =>
-        left.lexicalAnchorRank - right.lexicalAnchorRank ||
+        right.matchedIdentityTerms.length - left.matchedIdentityTerms.length ||
         right.bm25Score - left.bm25Score ||
         left.key.localeCompare(right.key),
+    );
+  const anchorCandidates = [
+    ...identityCandidates,
+    ...sortedCandidates
+      .filter((candidate) => Number.isFinite(candidate.lexicalAnchorRank))
+      .sort(
+        (left, right) =>
+          left.lexicalAnchorRank - right.lexicalAnchorRank ||
+          right.bm25Score - left.bm25Score ||
+          left.key.localeCompare(right.key),
+      ),
+  ]
+    .filter(
+      (candidate, index, candidates) =>
+        candidates.findIndex((item) => item.key === candidate.key) === index,
     )
     .slice(0, Math.min(3, limit));
   const anchorKeys = new Set(anchorCandidates.map((candidate) => candidate.key));
@@ -272,6 +288,35 @@ export function rankBm25(
       ...candidate,
       bm25Rank: index + 1,
     }));
+}
+
+export function findExactIdentityMatches(query, candidate) {
+  const queryTokens = new Set(structuredAtomicTokens(query));
+  const record = candidate.record ?? {};
+  const identityText =
+    candidate.table === 'api_mapping'
+      ? [record.source_api, record.target_api]
+      : candidate.table === 'label_prototypes'
+        ? [record.label, record.input_pattern]
+        : [record.heading, record.symbol];
+  return [...new Set(structuredAtomicTokens(identityText.map(valueToText).join('\n')))].filter(
+    (token) => queryTokens.has(token),
+  );
+}
+
+function structuredAtomicTokens(value) {
+  return (
+    String(value ?? '')
+      .normalize('NFKC')
+      .match(TOKEN_PATTERN) ?? []
+  )
+    .filter(
+      (token) =>
+        token.length >= 4 &&
+        /\p{L}/u.test(token) &&
+        (/[_.$:/-]/u.test(token) || /\p{N}/u.test(token) || /\p{Ll}\p{Lu}/u.test(token)),
+    )
+    .map((token) => token.toLocaleLowerCase('en-US'));
 }
 
 export function hasDirectStructuredEvidence(query, candidate) {
@@ -438,6 +483,25 @@ export function preserveTopLexicalCandidates(
     ...candidate,
     rerankRank: index + 1,
   }));
+}
+
+export function prioritizeExactIdentityCandidates(query, candidates, { limit = 20 } = {}) {
+  return candidates
+    .map((candidate) => ({
+      ...candidate,
+      matchedIdentityTerms: findExactIdentityMatches(query, candidate),
+    }))
+    .sort(
+      (left, right) =>
+        right.matchedIdentityTerms.length - left.matchedIdentityTerms.length ||
+        (left.rerankRank ?? Number.MAX_SAFE_INTEGER) -
+          (right.rerankRank ?? Number.MAX_SAFE_INTEGER),
+    )
+    .slice(0, Math.max(1, Number(limit) || 1))
+    .map((candidate, index) => ({
+      ...candidate,
+      rerankRank: index + 1,
+    }));
 }
 
 export function normalizeVersionClassification(content) {
