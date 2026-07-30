@@ -162,7 +162,18 @@ jobs:
           else
             git commit -m 'Checkpoint multilingual docs after failure [skip ci]'
           fi
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          for attempt in 1 2 3; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo 'Failed to push generated docs after rebasing onto the latest remote branch.'
+              exit 1
+            fi
+            sleep "$((attempt * 5))"
+          done
           echo 'committed=true' >> "${GITHUB_OUTPUT}"
           echo "commit_sha=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT}"
         env:

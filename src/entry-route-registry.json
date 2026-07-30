@@ -67,6 +67,10 @@
     "id": "entry-ZG9jcy9kZS9vYnNlcnZhdGlvbnMvMjAyNi0wNy0xNS1xd2VuLXZhbGlkYXRpb24tZGVidWdnZXItc3ludGhldGljLWUyZS1jb250cmFjdC5tZDoyMDI2LTA3LTE1OlF3ZW4gVmFsaWRhdGlvbiBEZWJ1Z2dlciBzeW50aGV0aXNjaGUgRGF0ZW4gRTJFIFZlcnRyYWc",
     "slug": "qwen-validation-debugger-synthetische-daten-e2e-vertrag-observations"
   },
+  "de\u0000observations\u00002026-07-28\u0000docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md": {
+    "id": "entry-90afda56d2f20e94099f7102",
+    "slug": "2026-07-28-source-flow-retrieval-audit-observations-90afda56d2"
+  },
   "de\u0000readme-journal\u00002026-05-28\u0000README.md": {
     "id": "entry-UkVBRE1FLmRlLm1kOjIwMjYtMDUtMjg6Mjgu4oCvTWFp4oCvMjAyNg",
     "slug": "28-mai-2026-readme-journal"
@@ -87,34 +91,6 @@
     "id": "entry-UkVBRE1FLmRlLm1kOjIwMjYtMDYtMTI6MTIuIEp1bmkgMjAyNg",
     "slug": "12-juni-2026-readme-journal"
   },
-  "de\u0000readme-journal\u00002026-06-14\u0000README.md": {
-    "id": "entry-UkVBRE1FLmRlLm1kOjIwMjYtMDYtMTQ6MTQuIEp1bmkgMjAyNg",
-    "slug": "14-juni-2026-readme-journal"
-  },
-  "de\u0000readme-journal\u00002026-06-17\u0000README.md": {
-    "id": "entry-UkVBRE1FLmRlLm1kOjIwMjYtMDYtMTc6MTcuIEp1bmkgMjAyNg",
-    "slug": "17-juni-2026-readme-journal"
-  },
-  "de\u0000readme-journal\u00002026-06-18\u0000README.md": {
-    "id": "entry-UkVBRE1FLmRlLm1kOjIwMjYtMDYtMTg6MTguIEp1bmkgMjAyNg",
-    "slug": "18-juni-2026-readme-journal"
-  },
-  "de\u0000readme-journal\u00002026-06-20\u0000README.md": {
-    "id": "entry-UkVBRE1FLmRlLm1kOjIwMjYtMDYtMjA6MjAuIEp1bmkgMjAyNg",
-    "slug": "20-juni-2026-readme-journal"
-  },
-  "de\u0000readme-journal\u00002026-06-21\u0000README.md": {
-    "id": "entry-UkVBRE1FLmRlLm1kOjIwMjYtMDYtMjE6MjEuIEp1bmkgMjAyNg",
-    "slug": "21-juni-2026-readme-journal"
-  },
-  "de\u0000readme-journal\u00002026-06-22\u0000README.md": {
-    "id": "entry-UkVBRE1FLmRlLm1kOjIwMjYtMDYtMjI6MjIuIEp1bmkgMjAyNg",
-    "slug": "22-juni-2026-readme-journal"
-  },
-  "de\u0000readme-journal\u00002026-06-25\u0000README.md": {
-    "id": "entry-UkVBRE1FLmRlLm1kOjIwMjYtMDYtMjU6MjUuIEp1bmkgMjAyNg",
-    "slug": "25-juni-2026-readme-journal"
-  },
   "de\u0000readme-journal\u00002026-06-26\u0000README.md": {
     "id": "entry-UkVBRE1FLmRlLm1kOjIwMjYtMDYtMjY6MjYuIEp1bmkgMjAyNg",
     "slug": "26-juni-2026-readme-journal"
@@ -130,10 +106,6 @@
   "de\u0000readme-journal\u00002026-06-30\u0000README.md": {
     "id": "entry-UkVBRE1FLmRlLm1kOjIwMjYtMDYtMzA6MzAuIEp1bmkgMjAyNg",
     "slug": "30-juni-2026-readme-journal"
-  },
-  "de\u0000readme-journal\u00002026-07-02\u0000README.md": {
-    "id": "entry-UkVBRE1FLmRlLm1kOjIwMjYtMDctMDI6Mi4gSnVsaSAyMDI2",
-    "slug": "2-juli-2026-readme-journal"
   },
   "de\u0000readme-journal\u00002026-07-03\u0000README.md": {
     "id": "entry-UkVBRE1FLmRlLm1kOjIwMjYtMDctMDM6My4gSnVsaSAyMDI2",
@@ -190,6 +162,10 @@
   "de\u0000readme-journal\u00002026-07-23\u0000README.md": {
     "id": "entry-UkVBRE1FLmRlLm1kOjIwMjYtMDctMjM6MjMuIEp1bGkgMjAyNg",
     "slug": "23-juli-2026-readme-journal"
+  },
+  "de\u0000readme-journal\u00002026-07-30\u0000README.md": {
+    "id": "entry-98eaea8728f4ff34bb94ef05",
+    "slug": "readme-readme-journal-98eaea8728"
   },
   "de\u0000research-notes\u00002026-06-17\u0000docs/ko/research-notes/2026-06-17-godot-rag-labeler-data-generation.md": {
     "id": "entry-ZG9jcy9kZS9yZXNlYXJjaC1ub3Rlcy8yMDI2LTA2LTE3LWdvZG90LXJhZy1sYWJlbGVyLWRhdGEtZ2VuZXJhdGlvbi5tZDoyMDI2LTA2LTE3OjIwMjYtMDYtMTcgR29kb3QgUkFH4oCRRXJrZW5udW5nc-KAkWJhc2llcnRlcyBEYXRlbuKAkUVyemV1Z3VuZ3PigJFTdHJ1a3R1cuKAkU1lbW8",
@@ -319,6 +295,10 @@
     "id": "entry-ZG9jcy9kZS9yZXRyb3NwZWN0aXZlcy8yMDI2LTA3LTIzLm1kOjIwMjYtMDctMjM6UsO8Y2tibGljayB2b20gMjMu4oCvSnVsaeKArzIwMjY",
     "slug": "rückblick-vom-23-juli-2026-retrospectives"
   },
+  "de\u0000retrospectives\u00002026-07-30\u0000docs/ko/retrospectives/2026-07-30.md": {
+    "id": "entry-d739bdae2908613f6a7866c7",
+    "slug": "2026-07-30-retrospectives-d739bdae29"
+  },
   "de\u0000roadmaps\u00002026-06-17\u0000docs/ko/roadmaps/2026-06-17-godot-llm-roadmap.md": {
     "id": "entry-ZG9jcy9kZS9yb2FkbWFwcy8yMDI2LTA2LTE3LWdvZG90LWxsbS1yb2FkbWFwLm1kOjIwMjYtMDYtMTc6MjAyNi0wNi0xNyBHb2RvdCBMTE0gRW50d2lja2x1bmdz4oCRR2VzYW10ZmFocnBsYW4",
     "slug": "2026-06-17-godot-llm-entwicklungs-gesamtfahrplan-roadmaps"
@@ -395,6 +375,10 @@
     "id": "entry-ZG9jcy9kZS9zdG9yeS9SRUFETUUubWQ6MjAyNi0wNy0yMzoyMy4gSnVsaSAyMDI2",
     "slug": "23-juli-2026-story"
   },
+  "de\u0000story\u00002026-07-30\u0000docs/ko/story/README.md": {
+    "id": "entry-f1f3052defa4706d7e77eb9b",
+    "slug": "readme-story-f1f3052def"
+  },
   "en\u0000database\u00002026-06-22\u0000docs/ko/database/2026-06-22-local-postgres-setup.md": {
     "id": "entry-ZG9jcy9lbi9kYXRhYmFzZS8yMDI2LTA2LTIyLWxvY2FsLXBvc3RncmVzLXNldHVwLm1kOjIwMjYtMDYtMjI6R29kb3QgUkFHIENsYXNzaWZpZXIgTG9jYWwgUG9zdGdyZVNRTCBTZXR1cA",
     "slug": "godot-rag-classifier-local-postgresql-setup-database"
@@ -463,6 +447,10 @@
     "id": "entry-ZG9jcy9lbi9vYnNlcnZhdGlvbnMvMjAyNi0wNy0xNS1xd2VuLXZhbGlkYXRpb24tZGVidWdnZXItc3ludGhldGljLWUyZS1jb250cmFjdC5tZDoyMDI2LTA3LTE1OlF3ZW4gVmFsaWRhdGlvbiBEZWJ1Z2dlciBTeW50aGV0aWMgRGF0YSBFMkUgQ29udHJhY3Q",
     "slug": "qwen-validation-debugger-synthetic-data-e2e-contract-observations"
   },
+  "en\u0000observations\u00002026-07-28\u0000docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md": {
+    "id": "entry-f6b1c0673c734e9d0d4f21b6",
+    "slug": "2026-07-28-source-flow-retrieval-audit-observations-f6b1c0673c"
+  },
   "en\u0000readme-journal\u00002026-05-28\u0000README.md": {
     "id": "entry-UkVBRE1FLmVuLm1kOjIwMjYtMDUtMjg6TWF5IDI4LCAyMDI2",
     "slug": "may-28-2026-readme-journal"
@@ -495,10 +483,6 @@
     "id": "entry-UkVBRE1FLmVuLm1kOjIwMjYtMDYtMTg6SnVuZSAxOCwgMjAyNg",
     "slug": "june-18-2026-readme-journal"
   },
-  "en\u0000readme-journal\u00002026-06-20\u0000README.md": {
-    "id": "entry-UkVBRE1FLmVuLm1kOjIwMjYtMDYtMjA6SnVuZSAyMCwgMjAyNg",
-    "slug": "june-20-2026-readme-journal"
-  },
   "en\u0000readme-journal\u00002026-06-21\u0000README.md": {
     "id": "entry-UkVBRE1FLmVuLm1kOjIwMjYtMDYtMjE6SnVuZSAyMSwgMjAyNg",
     "slug": "june-21-2026-readme-journal"
@@ -526,10 +510,6 @@
   "en\u0000readme-journal\u00002026-06-30\u0000README.md": {
     "id": "entry-UkVBRE1FLmVuLm1kOjIwMjYtMDYtMzA6SnVuZSAzMCwgMjAyNg",
     "slug": "june-30-2026-readme-journal"
-  },
-  "en\u0000readme-journal\u00002026-07-02\u0000README.md": {
-    "id": "entry-UkVBRE1FLmVuLm1kOjIwMjYtMDctMDI6SnVseSAyLCAyMDI2",
-    "slug": "july-2-2026-readme-journal"
   },
   "en\u0000readme-journal\u00002026-07-03\u0000README.md": {
     "id": "entry-UkVBRE1FLmVuLm1kOjIwMjYtMDctMDM6SnVseSAzLCAyMDI2",
@@ -586,6 +566,10 @@
   "en\u0000readme-journal\u00002026-07-23\u0000README.md": {
     "id": "entry-UkVBRE1FLmVuLm1kOjIwMjYtMDctMjM6SnVseSAyMywgMjAyNg",
     "slug": "july-23-2026-readme-journal"
+  },
+  "en\u0000readme-journal\u00002026-07-30\u0000README.md": {
+    "id": "entry-5def337f9c34372f46a2af1a",
+    "slug": "readme-readme-journal-5def337f9c"
   },
   "en\u0000research-notes\u00002026-06-17\u0000docs/ko/research-notes/2026-06-17-godot-rag-labeler-data-generation.md": {
     "id": "entry-ZG9jcy9lbi9yZXNlYXJjaC1ub3Rlcy8yMDI2LTA2LTE3LWdvZG90LXJhZy1sYWJlbGVyLWRhdGEtZ2VuZXJhdGlvbi5tZDoyMDI2LTA2LTE3OjIwMjYtMDYtMTcgR29kb3QgUkFHIENsYXNzaWZpZXItQmFzZWQgRGF0YSBHZW5lcmF0aW9uIEFyY2hpdGVjdHVyZSBNZW1v",
@@ -715,6 +699,10 @@
     "id": "entry-ZG9jcy9lbi9yZXRyb3NwZWN0aXZlcy8yMDI2LTA3LTIzLm1kOjIwMjYtMDctMjM6UmVmbGVjdGlvbiBvbiBKdWx5IDIzLCAyMDI2",
     "slug": "reflection-on-july-23-2026-retrospectives"
   },
+  "en\u0000retrospectives\u00002026-07-30\u0000docs/ko/retrospectives/2026-07-30.md": {
+    "id": "entry-622917aa228da4cc77a800b1",
+    "slug": "2026-07-30-retrospectives-622917aa22"
+  },
   "en\u0000roadmaps\u00002026-06-17\u0000docs/ko/roadmaps/2026-06-17-godot-llm-roadmap.md": {
     "id": "entry-ZG9jcy9lbi9yb2FkbWFwcy8yMDI2LTA2LTE3LWdvZG90LWxsbS1yb2FkbWFwLm1kOjIwMjYtMDYtMTc6MjAyNi0wNi0xNyBHb2RvdCBMTE0gRGV2ZWxvcG1lbnQgRnVsbCBSb2FkbWFw",
     "slug": "2026-06-17-godot-llm-development-full-roadmap-roadmaps"
@@ -791,6 +779,10 @@
     "id": "entry-ZG9jcy9lbi9zdG9yeS9SRUFETUUubWQ6MjAyNi0wNy0yMzpKdWx5IDIzLCAyMDI2",
     "slug": "july-23-2026-story"
   },
+  "en\u0000story\u00002026-07-30\u0000docs/ko/story/README.md": {
+    "id": "entry-8fd5b087a0969c5a82c8cc51",
+    "slug": "readme-story-8fd5b087a0"
+  },
   "es\u0000database\u00002026-06-22\u0000docs/ko/database/2026-06-22-local-postgres-setup.md": {
     "id": "entry-ZG9jcy9lcy9kYXRhYmFzZS8yMDI2LTA2LTIyLWxvY2FsLXBvc3RncmVzLXNldHVwLm1kOjIwMjYtMDYtMjI6Q29uZmlndXJhY2nDs24gbG9jYWwgZGUgUG9zdGdyZVNRTCBwYXJhIGVsIGNsYXNpZmljYWRvciBSQUcgZGUgR29kb3Q",
     "slug": "configuración-local-de-postgresql-para-el-clasificador-rag-de-godot-database"
@@ -859,6 +851,10 @@
     "id": "entry-ZG9jcy9lcy9vYnNlcnZhdGlvbnMvMjAyNi0wNy0xNS1xd2VuLXZhbGlkYXRpb24tZGVidWdnZXItc3ludGhldGljLWUyZS1jb250cmFjdC5tZDoyMDI2LTA3LTE1OkRlcHVyYWRvciBkZSBWYWxpZGFjacOzbiBRd2VuIERhdG9zIFNpbnTDqXRpY29zIEUyRSBDb250cmF0bw",
     "slug": "depurador-de-validación-qwen-datos-sintéticos-e2e-contrato-observations"
   },
+  "es\u0000observations\u00002026-07-28\u0000docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md": {
+    "id": "entry-df43aa5aa34ae13a4cc7a27f",
+    "slug": "2026-07-28-source-flow-retrieval-audit-observations-df43aa5aa3"
+  },
   "es\u0000readme-journal\u00002026-05-28\u0000README.md": {
     "id": "entry-UkVBRE1FLmVzLm1kOjIwMjYtMDUtMjg6MjggZGUgbWF5byBkZSAyMDI2",
     "slug": "28-de-mayo-de-2026-readme-journal"
@@ -866,10 +862,6 @@
   "es\u0000readme-journal\u00002026-05-29\u0000README.md": {
     "id": "entry-UkVBRE1FLmVzLm1kOjIwMjYtMDUtMjk6MjkgZGUgbWF5byBkZSAyMDI2",
     "slug": "29-de-mayo-de-2026-readme-journal"
-  },
-  "es\u0000readme-journal\u00002026-06-01\u0000README.md": {
-    "id": "entry-UkVBRE1FLmVzLm1kOjIwMjYtMDYtMDE6MSBkZSBqdW5pbyBkZSAyMDI2",
-    "slug": "1-de-junio-de-2026-readme-journal"
   },
   "es\u0000readme-journal\u00002026-06-02\u0000README.md": {
     "id": "entry-UkVBRE1FLmVzLm1kOjIwMjYtMDYtMDI6MiBkZSBqdW5pbyBkZSAyMDI2",
@@ -890,10 +882,6 @@
   "es\u0000readme-journal\u00002026-06-18\u0000README.md": {
     "id": "entry-UkVBRE1FLmVzLm1kOjIwMjYtMDYtMTg6MTggZGUganVuaW8gZGUgMjAyNg",
     "slug": "18-de-junio-de-2026-readme-journal"
-  },
-  "es\u0000readme-journal\u00002026-06-20\u0000README.md": {
-    "id": "entry-UkVBRE1FLmVzLm1kOjIwMjYtMDYtMjA6MjAgZGUganVuaW8gZGUgMjAyNg",
-    "slug": "20-de-junio-de-2026-readme-journal"
   },
   "es\u0000readme-journal\u00002026-06-21\u0000README.md": {
     "id": "entry-UkVBRE1FLmVzLm1kOjIwMjYtMDYtMjE6MjEgZGUganVuaW8gZGUgMjAyNg",
@@ -922,10 +910,6 @@
   "es\u0000readme-journal\u00002026-06-30\u0000README.md": {
     "id": "entry-UkVBRE1FLmVzLm1kOjIwMjYtMDYtMzA6MzAgZGUganVuaW8gZGUgMjAyNg",
     "slug": "30-de-junio-de-2026-readme-journal"
-  },
-  "es\u0000readme-journal\u00002026-07-02\u0000README.md": {
-    "id": "entry-UkVBRE1FLmVzLm1kOjIwMjYtMDctMDI6MiBkZSBqdWxpbyBkZSAyMDI2",
-    "slug": "2-de-julio-de-2026-readme-journal"
   },
   "es\u0000readme-journal\u00002026-07-03\u0000README.md": {
     "id": "entry-UkVBRE1FLmVzLm1kOjIwMjYtMDctMDM6MyBkZSBqdWxpbyBkZSAyMDI2",
@@ -982,6 +966,10 @@
   "es\u0000readme-journal\u00002026-07-23\u0000README.md": {
     "id": "entry-UkVBRE1FLmVzLm1kOjIwMjYtMDctMjM6MjMgZGUganVsaW8gZGUgMjAyNg",
     "slug": "23-de-julio-de-2026-readme-journal"
+  },
+  "es\u0000readme-journal\u00002026-07-30\u0000README.md": {
+    "id": "entry-87757a74ba9e21ed9e375924",
+    "slug": "readme-readme-journal-87757a74ba"
   },
   "es\u0000research-notes\u00002026-06-17\u0000docs/ko/research-notes/2026-06-17-godot-rag-labeler-data-generation.md": {
     "id": "entry-ZG9jcy9lcy9yZXNlYXJjaC1ub3Rlcy8yMDI2LTA2LTE3LWdvZG90LXJhZy1sYWJlbGVyLWRhdGEtZ2VuZXJhdGlvbi5tZDoyMDI2LTA2LTE3OjIwMjYtMDYtMTcgTWVtb3JpYSBkZSBsYSBlc3RydWN0dXJhIGRlIGdlbmVyYWNpw7NuIGRlIGRhdG9zIGJhc2FkYSBlbiBlbCBkZXRlY3RvciBSQUcgZGUgR29kb3Q",
@@ -1111,6 +1099,10 @@
     "id": "entry-ZG9jcy9lcy9yZXRyb3NwZWN0aXZlcy8yMDI2LTA3LTIzLm1kOjIwMjYtMDctMjM6UmVmbGV4acOzbiBkZWwgMjMgZGUganVsaW8gZGUgMjAyNg",
     "slug": "reflexión-del-23-de-julio-de-2026-retrospectives"
   },
+  "es\u0000retrospectives\u00002026-07-30\u0000docs/ko/retrospectives/2026-07-30.md": {
+    "id": "entry-66908271b76207c9de4b10ee",
+    "slug": "2026-07-30-retrospectives-66908271b7"
+  },
   "es\u0000roadmaps\u00002026-06-17\u0000docs/ko/roadmaps/2026-06-17-godot-llm-roadmap.md": {
     "id": "entry-ZG9jcy9lcy9yb2FkbWFwcy8yMDI2LTA2LTE3LWdvZG90LWxsbS1yb2FkbWFwLm1kOjIwMjYtMDYtMTc6MjAyNi0wNi0xNyBIb2phIGRlIHJ1dGEgY29tcGxldGEgZGVsIGRlc2Fycm9sbG8gZGUgR29kb3QgTExN",
     "slug": "2026-06-17-hoja-de-ruta-completa-del-desarrollo-de-godot-llm-roadmaps"
@@ -1187,6 +1179,10 @@
     "id": "entry-ZG9jcy9lcy9zdG9yeS9SRUFETUUubWQ6MjAyNi0wNy0yMzoyMyBkZSBqdWxpbyBkZSAyMDI2",
     "slug": "23-de-julio-de-2026-story"
   },
+  "es\u0000story\u00002026-07-30\u0000docs/ko/story/README.md": {
+    "id": "entry-10e888488a581127efb3d42b",
+    "slug": "readme-story-10e888488a"
+  },
   "fr\u0000database\u00002026-06-22\u0000docs/ko/database/2026-06-22-local-postgres-setup.md": {
     "id": "entry-ZG9jcy9mci9kYXRhYmFzZS8yMDI2LTA2LTIyLWxvY2FsLXBvc3RncmVzLXNldHVwLm1kOjIwMjYtMDYtMjI6R29kb3QgUkFHIGNsYXNzaWZpY2F0ZXVyIGNvbmZpZ3VyYXRpb24gUG9zdGdyZVNRTCBsb2NhbGU",
     "slug": "godot-rag-classificateur-configuration-postgresql-locale-database"
@@ -1255,6 +1251,10 @@
     "id": "entry-ZG9jcy9mci9vYnNlcnZhdGlvbnMvMjAyNi0wNy0xNS1xd2VuLXZhbGlkYXRpb24tZGVidWdnZXItc3ludGhldGljLWUyZS1jb250cmFjdC5tZDoyMDI2LTA3LTE1OlF3ZW4gVmFsaWRhdGlvbiBEZWJ1Z2dlciBTeW50aGV0aWMgRTJlIENvbnRyYWN0",
     "slug": "qwen-validation-debugger-synthetic-e2e-contract-observations"
   },
+  "fr\u0000observations\u00002026-07-28\u0000docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md": {
+    "id": "entry-acfba3dc58dd353cf0f6fafd",
+    "slug": "2026-07-28-source-flow-retrieval-audit-observations-acfba3dc58"
+  },
   "fr\u0000readme-journal\u00002026-05-28\u0000README.md": {
     "id": "entry-UkVBRE1FLmZyLm1kOjIwMjYtMDUtMjg6MjjigK9tYWnigK8yMDI2",
     "slug": "28-mai-2026-readme-journal"
@@ -1287,10 +1287,6 @@
     "id": "entry-UkVBRE1FLmZyLm1kOjIwMjYtMDYtMTg6MTjigK9qdWlu4oCvMjAyNg",
     "slug": "18-juin-2026-readme-journal"
   },
-  "fr\u0000readme-journal\u00002026-06-20\u0000README.md": {
-    "id": "entry-UkVBRE1FLmZyLm1kOjIwMjYtMDYtMjA6MjDigK9qdWlu4oCvMjAyNg",
-    "slug": "20-juin-2026-readme-journal"
-  },
   "fr\u0000readme-journal\u00002026-06-21\u0000README.md": {
     "id": "entry-UkVBRE1FLmZyLm1kOjIwMjYtMDYtMjE6MjHigK9qdWlu4oCvMjAyNg",
     "slug": "21-juin-2026-readme-journal"
@@ -1318,10 +1314,6 @@
   "fr\u0000readme-journal\u00002026-06-30\u0000README.md": {
     "id": "entry-UkVBRE1FLmZyLm1kOjIwMjYtMDYtMzA6MzAganVpbiAyMDI2",
     "slug": "30-juin-2026-readme-journal"
-  },
-  "fr\u0000readme-journal\u00002026-07-02\u0000README.md": {
-    "id": "entry-UkVBRE1FLmZyLm1kOjIwMjYtMDctMDI6MiBqdWlsbGV0IDIwMjY",
-    "slug": "2-juillet-2026-readme-journal"
   },
   "fr\u0000readme-journal\u00002026-07-03\u0000README.md": {
     "id": "entry-UkVBRE1FLmZyLm1kOjIwMjYtMDctMDM6M-KAr2p1aWxsZXTigK8yMDI2",
@@ -1378,6 +1370,10 @@
   "fr\u0000readme-journal\u00002026-07-23\u0000README.md": {
     "id": "entry-UkVBRE1FLmZyLm1kOjIwMjYtMDctMjM6MjMganVpbGxldCAyMDI2",
     "slug": "23-juillet-2026-readme-journal"
+  },
+  "fr\u0000readme-journal\u00002026-07-30\u0000README.md": {
+    "id": "entry-75cb3f5090a3f76b0c9408eb",
+    "slug": "readme-readme-journal-75cb3f5090"
   },
   "fr\u0000research-notes\u00002026-06-17\u0000docs/ko/research-notes/2026-06-17-godot-rag-labeler-data-generation.md": {
     "id": "entry-ZG9jcy9mci9yZXNlYXJjaC1ub3Rlcy8yMDI2LTA2LTE3LWdvZG90LXJhZy1sYWJlbGVyLWRhdGEtZ2VuZXJhdGlvbi5tZDoyMDI2LTA2LTE3OjIwMjYtMDYtMTcgTcOpbW9pcmUgc3VyIGxhIHN0cnVjdHVyZSBkZSBnw6luw6lyYXRpb24gZGUgZG9ubsOpZXMgYmFzw6llIHN1ciBsZSBkw6l0ZWN0ZXVyIEdvZG90IFJBRw",
@@ -1507,6 +1503,10 @@
     "id": "entry-ZG9jcy9mci9yZXRyb3NwZWN0aXZlcy8yMDI2LTA3LTIzLm1kOjIwMjYtMDctMjM6UsOpdHJvc3BlY3RpdmUgZHUgMjMganVpbGxldCAyMDI2",
     "slug": "rétrospective-du-23-juillet-2026-retrospectives"
   },
+  "fr\u0000retrospectives\u00002026-07-30\u0000docs/ko/retrospectives/2026-07-30.md": {
+    "id": "entry-30c1f0eb2c84eb7c3897265d",
+    "slug": "2026-07-30-retrospectives-30c1f0eb2c"
+  },
   "fr\u0000roadmaps\u00002026-06-17\u0000docs/ko/roadmaps/2026-06-17-godot-llm-roadmap.md": {
     "id": "entry-ZG9jcy9mci9yb2FkbWFwcy8yMDI2LTA2LTE3LWdvZG90LWxsbS1yb2FkbWFwLm1kOjIwMjYtMDYtMTc6MjAyNi0wNi0xNyBSb2FkbWFwIGNvbXBsZXQgZHUgZMOpdmVsb3BwZW1lbnQgR29kb3QgTExN",
     "slug": "2026-06-17-roadmap-complet-du-développement-godot-llm-roadmaps"
@@ -1583,6 +1583,10 @@
     "id": "entry-ZG9jcy9mci9zdG9yeS9SRUFETUUubWQ6MjAyNi0wNy0yMzoyMyBqdWlsbGV0IDIwMjY",
     "slug": "23-juillet-2026-story"
   },
+  "fr\u0000story\u00002026-07-30\u0000docs/ko/story/README.md": {
+    "id": "entry-861bec7e744a831761e0f634",
+    "slug": "readme-story-861bec7e74"
+  },
   "ja\u0000database\u00002026-06-22\u0000docs/ko/database/2026-06-22-local-postgres-setup.md": {
     "id": "entry-ZG9jcy9qYS9kYXRhYmFzZS8yMDI2LTA2LTIyLWxvY2FsLXBvc3RncmVzLXNldHVwLm1kOjIwMjYtMDYtMjI6R29kb3QgUkFHIOWIhumhnuWZqCDjg63jg7zjgqvjg6sgUG9zdGdyZVNRTCDoqK3lrpo",
     "slug": "godot-rag-分類器-ローカル-postgresql-設定-database"
@@ -1651,6 +1655,10 @@
     "id": "entry-ZG9jcy9qYS9vYnNlcnZhdGlvbnMvMjAyNi0wNy0xNS1xd2VuLXZhbGlkYXRpb24tZGVidWdnZXItc3ludGhldGljLWUyZS1jb250cmFjdC5tZDoyMDI2LTA3LTE1OlF3ZW4gVmFsaWRhdGlvbiBEZWJ1Z2dlciDlkIjmiJDjg4fjg7zjgr8gRTJFIOWlkee0hA",
     "slug": "qwen-validation-debugger-合成データ-e2e-契約-observations"
   },
+  "ja\u0000observations\u00002026-07-28\u0000docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md": {
+    "id": "entry-9ef15ec6a224fba418b90fed",
+    "slug": "2026-07-28-source-flow-retrieval-audit-observations-9ef15ec6a2"
+  },
   "ja\u0000readme-journal\u00002026-05-28\u0000README.md": {
     "id": "entry-UkVBRE1FLmphLm1kOjIwMjYtMDUtMjg6MjAyNiDlubQgNSDmnIggMjgg5pel",
     "slug": "2026-年-5-月-28-日-readme-journal"
@@ -1683,10 +1691,6 @@
     "id": "entry-UkVBRE1FLmphLm1kOjIwMjYtMDYtMTg6MjAyNiDlubQgNiDmnIggMTgg5pel",
     "slug": "2026-年-6-月-18-日-readme-journal"
   },
-  "ja\u0000readme-journal\u00002026-06-20\u0000README.md": {
-    "id": "entry-UkVBRE1FLmphLm1kOjIwMjYtMDYtMjA6MjAyNiDlubQgNiDmnIggMjAg5pel",
-    "slug": "2026-年-6-月-20-日-readme-journal"
-  },
   "ja\u0000readme-journal\u00002026-06-21\u0000README.md": {
     "id": "entry-UkVBRE1FLmphLm1kOjIwMjYtMDYtMjE6MjAyNiDlubQgNiDmnIggMjEg5pel",
     "slug": "2026-年-6-月-21-日-readme-journal"
@@ -1714,10 +1718,6 @@
   "ja\u0000readme-journal\u00002026-06-30\u0000README.md": {
     "id": "entry-UkVBRE1FLmphLm1kOjIwMjYtMDYtMzA6MjAyNiDlubQgNiDmnIggMzAg5pel",
     "slug": "2026-年-6-月-30-日-readme-journal"
-  },
-  "ja\u0000readme-journal\u00002026-07-02\u0000README.md": {
-    "id": "entry-UkVBRE1FLmphLm1kOjIwMjYtMDctMDI6MjAyNiDlubQgNyDmnIggMiDml6U",
-    "slug": "2026-年-7-月-2-日-readme-journal"
   },
   "ja\u0000readme-journal\u00002026-07-03\u0000README.md": {
     "id": "entry-UkVBRE1FLmphLm1kOjIwMjYtMDctMDM6MjAyNiDlubQgNyDmnIggMyDml6U",
@@ -1774,6 +1774,10 @@
   "ja\u0000readme-journal\u00002026-07-23\u0000README.md": {
     "id": "entry-UkVBRE1FLmphLm1kOjIwMjYtMDctMjM6MjAyNiDlubQgNyDmnIggMjMg5pel",
     "slug": "2026-年-7-月-23-日-readme-journal"
+  },
+  "ja\u0000readme-journal\u00002026-07-30\u0000README.md": {
+    "id": "entry-7323b5e82edc61a061154e7e",
+    "slug": "readme-readme-journal-7323b5e82e"
   },
   "ja\u0000research-notes\u00002026-06-17\u0000docs/ko/research-notes/2026-06-17-godot-rag-labeler-data-generation.md": {
     "id": "entry-ZG9jcy9qYS9yZXNlYXJjaC1ub3Rlcy8yMDI2LTA2LTE3LWdvZG90LXJhZy1sYWJlbGVyLWRhdGEtZ2VuZXJhdGlvbi5tZDoyMDI2LTA2LTE3OjIwMjYtMDYtMTcgR29kb3QgUkFHIOWIpOWIpeWZqOODmeODvOOCuSDjg4fjg7zjgr_nlJ_miJDmp4vpgKAg44Oh44Oi",
@@ -1903,6 +1907,10 @@
     "id": "entry-ZG9jcy9qYS9yZXRyb3NwZWN0aXZlcy8yMDI2LTA3LTIzLm1kOjIwMjYtMDctMjM6MjAyNuW5tDfmnIgyM-aXpSDmjK_jgorov5Tjgoo",
     "slug": "2026年7月23日-振り返り-retrospectives"
   },
+  "ja\u0000retrospectives\u00002026-07-30\u0000docs/ko/retrospectives/2026-07-30.md": {
+    "id": "entry-b47faaf16ea4953092b8d6dc",
+    "slug": "2026-07-30-retrospectives-b47faaf16e"
+  },
   "ja\u0000roadmaps\u00002026-06-17\u0000docs/ko/roadmaps/2026-06-17-godot-llm-roadmap.md": {
     "id": "entry-ZG9jcy9qYS9yb2FkbWFwcy8yMDI2LTA2LTE3LWdvZG90LWxsbS1yb2FkbWFwLm1kOjIwMjYtMDYtMTc6MjAyNi0wNi0xNyBHb2RvdCBMTE0g6ZaL55m65YWo5L2T44Ot44O844OJ44Oe44OD44OX",
     "slug": "2026-06-17-godot-llm-開発全体ロードマップ-roadmaps"
@@ -1979,6 +1987,10 @@
     "id": "entry-ZG9jcy9qYS9zdG9yeS9SRUFETUUubWQ6MjAyNi0wNy0yMzoyMDI25bm0IDfmnIggMjPml6U",
     "slug": "2026年-7月-23日-story"
   },
+  "ja\u0000story\u00002026-07-30\u0000docs/ko/story/README.md": {
+    "id": "entry-3a18531cd9eea515a076ef85",
+    "slug": "readme-story-3a18531cd9"
+  },
   "ko\u0000database\u00002026-06-22\u0000docs/ko/database/2026-06-22-local-postgres-setup.md": {
     "id": "entry-ZG9jcy9rby9kYXRhYmFzZS8yMDI2LTA2LTIyLWxvY2FsLXBvc3RncmVzLXNldHVwLm1kOjIwMjYtMDYtMjI6R29kb3QgUkFHIOu2hOulmOq4sCDroZzsu6wgUG9zdGdyZVNRTCDshLjtjIU",
     "slug": "godot-rag-분류기-로컬-postgresql-세팅-database"
@@ -2047,6 +2059,10 @@
     "id": "entry-ZG9jcy9rby9vYnNlcnZhdGlvbnMvMjAyNi0wNy0xNS1xd2VuLXZhbGlkYXRpb24tZGVidWdnZXItc3ludGhldGljLWUyZS1jb250cmFjdC5tZDoyMDI2LTA3LTE1OlF3ZW4gVmFsaWRhdGlvbiBEZWJ1Z2dlciDtlanshLEg642w7J207YSwIEUyRSDqs4Tslb0",
     "slug": "qwen-validation-debugger-합성-데이터-e2e-계약-observations"
   },
+  "ko\u0000observations\u00002026-07-28\u0000docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md": {
+    "id": "entry-90f30c4e6d29d1657ae8e037",
+    "slug": "2026-07-28-source-flow-retrieval-audit-observations-90f30c4e6d"
+  },
   "ko\u0000readme-journal\u00002026-05-28\u0000README.md": {
     "id": "entry-UkVBRE1FLm1kOjIwMjYtMDUtMjg6MjAyNiDrhYQgNSDsm5QgMjgg7J28",
     "slug": "2026-년-5-월-28-일-readme-journal"
@@ -2079,10 +2095,6 @@
     "id": "entry-UkVBRE1FLm1kOjIwMjYtMDYtMTg6MjAyNiDrhYQgNiDsm5QgMTgg7J28",
     "slug": "2026-년-6-월-18-일-readme-journal"
   },
-  "ko\u0000readme-journal\u00002026-06-20\u0000README.md": {
-    "id": "entry-UkVBRE1FLm1kOjIwMjYtMDYtMjA6MjAyNiDrhYQgNiDsm5QgMjAg7J28",
-    "slug": "2026-년-6-월-20-일-readme-journal"
-  },
   "ko\u0000readme-journal\u00002026-06-21\u0000README.md": {
     "id": "entry-UkVBRE1FLm1kOjIwMjYtMDYtMjE6MjAyNiDrhYQgNiDsm5QgMjEg7J28",
     "slug": "2026-년-6-월-21-일-readme-journal"
@@ -2110,10 +2122,6 @@
   "ko\u0000readme-journal\u00002026-06-30\u0000README.md": {
     "id": "entry-UkVBRE1FLm1kOjIwMjYtMDYtMzA6MjAyNiDrhYQgNiDsm5QgMzAg7J28",
     "slug": "2026-년-6-월-30-일-readme-journal"
-  },
-  "ko\u0000readme-journal\u00002026-07-02\u0000README.md": {
-    "id": "entry-UkVBRE1FLm1kOjIwMjYtMDctMDI6MjAyNiDrhYQgNyDsm5QgMiDsnbw",
-    "slug": "2026-년-7-월-2-일-readme-journal"
   },
   "ko\u0000readme-journal\u00002026-07-03\u0000README.md": {
     "id": "entry-UkVBRE1FLm1kOjIwMjYtMDctMDM6MjAyNiDrhYQgNyDsm5QgMyDsnbw",
@@ -2170,6 +2178,10 @@
   "ko\u0000readme-journal\u00002026-07-23\u0000README.md": {
     "id": "entry-UkVBRE1FLm1kOjIwMjYtMDctMjM6MjAyNiDrhYQgNyDsm5QgMjMg7J28",
     "slug": "2026-년-7-월-23-일-readme-journal"
+  },
+  "ko\u0000readme-journal\u00002026-07-30\u0000README.md": {
+    "id": "entry-c776aef0ef1029ac16c64c9a",
+    "slug": "readme-readme-journal-c776aef0ef"
   },
   "ko\u0000research-notes\u00002026-06-17\u0000docs/ko/research-notes/2026-06-17-godot-rag-labeler-data-generation.md": {
     "id": "entry-ZG9jcy9rby9yZXNlYXJjaC1ub3Rlcy8yMDI2LTA2LTE3LWdvZG90LXJhZy1sYWJlbGVyLWRhdGEtZ2VuZXJhdGlvbi5tZDoyMDI2LTA2LTE3OjIwMjYtMDYtMTcgR29kb3QgUkFHIO2MkOuzhOq4sCDquLDrsJgg642w7J207YSwIOyDneyEsSDqtazsobAg66mU66qo",
@@ -2299,6 +2311,10 @@
     "id": "entry-ZG9jcy9rby9yZXRyb3NwZWN0aXZlcy8yMDI2LTA3LTIzLm1kOjIwMjYtMDctMjM6MjAyNuuFhCA37JuUIDIz7J28IO2ajOqzoA",
     "slug": "2026년-7월-23일-회고-retrospectives"
   },
+  "ko\u0000retrospectives\u00002026-07-30\u0000docs/ko/retrospectives/2026-07-30.md": {
+    "id": "entry-81a5cafb2a5eeb1fb72c3fab",
+    "slug": "2026-07-30-retrospectives-81a5cafb2a"
+  },
   "ko\u0000roadmaps\u00002026-06-17\u0000docs/ko/roadmaps/2026-06-17-godot-llm-roadmap.md": {
     "id": "entry-ZG9jcy9rby9yb2FkbWFwcy8yMDI2LTA2LTE3LWdvZG90LWxsbS1yb2FkbWFwLm1kOjIwMjYtMDYtMTc6MjAyNi0wNi0xNyBHb2RvdCBMTE0g6rCc67CcIOyghOyytCDroZzrk5zrp7U",
     "slug": "2026-06-17-godot-llm-개발-전체-로드맵-roadmaps"
@@ -2375,6 +2391,10 @@
     "id": "entry-ZG9jcy9rby9zdG9yeS9SRUFETUUubWQ6MjAyNi0wNy0yMzoyMDI264WEIDfsm5QgMjPsnbw",
     "slug": "2026년-7월-23일-story"
   },
+  "ko\u0000story\u00002026-07-30\u0000docs/ko/story/README.md": {
+    "id": "entry-052a8a7d076f240b7e370a8f",
+    "slug": "readme-story-052a8a7d07"
+  },
   "pt-BR\u0000database\u00002026-06-22\u0000docs/ko/database/2026-06-22-local-postgres-setup.md": {
     "id": "entry-ZG9jcy9wdC1CUi9kYXRhYmFzZS8yMDI2LTA2LTIyLWxvY2FsLXBvc3RncmVzLXNldHVwLm1kOjIwMjYtMDYtMjI6Q29uZmlndXJhbmRvIFBvc3RncmVTUUwgTG9jYWwgcGFyYSBvIENsYXNzaWZpY2Fkb3IgUkFHIGRvIEdvZG90",
     "slug": "configurando-postgresql-local-para-o-classificador-rag-do-godot-database"
@@ -2443,17 +2463,13 @@
     "id": "entry-ZG9jcy9wdC1CUi9vYnNlcnZhdGlvbnMvMjAyNi0wNy0xNS1xd2VuLXZhbGlkYXRpb24tZGVidWdnZXItc3ludGhldGljLWUyZS1jb250cmFjdC5tZDoyMDI2LTA3LTE1OlF3ZW4gVmFsaWRhdGlvbiBEZWJ1Z2dlciBTeW50aGV0aWMgRTJlIENvbnRyYWN0",
     "slug": "qwen-validation-debugger-synthetic-e2e-contract-observations"
   },
+  "pt-BR\u0000observations\u00002026-07-28\u0000docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md": {
+    "id": "entry-cd5585bf9d2aa42e69e0fc99",
+    "slug": "2026-07-28-source-flow-retrieval-audit-observations-cd5585bf9d"
+  },
   "pt-BR\u0000readme-journal\u00002026-05-28\u0000README.md": {
     "id": "entry-UkVBRE1FLnB0LUJSLm1kOjIwMjYtMDUtMjg6MjggZGUgbWFpbyBkZSAyMDI2",
     "slug": "28-de-maio-de-2026-readme-journal"
-  },
-  "pt-BR\u0000readme-journal\u00002026-05-29\u0000README.md": {
-    "id": "entry-UkVBRE1FLnB0LUJSLm1kOjIwMjYtMDUtMjk6MjkgZGUgbWFpbyBkZSAyMDI2",
-    "slug": "29-de-maio-de-2026-readme-journal"
-  },
-  "pt-BR\u0000readme-journal\u00002026-06-01\u0000README.md": {
-    "id": "entry-UkVBRE1FLnB0LUJSLm1kOjIwMjYtMDYtMDE6MSBkZSBqdW5obyBkZSAyMDI2",
-    "slug": "1-de-junho-de-2026-readme-journal"
   },
   "pt-BR\u0000readme-journal\u00002026-06-02\u0000README.md": {
     "id": "entry-UkVBRE1FLnB0LUJSLm1kOjIwMjYtMDYtMDI6MiBkZSBqdW5obyBkZSAyMDI2",
@@ -2474,10 +2490,6 @@
   "pt-BR\u0000readme-journal\u00002026-06-18\u0000README.md": {
     "id": "entry-UkVBRE1FLnB0LUJSLm1kOjIwMjYtMDYtMTg6MTggZGUganVuaG8gZGUgMjAyNg",
     "slug": "18-de-junho-de-2026-readme-journal"
-  },
-  "pt-BR\u0000readme-journal\u00002026-06-20\u0000README.md": {
-    "id": "entry-UkVBRE1FLnB0LUJSLm1kOjIwMjYtMDYtMjA6MjAgZGUganVuaG8gZGUgMjAyNg",
-    "slug": "20-de-junho-de-2026-readme-journal"
   },
   "pt-BR\u0000readme-journal\u00002026-06-21\u0000README.md": {
     "id": "entry-UkVBRE1FLnB0LUJSLm1kOjIwMjYtMDYtMjE6MjEgZGUganVuaG8gZGUgMjAyNg",
@@ -2506,10 +2518,6 @@
   "pt-BR\u0000readme-journal\u00002026-06-30\u0000README.md": {
     "id": "entry-UkVBRE1FLnB0LUJSLm1kOjIwMjYtMDYtMzA6MzAgZGUganVuaG8gZGUgMjAyNg",
     "slug": "30-de-junho-de-2026-readme-journal"
-  },
-  "pt-BR\u0000readme-journal\u00002026-07-02\u0000README.md": {
-    "id": "entry-UkVBRE1FLnB0LUJSLm1kOjIwMjYtMDctMDI6MiBkZSBqdWxobyBkZSAyMDI2",
-    "slug": "2-de-julho-de-2026-readme-journal"
   },
   "pt-BR\u0000readme-journal\u00002026-07-03\u0000README.md": {
     "id": "entry-UkVBRE1FLnB0LUJSLm1kOjIwMjYtMDctMDM6MyBkZSBqdWxobyBkZSAyMDI2",
@@ -2566,6 +2574,10 @@
   "pt-BR\u0000readme-journal\u00002026-07-23\u0000README.md": {
     "id": "entry-UkVBRE1FLnB0LUJSLm1kOjIwMjYtMDctMjM6MjMgZGUganVsaG8gZGUgMjAyNg",
     "slug": "23-de-julho-de-2026-readme-journal"
+  },
+  "pt-BR\u0000readme-journal\u00002026-07-30\u0000README.md": {
+    "id": "entry-da347877c2e9377763db0b60",
+    "slug": "readme-readme-journal-da347877c2"
   },
   "pt-BR\u0000research-notes\u00002026-06-17\u0000docs/ko/research-notes/2026-06-17-godot-rag-labeler-data-generation.md": {
     "id": "entry-ZG9jcy9wdC1CUi9yZXNlYXJjaC1ub3Rlcy8yMDI2LTA2LTE3LWdvZG90LXJhZy1sYWJlbGVyLWRhdGEtZ2VuZXJhdGlvbi5tZDoyMDI2LTA2LTE3OjIwMjYtMDYtMTcgTWVtw7NyaWEgZGEgRXN0cnV0dXJhIGRlIEdlcmHDp8OjbyBkZSBEYWRvcyBCYXNlYWRhIG5vIENsYXNzaWZpY2Fkb3IgR29kb3QgUkFH",
@@ -2695,6 +2707,10 @@
     "id": "entry-ZG9jcy9wdC1CUi9yZXRyb3NwZWN0aXZlcy8yMDI2LTA3LTIzLm1kOjIwMjYtMDctMjM6UmV2aXPDo28gZGUgMjMgZGUganVsaG8gZGUgMjAyNg",
     "slug": "revisão-de-23-de-julho-de-2026-retrospectives"
   },
+  "pt-BR\u0000retrospectives\u00002026-07-30\u0000docs/ko/retrospectives/2026-07-30.md": {
+    "id": "entry-d17b9a9b1611a84cbec9a4f6",
+    "slug": "2026-07-30-retrospectives-d17b9a9b16"
+  },
   "pt-BR\u0000roadmaps\u00002026-06-17\u0000docs/ko/roadmaps/2026-06-17-godot-llm-roadmap.md": {
     "id": "entry-ZG9jcy9wdC1CUi9yb2FkbWFwcy8yMDI2LTA2LTE3LWdvZG90LWxsbS1yb2FkbWFwLm1kOjIwMjYtMDYtMTc6MjAyNi0wNi0xNyBSb2FkbWFwIGNvbXBsZXRvIGRlIGRlc2Vudm9sdmltZW50byBkbyBHb2RvdCBMTE0",
     "slug": "2026-06-17-roadmap-completo-de-desenvolvimento-do-godot-llm-roadmaps"
@@ -2771,6 +2787,10 @@
     "id": "entry-ZG9jcy9wdC1CUi9zdG9yeS9SRUFETUUubWQ6MjAyNi0wNy0yMzoyMyBkZSBqdWxobyBkZSAyMDI2",
     "slug": "23-de-julho-de-2026-story"
   },
+  "pt-BR\u0000story\u00002026-07-30\u0000docs/ko/story/README.md": {
+    "id": "entry-ebc45edd85f82105b8a63e9a",
+    "slug": "readme-story-ebc45edd85"
+  },
   "ru\u0000database\u00002026-06-22\u0000docs/ko/database/2026-06-22-local-postgres-setup.md": {
     "id": "entry-ZG9jcy9ydS9kYXRhYmFzZS8yMDI2LTA2LTIyLWxvY2FsLXBvc3RncmVzLXNldHVwLm1kOjIwMjYtMDYtMjI60J3QsNGB0YLRgNC-0LnQutCwINC70L7QutCw0LvRjNC90L7Qs9C-IFBvc3RncmVTUUwg0LTQu9GPINC60LvQsNGB0YHQuNGE0LjQutCw0YLQvtGA0LAgR29kb3QgUkFH",
     "slug": "настройка-локального-postgresql-для-классификатора-godot-rag-database"
@@ -2839,6 +2859,10 @@
     "id": "entry-ZG9jcy9ydS9vYnNlcnZhdGlvbnMvMjAyNi0wNy0xNS1xd2VuLXZhbGlkYXRpb24tZGVidWdnZXItc3ludGhldGljLWUyZS1jb250cmFjdC5tZDoyMDI2LTA3LTE1OlF3ZW4gVmFsaWRhdGlvbiBEZWJ1Z2dlciBTeW50aGV0aWMgRTJlIENvbnRyYWN0",
     "slug": "qwen-validation-debugger-synthetic-e2e-contract-observations"
   },
+  "ru\u0000observations\u00002026-07-28\u0000docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md": {
+    "id": "entry-5fb3a076d66a48abed8542f9",
+    "slug": "2026-07-28-source-flow-retrieval-audit-observations-5fb3a076d6"
+  },
   "ru\u0000readme-journal\u00002026-05-28\u0000README.md": {
     "id": "entry-UkVBRE1FLnJ1Lm1kOjIwMjYtMDUtMjg6Mjgg0LzQsNGPIDIwMjYg0LMu",
     "slug": "28-мая-2026-г-readme-journal"
@@ -2871,10 +2895,6 @@
     "id": "entry-UkVBRE1FLnJ1Lm1kOjIwMjYtMDYtMTg6MTgg0LjRjtC90Y8gMjAyNuKAr9CzLg",
     "slug": "18-июня-2026-г-readme-journal"
   },
-  "ru\u0000readme-journal\u00002026-06-20\u0000README.md": {
-    "id": "entry-UkVBRE1FLnJ1Lm1kOjIwMjYtMDYtMjA6MjAg0LjRjtC90Y8gMjAyNuKAr9CzLg",
-    "slug": "20-июня-2026-г-readme-journal"
-  },
   "ru\u0000readme-journal\u00002026-06-21\u0000README.md": {
     "id": "entry-UkVBRE1FLnJ1Lm1kOjIwMjYtMDYtMjE6MjEg0LjRjtC90Y8gMjAyNuKAr9CzLg",
     "slug": "21-июня-2026-г-readme-journal"
@@ -2898,14 +2918,6 @@
   "ru\u0000readme-journal\u00002026-06-28\u0000README.md": {
     "id": "entry-UkVBRE1FLnJ1Lm1kOjIwMjYtMDYtMjg6Mjgg0LjRjtC90Y8gMjAyNiDQsy4",
     "slug": "28-июня-2026-г-readme-journal"
-  },
-  "ru\u0000readme-journal\u00002026-06-30\u0000README.md": {
-    "id": "entry-UkVBRE1FLnJ1Lm1kOjIwMjYtMDYtMzA6MzAg0LjRjtC90Y8gMjAyNiDQsy4",
-    "slug": "30-июня-2026-г-readme-journal"
-  },
-  "ru\u0000readme-journal\u00002026-07-02\u0000README.md": {
-    "id": "entry-UkVBRE1FLnJ1Lm1kOjIwMjYtMDctMDI6MiDQuNGO0LvRjyAyMDI2INCzLg",
-    "slug": "2-июля-2026-г-readme-journal"
   },
   "ru\u0000readme-journal\u00002026-07-03\u0000README.md": {
     "id": "entry-UkVBRE1FLnJ1Lm1kOjIwMjYtMDctMDM6MyDQuNGO0LvRjyAyMDI2INCzLg",
@@ -2962,6 +2974,10 @@
   "ru\u0000readme-journal\u00002026-07-23\u0000README.md": {
     "id": "entry-UkVBRE1FLnJ1Lm1kOjIwMjYtMDctMjM6MjMg0LjRjtC70Y8gMjAyNiDQsy4",
     "slug": "23-июля-2026-г-readme-journal"
+  },
+  "ru\u0000readme-journal\u00002026-07-30\u0000README.md": {
+    "id": "entry-dd75c87c6c0616a96164a565",
+    "slug": "readme-readme-journal-dd75c87c6c"
   },
   "ru\u0000research-notes\u00002026-06-17\u0000docs/ko/research-notes/2026-06-17-godot-rag-labeler-data-generation.md": {
     "id": "entry-ZG9jcy9ydS9yZXNlYXJjaC1ub3Rlcy8yMDI2LTA2LTE3LWdvZG90LXJhZy1sYWJlbGVyLWRhdGEtZ2VuZXJhdGlvbi5tZDoyMDI2LTA2LTE3OjIwMjYtMDYtMTcg0J_QsNC80Y_RgtC60LAg0L4g0YHRgtGA0YPQutGC0YPRgNC1INCz0LXQvdC10YDQsNGG0LjQuCDQtNCw0L3QvdGL0YUg0L3QsCDQvtGB0L3QvtCy0LUg0LTQtdGC0LXQutGC0L7RgNCwIEdvZG90IFJBRw",
@@ -3091,6 +3107,10 @@
     "id": "entry-ZG9jcy9ydS9yZXRyb3NwZWN0aXZlcy8yMDI2LTA3LTIzLm1kOjIwMjYtMDctMjM60KDQtdGC0YDQvtGB0L_QtdC60YLQuNCy0LAgMjMg0LjRjtC70Y8gMjAyNuKAr9CzLg",
     "slug": "ретроспектива-23-июля-2026-г-retrospectives"
   },
+  "ru\u0000retrospectives\u00002026-07-30\u0000docs/ko/retrospectives/2026-07-30.md": {
+    "id": "entry-d8300e6ea371d86387818892",
+    "slug": "2026-07-30-retrospectives-d8300e6ea3"
+  },
   "ru\u0000roadmaps\u00002026-06-17\u0000docs/ko/roadmaps/2026-06-17-godot-llm-roadmap.md": {
     "id": "entry-ZG9jcy9ydS9yb2FkbWFwcy8yMDI2LTA2LTE3LWdvZG90LWxsbS1yb2FkbWFwLm1kOjIwMjYtMDYtMTc6MjAyNi0wNi0xNyDQn9C-0LvQvdGL0Lkg0L_Qu9Cw0L0g0YDQsNC30YDQsNCx0L7RgtC60LggR29kb3QgTExN",
     "slug": "2026-06-17-полный-план-разработки-godot-llm-roadmaps"
@@ -3167,6 +3187,10 @@
     "id": "entry-ZG9jcy9ydS9zdG9yeS9SRUFETUUubWQ6MjAyNi0wNy0yMzoyMyDQuNGO0LvRjyAyMDI2INCzLg",
     "slug": "23-июля-2026-г-story"
   },
+  "ru\u0000story\u00002026-07-30\u0000docs/ko/story/README.md": {
+    "id": "entry-7d017047f06bf0c1f16c1487",
+    "slug": "readme-story-7d017047f0"
+  },
   "zh\u0000database\u00002026-06-22\u0000docs/ko/database/2026-06-22-local-postgres-setup.md": {
     "id": "entry-ZG9jcy96aC9kYXRhYmFzZS8yMDI2LTA2LTIyLWxvY2FsLXBvc3RncmVzLXNldHVwLm1kOjIwMjYtMDYtMjI6R29kb3QgUkFHIOWIhuexu-WZqCDmnKzlnLAgUG9zdGdyZVNRTCDorr7nva4",
     "slug": "godot-rag-分类器-本地-postgresql-设置-database"
@@ -3235,6 +3259,10 @@
     "id": "entry-ZG9jcy96aC9vYnNlcnZhdGlvbnMvMjAyNi0wNy0xNS1xd2VuLXZhbGlkYXRpb24tZGVidWdnZXItc3ludGhldGljLWUyZS1jb250cmFjdC5tZDoyMDI2LTA3LTE1OlF3ZW4gVmFsaWRhdGlvbiBEZWJ1Z2dlciDlkIjmiJDmlbDmja4gRTJFIOWQiOe6pg",
     "slug": "qwen-validation-debugger-合成数据-e2e-合约-observations"
   },
+  "zh\u0000observations\u00002026-07-28\u0000docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md": {
+    "id": "entry-f520fe6ce6824649db3b9d48",
+    "slug": "2026-07-28-source-flow-retrieval-audit-observations-f520fe6ce6"
+  },
   "zh\u0000readme-journal\u00002026-05-28\u0000README.md": {
     "id": "entry-UkVBRE1FLnpoLm1kOjIwMjYtMDUtMjg6MjAyNiDlubQgNSDmnIggMjgg5pel",
     "slug": "2026-年-5-月-28-日-readme-journal"
@@ -3267,10 +3295,6 @@
     "id": "entry-UkVBRE1FLnpoLm1kOjIwMjYtMDYtMTg6MjAyNiDlubQgNiDmnIggMTgg5pel",
     "slug": "2026-年-6-月-18-日-readme-journal"
   },
-  "zh\u0000readme-journal\u00002026-06-20\u0000README.md": {
-    "id": "entry-UkVBRE1FLnpoLm1kOjIwMjYtMDYtMjA6MjAyNiDlubQgNiDmnIggMjAg5pel",
-    "slug": "2026-年-6-月-20-日-readme-journal"
-  },
   "zh\u0000readme-journal\u00002026-06-21\u0000README.md": {
     "id": "entry-UkVBRE1FLnpoLm1kOjIwMjYtMDYtMjE6MjAyNiDlubQgNiDmnIggMjEg5pel",
     "slug": "2026-年-6-月-21-日-readme-journal"
@@ -3298,10 +3322,6 @@
   "zh\u0000readme-journal\u00002026-06-30\u0000README.md": {
     "id": "entry-UkVBRE1FLnpoLm1kOjIwMjYtMDYtMzA6MjAyNiDlubQgNiDmnIggMzAg5pel",
     "slug": "2026-年-6-月-30-日-readme-journal"
-  },
-  "zh\u0000readme-journal\u00002026-07-02\u0000README.md": {
-    "id": "entry-UkVBRE1FLnpoLm1kOjIwMjYtMDctMDI6MjAyNiDlubQgNyDmnIggMiDml6U",
-    "slug": "2026-年-7-月-2-日-readme-journal"
   },
   "zh\u0000readme-journal\u00002026-07-03\u0000README.md": {
     "id": "entry-UkVBRE1FLnpoLm1kOjIwMjYtMDctMDM6MjAyNiDlubQgNyDmnIggMyDml6U",
@@ -3358,6 +3378,10 @@
   "zh\u0000readme-journal\u00002026-07-23\u0000README.md": {
     "id": "entry-UkVBRE1FLnpoLm1kOjIwMjYtMDctMjM6MjAyNiDlubQgNyDmnIggMjMg5pel",
     "slug": "2026-年-7-月-23-日-readme-journal"
+  },
+  "zh\u0000readme-journal\u00002026-07-30\u0000README.md": {
+    "id": "entry-ec11208535c40a2b99226c11",
+    "slug": "readme-readme-journal-ec11208535"
   },
   "zh\u0000research-notes\u00002026-06-17\u0000docs/ko/research-notes/2026-06-17-godot-rag-labeler-data-generation.md": {
     "id": "entry-ZG9jcy96aC9yZXNlYXJjaC1ub3Rlcy8yMDI2LTA2LTE3LWdvZG90LXJhZy1sYWJlbGVyLWRhdGEtZ2VuZXJhdGlvbi5tZDoyMDI2LTA2LTE3OjIwMjYtMDYtMTcgR29kb3QgUkFHIOWIpOWIq-WZqOWfuuehgOaVsOaNrueUn-aIkOe7k-aehOWkh-W_mA",
@@ -3487,6 +3511,10 @@
     "id": "entry-ZG9jcy96aC9yZXRyb3NwZWN0aXZlcy8yMDI2LTA3LTIzLm1kOjIwMjYtMDctMjM6MjAyNuW5tDfmnIgyM-aXpeWbnumhvg",
     "slug": "2026年7月23日回顾-retrospectives"
   },
+  "zh\u0000retrospectives\u00002026-07-30\u0000docs/ko/retrospectives/2026-07-30.md": {
+    "id": "entry-502c3d05a8d09f1b20b628dc",
+    "slug": "2026-07-30-retrospectives-502c3d05a8"
+  },
   "zh\u0000roadmaps\u00002026-06-17\u0000docs/ko/roadmaps/2026-06-17-godot-llm-roadmap.md": {
     "id": "entry-ZG9jcy96aC9yb2FkbWFwcy8yMDI2LTA2LTE3LWdvZG90LWxsbS1yb2FkbWFwLm1kOjIwMjYtMDYtMTc6MjAyNi0wNi0xNyBHb2RvdCBMTE0g5byA5Y-R5pW05L2T6Lev57q_5Zu-",
     "slug": "2026-06-17-godot-llm-开发整体路线图-roadmaps"
@@ -3562,5 +3590,9 @@
   "zh\u0000story\u00002026-07-23\u0000docs/ko/story/README.md": {
     "id": "entry-ZG9jcy96aC9zdG9yeS9SRUFETUUubWQ6MjAyNi0wNy0yMzoyMDI25bm0IDfmnIggMjPml6U",
     "slug": "2026年-7月-23日-story"
+  },
+  "zh\u0000story\u00002026-07-30\u0000docs/ko/story/README.md": {
+    "id": "entry-d4d9892fe35485eec26bfe68",
+    "slug": "readme-story-d4d9892fe3"
   }
 }
