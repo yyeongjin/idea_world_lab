@@ -136,7 +136,7 @@ export default function JournalApp({ data }) {
       const content = await response.json();
       setEntryContentById((current) => ({
         ...current,
-        [entry.id]: { html: content.html, href: content.href, tags: content.tags || entry.tags },
+        [entry.id]: { html: content.html, href: content.href },
       }));
     } catch {
       setEntryContentById((current) => ({
@@ -530,18 +530,6 @@ export default function JournalApp({ data }) {
             </section>
           ) : (
             <>
-              {data.tags.length ? (
-                <section className="journal-meta" aria-label="Tags">
-                  <div className="tag-row">
-                    {data.tags.slice(0, 5).map((tag) => (
-                      <span className="tag" key={tag}>
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
               <section className="accordion-stack" aria-label="Journal entries">
                 {data.entries.length === 0 ? (
                   <p className="empty-state">{data.copy.empty}</p>
@@ -550,7 +538,7 @@ export default function JournalApp({ data }) {
                   const Icon = CATEGORY_ICONS[entry.category] || FileText;
                   const isOpen = openSet.has(entry.id);
                   const loadedContent = entry.html
-                    ? { html: entry.html, href: entry.href, tags: entry.tags }
+                    ? { html: entry.html, href: entry.href }
                     : entryContentById[entry.id];
                   return (
                     <article
@@ -578,11 +566,6 @@ export default function JournalApp({ data }) {
                       </button>
                       {isOpen ? (
                         <div className="entry-content" id={`${entry.id}-content`}>
-                          <div className="entry-tags">
-                            {(loadedContent?.tags || entry.tags).map((tag) => (
-                              <span key={tag}>{tag}</span>
-                            ))}
-                          </div>
                           {entry.href ? (
                             <Link className="entry-page-link" href={entry.href}>
                               {entryPageLabel(data.lang)}

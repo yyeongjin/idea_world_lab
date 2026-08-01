@@ -1,4 +1,10 @@
-import { getEntryPages, getJournalData, getLanguageCodes, getTopicPages } from '../src/journal.js';
+import {
+  getEntryPages,
+  getJournalData,
+  getLanguageCodes,
+  getTopicPages,
+  isSearchIndexableCategory,
+} from '../src/journal.js';
 import { absoluteUrl, withDefaultLanguage } from '../src/site.js';
 
 export default function sitemap() {
@@ -8,8 +14,8 @@ export default function sitemap() {
       lang,
       {
         dates: getJournalData(lang).dates,
-        entries: getEntryPages(lang),
-        topics: getTopicPages(lang),
+        entries: getEntryPages(lang).filter((entry) => isSearchIndexableCategory(entry.category)),
+        topics: getTopicPages(lang).filter((topic) => isSearchIndexableCategory(topic.category)),
       },
     ]),
   );

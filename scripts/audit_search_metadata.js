@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 
 import sitemap from '../app/sitemap.js';
-import { getEntryPages, getLanguageCodes } from '../src/journal.js';
+import { getEntryPages, getLanguageCodes, isSearchIndexableCategory } from '../src/journal.js';
 import { absoluteUrl, buildEntryPageTitle } from '../src/site.js';
 
 const errors = [];
@@ -22,7 +22,14 @@ for (const lang of languages) {
     titleRoutes.push(entry.href);
     titles.set(title, titleRoutes);
 
-    check(sitemapUrls.has(absoluteUrl(entry.href)), `Missing sitemap entry: ${entry.href}`);
+    if (isSearchIndexableCategory(entry.category)) {
+      check(sitemapUrls.has(absoluteUrl(entry.href)), `Missing sitemap entry: ${entry.href}`);
+    } else {
+      check(
+        !sitemapUrls.has(absoluteUrl(entry.href)),
+        `Search-excluded entry is present in sitemap.xml: ${entry.href}`,
+      );
+    }
     check(Boolean(entry.excerpt), `Missing search description: ${entry.href}`);
     check(
       !/\b(?:undefined|null)\b/i.test(title),

@@ -520,59 +520,10 @@ button {
   margin: 18px 0 0;
 }
 
-.tag-row,
-.entry-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.tag-row {
-  margin-top: 26px;
-}
-
-.journal-meta {
-  padding: 0 0 18px;
-}
-
-.journal-meta .tag-row {
-  margin-top: 0;
-}
-
-.tag,
-.entry-tags span {
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 720;
-  padding: 6px 10px;
-}
-
-.tag:nth-child(3n + 1),
-.entry-tags span:nth-child(3n + 1) {
-  background: var(--cool-blue);
-  color: var(--blue-ink);
-}
-
-.tag:nth-child(3n + 2),
-.entry-tags span:nth-child(3n + 2) {
-  background: var(--accent-soft);
-  color: var(--green);
-}
-
-.tag:nth-child(3n),
-.entry-tags span:nth-child(3n) {
-  background: var(--persimmon-soft);
-  color: var(--amber);
-}
-
 .accordion-stack {
   display: grid;
   gap: 14px;
   padding-top: 0;
-}
-
-.journal-meta + .accordion-stack {
-  padding-top: 10px;
 }
 
 .entry-card {
@@ -680,10 +631,6 @@ button {
 .entry-content {
   border-top: 1px solid var(--border);
   padding: 24px 28px 32px;
-}
-
-.entry-tags {
-  margin-bottom: 22px;
 }
 
 .entry-page-link {
@@ -1460,16 +1407,6 @@ button {
 
   .home-entry-card {
     min-height: 330px;
-  }
-
-  .journal-meta {
-    padding-bottom: 14px;
-  }
-
-  .tag,
-  .entry-tags span {
-    font-size: 13px;
-    padding: 6px 10px;
   }
 
   .accordion-stack {

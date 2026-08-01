@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import entryRouteRegistry from './entry-route-registry.json' with { type: 'json' };
-import { getHomeData, getJournalData, getLanguageCodes } from './journal.js';
+import {
+  getEntryPages,
+  getHomeData,
+  getJournalData,
+  getLanguageCodes,
+  isSearchIndexableCategory,
+} from './journal.js';
 
 test('home lists one journal card per date', () => {
   const data = getHomeData('ko');
@@ -28,6 +34,17 @@ test('home date links follow the selected language', () => {
 
   assert.equal(data.homeEntries.length, 3);
   assert.ok(data.homeEntries.every((entry) => entry.href.startsWith('/ja/')));
+});
+
+test('keeps story entries available while excluding them from search indexing', () => {
+  const entries = getEntryPages('en');
+  const storyEntries = entries.filter((entry) => entry.category === 'story');
+
+  assert.ok(storyEntries.length > 0);
+  assert.ok(storyEntries.every((entry) => entry.href));
+  assert.equal(isSearchIndexableCategory('story'), false);
+  assert.equal(isSearchIndexableCategory('observations'), true);
+  assert.equal(isSearchIndexableCategory('retrospectives'), true);
 });
 
 test('registered entry routes preserve every existing public slug and content id', () => {
