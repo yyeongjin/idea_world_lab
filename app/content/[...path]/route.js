@@ -49,11 +49,15 @@ export async function GET(_request, context) {
   try {
     const body = await fs.readFile(filePath);
     const ext = path.extname(filePath).toLowerCase();
+    const headers = {
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Content-Type': CONTENT_TYPES[ext] || 'application/octet-stream',
+    };
+    if (ext === '.md') {
+      headers['X-Robots-Tag'] = 'noindex, follow';
+    }
     return new Response(body, {
-      headers: {
-        'Cache-Control': 'public, max-age=31536000, immutable',
-        'Content-Type': CONTENT_TYPES[ext] || 'application/octet-stream',
-      },
+      headers,
     });
   } catch {
     return new Response('Not found', { status: 404 });

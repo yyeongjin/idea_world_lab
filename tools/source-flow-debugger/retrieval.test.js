@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   applyRerankResponse,
+  buildEvidenceMatchHints,
   buildLexicalAnchorQueries,
   buildLexicalWebsearchQuery,
   buildSearchDocument,
@@ -85,6 +86,87 @@ test('prioritizes exact structured identities without a domain term list', () =>
   assert.deepEqual(
     prioritizeExactIdentityCandidates(query, [broad, direct]).map((candidate) => candidate.id),
     ['direct', 'broad'],
+  );
+});
+
+test('describes evidence matches by schema field without domain-specific terms', () => {
+  const query = 'extends WidgetRenderer2D\nconst angle = normalize_angle(30)';
+  const directDocument = {
+    table: 'docs_chunks',
+    record: {
+      heading: 'WidgetRenderer2D',
+      symbol: 'WidgetRenderer2D',
+      content: 'normalize_angle converts a numeric angle.',
+      code_blocks: ['normalize_angle(90)'],
+      api_symbols: ['WidgetRenderer2D', 'normalize_angle'],
+    },
+  };
+  const incidentalDocument = {
+    table: 'docs_chunks',
+    record: {
+      heading: 'Camera setup',
+      symbol: 'CameraRig',
+      content: 'A camera setup example.',
+      code_blocks: ['var child := WidgetRenderer2D.new()'],
+      api_symbols: ['WidgetRenderer2D'],
+    },
+  };
+
+  assert.deepEqual(buildEvidenceMatchHints(query, directDocument), {
+    sourceStructuredTokens: ['widgetrenderer2d', 'normalize_angle'],
+    hasAnyEvidenceMatch: true,
+    primaryIdentityMatches: ['widgetrenderer2d'],
+    contentMatches: ['normalize_angle'],
+    codeBlockMatches: ['normalize_angle'],
+    apiSymbolMatches: ['widgetrenderer2d', 'normalize_angle'],
+  });
+  assert.deepEqual(buildEvidenceMatchHints(query, incidentalDocument), {
+    sourceStructuredTokens: ['widgetrenderer2d', 'normalize_angle'],
+    hasAnyEvidenceMatch: true,
+    primaryIdentityMatches: [],
+    contentMatches: [],
+    codeBlockMatches: ['widgetrenderer2d'],
+    apiSymbolMatches: ['widgetrenderer2d'],
+  });
+});
+
+test('distinguishes source and target matches in mapping evidence', () => {
+  const mapping = {
+    table: 'api_mapping',
+    record: {
+      source_api: 'LegacyWidget2D',
+      target_api: 'ModernWidget2D',
+      match_terms: ['LegacyWidget2D', 'ModernWidget2D'],
+    },
+  };
+
+  assert.deepEqual(buildEvidenceMatchHints('extends ModernWidget2D', mapping), {
+    sourceStructuredTokens: ['modernwidget2d'],
+    hasAnyEvidenceMatch: true,
+    sourceSideMatches: [],
+    targetSideMatches: ['modernwidget2d'],
+    matchTermMatches: ['modernwidget2d'],
+  });
+});
+
+test('marks candidates with no structured field overlap as unrelated hints', () => {
+  assert.deepEqual(
+    buildEvidenceMatchHints('extends ModernWidget2D', {
+      table: 'docs_chunks',
+      record: {
+        heading: 'Audio guide',
+        symbol: 'SoundMixer',
+        content: 'Configure a music bus.',
+      },
+    }),
+    {
+      sourceStructuredTokens: ['modernwidget2d'],
+      hasAnyEvidenceMatch: false,
+      primaryIdentityMatches: [],
+      contentMatches: [],
+      codeBlockMatches: [],
+      apiSymbolMatches: [],
+    },
   );
 });
 
