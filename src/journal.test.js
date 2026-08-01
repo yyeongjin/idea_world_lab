@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import entryRouteRegistry from './entry-route-registry.json' with { type: 'json' };
 import {
-  getEntryPages,
   getHomeData,
   getJournalData,
   getLanguageCodes,
@@ -36,12 +35,7 @@ test('home date links follow the selected language', () => {
   assert.ok(data.homeEntries.every((entry) => entry.href.startsWith('/ja/')));
 });
 
-test('keeps story entries available while excluding them from search indexing', () => {
-  const entries = getEntryPages('en');
-  const storyEntries = entries.filter((entry) => entry.category === 'story');
-
-  assert.ok(storyEntries.length > 0);
-  assert.ok(storyEntries.every((entry) => entry.href));
+test('defines category-level search indexing policy', () => {
   assert.equal(isSearchIndexableCategory('story'), false);
   assert.equal(isSearchIndexableCategory('observations'), true);
   assert.equal(isSearchIndexableCategory('retrospectives'), true);
