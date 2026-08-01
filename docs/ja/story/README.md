@@ -1,10 +1,19 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=ja hash=873be2291b983bb37ebd28648241654f028cd69a8c4e6310832ec9a386449acb -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=ja hash=44b333e0276402afbb3fdb5667d45886c41104f2511c3ef92dabcf443cb3e162 -->
 
 # ストーリーキーワード
 
 ゲーム制作の方向性に再びつなげられるよう、毎日浮かんだストーリーキーワードを日付別に残す。
 
 <details open>
+<summary>2026年 8月</summary>
+
+## 2026年 8月 1日
+
+- 強靭なマインド
+
+</details>
+
+<details>
 <summary>2026年 7月</summary>
 
 ## 2026年 7月 30日

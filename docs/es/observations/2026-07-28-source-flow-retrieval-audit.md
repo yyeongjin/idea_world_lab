@@ -1,4 +1,4 @@
-<!-- multilingual-docs: source=docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md lang=es hash=0b411c7984fd60b09da7bec2029db556dc7dcb9ac2b07dbffac65b61065db69f -->
+<!-- multilingual-docs: source=docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md lang=es hash=d7d7bb197ef1b8da4d80a4b61dc8ae2ff79c6c769415bd955df5ad6ef591dacf -->
 
 # 2026-07-28 Informe de búsqueda de código fuente real del Flow Debugger
 
@@ -77,7 +77,7 @@ Sin embargo, eso no significa que la calidad de la búsqueda fuera perfecta. Com
 
 El documento en posición 1 del fragmento 1 no alcanzó el primer puesto solo por la puntuación BM25, sino que se mantuvo gracias a la protección del ancla lexical `project.godot`. En este caso, la descripción del formato del archivo coincidía directamente, por lo que la protección resultó válida.
 
-### Casos que necesitan mejora de ranking
+### Casos que necesitan mejora de clasificación
 
 #### Chunk 123: `extends CharacterBody2D`
 
@@ -85,55 +85,90 @@ El documento en posición 1 del fragmento 1 no alcanzó el primer puesto solo po
 - Documentación de la clase `CharacterBody2D`: 17.º
 - Mapeo `KinematicBody2D -> CharacterBody2D`: 6.º
 
-SQLite tenía la documentación exacta de la clase `CharacterBody2D`, pero se ubicó después de la documentación amplia de colisión·movimiento. No es una falta de datos, sino un problema de ranking. En chunks de declaración corta es necesario tratar el nombre de la clase y los campos estructurales que coinciden perfectamente con mayor fuerza que los tokens de contexto general.
+Aunque SQLite tenía la documentación exacta de la clase `CharacterBody2D`, quedó ubicada después de la documentación amplia de colisión y movimiento. No se trata de falta de datos, sino de un problema de clasificación. En chunks de declaración corta es necesario tratar el nombre de la clase y los campos estructurales que coinciden perfectamente con mayor fuerza que los tokens de contexto general.
 
 #### Chunk 124: `tan(deg_to_rad(30))`
 
 - Real 1.º: `Setting up the spring arm and camera`
 - `Evaluating expressions`: 2.º y 3.º
 
-Aunque la documentación número 1 también contiene un ejemplo de uso de `deg_to_rad`, no está completamente fuera de contexto; sin embargo, el tutorial 3D superó a la documentación que explica la llamada en sí. Es necesario reordenar para distinguir la explicación de la API directa de los ejemplos de uso simples.
+Aunque la documentación número 1 también contiene un ejemplo de uso de `deg_to_rad`, no está completamente desconectada, pero el tutorial 3D superó a la documentación que explica la propia llamada. Es necesario reordenar para distinguir la explicación de la API de los ejemplos de uso simples.
 
 ### Estructuras candidatas que requieren re‑validación de Qwen
 
 #### Chunk 13: `PackedByteArray` incluido en `map.tscn`
 
-El mapeo `PackedByteArray -> byte[]` quedó en el puesto 48. El JSONL de guardado describe la migración de colecciones en C#, pero la entrada es un recurso de escena GDScript. Los tokens coinciden, pero el lenguaje y el contexto de aplicación difieren, por lo que no debe aprobarse en la fase de búsqueda final.
+El mapeo `PackedByteArray -> byte[]` apareció en el puesto 48. El JSONL de guardado describe la migración de colecciones en C#, pero la entrada es un recurso de escena GDScript. Los tokens coinciden, pero el lenguaje y el contexto de aplicación difieren, por lo que no debe aprobarse en la fase de búsqueda.
 
 #### Chunk 130: Nodo que ya usa `CharacterBody2D`
 
 El mapeo `KinematicBody2D -> CharacterBody2D` quedó en el puesto 3. Este mapeo es relevante para la detección de versiones, pero el chunk actual no contiene la API anterior `KinematicBody2D`. No es un candidato para advertencia de migración; Qwen debe ver el JSONL y el chunk original y clasificarlo como evidencia de `Godot 4` o como no aplicable.
 
-El texto original del JSONL de SQLite se conservó tal cual en `reviewCases` del informe de lectura automática.
+El texto original del JSONL de SQLite para ambos casos se conservó tal cual en `reviewCases` del informe de lectura automática.
 
-## Por qué `label_prototypes` tiene 0 casos
+## Por qué `label_prototypes` tiene 0 resultados
 
-Los prototipos de SQLite son solo los siguientes dos:
+Los prototipos en SQLite son solo los siguientes dos:
 
 - `enum PlaneSemanticLabel`
 - `class OpenXRSpatialComponentPlaneSemanticLabelList`
 
-El chunk `hexagonal_map` no contenía ninguno de los dos patrones de entrada. Por lo tanto, que `label_prototypes` sea 0 en esta ejecución no es una omisión, sino el resultado de que el filtro de evidencia estructural actuó directamente.
+En el chunk `hexagonal_map` no había ninguno de los dos patrones de entrada. Por lo tanto, que `label_prototypes` sea 0 en esta ejecución no es una omisión, sino el resultado de que el filtro de evidencia estructural actuó directamente.
 
 ## Conclusión actual
 
-- Se verificó la consistencia de datos entre los candidatos devueltos y el texto original de SQLite.
+- La consistencia de datos entre los candidatos devueltos y el texto original de SQLite se confirmó.
 - Configuraciones de proyecto representativas, TileSet, TileMapLayer y búsquedas de funciones de movimiento incluyeron la documentación relevante en los primeros puestos.
-- No todos los chunks alcanzan el límite superior de 80 candidatos, por lo que la reducción de candidatos no es suficiente.
-- En declaraciones de clases cortas y llamadas a funciones únicas, se observó que la documentación más directa queda relegada.
+- No todos los chunks alcanzaron el límite superior de 80 candidatos, por lo que la reducción de candidatos no fue suficiente.
+- En declaraciones de clases cortas y llamadas a funciones únicas, se observó que la documentación más directa quedó relegada.
 - Los mapeos estructurales pueden entrar como candidatos solo por tokens relacionados, de modo que Qwen no puede decidir la aprobación mientras está inactivo.
 
 ## Criterios para la próxima re‑ejecución
 
-Cuando el endpoint de Qwen esté listo nuevamente, se usarán el mismo commit y los mismos 134 chunks para añadir los siguientes valores:
+Cuando el endpoint de Qwen esté listo, se usarán los mismos 134 chunks del mismo commit y se añadirán los siguientes valores:
 
-1. Clasificación de cada candidato estructural: `Godot 3`, `Godot 4`, `No relacionado`, `Evidencia insuficiente`
-2. Decisión de rechazo para candidatos con desalineación de contexto lingüístico, como `PackedByteArray -> byte[]`
+1. Clasificación de cada candidato estructural en `Godot 3`, `Godot 4`, `No relacionado`, `Evidencia insuficiente`
+2. Decisión de rechazo para candidatos con desajuste de contexto lingüístico, como `PackedByteArray -> byte[]`
 3. Rechazo de candidatos de migración en chunks que ya usan la API objetivo
 4. Decisión de rechazo para JSONL de control negativo no relacionado
-5. Cambios en el ranking de documentación directa antes y después de aplicar embedding y reranker
+5. Cambios en la posición de la documentación directa antes y después de aplicar embedding y reranker
+
+## Estrategia F 2026-08-01 y re‑validación de Qwen
+
+Se volvió a insertar el mismo commit del repositorio externo y los 6 archivos originales de `2d/hexagonal_map` en la GUI del Source Flow Debugger. Con los criterios de chunk actualizados, se generaron 146 chunks en total. En la auditoría completa de búsqueda, ejecutando BM25, embedding, unión y reranker en ese orden, los 146 chunks se completaron, sin registros devueltos faltantes en SQLite, sin provenance no verificado y sin JSONL distinto al original.
+
+| Archivo real        | Chunk | Alcance de verificación                                          |
+| ------------------- | -----:| ---------------------------------------------------------------- |
+| `project.godot`     |    20 | Búsqueda híbrida completa, verificación Qwen completa, re‑verificación individual de chunks fallidos |
+| `map.tscn`          |     6 | Búsqueda híbrida completa y verificación Qwen                  |
+| `tileset.tres`      |    54 | Auditoría completa de búsqueda, verificación representativa de atlas source y recurso final |
+| `tileset_edit.tscn` |    54 | Auditoría completa de búsqueda, verificación representativa del nodo raíz y nodo sprite |
+| `troll.gd`          |     3 | Búsqueda híbrida completa y verificación Qwen                  |
+| `troll.tscn`        |     9 | Búsqueda híbrida completa y verificación Qwen                  |
+
+### Resultados al separar búsqueda y verificación
+
+- La declaración y los nodos `CharacterBody2D` devolvieron la documentación de la clase y el mapeo `KinematicBody2D -> CharacterBody2D`. Qwen adoptó solo los mapeos que coincidían con la API objetivo como evidencia de versión y los clasificó como `Godot 4`.
+- `PackedScene`, `Node2D`, `Sprite2D`, `TileSetAtlasSource`, etc., devolvieron la documentación de clases relacionadas, pero esa documentación no demostraba exclusividad de versión mayor, por lo que permanecieron como `Evidencia insuficiente`.
+- La configuración `run/main_scene` coincidió directamente con la documentación `Setting the main scene` y el texto original de SQLite. Fue rechazada en la primera verificación porque la explicación en lenguaje natural no repetía literalmente la notación de la configuración; sin embargo, al añadir que la documentación describía directamente la clave y su valor estructurado, se ajustó la regla de verificación para aceptarla como evidencia.
+- `doc_version` o `godot_version_tags` son solo versiones de recopilación de documentos y no prueban automáticamente la exclusividad de versión del código. La regla de verificación se ajustó para confirmar la versión solo cuando el cuerpo del JSONL explica explícitamente la diferencia de versión mayor.
+
+### Vacíos de datos confirmados por comparación total con SQLite
+
+Se volvió a buscar en `docs_chunks`, `api_mapping` y `label_prototypes` de SQLite. Ningún registro que incluyera las siguientes expresiones se encontró:
+
+- scene resource header
+- script external resource declaration
+- project format version setting
+- untyped declaration warning setting
+- window stretch aspect setting
+- default clear color setting
+
+Estos casos no son omisiones de JSONL correcto en SQLite, sino ausencia de evidencia directa en los JSONL recopilados actualmente. Por eso el verificador no sustituyó arbitrariamente un resultado de `No relacionado` por `Godot 3` o `Godot 4`.
+
+Las modificaciones a las reglas de verificación se repartieron en los commits `d504f50` y `2222634`, y pasaron todas las 33 pruebas del Source Flow Debugger. No se incluyeron listas específicas de sintaxis de código, nombres de API o claves de configuración en las reglas.
 
 ## Entregables
 
-- [Registros de comparación de los 10 mejores resultados de búsqueda por cada uno de los 134 chunks con SQLite](../../../outputs/source-flow-reports/2026-07-28-hexagonal-map-retrieval.json)
-- [Formato de Source Flow Retrieval Reports](../../../outputs/source-flow-reports/README.md)
+- [Registro de comparación de SQLite y los 10 principales resultados de búsqueda por cada uno de los 134 fragmentos](../../../outputs/source-flow-reports/2026-07-28-hexagonal-map-retrieval.json)
+- [Formato de informes de recuperación de flujo de origen](../../../outputs/source-flow-reports/README.md)

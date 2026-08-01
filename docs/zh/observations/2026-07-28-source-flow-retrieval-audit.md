@@ -1,4 +1,4 @@
-<!-- multilingual-docs: source=docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md lang=zh hash=0b411c7984fd60b09da7bec2029db556dc7dcb9ac2b07dbffac65b61065db69f -->
+<!-- multilingual-docs: source=docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md lang=zh hash=d7d7bb197ef1b8da4d80a4b61dc8ae2ff79c6c769415bd955df5ad6ef591dacf -->
 
 # 2026-07-28 Source Flow Debugger 实际源码搜索报告
 
@@ -81,19 +81,19 @@
 
 #### 块 123: `extends CharacterBody2D`
 
-- 实际第 1 名: `Collision exceptions`
-- `CharacterBody2D` 类文档: 第 17 名
-- `KinematicBody2D -> CharacterBody2D` 映射: 第 6 名
+- 实际第 1 位: `Collision exceptions`
+- `CharacterBody2D` 类文档: 第 17 位
+- `KinematicBody2D -> CharacterBody2D` 映射: 第 6 位
 
-SQLite 中虽然有准确的 `CharacterBody2D` 类文档，但被放在了宽泛的碰撞·移动
-文档之后。这不是数据缺失，而是排名问题。对于简短的声明块，需要将完全匹配的类名和结构字段比普通上下文标记更强地对待。
+SQLite 中虽然有准确的 `CharacterBody2D` 类文档，但被排在更宽泛的碰撞·移动
+文档之后。这不是数据缺失，而是排名问题。对于简短的声明块，需要将完全匹配的类名和结构字段比普通上下文标记更强地处理。
 
 #### 块 124: `tan(deg_to_rad(30))`
 
-- 实际第 1 名: `Setting up the spring arm and camera`
-- `Evaluating expressions`: 第 2 名和第 3 名
+- 实际第 1 位: `Setting up the spring arm and camera`
+- `Evaluating expressions`: 第 2 位和第 3 位
 
-第 1 名文档中也有 `deg_to_rad` 的使用示例，虽然并非完全无关，但解释调用本身的文档被 3D 教程抢占。需要重新排序，以区分直接的 API 说明和简单使用示例。
+第 1 位文档中也有 `deg_to_rad` 的使用示例，虽然并非完全无关，但解释调用本身的文档被 3D 教程抢先。需要重新排序，以区分直接的 API 说明和简单的使用示例。
 
 ### 需要 Qwen 再次验证的结构候选
 
@@ -103,9 +103,9 @@ SQLite 中虽然有准确的 `CharacterBody2D` 类文档，但被放在了宽泛
 
 #### 块 130: 已经使用 `CharacterBody2D` 的节点
 
-`KinematicBody2D -> CharacterBody2D` 映射排在第 3 位。该映射与版本判别有关，但当前块中并不存在旧 API `KinematicBody2D`。这不是迁移警告的批准候选，Qwen 应同时查看 JSONL 与原始块，将其归类为 “Godot 4” 依据或不需要应用。
+`KinematicBody2D -> CharacterBody2D` 映射排在第 3 位。该映射与版本判别有关，但当前块中没有旧 API `KinematicBody2D`。不应作为迁移警告批准的候选，Qwen 应同时查看 JSONL 与原始块，将其归类为 `Godot 4` 依据或无需应用。
 
-两案例的 SQLite JSONL 原文已在机器可读报告的 `reviewCases` 中原样保留。
+这两个案例的 SQLite JSONL 原文已原样保存在机器可读报告的 `reviewCases` 中。
 
 ## `label_prototypes` 为 0 项的原因
 
@@ -114,27 +114,63 @@ SQLite 的原型只有以下两项。
 - `enum PlaneSemanticLabel`
 - `class OpenXRSpatialComponentPlaneSemanticLabelList`
 
-`hexagonal_map` 块中没有这两种输入模式。因此本次执行中 `label_prototypes` 为 0 项，并非遗漏，而是直接结构依据过滤起作用的结果。
+`hexagonal_map` 块中没有这两种输入模式。因此本次运行中 `label_prototypes` 为 0 项并非遗漏，而是直接结构依据过滤器生效的结果。
 
 ## 当前结论
 
 - 返回候选与 SQLite 原文之间的数据一致性已确认。
-- 代表性的项目设置、TileSet、TileMapLayer、移动函数搜索已将直接相关文档置于上位。
-- 并非所有块都已填满候选上限 80 项，候选缩减仍不足。
-- 在简短类声明和单函数调用中，直接文档被后移的情况已被发现。
-- 结构映射仅凭相关标记即可进入候选，Qwen 在关闭状态下无法对批准作出结论。
+- 代表性的项目设置、TileSet、TileMapLayer、移动函数搜索已将直接相关文档放入上位。
+- 并非所有块都达到候选上限 80 项，候选缩减不足。
+- 在简短类声明和单函数调用中，更直接的文档被排到后面的情况已被发现。
+- 结构映射仅凭相关标记即可进入候选，Qwen 在关闭状态下无法对批准与否作出结论。
 
-## 下一次重新运行的依据
+## 下一次重新运行的基准
 
-当 Qwen 接口再次就绪，使用相同提交和相同的 134 个块进行以下补充。
+当 Qwen 接口再次可用时，使用相同提交和相同 134 个块，添加以下内容。
 
 1. 对每个结构候选进行 `Godot 3`、`Godot 4`、`无关`、`依据不足` 分类
-2. 对 `PackedByteArray -> byte[]` 等语言上下文不匹配的候选进行拒绝判定
-3. 在已使用目标 API 的块中是否拒绝迁移应用候选
-4. 对无关的 negative control JSONL 的拒绝判定
-5. 在 embedding 与 reranker 前后直接文档排名的变化
+2. 对 `PackedByteArray -> byte[]` 等语言上下文不匹配的候选进行拒绝判断
+3. 在已经使用目标 API 的块中是否拒绝迁移应用候选
+4. 对无关的 negative control JSONL 的拒绝判断
+5. 在 embedding 与 reranker 前后的直接文档排名变化
 
-## 输出物
+## 2026-08-01 F 策略与 Qwen 再次验证
 
-- [134 个块别的前 10 条搜索结果与 SQLite 对照记录](../../../outputs/source-flow-reports/2026-07-28-hexagonal-map-retrieval.json)
+将相同的外部仓库提交和 `2d/hexagonal_map` 原始 6 个文件重新放入
+Source Flow Debugger GUI。基于最新块划分，生成了共 146 个块。按照 BM25、embedding、union、reranker 的顺序执行的整体搜索审计中，146 个块全部完成，SQLite 中未出现缺失的返回记录、未验证的 provenance、与原文不同的 JSONL。
+
+| 实际文件               | 块  | 确认范围                                                     |
+| --------------------- | ---: | ------------------------------------------------------------ |
+| `project.godot`       |   20 | 全部混合搜索、全部 Qwen 验证、失败块单独重新验证               |
+| `map.tscn`            |    6 | 全部混合搜索与 Qwen 验证                                        |
+| `tileset.tres`        |   54 | 全部搜索审计、atlas source 与最终资源代表验证                    |
+| `tileset_edit.tscn`   |   54 | 全部搜索审计、根节点与 sprite 节点代表验证                       |
+| `troll.gd`            |    3 | 全部混合搜索与 Qwen 验证                                        |
+| `troll.tscn`          |    9 | 全部混合搜索与 Qwen 验证                                        |
+
+### 将搜索与验证分开的结果
+
+- `CharacterBody2D` 声明和节点返回了类文档以及 `KinematicBody2D -> CharacterBody2D` 映射。Qwen 只采纳目标 API 与实际块匹配的映射作为版本依据，判定为 `Godot 4`。
+- `PackedScene`、`Node2D`、`Sprite2D`、`TileSetAtlasSource` 等正常返回了相关类文档，但这些文档未能证明代码的主版本排他性，因而标记为 `依据不足`。
+- `run/main_scene` 设置与 `Setting the main scene` 文档以及 SQLite 原文完全匹配。因自然语言说明未直接重复设置标记，首次验证被拒绝；后续补充规则，使结构化键值与作用被文档直接解释时视为相关依据，验证规则得到完善。
+- `doc_version` 或 `godot_version_tags` 仅是文档收集的版本信息，并未自动证明代码的版本排他性。仅当 JSONL 正文直接说明主版本差异时，才确认版本，验证规则已相应完善。
+
+### 通过 SQLite 全面对照确认的数据空白
+
+以下表达在 GUI 上位候选不准确，导致重新检索 SQLite 的 `docs_chunks`、`api_mapping`、`label_prototypes` 全部 `raw_json`。所有包含准确表达的记录均为 0 项。
+
+- scene resource header
+- script external resource declaration
+- project format version setting
+- untyped declaration warning setting
+- window stretch aspect setting
+- default clear color setting
+
+这些案例说明 SQLite 中已有正确的 JSONL，只是搜索未命中，而不是缺少依据。因此验证器未将 `无关` 随意改为 `Godot 3` 或 `Godot 4`。
+
+验证规则的修改分布在提交 `d504f50`、`2222634` 中，并已通过 33 项 Source Flow Debugger 测试。规则中未将特定代码语法、API 名称、设置键列入白名单。
+
+## 成果
+
+- [每个 134 个块的前 10 条搜索结果与 SQLite 对照记录](../../../outputs/source-flow-reports/2026-07-28-hexagonal-map-retrieval.json)
 - [Source Flow Retrieval Reports 格式](../../../outputs/source-flow-reports/README.md)

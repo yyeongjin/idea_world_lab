@@ -1,10 +1,19 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=es hash=873be2291b983bb37ebd28648241654f028cd69a8c4e6310832ec9a386449acb -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=es hash=44b333e0276402afbb3fdb5667d45886c41104f2511c3ef92dabcf443cb3e162 -->
 
 # Palabras clave de la historia
 
-Para poder retomar la dirección de creación del juego, se anotan las palabras clave de la historia que surgen cada día, organizadas por fecha.
+Para poder retomar la dirección de desarrollo del juego, se dejan registradas las palabras clave de la historia que surgen cada día, organizadas por fecha.
 
 <details open>
+<summary>Agosto de 2026</summary>
+
+## 1 de agosto de 2026
+
+- Mente fuerte
+
+</details>
+
+<details>
 <summary>Julio de 2026</summary>
 
 ## 30 de julio de 2026
@@ -21,7 +30,7 @@ Para poder retomar la dirección de creación del juego, se anotan las palabras 
 
 ## 18 de julio de 2026
 
-- Fuerza vital pura
+- Vitalidad pura
 
 ## 17 de julio de 2026
 
@@ -33,7 +42,7 @@ Para poder retomar la dirección de creación del juego, se anotan las palabras 
 
 ## 12 de julio de 2026
 
-- NPC cuya mentira era la verdad
+- Un NPC cuya mentira era la verdad
 
 ## 10 de julio de 2026
 
@@ -49,6 +58,6 @@ Para poder retomar la dirección de creación del juego, se anotan las palabras 
 
 ## 6 de julio de 2026
 
-- Recuerdo del abuelo
+- Recuerdos del abuelo
 
 </details>

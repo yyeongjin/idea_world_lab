@@ -1,19 +1,28 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=en hash=873be2291b983bb37ebd28648241654f028cd69a8c4e6310832ec9a386449acb -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=en hash=44b333e0276402afbb3fdb5667d45886c41104f2511c3ef92dabcf443cb3e162 -->
 
 # Story Keywords
 
-To be able to continue toward game development direction again, record the story keywords that arise each day by date.
+To be able to continue with game development direction, record the story keywords that arise each day by date.
 
 <details open>
+<summary>August 2026</summary>
+
+## August 1, 2026
+
+- Strong Mind
+
+</details>
+
+<details>
 <summary>July 2026</summary>
 
 ## July 30, 2026
 
-- Unstable biological clock
+- Unstable Biological Clock
 
 ## July 23, 2026
 
-- Secret quest in a dream
+- Secret Quest in a Dream
 
 ## July 21, 2026
 
@@ -21,34 +30,34 @@ To be able to continue toward game development direction again, record the story
 
 ## July 18, 2026
 
-- Pure vitality
+- Pure Vitality
 
 ## July 17, 2026
 
-- Past glory
+- Past Glory
 
 ## July 13, 2026
 
-- Forgotten memory
+- Forgotten Memories
 
 ## July 12, 2026
 
-- NPC whose lie was the truth
+- NPC Who Was a Lie That Was Truth
 
 ## July 10, 2026
 
-- Maze in the dawn
+- Maze in the Dawn
 
 ## July 8, 2026
 
-- Make a wish while looking at the stars.
+- Make a Wish While Watching the Stars.
 
 ## July 7, 2026
 
-- There was a stylish one among the fruits
+- There Was a Fashionable One Among the Fruits
 
 ## July 6, 2026
 
-- Grandfather's recollection
+- Grandfather's Recollection
 
 </details>

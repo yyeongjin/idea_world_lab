@@ -1,4 +1,4 @@
-<!-- multilingual-docs: source=docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md lang=en hash=0b411c7984fd60b09da7bec2029db556dc7dcb9ac2b07dbffac65b61065db69f -->
+<!-- multilingual-docs: source=docs/ko/observations/2026-07-28-source-flow-retrieval-audit.md lang=en hash=d7d7bb197ef1b8da4d80a4b61dc8ae2ff79c6c769415bd955df5ad6ef591dacf -->
 
 # 2026-07-28 Source Flow Debugger Actual Source Search Report
 
@@ -79,59 +79,94 @@ The rank‑1 document for chunk 1 was not top‑ranked solely by BM25 score; i
 
 #### Chunk 123: `extends CharacterBody2D`
 
-- Actual #1: `Collision exceptions`
+- Actual rank 1: `Collision exceptions`
 - `CharacterBody2D` class documentation: rank 17
 - `KinematicBody2D -> CharacterBody2D` mapping: rank 6
 
-SQLite contained the exact `CharacterBody2D` class documentation, but it was placed after the broader collision·movement documentation. This is a ranking issue, not a data‑absence issue. In short declaration chunks, a perfectly matching class name and structural fields need to be treated more strongly than general context tokens.
+SQLite contained the exact `CharacterBody2D` class documentation, but it was placed after the broader collision‑movement documentation. This is a ranking issue, not a data‑absence issue. In short declaration chunks, a perfectly matching class name and structural fields need to be treated more strongly than generic contextual tokens.
 
 #### Chunk 124: `tan(deg_to_rad(30))`
 
-- Actual #1: `Setting up the spring arm and camera`
+- Actual rank 1: `Setting up the spring arm and camera`
 - `Evaluating expressions`: ranks 2 and 3
 
-The #1 document also has an example using `deg_to_rad`, so it is not completely unrelated, but the 3D tutorial outranked the document that explains the call itself. Re‑ranking is needed to separate direct API explanations from simple usage examples.
+The rank‑1 document also includes a `deg_to_rad` usage example, so it is not completely unrelated, but a 3D tutorial outranked a document that actually explains the call itself. Re‑ranking to separate direct API explanations from simple usage examples is needed.
 
 ### Structure Candidates Requiring Qwen Re‑validation
 
 #### Chunk 13: `map.tscn` containing `PackedByteArray`
 
-The `PackedByteArray -> byte[]` mapping appeared at rank 48. The stored JSONL describes a C# collection migration, but the input is a GDScript scene resource. Tokens match, yet the language and applied context differ, so the final approval must not occur at the retrieval stage.
+The `PackedByteArray -> byte[]` mapping appeared at rank 48. The stored JSONL describes a C# collection migration, but the input is a GDScript scene resource. The tokens match, yet the language and applied context differ, so the candidate should not be approved at the retrieval stage.
 
 #### Chunk 130: Node Already Using `CharacterBody2D`
 
-The `KinematicBody2D -> CharacterBody2D` mapping appeared at rank 3. This mapping is relevant for version detection, but the current chunk does not contain the older API `KinematicBody2D`. It is not a candidate for migration warnings; Qwen should view the JSONL and the original chunk together and classify it as “Godot 4” evidence or unnecessary application.
+The `KinematicBody2D -> CharacterBody2D` mapping appeared at rank 3. This mapping is relevant for version detection, but the current chunk does not contain the older API `KinematicBody2D`. It is not a migration‑warning candidate; Qwen should view the JSONL and the original chunk together and classify it as “Godot 4 evidence” or “not applicable”.
 
-The original SQLite JSONL for both cases was preserved unchanged in the machine‑readable report’s `reviewCases`.
+The original SQLite JSONL for both cases was kept unchanged in the machine‑readable report’s `reviewCases`.
 
-## Why `label_prototypes` Has 0 Entries
+## Why `label_prototypes` Has Zero Entries
 
-SQLite’s prototypes consist of only the following two entries:
+SQLite’s prototypes consist of only two entries:
 
 - `enum PlaneSemanticLabel`
 - `class OpenXRSpatialComponentPlaneSemanticLabelList`
 
-The `hexagonal_map` chunk contained neither input pattern. Therefore, the fact that `label_prototypes` is 0 in this run is judged to be the result of the direct‑structure filter operating, not a missing entry.
+The `hexagonal_map` chunk contained neither of these input patterns. Therefore, the zero count for `label_prototypes` in this run is not a omission but the result of the direct‑structure filter operating as intended.
 
 ## Current Conclusions
 
-- Data consistency between returned candidates and the SQLite source has been verified.
+- Data consistency between return candidates and the SQLite originals has been verified.
 - Representative project settings, TileSet, TileMapLayer, and movement‑function searches included the relevant documents in the top ranks.
-- Not all chunks reached the candidate upper limit of 80, so further reduction of candidates is insufficient.
-- In short class declarations and single‑function calls, more direct documentation was found to be pushed down the rankings.
-- Structure mappings can enter the candidate list based solely on related tokens, so Qwen cannot decide approval while it is offline.
+- Not all chunks reached the upper limit of 80 candidates, so candidate reduction is insufficient.
+- Short class declarations and single‑function calls show cases where more direct documentation is pushed down.
+- Structure mappings can enter the candidate list based solely on matching tokens, so Qwen cannot decide approval while offline.
 
 ## Criteria for the Next Re‑run
 
-When the Qwen endpoint is ready again, use the same commit and the same 134 chunks to add the following:
+When the Qwen endpoint is ready again, use the same commit and the same 134 chunks, adding the following items:
 
-1. Classification of each structure candidate as `Godot 3`, `Godot 4`, `Not related`, or `Insufficient evidence`
-2. Decision on rejecting candidates with language‑context mismatches such as `PackedByteArray -> byte[]`
-3. Whether to reject migration‑application candidates in chunks that already use the target API
-4. Decision on rejecting unrelated negative‑control JSONL entries
-5. Direct‑document rank changes before and after applying embeddings and rerankers
+1. Classify each structural candidate as `Godot 3`, `Godot 4`, `Not related`, or `Insufficient evidence`.
+2. Decide whether to reject language‑context‑mismatch candidates such as `PackedByteArray -> byte[]`.
+3. Reject migration‑application candidates in chunks that already use the target API.
+4. Reject unrelated negative‑control JSONL entries.
+5. Observe direct‑document rank changes before and after applying embedding and reranker.
+
+## 2026‑08‑01 F Strategy and Qwen Re‑validation
+
+The same external‑repo commit and the six original files of `2d/hexagonal_map` were re‑inserted into the Source Flow Debugger GUI. Based on the latest chunking, a total of 146 chunks were generated. In the full‑search audit that ran BM25, embedding, union, and reranker sequentially, all 146 chunks completed, and there were no missing return records, unverified provenance, or JSONL differing from the original in SQLite.
+
+| Actual file          | Chunk | Verification scope                                                |
+| -------------------- | ----: | ----------------------------------------------------------------- |
+| `project.godot`      |   20 | Full hybrid search, full Qwen verification, individual re‑check of failed chunks |
+| `map.tscn`           |    6 | Full hybrid search and Qwen verification                         |
+| `tileset.tres`       |   54 | Full search audit, atlas source and final resource representative verification |
+| `tileset_edit.tscn`  |   54 | Full search audit, root node and sprite node representative verification |
+| `troll.gd`           |    3 | Full hybrid search and Qwen verification                          |
+| `troll.tscn`         |    9 | Full hybrid search and Qwen verification                          |
+
+### Results of Separating Search and Verification
+
+- The `CharacterBody2D` declaration and nodes returned the class document and the `KinematicBody2D -> CharacterBody2D` mapping. Qwen adopted only the mapping that matched the target API and the actual chunk as version evidence, labeling it `Godot 4`.
+- `PackedScene`, `Node2D`, `Sprite2D`, `TileSetAtlasSource`, etc., returned the appropriate class documents, but those documents did not demonstrate major‑version exclusivity, so they remained classified as `Insufficient evidence`.
+- The `run/main_scene` setting matched the `Setting the main scene` document and the SQLite original exactly. It was initially rejected because the natural‑language description did not repeat the setting label verbatim; the verification rule was updated to treat a document that directly explains the key‑value pair as valid evidence.
+- `doc_version` or `godot_version_tags` are merely collection‑time version tags and do not automatically prove code version exclusivity. The rule was refined to confirm the major‑version difference only when the JSONL body explicitly explains it.
+
+### Data Gaps Confirmed by Full SQLite Comparison
+
+The following expressions appeared in the GUI’s top candidates but were inaccurate, prompting a re‑search of SQLite’s `docs_chunks`, `api_mapping`, and `label_prototypes` raw JSON. All records containing the exact expressions were zero:
+
+- scene resource header
+- script external resource declaration
+- project format version setting
+- untyped declaration warning setting
+- window stretch aspect setting
+- default clear color setting
+
+These cases show that correct JSONL exists in SQLite; the search simply missed them because the currently collected JSONL lacks direct evidence. Consequently, the verifier did not arbitrarily change a `Not related` return to `Godot 3` or `Godot 4`.
+
+Verification‑rule updates were split across commits `d504f50` and `2222634` and passed all 33 Source Flow Debugger tests. The rules do not embed specific code syntax, API names, or setting keys as hard‑coded lists.
 
 ## Deliverables
 
-- [Top 10 search results per each of the 134 chunks compared with SQLite records](../../../outputs/source-flow-reports/2026-07-28-hexagonal-map-retrieval.json)
+- [Top 10 search results per 134 chunks with SQLite comparison record](../../../outputs/source-flow-reports/2026-07-28-hexagonal-map-retrieval.json)
 - [Source Flow Retrieval Reports format](../../../outputs/source-flow-reports/README.md)

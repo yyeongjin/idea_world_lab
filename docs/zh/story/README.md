@@ -1,15 +1,24 @@
-<!-- multilingual-docs: source=docs/ko/story/README.md lang=zh hash=873be2291b983bb37ebd28648241654f028cd69a8c4e6310832ec9a386449acb -->
+<!-- multilingual-docs: source=docs/ko/story/README.md lang=zh hash=44b333e0276402afbb3fdb5667d45886c41104f2511c3ef92dabcf443cb3e162 -->
 
 # 故事关键词
 
-为了能够重新以游戏制作方向继续，每天将出现的故事关键词按日期记录下来。
+为了能够重新继续游戏制作方向，每天将出现的故事关键词按日期记录下来。
 
 <details open>
+<summary>2026年 8月</summary>
+
+## 2026年 8月 1日
+
+- 坚韧的心智
+
+</details>
+
+<details>
 <summary>2026年 7月</summary>
 
 ## 2026年 7月 30日
 
-- 不稳定的生物时钟
+- 不稳定的生物钟
 
 ## 2026年 7月 23日
 
@@ -25,7 +34,7 @@
 
 ## 2026年 7月 17日
 
-- 过去的荣耀
+- 过去的辉煌
 
 ## 2026年 7月 13日
 
@@ -33,7 +42,7 @@
 
 ## 2026年 7月 12日
 
-- 谎言成真的 NPC
+- 谎言成为真相的 NPC
 
 ## 2026年 7月 10日
 
