@@ -50,6 +50,19 @@
 ## 개발 일지
 
 <details open>
+<summary>2026년 8월</summary>
+
+### 2026 년 8 월 1 일
+
+- 검색 엔진용 태그 자동 생성 계획을 폐기하고, 파일명과 카테고리에서 임의로 만들던 태그 표시를 제거함
+- 글 본문은 바꾸지 않고, 검색 가치가 낮은 오늘의 키워드 기록을 검색 색인과 sitemap에서 제외하도록 정리함
+- Source Flow Debugger에서 실제 Godot 파일 6개를 146개 청크로 나누고, SQLite JSONL 검색 결과의 provenance와 원문을 대조함
+- 검색 노출 가치가 있는 URL 891개만 sitemap에 남기고, story 글과 날짜별 묶음 페이지는 `noindex, follow`와 sitemap 제외 대상으로 분리함
+- 회고: [docs/ko/retrospectives/2026-08-01.md](docs/ko/retrospectives/2026-08-01.md)
+
+</details>
+
+<details>
 <summary>2026년 7월</summary>
 
 ### 2026 년 7 월 30 일

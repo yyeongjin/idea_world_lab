@@ -162,6 +162,63 @@ Qwen 엔드포인트가 다시 준비되면 같은 커밋과 같은 134개 청�
 4. 관련 없는 negative control JSONL의 거절 여부
 5. embedding과 reranker 적용 전후의 직접 문서 순위 변화
 
+## 2026-08-01 F 전략과 Qwen 재검증
+
+같은 외부 저장소 커밋과 `2d/hexagonal_map` 원본 6개 파일을
+Source Flow Debugger GUI에 다시 넣었다. 최신 청킹 기준으로는 전체
+146개 청크가 생성됐다. BM25, embedding, union, reranker를 순서대로
+실행한 전체 검색 감사에서 146개 청크가 모두 완료됐고, SQLite에서
+누락된 반환 레코드, 검증되지 않은 provenance, 원문과 다른 JSONL은
+없었다.
+
+| 실제 파일           | 청크 | 확인 범위                                                   |
+| ------------------- | ---: | ----------------------------------------------------------- |
+| `project.godot`     |   20 | 전체 하이브리드 검색, 전체 Qwen 검증, 실패 청크 개별 재검증 |
+| `map.tscn`          |    6 | 전체 하이브리드 검색과 Qwen 검증                            |
+| `tileset.tres`      |   54 | 전체 검색 감사, atlas source와 최종 resource 대표 검증      |
+| `tileset_edit.tscn` |   54 | 전체 검색 감사, 루트 노드와 sprite 노드 대표 검증           |
+| `troll.gd`          |    3 | 전체 하이브리드 검색과 Qwen 검증                            |
+| `troll.tscn`        |    9 | 전체 하이브리드 검색과 Qwen 검증                            |
+
+### 검색과 검증을 나눠 본 결과
+
+- `CharacterBody2D` 선언과 노드는 클래스 문서와
+  `KinematicBody2D -> CharacterBody2D` 매핑을 반환했다. Qwen은 타겟
+  API와 실제 청크가 일치하는 매핑만 버전 근거로 채택해
+  `Godot 4`로 판정했다.
+- `PackedScene`, `Node2D`, `Sprite2D`, `TileSetAtlasSource` 등은 관련 클래스
+  문서를 정상적으로 반환했지만, 해당 문서가 코드의 메이저 버전
+  배타성을 입증하지는 않아 `근거 부족`으로 남았다.
+- `run/main_scene` 설정은 `Setting the main scene` 문서와 SQLite 원문이
+  직접 맞았다. 자연어 설명이 설정 표기를 그대로 반복하지 않았다는
+  이유로 첫 검증에서 거절됐으나, 구조화된 키의 값과 역할을 문서가
+  직접 설명하면 관련 근거로 취급하도록 검증 규칙을 보완했다.
+- `doc_version` 또는 `godot_version_tags`는 문서 수집 버전일 뿐 코드의
+  버전 배타성을 자동으로 입증하지 않는다. JSONL 본문이 메이저 버전
+  차이를 직접 설명할 때만 버전을 확정하도록 검증 규칙을 보완했다.
+
+### SQLite 전체 대조로 확인한 데이터 공백
+
+다음 표현은 GUI 상위 후보가 부정확해 SQLite의 `docs_chunks`,
+`api_mapping`, `label_prototypes` 전체 `raw_json`을 다시 검색했다. 정확한
+표현을 포함한 레코드는 모두 0건이었다.
+
+- scene resource header
+- script external resource declaration
+- project format version setting
+- untyped declaration warning setting
+- window stretch aspect setting
+- default clear color setting
+
+이 사례들은 올바른 JSONL이 SQLite에 있는데 검색이 놓친 것이 아니라,
+현재 수집된 JSONL에 직접 근거가 없는 상태다. 따라서 검증기가
+`관련 없음`을 반환하는 것을 임의로 `Godot 3` 또는 `Godot 4`로
+바꾸지 않았다.
+
+검증 규칙 수정은 커밋 `d504f50`, `2222634`에 나눠 반영했고,
+Source Flow Debugger 테스트 33개를 모두 통과했다. 규칙에 특정 코드
+문법, API 이름, 설정 키를 목록으로 넣지 않았다.
+
 ## 산출물
 
 - [134개 청크별 상위 10개 검색 결과와 SQLite 대조 기록](../../../outputs/source-flow-reports/2026-07-28-hexagonal-map-retrieval.json)

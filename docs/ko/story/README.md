@@ -3,6 +3,15 @@
 게임 제작 방향으로 다시 이어갈 수 있도록, 매일 떠오른 스토리 키워드를 날짜별로 남긴다.
 
 <details open>
+<summary>2026년 8월</summary>
+
+## 2026년 8월 1일
+
+- 강인한 마인드
+
+</details>
+
+<details>
 <summary>2026년 7월</summary>
 
 ## 2026년 7월 30일

@@ -312,6 +312,69 @@ export function findExactIdentityMatches(query, candidate, queryTokenSet) {
   );
 }
 
+export function buildEvidenceMatchHints(query, candidate) {
+  const queryTokens = new Set(structuredAtomicTokens(query));
+  const record = candidate.record ?? {};
+  const matches = (...values) => {
+    const evidenceTokens = structuredAtomicTokens(values.map(valueToText).join('\n')).flatMap(
+      (token) => [token, ...token.split(/[.$:/-]+/u)],
+    );
+    return [...new Set(evidenceTokens)].filter((token) => queryTokens.has(token));
+  };
+
+  const common = {
+    sourceStructuredTokens: [...queryTokens],
+  };
+  if (candidate.table === 'docs_chunks') {
+    const primaryIdentityMatches = matches(record.heading, record.symbol);
+    const contentMatches = matches(record.content);
+    const codeBlockMatches = matches(record.code_blocks);
+    const apiSymbolMatches = matches(record.api_symbols);
+    return {
+      ...common,
+      hasAnyEvidenceMatch: [
+        primaryIdentityMatches,
+        contentMatches,
+        codeBlockMatches,
+        apiSymbolMatches,
+      ].some((items) => items.length > 0),
+      primaryIdentityMatches,
+      contentMatches,
+      codeBlockMatches,
+      apiSymbolMatches,
+    };
+  }
+  if (candidate.table === 'api_mapping') {
+    const sourceSideMatches = matches(record.source_api);
+    const targetSideMatches = matches(record.target_api);
+    const matchTermMatches = matches(record.match_terms);
+    return {
+      ...common,
+      hasAnyEvidenceMatch: [sourceSideMatches, targetSideMatches, matchTermMatches].some(
+        (items) => items.length > 0,
+      ),
+      sourceSideMatches,
+      targetSideMatches,
+      matchTermMatches,
+    };
+  }
+  if (candidate.table === 'label_prototypes') {
+    const inputPatternMatches = matches(record.input_pattern);
+    const requiredPatternMatches = matches(record.validator_rules?.required_when_seen_in_code);
+    const rejectedPatternMatches = matches(record.validator_rules?.reject_when_seen_in_code);
+    return {
+      ...common,
+      hasAnyEvidenceMatch: [inputPatternMatches, requiredPatternMatches, rejectedPatternMatches].some(
+        (items) => items.length > 0,
+      ),
+      inputPatternMatches,
+      requiredPatternMatches,
+      rejectedPatternMatches,
+    };
+  }
+  return { ...common, hasAnyEvidenceMatch: false };
+}
+
 function structuredAtomicTokens(value) {
   return (
     String(value ?? '')

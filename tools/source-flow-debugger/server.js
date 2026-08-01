@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { analyzeSourceFlow, SAMPLE_INPUT } from './flow.js';
 import {
   applyRerankResponse,
+  buildEvidenceMatchHints,
   buildSearchDocument,
   candidateToJsonLine,
   hasDirectStructuredEvidence,
@@ -1392,19 +1393,21 @@ async function requestDirectEvidenceDecision({
       signal,
     });
   }
+  const sourceTokens = [...new Set(tokenizeCodeText(chunkText))];
+  const evidenceMatchHints = buildEvidenceMatchHints(chunkText, candidate);
   const tableRule = {
     docs_chunks:
-      'content, code_blocks, api_symbols 중 하나 이상이 SOURCE_CODE와 직접 맞을 때만 관련 근거로 본다. 직접 맞는 근거의 godot_version_tags가 한 메이저 버전을 명확히 가리키면 그 버전을, 버전이 없거나 서로 섞이면 근거 부족을 출력한다.',
+      'hasAnyEvidenceMatch가 false면 관련 없음을 출력한다. 그 외에는 heading, symbol, content, code_blocks가 SOURCE_CODE의 실제 선언, 호출, 값 또는 동작 흐름을 직접 설명하는지 판정한다. primaryIdentityMatches는 heading 또는 symbol과 SOURCE_CODE의 구조화 식별자가 정확히 겹친 결과이므로, 값이 있으면 그 문서의 중심 대상을 직접 설명하는 근거로 취급한다. contentMatches 또는 codeBlockMatches가 있으면 해당 표현을 문서가 중심적으로 설명하는지 문맥을 확인한다. 직렬화된 표기와 자연어 설명의 표면이 달라도 payload가 SOURCE_CODE의 구조화된 키 또는 대상과 그 값이나 역할을 전체적으로 직접 설명하면 관련 근거로 취급한다. 단어 일부나 넓은 동작만 겹치는 것은 해당하지 않는다. apiSymbolMatches만 있거나 예제에서 우연히 사용된 표현은 직접 근거가 아니다. SOURCE_CODE에 없는 별도 절차나 동작이 중심인 문서는 관련 없음이다. 직접 관련성을 통과해도 doc_version과 godot_version_tags는 해당 문서가 수집된 버전일 뿐, SOURCE_CODE가 그 메이저 버전에만 속한다는 근거가 아니다. payload의 본문이 메이저 버전 사이의 도입, 제거, 변경 또는 비호환성을 직접 설명하고 SOURCE_CODE가 그 차이의 한쪽과 일치할 때만 Godot 3 또는 Godot 4를 출력한다. 직접 관련은 있지만 버전 배타성을 입증하지 못하면 근거 부족을 출력한다.',
     api_mapping:
-      'source_api, target_api, match_terms 중 SOURCE_CODE와 직접 맞는 쪽을 찾고, 그쪽에 대응하는 godot_from 또는 godot_to의 메이저 버전을 출력한다. negative_patterns에 해당하거나 어느 쪽인지 정할 수 없으면 각각 관련 없음 또는 근거 부족을 출력한다.',
+      'hasAnyEvidenceMatch가 false면 관련 없음을 출력한다. sourceSideMatches가 있으면 godot_from, targetSideMatches가 있으면 godot_to의 메이저 버전을 출력한다. 양쪽이 모두 맞거나 matchTermMatches만 있어 어느 쪽인지 정할 수 없으면 근거 부족을 출력한다. 어느 쪽도 맞지 않거나 negative_patterns에만 해당하면 관련 없음을 출력한다.',
     label_prototypes:
-      'input_pattern 또는 validator_rules의 근거가 SOURCE_CODE와 직접 맞을 때만 관련 근거로 본다. 직접 맞아도 JSONL만으로 메이저 버전을 정할 수 없으면 근거 부족을 출력하고, reject_when_seen_in_code에 해당하면 관련 없음을 출력한다.',
+      'hasAnyEvidenceMatch가 false면 관련 없음을 출력한다. input_pattern 또는 validator_rules의 근거가 SOURCE_CODE와 직접 맞을 때만 관련 근거로 본다. 직접 맞아도 JSONL만으로 메이저 버전을 정할 수 없으면 근거 부족을 출력하고, reject_when_seen_in_code에 해당하면 관련 없음을 출력한다.',
   }[candidate.table];
   const messages = [
     {
       role: 'system',
       content:
-        '너는 JSONL 근거 기반 버전 판정기다. 모델의 사전 지식이나 넓은 주제 유사성을 사용하지 말고, SOURCE_CODE와 JSONL 한 줄에 실제로 적힌 내용 및 버전 필드만 비교한다. 직접 일치하는 근거가 특정 메이저 버전을 명확히 가리키면 Godot 3 또는 Godot 4, 직접 관련은 있지만 버전을 정할 수 없거나 근거가 충돌하면 근거 부족, 직접 관련이 없으면 관련 없음을 출력한다. 답변은 허용된 네 값 중 하나만 출력한다.',
+        '너는 JSONL 근거 기반 버전 판정기다. 반드시 직접 관련성 판정과 버전 판정을 순서대로 수행한다. EVIDENCE_MATCH_HINTS는 SOURCE_CODE와 JSONL 필드를 기계적으로 비교한 결과이며 모델 추론이 아니다. 먼저 SOURCE_CODE에 실제로 적힌 선언, 호출, 값 또는 동작 흐름을 JSONL 한 줄이 직접 설명하는지 확인한다. 후보 payload, api_symbols와 버전 필드는 SOURCE_CODE가 아니며, 버전 필드가 있다는 이유만으로 관련 근거가 되지 않는다. 식별자 하나나 넓은 주제만 겹치고 JSONL의 중심 절차가 SOURCE_CODE에 없으면 관련 없음을 출력한다. 직접 관련성을 통과한 근거만 버전 판정에 사용한다. 특히 문서의 버전 메타데이터는 수집 시점을 뜻할 뿐 코드의 버전 배타성을 뜻하지 않는다. JSONL payload가 메이저 버전 간 차이를 직접 설명하고 SOURCE_CODE가 그 차이의 한쪽과 일치할 때만 버전을 확정한다. 직접 관련은 있지만 버전 배타성을 입증하지 못하거나 충돌하면 근거 부족을 출력하며, 단순한 유사성은 근거 부족이 아니라 관련 없음이다. 모델의 사전 지식이나 추측을 사용하지 않는다. 답변은 Godot 3, Godot 4, 관련 없음, 근거 부족 중 하나만 출력한다.',
     },
     {
       role: 'user',
@@ -1416,6 +1419,15 @@ async function requestDirectEvidenceDecision({
         candidateToJsonLine(candidate),
         '',
         'SOURCE_CODE:',
+        chunkText,
+        '',
+        'SOURCE_TOKEN_SET:',
+        JSON.stringify(sourceTokens),
+        '',
+        'EVIDENCE_MATCH_HINTS:',
+        JSON.stringify(evidenceMatchHints),
+        '',
+        'SOURCE_CODE_REPEAT:',
         chunkText,
         '',
         'JSONL에 적힌 직접 근거만 사용해 SOURCE_CODE의 메이저 버전을 판정하라.',

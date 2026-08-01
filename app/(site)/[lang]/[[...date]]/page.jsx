@@ -12,6 +12,7 @@ import {
   getTopicData,
   getTopicPages,
   isSupportedLanguage,
+  isSearchIndexableCategory,
   LANGUAGES,
 } from '../../../../src/journal.js';
 import {
@@ -83,6 +84,7 @@ export async function generateMetadata({ params }) {
         url: `/${lang}/topics/${topicData.activeTopic.category}`,
       }),
       title: `${topicData.activeTopic.label} | ${SITE_NAME}`,
+      ...searchRobots(topicData.activeTopic.category),
       twitter: {
         card: 'summary_large_image',
         description,
@@ -118,6 +120,7 @@ export async function generateMetadata({ params }) {
         url: absoluteUrl(entryData.currentEntry.href),
       },
       title,
+      ...searchRobots(entryData.currentEntry.category),
       twitter: {
         card: 'summary_large_image',
         description: entryData.currentEntry.excerpt,
@@ -160,6 +163,17 @@ export async function generateMetadata({ params }) {
       title,
     },
   };
+}
+
+function searchRobots(category) {
+  return isSearchIndexableCategory(category)
+    ? {}
+    : {
+        robots: {
+          follow: true,
+          index: false,
+        },
+      };
 }
 
 export default async function JournalPage({ params }) {

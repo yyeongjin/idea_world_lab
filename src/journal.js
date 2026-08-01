@@ -208,6 +208,7 @@ const CATEGORY_ORDER = {
   database: 6,
   meetings: 7,
 };
+const SEARCH_EXCLUDED_CATEGORIES = new Set(['story']);
 
 const IMAGE_EXTENSIONS = new Set(['.gif', '.jpg', '.jpeg', '.png', '.svg', '.webp']);
 const MONTH_NAMES = new Map(
@@ -345,7 +346,6 @@ export function getJournalData(lang = 'ko', activeDate, options = {}) {
     overviewHtml: includeOverview ? renderReadmeOverview(activeLang) : '',
     previousDate:
       activeIndex >= 0 && activeIndex < dates.length - 1 ? dates[activeIndex + 1] : null,
-    tags: tagsForEntries(activeEntries),
     topicNav: topicNavForEntries(entries, activeLang),
   };
 }
@@ -359,7 +359,6 @@ export function getOverviewData(lang = 'ko') {
     entries: [],
     nextDate: null,
     previousDate: null,
-    tags: [],
     view: 'overview',
   };
 }
@@ -390,7 +389,6 @@ export function getHomeData(lang = 'ko', limit = 12) {
     homeEntries,
     nextDate: null,
     previousDate: null,
-    tags: [],
     view: 'home',
   };
 }
@@ -435,7 +433,6 @@ export function getEntryData(lang = 'ko', date, slug) {
     entryAlternates: getEntryAlternates(currentEntry),
     entries: [currentEntry],
     structuredData: entryStructuredData(currentEntry, data),
-    tags: currentEntry.tags,
     view: 'entry',
   };
 }
@@ -463,7 +460,6 @@ export function getTopicData(lang = 'ko', category) {
     entries: [],
     nextDate: null,
     previousDate: null,
-    tags: [],
     topicEntries,
     topicNav,
     view: 'topic',
@@ -497,6 +493,10 @@ export function getEntryPages(lang = 'ko') {
     );
 }
 
+export function isSearchIndexableCategory(category) {
+  return !SEARCH_EXCLUDED_CATEGORIES.has(category);
+}
+
 export function getTopicPages(lang = 'ko') {
   const activeLang = isSupportedLanguage(lang) ? lang : 'ko';
   return topicNavForEntries(visibleEntriesForLang(activeLang), activeLang);
@@ -515,7 +515,6 @@ export function getEntryContentData(lang = 'ko', date, id) {
   return {
     html: entry.html,
     href: entry.href,
-    tags: entry.tags,
   };
 }
 
@@ -531,7 +530,6 @@ export function getLicenseData(lang = 'ko') {
     licenseHtml: renderPlainText(content),
     nextDate: null,
     previousDate: null,
-    tags: [],
     view: 'license',
   };
 }
@@ -771,7 +769,6 @@ function buildEntry({
     sourceCanonicalRelative: sourceCanonicalRelative || sourceRelative,
     sourceLabel,
     sourceRelative,
-    tags: tagsForCategory(category, sourceRelative),
     title: cleanHeading(title),
   };
 }
@@ -1171,19 +1168,6 @@ function groupDatesByMonth(dates, lang) {
   return [...groups.values()];
 }
 
-function tagsForEntries(entries) {
-  const seen = new Set();
-  return entries
-    .flatMap((entry) => entry.tags)
-    .filter((tag) => {
-      if (seen.has(tag)) {
-        return false;
-      }
-      seen.add(tag);
-      return true;
-    });
-}
-
 function topicNavForEntries(entries, lang) {
   const counts = entries
     .filter((entry) => entry.href)
@@ -1208,19 +1192,6 @@ function topicNavForEntries(entries, lang) {
     const orderB = CATEGORY_ORDER[b.category] ?? 50;
     return orderA - orderB || a.label.localeCompare(b.label);
   });
-}
-
-function tagsForCategory(category, relative) {
-  const tags = [categoryLabel(category)];
-  const parts = relative.split('/');
-  const fileTag = parts
-    .at(-1)
-    ?.replace(/\.md$/, '')
-    .replace(/^20\d{2}-\d{2}-\d{2}-?/, '');
-  if (fileTag && fileTag !== 'README') {
-    tags.push(fileTag.split('-').slice(0, 2).join(' '));
-  }
-  return tags.slice(0, 3);
 }
 
 function categoryFromRelative(relative) {
