@@ -1,1001 +1,1683 @@
-# 2026-08-03 FirstPersonStarter SQLite raw 검색 보고서
+# 2026-08-03 FirstPersonStarter F 전략 랭킹 누락 보고서
 
-## execution_record
+## 목적
 
-```json
-{
-  "repository": "Whimfoome/godot-FirstPersonStarter",
-  "commit": "893db99a10eedadbd8189c040fb4d41fdf6ca46a",
-  "license": "MIT",
-  "status": "completed",
-  "scope": "full_repository_godot_sources",
-  "bucket_file_count": 15,
-  "processed_source_files": 12,
-  "excluded_files": ["LICENSE", "README.md", "_SOURCE_MANIFEST.json"],
-  "source_files": [
-    "Levels/Main/Geometry/Floor.tscn",
-    "Levels/Main/Geometry/Wall.tscn",
-    "Levels/Main/L_Main.gd",
-    "Levels/Main/L_Main.tscn",
-    "Levels/Main/Materials/M_Dark.tres",
-    "Player/Head.gd",
-    "Player/Head.tscn",
-    "Player/MovementController.gd",
-    "Player/MovementController.tscn",
-    "Player/Player.tscn",
-    "Player/Sprint.gd",
-    "project.godot"
-  ],
-  "execution": {
-    "complete": true,
-    "degraded": false,
-    "analysis": {
-      "fileCount": 12,
-      "includedFileCount": 12,
-      "excludedFileCount": 0,
-      "chunkCount": 154,
-      "astChunkCount": 25,
-      "directChunkCount": 129,
-      "retrieverInputCount": 154
-    },
-    "audit": {
-      "totalChunks": 154,
-      "processedChunks": 154,
-      "maxChunks": 200,
-      "deadlineMs": 1800000,
-      "elapsedMs": 563844,
-      "truncated": false,
-      "truncationReason": null
-    },
-    "validation": {
-      "status": "not_run",
-      "reason": "retrieval-only audit"
-    },
-    "stages": {
-      "bm25": {
-        "completedChunks": 154,
-        "failedChunks": 0,
-        "skippedChunks": 0,
-        "returnedCandidates": 12320
-      },
-      "embedding": {
-        "completedChunks": 154,
-        "failedChunks": 0,
-        "skippedChunks": 0,
-        "returnedCandidates": 9932
-      },
-      "union": {
-        "completedChunks": 154,
-        "failedChunks": 0,
-        "skippedChunks": 0,
-        "returnedCandidates": 17791
-      },
-      "reranker": {
-        "completedChunks": 154,
-        "failedChunks": 0,
-        "skippedChunks": 0,
-        "returnedCandidates": 770
-      }
-    },
-    "sqliteAudit": {
-      "returnedCandidateOccurrences": 770,
-      "uniqueCandidates": 238,
-      "missingCandidates": 0,
-      "unverifiedCandidates": 0,
-      "rawJsonMismatches": 0
-    }
-  }
+반환 레코드와 SQLite 원문이 같은지만 확인하지 않고, 실제 소스 청크마다 F
+전략을 실행한 직후 SQLite 전체를 다시 읽었다. 이 보고서는 SQLite에 관련
+문서가 있었지만 F 전략 상위 5개 랭킹에는 들지 못한 사례만 기록한다.
+
+누락을 주장한 모든 레코드는 이 문서의 `SQLite raw_json 원문` 부록에 실제
+저장값 전체를 함께 남겼다. Qwen은 실행하지 않았으며 검색 랭킹만 다룬다.
+
+## 고정 입력
+
+- 저장소: `Whimfoome/godot-FirstPersonStarter`
+- 커밋: `893db99a10eedadbd8189c040fb4d41fdf6ca46a`
+- 라이선스: MIT
+- 범위: Godot 소스 12개 전체, 154개 청크
+- SQLite: `outputs/godot-rag-sqlite/godot-rag.sqlite3`
+
+## 반복 검증 방법
+
+154개 청크마다 `F 전략 실행 → SQLite 연결 새로 열기 → 원문 3,400개 전부
+읽기 → 검증된 원문 3,399개 full BM25 점수화 → 임베딩 3,399개 전수
+유사도 계산 → 기존 상위 5개와 공동 reranker 비교`를 각각 다시 수행했다.
+
+공동 순위에 새로 들어온 것만으로는 누락이라 하지 않았다. 실제 SQLite 레코드의
+주 식별자인 `docs_chunks.symbol`, `api_mapping.source_api`,
+`api_mapping.target_api`, `label_prototypes.label`이 청크 식별자와 직접 같고
+`negative_patterns`와 충돌하지 않는 경우만 확정했다. 특정 문법이나 단어
+목록은 사용하지 않았다.
+
+## 전체 결과
+
+| 항목 | 결과 |
+| --- | ---: |
+| F 전략 실행 | 154회 |
+| F 전략 직후 SQLite 전체 재조회 | 154회 |
+| SQLite 원문 읽기 | 523,600건 |
+| 검증 원문 full BM25 점수화 | 523,446건 |
+| SQLite 임베딩 행 읽기·점수화 | 523,446건 |
+| 공동 reranker 신규 후보 | 320건 |
+| 주 식별자로 확정한 랭킹 누락 | 38건 |
+| 확정 누락이 있는 청크 | 38개 |
+| 고유 확정 누락 레코드 | 11개 |
+| 직접 근거 부족·negative 충돌로 주장하지 않은 후보 | 282건 |
+
+SQLite 원문 3,400개는 `docs_chunks` 2,265개, `api_mapping` 1,133개,
+`label_prototypes` 2개다. `api_mapping:godot3-to-4:map_force_update`는
+provenance가 `sha256_mismatch`라 검색 대상과 임베딩에서 제외됐지만 원문
+전체 재조회에는 포함했다.
+
+## 랭킹 누락 요약
+
+| 청크 | 소스·라인 | SQLite에는 있었지만 F 상위 5개에는 없던 레코드 | 주 식별자 | 공동 순위·점수 |
+| -: | --- | --- | --- | --- |
+| 3 | `Levels/Main/Geometry/Floor.tscn` · `L006-L007` | R001 `api_mapping:godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1위 · -8.53125 |
+| 10 | `Levels/Main/Geometry/Wall.tscn` · `L027-L028` | R001 `api_mapping:godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1위 · -3.697265625 |
+| 12 | `Levels/Main/Geometry/Wall.tscn` · `L033-L035` | R008 `docs_chunks:godot-stable:pages/classes__class_mesh__1849454a.md#section-0004` | `symbol`: Mesh | 5위 · -8.53125 |
+| 18 | `Levels/Main/L_Main.gd` · `L067-L076` | R003 `api_mapping:godot3-to-4:input` | `source_api`: Input | 4위 · 1.2802734375 |
+| 19 | `Levels/Main/L_Main.gd` · `L081-L084` | R004 `api_mapping:godot3-to-4:inputeventmousebutton-to-inputeventmousebutton` | `source_api`: InputEventMouseButton | 2위 · 5.6875 |
+| 21 | `Levels/Main/L_Main.tscn` · `L090` | R010 `docs_chunks:godot-stable:pages/classes__class_script__3ee77a29.md#section-0001` | `symbol`: Script | 5위 · -8.53125 |
+| 23 | `Levels/Main/L_Main.tscn` · `L092` | R009 `docs_chunks:godot-stable:pages/classes__class_packedscene__e04a0ad9.md#section-0004` | `symbol`: PackedScene | 5위 · -6.2578125 |
+| 26 | `Levels/Main/L_Main.tscn` · `L096-L097` | R001 `api_mapping:godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1위 · -8.53125 |
+| 28 | `Levels/Main/L_Main.tscn` · `L102-L103` | R001 `api_mapping:godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1위 · -7.39453125 |
+| 30 | `Levels/Main/L_Main.tscn` · `L108-L109` | R001 `api_mapping:godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1위 · -6.2578125 |
+| 32 | `Levels/Main/L_Main.tscn` · `L114-L115` | R001 `api_mapping:godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1위 · -7.39453125 |
+| 34 | `Levels/Main/L_Main.tscn` · `L120-L121` | R001 `api_mapping:godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1위 · -6.828125 |
+| 36 | `Levels/Main/L_Main.tscn` · `L126-L127` | R001 `api_mapping:godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1위 · -6.828125 |
+| 38 | `Levels/Main/L_Main.tscn` · `L132-L133` | R001 `api_mapping:godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1위 · -5.6875 |
+| 40 | `Levels/Main/L_Main.tscn` · `L138-L139` | R001 `api_mapping:godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1위 · -6.2578125 |
+| 43 | `Levels/Main/L_Main.tscn` · `L148-L149` | R006 `api_mapping:godot3-to-4:sky-to-sky` | `source_api`: Sky | 1위 · -6.828125 |
+| 45 | `Levels/Main/L_Main.tscn` · `L159-L160` | R007 `api_mapping:godot3-to-4:spatial-to-node3d` | `target_api`: Node3D | 4위 · -8.53125 |
+| 47 | `Levels/Main/L_Main.tscn` · `L165` | R007 `api_mapping:godot3-to-4:spatial-to-node3d` | `target_api`: Node3D | 1위 · -3.4140625 |
+| 53 | `Levels/Main/L_Main.tscn` · `L181-L184` | R005 `api_mapping:godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D | 4위 · -10.2421875 |
+| 56 | `Levels/Main/L_Main.tscn` · `L191-L194` | R005 `api_mapping:godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D | 3위 · -10.2421875 |
+| 59 | `Levels/Main/L_Main.tscn` · `L201-L204` | R005 `api_mapping:godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D | 5위 · -10.2421875 |
+| 62 | `Levels/Main/L_Main.tscn` · `L211-L214` | R005 `api_mapping:godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D | 3위 · -8.53125 |
+| 65 | `Levels/Main/L_Main.tscn` · `L221-L224` | R005 `api_mapping:godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D | 4위 · -10.2421875 |
+| 68 | `Levels/Main/L_Main.tscn` · `L231-L234` | R005 `api_mapping:godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D | 2위 · -8.53125 |
+| 71 | `Levels/Main/L_Main.tscn` · `L241-L244` | R008 `docs_chunks:godot-stable:pages/classes__class_mesh__1849454a.md#section-0004` | `symbol`: Mesh | 4위 · -11.375 |
+| 77 | `Levels/Main/L_Main.tscn` · `L261-L264` | R005 `api_mapping:godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D | 4위 · -11.375 |
+| 80 | `Levels/Main/L_Main.tscn` · `L271-L274` | R005 `api_mapping:godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D | 4위 · -9.1015625 |
+| 83 | `Levels/Main/L_Main.tscn` · `L281-L284` | R005 `api_mapping:godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D | 1위 · -7.96484375 |
+| 86 | `Levels/Main/L_Main.tscn` · `L291-L294` | R005 `api_mapping:godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D | 2위 · -11.375 |
+| 89 | `Levels/Main/L_Main.tscn` · `L301-L304` | R005 `api_mapping:godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D | 4위 · -11.375 |
+| 95 | `Levels/Main/Materials/M_Dark.tres` · `L323` | R011 `docs_chunks:godot-stable:pages/tutorials__3d__standard_material_3d__f5b95e26.md#section-0003` | `symbol`: StandardMaterial3D | 4위 · -7.96484375 |
+| 99 | `Player/Head.gd` · `L340-L341` | R002 `api_mapping:godot3-to-4:camera-to-camera3d` | `source_api`: Camera | 5위 · 1.1376953125 |
+| 107 | `Player/Head.tscn` · `L388-L390` | R007 `api_mapping:godot3-to-4:spatial-to-node3d` | `target_api`: Node3D | 3위 · -7.96484375 |
+| 108 | `Player/Head.tscn` · `L392-L393` | R002 `api_mapping:godot3-to-4:camera-to-camera3d` | `source_api`: Camera | 2위 · 2.560546875 |
+| 117 | `Player/MovementController.tscn` · `L464` | R010 `docs_chunks:godot-stable:pages/classes__class_script__3ee77a29.md#section-0001` | `symbol`: Script | 4위 · -7.39453125 |
+| 130 | `Player/Sprint.gd` · `L501-L502` | R002 `api_mapping:godot3-to-4:camera-to-camera3d` | `target_api`: Camera3D | 1위 · 0.12445068359375 |
+| 133 | `Player/Sprint.gd` · `L520-L522` | R003 `api_mapping:godot3-to-4:input` | `source_api`: Input | 2위 · -1.421875 |
+| 140 | `project.godot` · `L543-L551` | R003 `api_mapping:godot3-to-4:input` | `source_api`: Input | 3위 · -3.12890625 |
+
+## 청크별 근거
+
+### 청크 3: Levels/Main/Geometry/Floor.tscn · L006-L007
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[sub_resource type="BoxMesh" id="BoxMesh_srxwf"]
+size = Vector3(40, 0.5, 40)
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0001` | 5.402471330218634 |  |  |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0003` | 7.6303455132138 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_csgbox3d__dcdb1f49.md#section-0001` | 12.398454018396787 | 0.4145832264563105 | -12.515625 |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_boxoccluder3d__ac894302.md#section-0001` | 11.92934629697452 | 0.4771312728709164 | -12.515625 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_navigationmesh__9bed6dd3.md#section-0002` | 17.41342721337562 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R001 | `api_mapping` | `godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1 | 3 | 1위 · -8.53125 |
+
+### 청크 10: Levels/Main/Geometry/Wall.tscn · L027-L028
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[sub_resource type="BoxMesh" id="BoxMesh_7y6gq"]
+size = Vector3(40, 12, 1)
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0002` | 5.2400546011982945 |  |  |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0004` | 5.435346314890476 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_boxoccluder3d__ac894302.md#section-0001` | 13.462479490529294 | 0.4661623570458102 | -8.53125 |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_csgbox3d__dcdb1f49.md#section-0001` | 13.769395542185187 | 0.3991830948189133 | -9.1015625 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_primitivemesh__8048e63f.md#section-0001` | 15.00893036590965 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R001 | `api_mapping` | `godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1 | 3 | 1위 · -3.697265625 |
+
+### 청크 12: Levels/Main/Geometry/Wall.tscn · L033-L035
+
+SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__class_mesh__1849454a.md#section-0004(공동 5위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="Wall" type="MeshInstance3D"]
+mesh = SubResource( "BoxMesh_7y6gq" )
+surface_material_override/0 = ExtResource( "1_h7iyj" )
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_meshinstance3d__c09f8218.md#section-0001` | 30.782669040680453 | 0.47819549267034545 | -4.55078125 |
+| 2 | `api_mapping` | `godot3-to-4:meshinstance3d` | 12.551148153170821 |  | -5.6875 |
+| 3 | `docs_chunks` | `godot-stable:pages/tutorials__3d__global_illumination__using_lightmap_gi__91accf48.md#section-0002` | 13.58273836502871 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/tutorials__3d__procedural_geometry__index__dedf186d.md#section-0005` | 23.016749289951658 | 0.5588036561192485 | -5.6875 |
+| 5 | `docs_chunks` | `godot-stable:pages/tutorials__3d__procedural_geometry__index__dedf186d.md#section-0003` | 20.590364507427537 | 0.42580991186016404 | -7.39453125 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R008 | `docs_chunks` | `godot-stable:pages/classes__class_mesh__1849454a.md#section-0004` | `symbol`: Mesh | 4 | 3 | 5위 · -8.53125 |
+
+### 청크 18: Levels/Main/L_Main.gd · L067-L076
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:input(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		get_tree().quit() # Quits the game
+
+	if event.is_action_pressed(&"change_mouse_input"):
+		match Input.get_mouse_mode():
+			Input.MOUSE_MODE_CAPTURED:
+				Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+			Input.MOUSE_MODE_VISIBLE:
+				Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/tutorials__inputs__inputevent__2f3b13c0.md#section-0001` | 50.64257076106678 | 0.526716607950169 | 3.12890625 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_inputevent__b525041c.md#section-0001` | 45.23474893251571 | 0.5151757136394426 | 0.177734375 |
+| 3 | `docs_chunks` | `godot-stable:pages/tutorials__inputs__index__b062b47c.md#section-0001` | 25.538919743131324 | 0.4909285615095658 | -0.7822265625 |
+| 4 | `docs_chunks` | `godot-stable:pages/tutorials__inputs__handling_quit_requests__c03713b1.md#section-0001` |  | 0.35570903960432276 | -0.853515625 |
+| 5 | `docs_chunks` | `godot-stable:pages/tutorials__inputs__mouse_and_input_coordinates__73b315e9.md#section-0001` | 51.62081335541412 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R003 | `api_mapping` | `godot3-to-4:input` | `source_api`: Input |  | 11 | 4위 · 1.2802734375 |
+
+### 청크 19: Levels/Main/L_Main.gd · L081-L084
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:inputeventmousebutton-to-inputeventmousebutton(공동 2위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+			if event.button_index == MOUSE_BUTTON_LEFT && event.pressed:
+				Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `api_mapping` | `godot3-to-4:unhandled_input` | 34.939703330479 | 0.5643070646124152 | 11.375 |
+| 2 | `docs_chunks` | `godot-stable:pages/tutorials__inputs__inputevent__2f3b13c0.md#section-0001` | 41.205455790918585 | 0.500770883809358 | 5.6875 |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_inputevent__b525041c.md#section-0001` | 35.19093556005312 | 0.4890767525090571 | 0.92431640625 |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_inputeventmousebutton__9e74391a.md#section-0001` | 39.3316772948942 | 0.5808206892909878 | 4.55078125 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_inputeventmouse__cb4faa80.md#section-0001` | 36.81526728111028 | 0.5249546340889235 | 3.697265625 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R004 | `api_mapping` | `godot3-to-4:inputeventmousebutton-to-inputeventmousebutton` | `source_api`: InputEventMouseButton | 19 | 11 | 2위 · 5.6875 |
+
+### 청크 21: Levels/Main/L_Main.tscn · L090
+
+SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__class_script__3ee77a29.md#section-0001(공동 5위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[ext_resource type="Script" path="res://Levels/Main/L_Main.gd" id="1_km1jj"]
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_resourceformatloader__c47bb23e.md#section-0003` | 20.21273967850761 | 0.32959128803001964 | -4.265625 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_resourceformatloader__c47bb23e.md#section-0002` | 7.616213078073535 | 0.28603170230238484 | -5.6875 |
+| 3 | `docs_chunks` | `godot-stable:pages/engine_details__engine_api__custom_resource_format_loaders__6871beba.md#section-0002` | 9.458138766107092 | 0.26527398671900804 | -7.39453125 |
+| 4 | `docs_chunks` | `godot-stable:pages/tutorials__best_practices__scenes_versus_scripts__f5c7fd18.md#section-0005` | 17.089384596715995 |  |  |
+| 5 | `docs_chunks` | `godot-stable:pages/tutorials__best_practices__scenes_versus_scripts__f5c7fd18.md#section-0004` | 17.756022276759012 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R010 | `docs_chunks` | `godot-stable:pages/classes__class_script__3ee77a29.md#section-0001` | `symbol`: Script |  | 5 | 5위 · -8.53125 |
+
+### 청크 23: Levels/Main/L_Main.tscn · L092
+
+SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__class_packedscene__e04a0ad9.md#section-0004(공동 5위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[ext_resource type="PackedScene" uid="uid://ctkc7yqdqdtao" path="res://Levels/Main/Geometry/Floor.tscn" id="1_yb0tt"]
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_packedscene__e04a0ad9.md#section-0001` | 24.092081961836158 | 0.42354501180762816 | -5.12109375 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_packedscene__e04a0ad9.md#section-0003` | 16.129741963660962 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/tutorials__best_practices__scenes_versus_scripts__f5c7fd18.md#section-0004` | 21.249154865005046 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_resourceuid__eb838ead.md#section-0001` | 18.53153821197136 | 0.2832234150711515 | -4.55078125 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_resourcesaver__59325df0.md#section-0001` | 24.837833610163774 | 0.3284271887859948 | -5.12109375 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R009 | `docs_chunks` | `godot-stable:pages/classes__class_packedscene__e04a0ad9.md#section-0004` | `symbol`: PackedScene | 27 | 2 | 5위 · -6.2578125 |
+
+### 청크 26: Levels/Main/L_Main.tscn · L096-L097
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[sub_resource type="BoxMesh" id="BoxMesh_egctf"]
+size = Vector3(8, 4, 4)
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0003` | 4.364377838863162 |  |  |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0002` | 4.388386410536761 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_boxoccluder3d__ac894302.md#section-0001` | 13.651271904975426 | 0.4787323254926341 | -11.375 |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_csgbox3d__dcdb1f49.md#section-0001` | 13.838134530721668 | 0.40966529095898213 | -12.515625 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_primitivemesh__8048e63f.md#section-0001` | 16.15641946927859 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R001 | `api_mapping` | `godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1 | 3 | 1위 · -8.53125 |
+
+### 청크 28: Levels/Main/L_Main.tscn · L102-L103
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[sub_resource type="BoxMesh" id="BoxMesh_23v81"]
+size = Vector3(7, 4, 7.5)
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0002` | 4.4226761727584565 |  |  |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0003` | 9.830175021727264 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_boxoccluder3d__ac894302.md#section-0001` | 13.745527774643747 | 0.451640311713674 | -10.2421875 |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_csgbox3d__dcdb1f49.md#section-0001` | 13.993092167700082 | 0.4006524965390298 | -11.375 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_primitivemesh__8048e63f.md#section-0001` | 16.357375734512477 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R001 | `api_mapping` | `godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1 | 3 | 1위 · -7.39453125 |
+
+### 청크 30: Levels/Main/L_Main.tscn · L108-L109
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[sub_resource type="BoxMesh" id="BoxMesh_hf657"]
+size = Vector3(12.5, 0.5, 4)
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0001` | 6.409257504744773 |  |  |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0003` | 8.765385541199436 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_csgmesh3d__84e881b0.md#section-0002` |  | 0.309155297791283 | -10.2421875 |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_boxoccluder3d__ac894302.md#section-0001` | 13.870518974864403 | 0.460600968931079 | -11.375 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_navigationmesh__9bed6dd3.md#section-0002` | 19.96361392765548 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R001 | `api_mapping` | `godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1 | 3 | 1위 · -6.2578125 |
+
+### 청크 32: Levels/Main/L_Main.tscn · L114-L115
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[sub_resource type="BoxMesh" id="BoxMesh_ook3l"]
+size = Vector3(12.5, 0.5, 4)
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0001` | 6.409257504744773 |  |  |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0003` | 8.765385541199436 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_boxoccluder3d__ac894302.md#section-0001` | 13.870518974864403 | 0.5387017519628824 | -10.2421875 |
+| 4 | `docs_chunks` | `godot-stable:pages/tutorials__3d__visibility_ranges__ea5fd685.md#section-0001` | 11.216144395973716 |  | -11.375 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_navigationmesh__9bed6dd3.md#section-0002` | 19.96361392765548 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R001 | `api_mapping` | `godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1 | 3 | 1위 · -7.39453125 |
+
+### 청크 34: Levels/Main/L_Main.tscn · L120-L121
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[sub_resource type="BoxMesh" id="BoxMesh_qmaip"]
+size = Vector3(40, 0.5, 4)
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0001` | 6.4030476620357515 |  |  |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0003` | 8.75467391990045 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_boxoccluder3d__ac894302.md#section-0001` | 13.833978625832115 | 0.45952677870332087 | -11.375 |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_csgbox3d__dcdb1f49.md#section-0001` | 14.221627802492545 | 0.38828501134884685 | -11.375 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_navigationmesh__9bed6dd3.md#section-0002` | 19.93949882202648 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R001 | `api_mapping` | `godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1 | 3 | 1위 · -6.828125 |
+
+### 청크 36: Levels/Main/L_Main.tscn · L126-L127
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[sub_resource type="BoxMesh" id="BoxMesh_wgm2j"]
+size = Vector3(4, 0.5, 4)
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0001` | 6.396638213432098 |  |  |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0003` | 8.737561340246863 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_boxoccluder3d__ac894302.md#section-0001` | 13.821526241667591 | 0.4822868012815221 | -10.2421875 |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_csgbox3d__dcdb1f49.md#section-0001` | 14.218585691776608 | 0.4420006891226723 | -11.375 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_navigationmesh__9bed6dd3.md#section-0002` | 19.903196777090372 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R001 | `api_mapping` | `godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1 | 3 | 1위 · -6.828125 |
+
+### 청크 38: Levels/Main/L_Main.tscn · L132-L133
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[sub_resource type="BoxMesh" id="BoxMesh_1xrj7"]
+size = Vector3(7.5, 0.5, 4)
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0001` | 6.404106127749089 |  |  |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0003` | 11.995830399354354 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_csgbox3d__dcdb1f49.md#section-0001` | 14.242622697743561 | 0.40346458515987443 | -9.1015625 |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_boxoccluder3d__ac894302.md#section-0001` | 13.871966659878149 | 0.45238218191066176 | -9.1015625 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_navigationmesh__9bed6dd3.md#section-0002` | 19.94030978139544 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R001 | `api_mapping` | `godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1 | 3 | 1위 · -5.6875 |
+
+### 청크 40: Levels/Main/L_Main.tscn · L138-L139
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[sub_resource type="BoxMesh" id="BoxMesh_006tu"]
+size = Vector3(14, 0.5, 4)
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0001` | 6.407426117229785 |  |  |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_vector3__520757b2.md#section-0003` | 8.748305030510501 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_boxoccluder3d__ac894302.md#section-0001` | 13.836966930996072 | 0.475306757475625 | -10.2421875 |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_csgbox3d__dcdb1f49.md#section-0001` | 14.23346913292606 | 0.4002490864914464 | -10.2421875 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_navigationmesh__9bed6dd3.md#section-0002` | 19.91383689548072 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R001 | `api_mapping` | `godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1 | 3 | 1위 · -6.2578125 |
+
+### 청크 43: Levels/Main/L_Main.tscn · L148-L149
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:sky-to-sky(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[sub_resource type="Sky" id="Sky_t5ash"]
+sky_material = SubResource("ProceduralSkyMaterial_ggqlx")
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/tutorials__shaders__shader_reference__sky_shader__32785322.md#section-0001` | 7.117035416976703 | 0.4569764771407523 | -7.96484375 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_resource__a9526f12.md#section-0001` | 8.26506855958403 | 0.27587849665611014 | -7.96484375 |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_panoramaskymaterial__77a77388.md#section-0001` | 10.479215116071911 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_cubemap__9c193f29.md#section-0002` | 10.546505359629503 |  |  |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_material__84ed7fa1.md#section-0001` | 13.896131066148277 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R006 | `api_mapping` | `godot3-to-4:sky-to-sky` | `source_api`: Sky | 1 | 8 | 1위 · -6.828125 |
+
+### 청크 45: Levels/Main/L_Main.tscn · L159-L160
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:spatial-to-node3d(공동 4위)는 실제 레코드의 `target_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="L_Main" type="Node3D"]
+script = ExtResource("1_km1jj")
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_node3d__9fb54b37.md#section-0001` | 10.987488428353759 | 0.33434072803375303 | -8.53125 |
+| 2 | `docs_chunks` | `godot-stable:pages/tutorials__3d__introduction_to_3d__607efb1f.md#section-0003` | 9.91279534286674 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/tutorials__plugins__editor__3d_gizmos__49e629a1.md#section-0001` | 10.861960182258164 |  | -9.1015625 |
+| 4 | `docs_chunks` | `godot-stable:pages/getting_started__first_3d_game__05.spawning_mobs__1bec7094.md#section-0004` | 9.683396683361774 |  | -9.1015625 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_editornode3dgizmoplugin__de207425.md#section-0001` | 16.562539134062646 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R007 | `api_mapping` | `godot3-to-4:spatial-to-node3d` | `target_api`: Node3D | 3 | 3 | 4위 · -8.53125 |
+
+### 청크 47: Levels/Main/L_Main.tscn · L165
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:spatial-to-node3d(공동 1위)는 실제 레코드의 `target_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="ArenaGeometry" type="Node3D" parent="."]
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_node3d__9fb54b37.md#section-0001` | 13.399112642640462 | 0.4812750712555133 | -4.55078125 |
+| 2 | `docs_chunks` | `godot-stable:pages/tutorials__3d__introduction_to_3d__607efb1f.md#section-0003` | 12.973667533047948 | 0.4564159343028701 | -6.2578125 |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_csgmesh3d__84e881b0.md#section-0001` | 10.181899168096177 | 0.3988448071121372 | -5.6875 |
+| 4 | `docs_chunks` | `godot-stable:pages/engine_details__architecture__inheritance_class_tree__9b5d1735.md#section-0001` | 7.939048453873637 |  | -5.6875 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_csgprimitive3d__9ddd3f09.md#section-0001` | 12.311668691694528 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R007 | `api_mapping` | `godot3-to-4:spatial-to-node3d` | `target_api`: Node3D | 3 | 3 | 1위 · -3.4140625 |
+
+### 청크 53: Levels/Main/L_Main.tscn · L181-L184
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="Cube" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -17.5)
+mesh = SubResource("BoxMesh_egctf")
+surface_material_override/0 = ExtResource("4_m7xar")
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_meshinstance3d__c09f8218.md#section-0001` | 38.705692887235664 | 0.4647131735426222 | -7.39453125 |
+| 2 | `docs_chunks` | `godot-stable:pages/tutorials__3d__global_illumination__using_lightmap_gi__91accf48.md#section-0002` | 20.82590051869372 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0004` | 21.909686399931587 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/tutorials__3d__procedural_geometry__index__dedf186d.md#section-0005` | 29.67559133867146 | 0.5025480937581761 | -10.2421875 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_mesh__1849454a.md#section-0004` | 33.82793492361652 | 0.4456158882381789 | -10.2421875 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R005 | `api_mapping` | `godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D |  |  | 4위 · -10.2421875 |
+
+### 청크 56: Levels/Main/L_Main.tscn · L191-L194
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 3위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="Slope1" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 0.766044, -0.642788, 0, 0.642788, 0.766044, 0, 0.315, -13.92)
+mesh = SubResource("BoxMesh_23v81")
+surface_material_override/0 = ExtResource("4_m7xar")
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_meshinstance3d__c09f8218.md#section-0001` | 38.05771202745363 | 0.4642446117667903 | -7.39453125 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0006` | 20.41073720906282 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0004` | 21.782922600307096 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/tutorials__3d__procedural_geometry__index__dedf186d.md#section-0005` | 29.200509618740302 | 0.4833486728564142 | -9.1015625 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_importermeshinstance3d__1327e283.md#section-0001` |  | 0.36937738851251084 | -10.2421875 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R005 | `api_mapping` | `godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D |  |  | 3위 · -10.2421875 |
+
+### 청크 59: Levels/Main/L_Main.tscn · L201-L204
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 5위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="Platform1" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.25, 5.75, -17.5)
+mesh = SubResource("BoxMesh_hf657")
+surface_material_override/0 = ExtResource("4_m7xar")
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_meshinstance3d__c09f8218.md#section-0001` | 38.46440909595125 | 0.4561518394620456 | -8.53125 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0006` | 20.323883026630337 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0004` | 21.87560065127972 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/tutorials__3d__procedural_geometry__index__dedf186d.md#section-0005` | 29.42925918416229 | 0.4822311521628216 | -9.1015625 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_mesh__1849454a.md#section-0004` | 33.670093109259106 | 0.43495110100120715 | -9.1015625 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R005 | `api_mapping` | `godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D |  |  | 5위 · -10.2421875 |
+
+### 청크 62: Levels/Main/L_Main.tscn · L211-L214
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 3위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="Platform2" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.25, 5.75, -17.5)
+mesh = SubResource("BoxMesh_hf657")
+surface_material_override/0 = ExtResource("4_m7xar")
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_meshinstance3d__c09f8218.md#section-0001` | 38.46440909595125 | 0.4640903622997136 | -9.1015625 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0006` | 20.323883026630337 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0004` | 21.87560065127972 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/tutorials__3d__procedural_geometry__index__dedf186d.md#section-0005` | 29.42925918416229 | 0.4944541745631723 | -8.53125 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_importermeshinstance3d__1327e283.md#section-0001` |  | 0.3382837638056345 | -10.2421875 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R005 | `api_mapping` | `godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D |  |  | 3위 · -8.53125 |
+
+### 청크 65: Levels/Main/L_Main.tscn · L221-L224
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="Platform3" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -17.5, 5.75, -1.75)
+mesh = SubResource("BoxMesh_ook3l")
+surface_material_override/0 = ExtResource("4_m7xar")
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_meshinstance3d__c09f8218.md#section-0001` | 39.77615483811704 | 0.4949325537564435 | -7.39453125 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0004` | 21.870914649902968 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0006` | 25.081571908811785 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/tutorials__3d__procedural_geometry__index__dedf186d.md#section-0005` | 29.449446864866815 | 0.517622305810947 | -10.2421875 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_mesh__1849454a.md#section-0004` | 33.63731442010613 | 0.45962661137936217 | -10.2421875 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R005 | `api_mapping` | `godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D |  |  | 4위 · -10.2421875 |
+
+### 청크 68: Levels/Main/L_Main.tscn · L231-L234
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 2위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="Platform4" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.5, 5.75, -1.75)
+mesh = SubResource("BoxMesh_ook3l")
+surface_material_override/0 = ExtResource("4_m7xar")
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_meshinstance3d__c09f8218.md#section-0001` | 39.77615483811704 | 0.46954398409437664 | -7.39453125 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0004` | 21.870914649902968 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0006` | 25.081571908811785 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/tutorials__3d__procedural_geometry__index__dedf186d.md#section-0005` | 29.449446864866815 | 0.5007932811081472 | -9.1015625 |
+| 5 | `docs_chunks` | `godot-stable:pages/tutorials__shaders__advanced_postprocessing__7a61563e.md#section-0005` | 20.14691673747561 |  | -11.375 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R005 | `api_mapping` | `godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D |  |  | 2위 · -8.53125 |
+
+### 청크 71: Levels/Main/L_Main.tscn · L241-L244
+
+SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__class_mesh__1849454a.md#section-0004(공동 4위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="Bridge" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 13.5)
+mesh = SubResource("BoxMesh_qmaip")
+surface_material_override/0 = ExtResource("4_m7xar")
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_meshinstance3d__c09f8218.md#section-0001` | 38.98152897498253 | 0.4770893195266918 | -7.96484375 |
+| 2 | `api_mapping` | `godot3-to-4:meshinstance3d` | 18.498115730375158 |  | -11.375 |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0006` | 20.276701792287067 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0004` | 21.84816484416663 |  |  |
+| 5 | `docs_chunks` | `godot-stable:pages/tutorials__3d__procedural_geometry__index__dedf186d.md#section-0005` | 29.65465762020516 | 0.5142464825801772 | -10.2421875 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R008 | `docs_chunks` | `godot-stable:pages/classes__class_mesh__1849454a.md#section-0004` | `symbol`: Mesh | 4 | 3 | 4위 · -11.375 |
+
+### 청크 77: Levels/Main/L_Main.tscn · L261-L264
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="BridgePlat2" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 3.5, 17.5)
+mesh = SubResource("BoxMesh_wgm2j")
+surface_material_override/0 = ExtResource("4_m7xar")
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_meshinstance3d__c09f8218.md#section-0001` | 38.97415033067825 | 0.4547356267554236 | -9.1015625 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0006` | 20.28103751523114 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0004` | 21.84745203353386 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_mesh__1849454a.md#section-0004` | 33.810251345086094 | 0.4401067672965674 | -11.375 |
+| 5 | `docs_chunks` | `godot-stable:pages/tutorials__3d__procedural_geometry__index__dedf186d.md#section-0005` | 29.652383390697334 | 0.48032740557915254 | -11.375 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R005 | `api_mapping` | `godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D |  |  | 4위 · -11.375 |
+
+### 청크 80: Levels/Main/L_Main.tscn · L271-L274
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="BridgeSlope1" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(-0.866026, -0.5, 8.74228e-08, -0.5, 0.866025, -1.77636e-15, -7.57104e-08, -4.37114e-08, -1, 12.87, 1.66, 17.5)
+mesh = SubResource("BoxMesh_1xrj7")
+surface_material_override/0 = ExtResource("4_m7xar")
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_meshinstance3d__c09f8218.md#section-0001` | 40.31643650426802 | 0.4694022415191623 | -7.39453125 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0004` | 21.96783212385819 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0006` | 25.139569509354125 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_mesh__1849454a.md#section-0004` | 34.0246849128552 | 0.4385664938330726 | -8.53125 |
+| 5 | `docs_chunks` | `godot-stable:pages/tutorials__3d__procedural_geometry__index__dedf186d.md#section-0005` | 29.73322594552984 | 0.48280136914048427 | -9.1015625 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R005 | `api_mapping` | `godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D |  |  | 4위 · -9.1015625 |
+
+### 청크 83: Levels/Main/L_Main.tscn · L281-L284
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="BridgeSlope2" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(0.866026, 0.5, 0, -0.5, 0.866025, 0, 0, 0, 1, -12.87, 1.66, 17.5)
+mesh = SubResource("BoxMesh_1xrj7")
+surface_material_override/0 = ExtResource("4_m7xar")
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_meshinstance3d__c09f8218.md#section-0001` | 38.5550776955081 | 0.4660829787505756 | -10.2421875 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0004` | 21.978666220000687 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/tutorials__3d__global_illumination__using_lightmap_gi__91accf48.md#section-0002` | 22.406080245421137 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_mesh__1849454a.md#section-0004` | 33.7220424330498 | 0.4356080012024159 | -10.2421875 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_importermeshinstance3d__1327e283.md#section-0001` |  | 0.34945249783333665 | -10.2421875 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R005 | `api_mapping` | `godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D |  |  | 1위 · -7.96484375 |
+
+### 청크 86: Levels/Main/L_Main.tscn · L291-L294
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 2위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="TooSteep1" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(-0.5, -0.866025, 8.74228e-08, -0.866025, 0.5, 0, -4.37114e-08, -7.57103e-08, -1, 16.5, 5.5, 8)
+mesh = SubResource("BoxMesh_006tu")
+surface_material_override/0 = ExtResource("4_m7xar")
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_meshinstance3d__c09f8218.md#section-0001` | 40.360330209666024 | 0.47963881763271565 | -8.53125 |
+| 2 | `docs_chunks` | `godot-stable:pages/tutorials__3d__global_illumination__using_lightmap_gi__91accf48.md#section-0002` | 22.654461697050415 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0006` | 25.229620883786772 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_mesh__1849454a.md#section-0004` | 34.11267630698107 | 0.4327198885469072 | -11.375 |
+| 5 | `docs_chunks` | `godot-stable:pages/tutorials__3d__procedural_geometry__index__dedf186d.md#section-0005` | 29.70944651900541 | 0.5113516327705335 | -12.515625 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R005 | `api_mapping` | `godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D |  |  | 2위 · -11.375 |
+
+### 청크 89: Levels/Main/L_Main.tscn · L301-L304
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="TooSteep2" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(0.5, 0.866025, 0, -0.866025, 0.5, 0, 0, 0, 1, -16.5, 5.5, 8)
+mesh = SubResource("BoxMesh_006tu")
+surface_material_override/0 = ExtResource("4_m7xar")
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_meshinstance3d__c09f8218.md#section-0001` | 38.876352382881 | 0.47794071050870707 | -9.1015625 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0004` | 21.980701407521774 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/tutorials__3d__global_illumination__using_lightmap_gi__91accf48.md#section-0002` | 22.62317261632894 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/tutorials__3d__procedural_geometry__index__dedf186d.md#section-0005` | 29.690266427173224 | 0.5190903204201036 | -11.375 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_mesh__1849454a.md#section-0004` | 34.04277303591147 | 0.43173390883090695 | -11.375 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R005 | `api_mapping` | `godot3-to-4:meshinstance3d` | `source_api`: MeshInstance3D |  |  | 4위 · -11.375 |
+
+### 청크 95: Levels/Main/Materials/M_Dark.tres · L323
+
+SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/tutorials__3d__standard_material_3d__f5b95e26.md#section-0003(공동 4위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3 uid="uid://sofvlrq3jmka"]
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `api_mapping` | `godot3-to-4:standardmaterial3d` | 21.54662046458913 | 0.41796670021400734 | -6.828125 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_standardmaterial3d__7e6d51cf.md#section-0001` | 23.31102579879678 | 0.46390933051895117 | -7.96484375 |
+| 3 | `docs_chunks` | `godot-stable:pages/tutorials__3d__standard_material_3d__f5b95e26.md#section-0001` | 18.46314003220856 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_resourceuid__eb838ead.md#section-0001` | 11.14071758059939 | 0.29585693947735175 | -5.6875 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_resourceformatloader__c47bb23e.md#section-0003` | 19.497353970495247 | 0.3667565226220342 | -7.39453125 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R011 | `docs_chunks` | `godot-stable:pages/tutorials__3d__standard_material_3d__f5b95e26.md#section-0003` | `symbol`: StandardMaterial3D | 11 | 6 | 4위 · -7.96484375 |
+
+### 청크 99: Player/Head.gd · L340-L341
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:camera-to-camera3d(공동 5위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+@export_node_path("Camera3D") var cam_path := NodePath("Camera")
+@onready var cam: Camera3D = get_node(cam_path)
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_nodepath__e1b7c417.md#section-0001` | 21.91266170610025 | 0.4685694259601482 | 5.12109375 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_camera3d__9336ed0f.md#section-0002` | 15.010104822380304 | 0.4639155394892343 | 2.560546875 |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_camera3d__9336ed0f.md#section-0001` | 19.02586164334315 | 0.5698970696737681 | 2.1328125 |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_camera3d__9336ed0f.md#section-0004` | 12.508344088866833 | 0.4446882486276472 | 1.2802734375 |
+| 5 | `docs_chunks` | `godot-stable:pages/tutorials__3d__spring_arm__d00fea2f.md#section-0004` | 31.305401963563924 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R002 | `api_mapping` | `godot3-to-4:camera-to-camera3d` | `source_api`: Camera | 3 | 3 | 5위 · 1.1376953125 |
+
+### 청크 107: Player/Head.tscn · L388-L390
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:spatial-to-node3d(공동 3위)는 실제 레코드의 `target_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="Head" type="Node3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 0)
+script = ExtResource( "1_enjfg" )
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_node3d__9fb54b37.md#section-0001` | 23.296637514780606 | 0.4588773873239579 | -7.39453125 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0005` | 18.898130145638866 | 0.431980198048258 | -7.96484375 |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0002` | 17.696497652056728 | 0.39799777045328183 | -7.96484375 |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0006` | 18.38733621487801 | 0.42521142470194395 | -8.53125 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_transform3d__894d70a2.md#section-0004` | 17.01585125120518 | 0.4100291589770167 | -8.53125 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R007 | `api_mapping` | `godot3-to-4:spatial-to-node3d` | `target_api`: Node3D |  | 11 | 3위 · -7.96484375 |
+
+### 청크 108: Player/Head.tscn · L392-L393
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:camera-to-camera3d(공동 2위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_camera3d__9336ed0f.md#section-0004` | 16.888101304054967 | 0.5315496787672598 | 3.12890625 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_camera3d__9336ed0f.md#section-0002` | 18.60218075297019 | 0.5499338417655812 | 0.853515625 |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_camera3d__9336ed0f.md#section-0001` | 20.25492326370711 | 0.5956930285737692 | 0.21337890625 |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_camera3d__9336ed0f.md#section-0003` | 15.79762944991986 | 0.43833891706507216 | -3.697265625 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_xrcamera3d__083ef956.md#section-0001` | 14.197803800919997 | 0.4892593242050063 | -3.12890625 |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R002 | `api_mapping` | `godot3-to-4:camera-to-camera3d` | `source_api`: Camera | 3 | 3 | 2위 · 2.560546875 |
+
+### 청크 117: Player/MovementController.tscn · L464
+
+SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__class_script__3ee77a29.md#section-0001(공동 4위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[ext_resource type="Script" path="res://Player/MovementController.gd" id="1_ktghv"]
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_resourceformatloader__c47bb23e.md#section-0003` | 18.180229477046137 | 0.3235446483248872 | -3.982421875 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_resourceformatloader__c47bb23e.md#section-0002` | 7.863437432936227 | 0.2983552957324669 | -5.6875 |
+| 3 | `docs_chunks` | `godot-stable:pages/engine_details__engine_api__custom_resource_format_loaders__6871beba.md#section-0002` | 9.682322289953184 | 0.24976547412843508 | -6.828125 |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class_editortranslationparserplugin__162a7f3a.md#section-0001` | 15.635431673245831 |  |  |
+| 5 | `docs_chunks` | `godot-stable:pages/tutorials__scripting__singletons_autoload__445b115a.md#section-0004` | 16.063049710257147 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R010 | `docs_chunks` | `godot-stable:pages/classes__class_script__3ee77a29.md#section-0001` | `symbol`: Script |  | 3 | 4위 · -7.39453125 |
+
+### 청크 130: Player/Sprint.gd · L501-L502
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:camera-to-camera3d(공동 1위)는 실제 레코드의 `target_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+@export_node_path("Node3D") var head_path := NodePath("../Head")
+@onready var cam: Camera3D = get_node(head_path).cam
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_camera3d__9336ed0f.md#section-0001` | 20.67695356858968 | 0.5195441972530053 | -1.2802734375 |
+| 2 | `docs_chunks` | `godot-stable:pages/classes__class_nodepath__e1b7c417.md#section-0001` | 21.576043004360557 | 0.4167446157590055 | -2.560546875 |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_camera3d__9336ed0f.md#section-0003` |  | 0.35541577920520506 | -2.84375 |
+| 4 | `docs_chunks` | `godot-stable:pages/classes__class___40gdscript__a254d64e.md#section-0004` | 29.239993705087475 |  | -1.564453125 |
+| 5 | `docs_chunks` | `godot-stable:pages/tutorials__3d__spring_arm__d00fea2f.md#section-0004` | 32.26417008047186 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R002 | `api_mapping` | `godot3-to-4:camera-to-camera3d` | `target_api`: Camera3D | 1 | 3 | 1위 · 0.12445068359375 |
+
+### 청크 133: Player/Sprint.gd · L520-L522
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:input(공동 2위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+func can_sprint() -> bool:
+	return (controller.is_on_floor() and Input.is_action_pressed(&"sprint")
+			and controller.input_axis.x >= 0.5)
+```
+
+#### 당시 F 전략 상위 5개
+
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/tutorials__xr__basic_xr_locomotion__01b1fba1.md#section-0001` |  | 0.2052656986968418 | -1.1376953125 |
+| 2 | `docs_chunks` | `godot-stable:pages/tutorials__inputs__index__b062b47c.md#section-0001` |  | 0.28265061015440185 | -2.275390625 |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_inputeventaction__6dc673d2.md#section-0001` | 29.19012094289782 | 0.3375375523083423 | -4.55078125 |
+| 4 | `docs_chunks` | `godot-stable:pages/getting_started__first_3d_game__03.player_movement_code__6a8a15e6.md#section-0001` | 35.27538475708596 |  |  |
+| 5 | `docs_chunks` | `godot-stable:pages/tutorials__3d__particles__properties__f2debfd3.md#section-0004` | 12.361353864497366 |  |  |
+
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
+
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R003 | `api_mapping` | `godot3-to-4:input` | `source_api`: Input |  | 4 | 2위 · -1.421875 |
+
+### 청크 140: project.godot · L543-L551
+
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:input(공동 3위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+
+#### 실제 소스 청크
+
+```
+[input]
+
+move_forward={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":87,"key_label":0,"unicode":119,"echo":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194320,"key_label":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":1,"axis_value":-1.0,"script":null)
+]
 }
 ```
 
-## source_files
+#### 당시 F 전략 상위 5개
 
-| index | path                                |
-| ----: | ----------------------------------- |
-|     1 | `Levels/Main/Geometry/Floor.tscn`   |
-|     2 | `Levels/Main/Geometry/Wall.tscn`    |
-|     3 | `Levels/Main/L_Main.gd`             |
-|     4 | `Levels/Main/L_Main.tscn`           |
-|     5 | `Levels/Main/Materials/M_Dark.tres` |
-|     6 | `Player/Head.gd`                    |
-|     7 | `Player/Head.tscn`                  |
-|     8 | `Player/MovementController.gd`      |
-|     9 | `Player/MovementController.tscn`    |
-|    10 | `Player/Player.tscn`                |
-|    11 | `Player/Sprint.gd`                  |
-|    12 | `project.godot`                     |
+| 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
+| -: | --- | --- | ---: | ---: | ---: |
+| 1 | `docs_chunks` | `godot-stable:pages/classes__class_inputeventjoypadmotion__1e95b886.md#section-0001` | 63.941803559302464 |  |  |
+| 2 | `api_mapping` | `godot3-to-4:inputeventkey` | 74.86689135301731 |  |  |
+| 3 | `docs_chunks` | `godot-stable:pages/classes__class_inputeventkey__9b32b977.md#section-0001` | 110.28222135777543 |  |  |
+| 4 | `docs_chunks` | `godot-stable:pages/getting_started__first_3d_game__02.player_input__54ef57ce.md#section-0001` | 36.41675712397245 | 0.45930644375970514 | -2.84375 |
+| 5 | `docs_chunks` | `godot-stable:pages/classes__class_inputeventaction__6dc673d2.md#section-0001` | 56.09344421677541 | 0.42165889457323863 | -2.84375 |
 
-## full_retrieval_raw
+#### SQLite에 있었지만 랭킹권에서 밀린 실제 레코드
 
-[2026-08-03-first-person-starter-full-retrieval.json](../../../outputs/source-flow-reports/2026-08-03-first-person-starter-full-retrieval.json)
+| 원문 | 테이블 | 레코드 ID | 주 식별자 | full BM25 순위 | full embedding 순위 | 공동 순위·점수 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| R003 | `api_mapping` | `godot3-to-4:input` | `source_api`: Input |  | 7 | 3위 · -3.12890625 |
 
-## exception_chunk_raw
+## SQLite raw_json 원문
 
-```json
-{
-  "chunkKind": "function",
-  "chunkText": "func _ready() -> void:\n\tInput.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)\n\t\n\tif !OS.is_debug_build():\n\t\tfast_close = false\n\t\n\tif fast_close:\n\t\tprint(\"** Fast Close enabled in the 'L_Main.gd' script **\")\n\t\tprint(\"** 'Esc' to close 'Shift + F1' to release mouse **\")\n\t\n\tset_process_input(fast_close)",
-  "lineRange": "L012-L022",
-  "sourceFile": "Levels/Main/L_Main.gd"
-}
-```
+아래 11개 레코드는 위 누락 판단에서 실제로 참조한 SQLite 저장값이다.
+같은 레코드가 여러 청크에서 누락된 경우 영향을 받은 청크를 모두 표시했다.
 
-## retrieval_result_index
+### R001: api_mapping:godot3-to-4:boxmesh
 
-| final_rank | table         | record_id                                                                                     | sources                | ranks                                                                    | scores                                                                                                                              | sqlite_audit                                                                   |
-| ---------: | ------------- | --------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-|          1 | `api_mapping` | `godot3-to-4:ready`                                                                           | `["bm25","embedding"]` | `{   "bm25": 2,   "embedding": 51,   "reranker": 1,   "union": 8 }`      | `{   "bm25": 12.1555827459051,   "embedding": 0.2671809938419422,   "fusion": 0.02565284178187404,   "reranker": 5.12109375 }`      | `{   "exists": true,   "provenanceVerified": true,   "rawJsonMatches": true }` |
-|          2 | `docs_chunks` | `godot-stable:pages/tutorials__best_practices__godot_notifications__8ce5e686.md#section-0004` | `[]`                   | `{   "bm25": 1,   "embedding": null,   "reranker": 2,   "union": null }` | `{   "bm25": 26.697718355390236,   "embedding": null,   "fusion": null,   "reranker": null }`                                       | `{   "exists": true,   "provenanceVerified": true,   "rawJsonMatches": true }` |
-|          3 | `docs_chunks` | `godot-stable:pages/tutorials__inputs__inputevent__2f3b13c0.md#section-0001`                  | `["bm25","embedding"]` | `{   "bm25": 52,   "embedding": 7,   "reranker": 3,   "union": 11 }`     | `{   "bm25": 23.48570594186048,   "embedding": 0.3400304515359412,   "fusion": 0.02408008658008658,   "reranker": 0.497802734375 }` | `{   "exists": true,   "provenanceVerified": true,   "rawJsonMatches": true }` |
-|          4 | `docs_chunks` | `godot-stable:pages/about__introduction__344b3840.md#section-0001`                            | `["bm25","embedding"]` | `{   "bm25": 11,   "embedding": 23,   "reranker": 4,   "union": 4 }`     | `{   "bm25": 33.125148376532046,   "embedding": 0.3016863614238916,   "fusion": 0.02690501986276634,   "reranker": 0.35546875 }`    | `{   "exists": true,   "provenanceVerified": true,   "rawJsonMatches": true }` |
-|          5 | `docs_chunks` | `godot-stable:pages/tutorials__inputs__mouse_and_input_coordinates__73b315e9.md#section-0001` | `[]`                   | `{   "bm25": 3,   "embedding": null,   "reranker": 5,   "union": null }` | `{   "bm25": 46.082290668036535,   "embedding": null,   "fusion": null,   "reranker": null }`                                       | `{   "exists": true,   "provenanceVerified": true,   "rawJsonMatches": true }` |
-
-## retrieval_db_raw_json
-
-<details>
-<summary>1. api_mapping:godot3-to-4:ready</summary>
+- 영향을 받은 청크: 3, 10, 26, 28, 30, 32, 34, 36, 38, 40
 
 ```json
 {
-  "_source_file": "pages/tutorials__scripting__overridable_functions__7640d322.md",
-  "_source_sha256": "a9330b849a10af53860f8f95e3590407b11cf3d3e003ef21e17b2c3a9eef23c7",
-  "change_type": "rename_or_replacement",
-  "confidence": "verified_from_docs",
-  "evidence_chunk_ids": ["7640d322"],
-  "godot_from": "3.x",
-  "godot_to": "4.x",
-  "mapping_id": "godot3-to-4:ready",
-  "match_terms": ["_ready", "ready()"],
-  "negative_patterns": ["_process", "_physics_process"],
-  "notes": "Called once in a node's lifetime after _enter_tree(). Ensures all children have entered the scene tree first, allowing safe calls to get_node().",
-  "source_api": "_ready",
-  "source_file": "pages/tutorials__scripting__overridable_functions__7640d322.md",
-  "source_sha256": "a9330b849a10af53860f8f95e3590407b11cf3d3e003ef21e17b2c3a9eef23c7",
-  "target_api": "_ready"
-}
-```
-
-</details>
-
-<details>
-<summary>2. docs_chunks:godot-stable:pages/tutorials__best_practices__godot_notifications__8ce5e686.md#section-0004</summary>
-
-```json
-{
-  "_source_file": "pages/tutorials__best_practices__godot_notifications__8ce5e686.md",
-  "_source_sha256": "950533355669bc1defc3b2763ae795b0e67bc0aa673499b742b593a4775d99c5",
-  "api_symbols": [
-    "_ready",
-    "_enter_tree",
-    "NOTIFICATION_PARENTED",
-    "NOTIFICATION_UNPARENTED",
-    "get_parent",
-    "connect",
-    "disconnect",
-    "SceneTree"
-  ],
-  "chunk_id": "godot-stable:pages/tutorials__best_practices__godot_notifications__8ce5e686.md#section-0004",
-  "code_blocks": [
-    "extends Node\nvar parent_cache\nfunc connection_check():\n    return parent_cache.has_user_signal(\"interacted_with\")\nfunc _notification(what):\n    match what:\n        NOTIFICATION_PARENTED:\n            parent_cache = get_parent()\n            if connection_check():\n                parent_cache.interacted_with.connect(_on_parent_interacted_with)\n        NOTIFICATION_UNPARENTED:\n            if connection_check():\n                parent_cache.interacted_with.disconnect(_on_parent_interacted_with)\nfunc _on_parent_interacted_with():\n    print(\"I'm reacting to my parent's interaction!\")",
-    "using Godot;\npublic partial class MyNode : Node\n{\n    private Node _parentCache;\n    public bool ConnectionCheck()\n    {\n        return _parentCache.HasUserSignal(\"InteractedWith\");\n    }\n    public override void _Notification(int what)\n    {\n        switch ((long)what)\n        {\n            case NotificationParented:\n                _parentCache = GetParent();\n                if (ConnectionCheck())\n                {\n                    _parentCache.Connect(\"InteractedWith\", Callable.From(OnParentInteractedWith));\n                }\n                break;\n            case NotificationUnparented:\n                if (ConnectionCheck())\n                {\n                    _parentCache.Disconnect(\"InteractedWith\", Callable.From(OnParentInteractedWith));\n                }\n                break;\n        }\n    }\n    private void OnParentInteractedWith()\n    {\n        GD.Print(\"I'm reacting to my parent's interaction!\");\n    }\n}",
-    "using namespace godot;\nclass MyNode : public Node\n{\n    GDCLASS(MyNode, Node)\n    Node *parent_cache = nullptr;\n    void on_parent_interacted_with()\n    {\n        UtilityFunctions::print(\"I'm reacting to my parent's interaction!\");\n    }\npublic:\n    void connection_check()\n    {\n        return parent_cache->has_user_signal(\"interacted_with\");\n    }\n    void _notification(int p_what)\n    {\n        switch (p_what)\n        {\n            case NOTIFICATION_PARENTED:\n                parent_cache = get_parent();\n                if (connection_check())\n                {\n                    parent_cache->connect(\"interacted_with\", callable_mp(this, &MyNode::on_parent_interacted_with));\n                }\n                break;\n            case NOTIFICATION_UNPARENTED:\n                if (connection_check())\n                {\n                    parent_cache->disconnect(\"interacted_with\", callable_mp(this, &MyNode::on_parent_interacted_with));\n                }\n                break;\n        }\n    }\n};"
-  ],
-  "content": "When instantiating a scene connected to the first executed scene, Godot will instantiate nodes down the tree (making _init() calls) and build the tree going downwards from the root. This causes _enter_tree() calls to cascade down the tree. Once the tree is complete, leaf nodes call _ready. A node will call this method once all child nodes have finished calling theirs. This then causes a reverse cascade going up back to the tree's root.\nWhen instantiating a script or a standalone scene, nodes are not added to the SceneTree upon creation, so no _enter_tree() callbacks trigger. Instead, only the _init() call occurs. When the scene is added to the SceneTree, the _enter_tree() and _ready() calls occur.\nIf one needs to trigger behavior that occurs as nodes parent to another, regardless of whether it occurs as part of the main/active scene or not, one can use the PARENTED notification.\nFor example, here is a snippet that connects a node's method to a custom signal on the parent node without failing. Useful on data-centric nodes that one might create at runtime.",
-  "doc_type": "tutorial",
-  "doc_version": "stable",
-  "godot_version_tags": ["4.6"],
-  "heading": "_ready vs. _enter_tree vs. NOTIFICATION_PARENTED",
-  "language_tags": ["gdscript", "csharp", "cpp"],
-  "metadata": {
-    "section_index": 4
-  },
-  "section_path": [
-    "Best practices",
-    "Godot notifications",
-    "_ready vs. _enter_tree vs. NOTIFICATION_PARENTED"
-  ],
-  "source_file": "pages/tutorials__best_practices__godot_notifications__8ce5e686.md",
-  "source_sha256": "950533355669bc1defc3b2763ae795b0e67bc0aa673499b742b593a4775d99c5",
-  "source_url": "https://docs.godotengine.org/en/stable/tutorials/best_practices/godot_notifications.html",
-  "symbol": "",
-  "token_count": 360
-}
-```
-
-</details>
-
-<details>
-<summary>3. docs_chunks:godot-stable:pages/tutorials__inputs__inputevent__2f3b13c0.md#section-0001</summary>
-
-```json
-{
-  "_source_file": "pages/tutorials__inputs__inputevent__2f3b13c0.md",
-  "_source_sha256": "0ce21edcee8ec46fde5db7747bfe9d44790916584fed7be643fd7394b1cdd5e7",
-  "api_symbols": [
-    "InputEvent",
-    "InputEventKey",
-    "InputMap",
-    "Input",
-    "Viewport",
-    "Window",
-    "Node",
-    "Control",
-    "InputEventMouseButton",
-    "InputEventMouseMotion",
-    "InputEventJoypadMotion",
-    "InputEventJoypadButton",
-    "InputEventScreenTouch",
-    "InputEventScreenDrag",
-    "InputEventMagnifyGesture",
-    "InputEventPanGesture",
-    "InputEventMIDI",
-    "InputEventShortcut",
-    "InputEventAction",
-    "CollisionObject3D",
-    "CollisionObject2D",
-    "Camera3D",
-    "SubViewportContainer",
-    "SubViewport"
-  ],
-  "chunk_id": "godot-stable:pages/tutorials__inputs__inputevent__2f3b13c0.md#section-0001",
-  "code_blocks": [
-    "func _unhandled_input(event):\n    if event is InputEventKey:\n        if event.pressed and event.keycode == KEY_ESCAPE:\n            get_tree().quit()",
-    "public override void _UnhandledInput(InputEvent @event)\n{\n    if (@event is InputEventKey eventKey)\n    {\n        if (eventKey.Pressed && eventKey.Keycode == Key.Escape)\n        {\n            GetTree().Quit();\n        }\n    }\n}",
-    "func _process(delta):\n    if Input.is_action_pressed(\"ui_right\"):\n        # Move right.",
-    "public override void _Process(double delta)\n{\n    if (Input.IsActionPressed(\"ui_right\"))\n    {\n        // Move right.\n    }\n}",
-    "var ev = InputEventAction.new()\n# Set as ui_left, pressed.\nev.action = \"ui_left\"\nev.pressed = true\n# Feedback.\nInput.parse_input_event(ev)",
-    "var ev = new InputEventAction();\n// Set as ui_left, pressed.\nev.Action = \"ui_left\";\nev.Pressed = true;\n// Feedback.\nInput.ParseInputEvent(ev);"
-  ],
-  "content": "Godot Engine 4.6 documentation in English\nInput handling\nUsing InputEvent\nEdit on GitHub\nLearn how to contribute!\nUsing InputEvent\nWhat is it?\nManaging input is usually complex, no matter the OS or platform. To ease this a little, a special built-in type is provided, InputEvent.\nThis datatype can be configured to contain several types of input events. Input events travel through the engine and can be received in multiple locations, depending on the purpose.\nHere is a quick example, closing your game if the escape key is hit:\n[Code Block 1]\n[Code Block 2]\nHowever, it is cleaner and more flexible to use the provided InputMap feature, which allows you to define input actions and assign them different keys. This way, you can define multiple keys for the same action (e.g. the keyboard escape key and the start button on a gamepad).\nYou can then more easily change this mapping in the project settings without updating your code, and even build a key mapping feature on top of it to allow your game to change the key mapping at runtime!\nYou can set up your InputMap under Project > Project Settings > Input Map and then use those actions like this:\n[Code Block 3]\n[Code Block 4]\nHow does it work?\nEvery input event is originated from the user/player (though it's possible to generate an InputEvent and feed them back to the engine, which is useful for gestures). The DisplayServer for each platform will read events from the operating system, then feed them to the root Window.\nThe window's Viewport does quite a lot of stuff with the received input, in order:\nIf the Viewport is embedding Windows, the Viewport tries to interpret the event in its capability as a Window-Manager (e.g. for resizing or moving Windows).\nNext if an embedded Window is focused, the event is sent to that Window and processed in the Window's Viewport and afterwards treated as handled. If no embedded Window is focused, the event is sent to the nodes of the current viewport in the following order.\nFirst of all, the standard Node._input() function will be called in any node that overrides it (and hasn't disabled input processing with Node.set_process_input()).\nIf any function consumes the event, it can call Viewport.set_input_as_handled(), and the event will not spread any more. This ensures that you can filter all events of interest, even before the GUI.\nFor gameplay input, Node._unhandled_input() is generally a better fit, because it allows the GUI to intercept the events.\nSecond, it will try to feed the input to the GUI, and see if any control can receive it. If so, the Control will be called via the virtual function Control._gui_input() and the signal \"gui_input\" will be emitted (this function is re-implementable by script by inheriting from it). If the control wants to \"consume\" the event, it will call Control.accept_event() and the event will not spread any more. Use the Control.mouse_filter property to control whether a Control is notified of mouse events via Control._gui_input() callback, and whether these events are propagated further.\nIf so far no one consumed the event, the Node._shortcut_input() callback will be called if overridden (and not disabled with Node.set_process_shortcut_input()).\nThis happens only for InputEventKey, InputEventShortcut and InputEventJoypadButton.\nIf any function consumes the event, it can call Viewport.set_input_as_handled(), and the event will not spread any more. The shortcut input callback is ideal for treating events that are intended as shortcuts.\nIf so far no one consumed the event, the Node._unhandled_key_input() callback will be called if overridden (and not disabled with Node.set_process_unhandled_key_input()).\nThis happens only if the event is an InputEventKey.\nIf any function consumes the event, it can call Viewport.set_input_as_handled(), and the event will not spread any more. The unhandled key input callback is ideal for key events.\nIf so far no one consumed the event, the Node._unhandled_input() callback will be called if overridden (and not disabled with Node.set_process_unhandled_input()).\nIf any function consumes the event, it can call Viewport.set_input_as_handled(), and the event will not spread any more. The unhandled input callback is ideal for full-screen gameplay events, so they are not received when a GUI is active.\nIf no one wanted the event so far, and Object Picking is turned on, the event is used for object picking. For the root viewport, this can also be enabled in Project Settings.\nIn the case of a 3D scene if a Camera3D is assigned to the Viewport, a ray to the physics world (in the ray direction from the click) will be cast. If this ray hits an object, it will call the CollisionObject3D._input_event() function in the relevant physics object.\nIn the case of a 2D scene, conceptually the same happens with CollisionObject2D._input_event().\nWhen sending events to its child and descendant nodes, the viewport will do so, as depicted in the following graphic, in a reverse depth-first order, starting with the node at the bottom of the scene tree, and ending at the root node. Excluded from this process are Windows and SubViewports.\nNote\nThis order doesn't apply to Control._gui_input(), which uses a different method based on event location or focused Control. GUI mouse events also travel up the scene tree, subject to the Control.mouse_filter restrictions described above. However, since these events target specific Controls, only direct ancestors of the targeted Control node receive the event. GUI keyboard and joypad events do not travel up the scene tree, and can only be handled by the Control that received them. Otherwise, they will be propagated as non-GUI events through Node._unhandled_input().\nSince Viewports don't send events to other SubViewports, one of the following methods has to be used:\nUse a SubViewportContainer, which automatically sends events to its child SubViewports after Node._input() or Control._gui_input().\nImplement event propagation based on the individual requirements.\nIn accordance with Godot's node-based design, this enables specialized child nodes to handle and consume particular events, while their ancestors, and ultimately the scene root, can provide more generalized behavior if needed.\nAnatomy of an InputEvent\nInputEvent is just a base built-in type, it does not represent anything and only contains some basic information, such as event ID (which is increased for each event), device index, etc.\nThere are several specialized types of InputEvent, described in the table below:\nEvent | Description\nInputEvent | Empty Input Event.\nInputEventKey | Contains a keycode and Unicode value, as well as modifiers.\nInputEventMouseButton | Contains click information, such as button, modifiers, etc.\nInputEventMouseMotion | Contains motion information, such as relative and absolute positions and speed.\nInputEventJoypadMotion | Contains Joystick/Joypad analog axis information.\nInputEventJoypadButton | Contains Joystick/Joypad button information.\nInputEventScreenTouch | Contains multi-touch press/release information. (only available on mobile devices)\nInputEventScreenDrag | Contains multi-touch drag information. (only available on mobile devices)\nInputEventMagnifyGesture | Contains a position, a factor as well as modifiers.\nInputEventPanGesture | Contains a position, a delta as well as modifiers.\nInputEventMIDI | Contains MIDI-related information.\nInputEventShortcut | Contains a shortcut.\nInputEventAction | Contains a generic action. These events are often generated by the programmer as feedback. (more on this below)\nInput actions\nInput actions are a grouping of zero or more InputEvents into a commonly understood title (for example, the default \"ui_left\" action grouping both joypad-left input and a keyboard's left arrow key). They are not required to represent an InputEvent but are useful because they abstract various inputs when programming the game logic.\nThis allows for:\nThe same code to work on different devices with different inputs (e.g., keyboard on PC, Joypad on console).\nInput to be reconfigured at runtime.\nActions to be triggered programmatically at runtime.\nActions can be created from the Project Settings menu in the Input Map tab and assigned input events.\nAny event has the methods InputEvent.is_action(), InputEvent.is_pressed() and InputEvent.is_echo().\nAlternatively, it may be desired to supply the game back with an action from the game code (a good example of this is detecting gestures).\nThe Input singleton has a method for this: Input.parse_input_event(). You would normally use it like this:\n[Code Block 5]\n[Code Block 6]\nSee also\nSee Creating input actions for a tutorial on adding input actions in the project settings.\nInputMap\nCustomizing and re-mapping input from code is often desired. If your whole workflow depends on actions, the InputMap singleton is ideal for reassigning or creating different actions at runtime. This singleton is not saved (must be modified manually) and its state is run from the project settings (project.godot). So any dynamic system of this type needs to store settings in the way the programmer best sees fit.\nPrevious\nNext\nUser-contributed notes\nPlease read the User-contributed notes policy before submitting a comment.",
-  "doc_type": "tutorial",
-  "doc_version": "stable",
-  "godot_version_tags": ["4.6"],
-  "heading": "Using InputEvent",
-  "language_tags": ["gdscript", "csharp"],
-  "metadata": {
-    "contributors": "community",
-    "source": "docs.godotengine.org"
-  },
-  "section_path": ["tutorials", "inputs", "inputevent"],
-  "source_file": "pages/tutorials__inputs__inputevent__2f3b13c0.md",
-  "source_sha256": "0ce21edcee8ec46fde5db7747bfe9d44790916584fed7be643fd7394b1cdd5e7",
-  "source_url": "https://docs.godotengine.org/en/stable/tutorials/inputs/inputevent.html",
-  "symbol": "InputEvent",
-  "token_count": 2450
-}
-```
-
-</details>
-
-<details>
-<summary>4. docs_chunks:godot-stable:pages/about__introduction__344b3840.md#section-0001</summary>
-
-```json
-{
-  "_source_file": "pages/about__introduction__344b3840.md",
-  "_source_sha256": "f6f475530882770c0c5d8e65102df587bc04d92fd761f96a0c596633f93d7f1d",
-  "api_symbols": ["_ready", "_Ready", "GD.Print", "print"],
-  "chunk_id": "godot-stable:pages/about__introduction__344b3840.md#section-0001",
-  "code_blocks": [
-    "func _ready():\n    print(\"Hello world!\")",
-    "public override void _Ready()\n{\n    GD.Print(\"Hello world!\");\n}"
-  ],
-  "content": "GDScript\nC#\nfunc _ready():\n    print(\"Hello world!\")\n\npublic override void _Ready()\n{\n    GD.Print(\"Hello world!\");\n}\n\nWelcome to the official documentation of Godot Engine, the free and open source community-driven 2D and 3D game engine! Behind this mouthful, you will find a powerful yet user-friendly tool that you can use to develop any kind of game, for any platform and with no usage restriction whatsoever.\nThis page gives a broad overview of the engine and of this documentation, so that you know where to start if you are a beginner or where to look if you need information on a specific feature.",
-  "doc_type": "about",
-  "doc_version": "4.6",
-  "godot_version_tags": ["4.6"],
-  "heading": "Introduction",
-  "language_tags": ["gdscript", "csharp"],
-  "metadata": {},
-  "section_path": ["Introduction"],
-  "source_file": "pages/about__introduction__344b3840.md",
-  "source_sha256": "f6f475530882770c0c5d8e65102df587bc04d92fd761f96a0c596633f93d7f1d",
-  "source_url": "https://docs.godotengine.org/en/stable/about/introduction.html",
-  "symbol": "",
-  "token_count": 165
-}
-```
-
-</details>
-
-<details>
-<summary>5. docs_chunks:godot-stable:pages/tutorials__inputs__mouse_and_input_coordinates__73b315e9.md#section-0001</summary>
-
-```json
-{
-  "_source_file": "pages/tutorials__inputs__mouse_and_input_coordinates__73b315e9.md",
-  "_source_sha256": "cc2694f6aa20cb7c856f2e2bd5183f5a6dc0b3cb5b12089643063fe625eae4ba",
-  "api_symbols": [
-    "InputEventMouseButton",
-    "InputEventMouseMotion",
-    "Input.MOUSE_MODE_CAPTURED",
-    "get_viewport",
-    "get_visible_rect",
-    "get_mouse_position"
-  ],
-  "chunk_id": "godot-stable:pages/tutorials__inputs__mouse_and_input_coordinates__73b315e9.md#section-0001",
-  "code_blocks": [
-    "func _input(event):\n    # Mouse in viewport coordinates.\n    if event is InputEventMouseButton:\n        print(\"Mouse Click/Unclick at: \", event.position)\n    elif event is InputEventMouseMotion:\n        print(\"Mouse Motion at: \", event.position)\n    # Print the size of the viewport.\n    print(\"Viewport Resolution is: \", get_viewport().get_visible_rect().size)",
-    "public override void _Input(InputEvent @event)\n{\n    // Mouse in viewport coordinates.\n    if (@event is InputEventMouseButton eventMouseButton)\n    {\n        GD.Print(\"Mouse Click/Unclick at: \", eventMouseButton.Position);\n    }\n    else if (@event is InputEventMouseMotion eventMouseMotion)\n    {\n        GD.Print(\"Mouse Motion at: \", eventMouseMotion.Position);\n    }\n    // Print the size of the viewport.\n    GD.Print(\"Viewport Resolution is: \", GetViewport().GetVisibleRect().Size);\n}",
-    "get_viewport().get_mouse_position()",
-    "GetViewport().GetMousePosition();"
-  ],
-  "content": "The reason for this small tutorial is to clear up many common mistakes about input coordinates, obtaining mouse position and screen resolution, etc.\n\nUsing hardware coordinates makes sense in the case of writing complex UIs meant to run on PC, such as editors, MMOs, tools, etc. However, it does not make as much sense outside of that scope.\n\nGodot uses viewports to display content, and viewports can be scaled by several options (see Multiple resolutions tutorial). Use, then, the functions in nodes to obtain the mouse coordinates and viewport size, for example:\n\nAlternatively, it's possible to ask the viewport for the mouse position:\n\nNote\nWhen the mouse mode is set to Input.MOUSE_MODE_CAPTURED, the event.position value from InputEventMouseMotion is the center of the screen. Use event.relative instead of event.position and event.velocity to process mouse movement and position changes.\nWhen implementing features such as mouselook, it's recommended to use event.screen_relative and event.screen_velocity instead of event.relative and event.velocity so that mouse movement behaves the same across multiple resolutions.\n\nPrevious\nNext\nUser-contributed notes\nPlease read the User-contributed notes policy before submitting a comment.",
-  "doc_type": "tutorial",
-  "doc_version": "stable",
-  "godot_version_tags": ["4.6", "stable"],
-  "heading": "Mouse and input coordinates",
-  "language_tags": ["gdscript", "csharp"],
-  "metadata": {},
-  "section_path": ["Input handling", "Mouse and input coordinates"],
-  "source_file": "pages/tutorials__inputs__mouse_and_input_coordinates__73b315e9.md",
-  "source_sha256": "cc2694f6aa20cb7c856f2e2bd5183f5a6dc0b3cb5b12089643063fe625eae4ba",
-  "source_url": "https://docs.godotengine.org/en/stable/tutorials/inputs/mouse_and_input_coordinates.html",
-  "symbol": "",
-  "token_count": 380
-}
-```
-
-</details>
-
-## direct_sqlite_searches
-
-### query_1
-
-```sql
-lower(source_api) = '_ready' OR lower(target_api) = '_ready'
-```
-
-```json
-{
-  "label": "exact _ready API mapping",
-  "row_count": 1
-}
-```
-
-<details>
-<summary>query_1_row_1: godot3-to-4:ready</summary>
-
-```json
-{
-  "metadata": {
-    "record_id": "godot3-to-4:ready",
-    "source_file": "pages/tutorials__scripting__overridable_functions__7640d322.md",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/overridable_functions.html",
+  "provenance": {
+    "source_file": "pages/classes__class_boxmesh__edd0fb2a.md",
+    "source_url": "https://docs.godotengine.org/en/stable/classes/class_boxmesh.html",
     "source_host": "docs.godotengine.org",
-    "declared_sha256": "a9330b849a10af53860f8f95e3590407b11cf3d3e003ef21e17b2c3a9eef23c7",
-    "archive_sha256": "a9330b849a10af53860f8f95e3590407b11cf3d3e003ef21e17b2c3a9eef23c7",
-    "verification_status": "verified",
-    "embedding_model": "nvidia/nemotron-3-embed-1b",
-    "dimensions": 2048,
-    "content_sha256": "b6393fea12f11988bd85bb6a84db392a18923e45d04b335bd982f259cef03f1d",
-    "vector_bytes": 8192,
-    "table_name": "api_mapping"
+    "declared_sha256": "4ef6188a769dbd68922fbfe9eb497b833ba0b50009231e6dba27b7251402344a",
+    "archive_sha256": "4ef6188a769dbd68922fbfe9eb497b833ba0b50009231e6dba27b7251402344a",
+    "verification_status": "verified"
   },
   "raw_json": {
-    "_source_file": "pages/tutorials__scripting__overridable_functions__7640d322.md",
-    "_source_sha256": "a9330b849a10af53860f8f95e3590407b11cf3d3e003ef21e17b2c3a9eef23c7",
+    "_source_file": "pages/classes__class_boxmesh__edd0fb2a.md",
+    "_source_sha256": "4ef6188a769dbd68922fbfe9eb497b833ba0b50009231e6dba27b7251402344a",
     "change_type": "rename_or_replacement",
     "confidence": "verified_from_docs",
-    "evidence_chunk_ids": ["7640d322"],
+    "evidence_chunk_ids": [
+      "edd0fb2a"
+    ],
     "godot_from": "3.x",
     "godot_to": "4.x",
-    "mapping_id": "godot3-to-4:ready",
-    "match_terms": ["_ready", "ready()"],
-    "negative_patterns": ["_process", "_physics_process"],
-    "notes": "Called once in a node's lifetime after _enter_tree(). Ensures all children have entered the scene tree first, allowing safe calls to get_node().",
-    "source_api": "_ready",
-    "source_file": "pages/tutorials__scripting__overridable_functions__7640d322.md",
-    "source_sha256": "a9330b849a10af53860f8f95e3590407b11cf3d3e003ef21e17b2c3a9eef23c7",
-    "target_api": "_ready"
-  }
-}
-```
-
-</details>
-
-### query_2
-
-```sql
-EXISTS json_each(api_symbols) WHERE lower(value) = '_ready'
-```
-
-```json
-{
-  "label": "documents whose api_symbols contain _ready",
-  "row_count": 10
-}
-```
-
-<details>
-<summary>query_2_row_1: godot-stable:pages/about__introduction__344b3840.md#section-0001</summary>
-
-```json
-{
-  "metadata": {
-    "record_id": "godot-stable:pages/about__introduction__344b3840.md#section-0001",
-    "source_file": "pages/about__introduction__344b3840.md",
-    "source_url": "https://docs.godotengine.org/en/stable/about/introduction.html",
-    "source_host": "docs.godotengine.org",
-    "declared_sha256": "f6f475530882770c0c5d8e65102df587bc04d92fd761f96a0c596633f93d7f1d",
-    "archive_sha256": "f6f475530882770c0c5d8e65102df587bc04d92fd761f96a0c596633f93d7f1d",
-    "verification_status": "verified",
-    "embedding_model": "nvidia/nemotron-3-embed-1b",
-    "dimensions": 2048,
-    "content_sha256": "75fe0a8e3529f8571f5a88ad353700a81f7a52c128420ae2cb1144aa0d574ddb",
-    "vector_bytes": 8192,
-    "table_name": "docs_chunks"
-  },
-  "raw_json": {
-    "_source_file": "pages/about__introduction__344b3840.md",
-    "_source_sha256": "f6f475530882770c0c5d8e65102df587bc04d92fd761f96a0c596633f93d7f1d",
-    "api_symbols": ["_ready", "_Ready", "GD.Print", "print"],
-    "chunk_id": "godot-stable:pages/about__introduction__344b3840.md#section-0001",
-    "code_blocks": [
-      "func _ready():\n    print(\"Hello world!\")",
-      "public override void _Ready()\n{\n    GD.Print(\"Hello world!\");\n}"
+    "mapping_id": "godot3-to-4:boxmesh",
+    "match_terms": [
+      "BoxMesh",
+      "PrimitiveMesh",
+      "subdivide_depth",
+      "subdivide_height",
+      "subdivide_width"
     ],
-    "content": "GDScript\nC#\nfunc _ready():\n    print(\"Hello world!\")\n\npublic override void _Ready()\n{\n    GD.Print(\"Hello world!\");\n}\n\nWelcome to the official documentation of Godot Engine, the free and open source community-driven 2D and 3D game engine! Behind this mouthful, you will find a powerful yet user-friendly tool that you can use to develop any kind of game, for any platform and with no usage restriction whatsoever.\nThis page gives a broad overview of the engine and of this documentation, so that you know where to start if you are a beginner or where to look if you need information on a specific feature.",
-    "doc_type": "about",
-    "doc_version": "4.6",
-    "godot_version_tags": ["4.6"],
-    "heading": "Introduction",
-    "language_tags": ["gdscript", "csharp"],
-    "metadata": {},
-    "section_path": ["Introduction"],
-    "source_file": "pages/about__introduction__344b3840.md",
-    "source_sha256": "f6f475530882770c0c5d8e65102df587bc04d92fd761f96a0c596633f93d7f1d",
-    "source_url": "https://docs.godotengine.org/en/stable/about/introduction.html",
-    "symbol": "",
-    "token_count": 165
+    "negative_patterns": [
+      "BoxShape3D",
+      "BoxContainer",
+      "BoxMeshInstance"
+    ],
+    "notes": "BoxMesh class persists from Godot 3.x to 4.x with identical properties. UV layout remains 3x2. No breaking changes detected in this documentation.",
+    "source_api": "BoxMesh",
+    "source_file": "pages/classes__class_boxmesh__edd0fb2a.md",
+    "source_sha256": "4ef6188a769dbd68922fbfe9eb497b833ba0b50009231e6dba27b7251402344a",
+    "target_api": "BoxMesh"
   }
 }
 ```
 
-</details>
+### R002: api_mapping:godot3-to-4:camera-to-camera3d
 
-<details>
-<summary>query_2_row_2: godot-stable:pages/tutorials__3d__procedural_geometry__arraymesh__1a9cb39a.md#section-0002</summary>
+- 영향을 받은 청크: 99, 108, 130
 
 ```json
 {
-  "metadata": {
-    "record_id": "godot-stable:pages/tutorials__3d__procedural_geometry__arraymesh__1a9cb39a.md#section-0002",
-    "source_file": "pages/tutorials__3d__procedural_geometry__arraymesh__1a9cb39a.md",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/3d/procedural_geometry/arraymesh.html",
+  "provenance": {
+    "source_file": "pages/classes__class_camera3d__9336ed0f.md",
+    "source_url": "https://docs.godotengine.org/en/stable/classes/class_camera3d.html",
     "source_host": "docs.godotengine.org",
-    "declared_sha256": "b5b7e1569a5648f921fa06e0e16c2dd205796cd4bc7b9c117d43f09baa2a2e6b",
-    "archive_sha256": "b5b7e1569a5648f921fa06e0e16c2dd205796cd4bc7b9c117d43f09baa2a2e6b",
-    "verification_status": "verified",
-    "embedding_model": "nvidia/nemotron-3-embed-1b",
-    "dimensions": 2048,
-    "content_sha256": "759cd38a64546502fc7d732a8dd71476eda72dc4357b66e3ae2333e6989e6f83",
-    "vector_bytes": 8192,
-    "table_name": "docs_chunks"
+    "declared_sha256": "8294409eb728488f8aba69c436904ef989dd59ebd2ec353668e80ef745385786",
+    "archive_sha256": "8294409eb728488f8aba69c436904ef989dd59ebd2ec353668e80ef745385786",
+    "verification_status": "verified"
   },
   "raw_json": {
-    "_source_file": "pages/tutorials__3d__procedural_geometry__arraymesh__1a9cb39a.md",
-    "_source_sha256": "b5b7e1569a5648f921fa06e0e16c2dd205796cd4bc7b9c117d43f09baa2a2e6b",
-    "api_symbols": [
+    "_source_file": "pages/classes__class_camera3d__9336ed0f.md",
+    "_source_sha256": "8294409eb728488f8aba69c436904ef989dd59ebd2ec353668e80ef745385786",
+    "change_type": "rename_or_replacement",
+    "confidence": "verified_from_docs",
+    "evidence_chunk_ids": [
+      "chunk_camera3d_01"
+    ],
+    "godot_from": "3.x",
+    "godot_to": "4.x",
+    "mapping_id": "godot3-to-4:camera-to-camera3d",
+    "match_terms": [
+      "Camera",
+      "Camera3D",
+      "Inherits: Node3D"
+    ],
+    "negative_patterns": [
+      "Camera2D",
+      "Camera3D.get_transform"
+    ],
+    "notes": "The Camera class was renamed to Camera3D in Godot 4. It now inherits from Node3D instead of Node. All properties and methods remain largely similar but are scoped under Camera3D.",
+    "source_api": "Camera",
+    "source_file": "pages/classes__class_camera3d__9336ed0f.md",
+    "source_sha256": "8294409eb728488f8aba69c436904ef989dd59ebd2ec353668e80ef745385786",
+    "target_api": "Camera3D"
+  }
+}
+```
+
+### R003: api_mapping:godot3-to-4:input
+
+- 영향을 받은 청크: 18, 133, 140
+
+```json
+{
+  "provenance": {
+    "source_file": "pages/classes__class_input__0134db5a.md",
+    "source_url": "https://docs.godotengine.org/en/stable/classes/class_input.html",
+    "source_host": "docs.godotengine.org",
+    "declared_sha256": "373551c9598ccfff14131cb4eca1f8d7f58c8eb4fcf8c4eef10ece2dde17348c",
+    "archive_sha256": "373551c9598ccfff14131cb4eca1f8d7f58c8eb4fcf8c4eef10ece2dde17348c",
+    "verification_status": "verified"
+  },
+  "raw_json": {
+    "_source_file": "pages/classes__class_input__0134db5a.md",
+    "_source_sha256": "373551c9598ccfff14131cb4eca1f8d7f58c8eb4fcf8c4eef10ece2dde17348c",
+    "change_type": "rename_or_replacement",
+    "confidence": "verified_from_docs",
+    "evidence_chunk_ids": [
+      "chunk_0134db5a"
+    ],
+    "godot_from": "3.x",
+    "godot_to": "4.x",
+    "mapping_id": "godot3-to-4:input",
+    "match_terms": [
+      "Input",
+      "Input singleton",
+      "class Input"
+    ],
+    "negative_patterns": [
+      "Control.accept_event",
+      "Viewport.set_input_as_handled"
+    ],
+    "notes": "The Input singleton handles key presses, mouse buttons and movement, gamepads, and input actions. Methods reflect the global input state and are not affected by Control.accept_event() or Viewport.set_input_as_handled().",
+    "source_api": "Input",
+    "source_file": "pages/classes__class_input__0134db5a.md",
+    "source_sha256": "373551c9598ccfff14131cb4eca1f8d7f58c8eb4fcf8c4eef10ece2dde17348c",
+    "target_api": "Input"
+  }
+}
+```
+
+### R004: api_mapping:godot3-to-4:inputeventmousebutton-to-inputeventmousebutton
+
+- 영향을 받은 청크: 19
+
+```json
+{
+  "provenance": {
+    "source_file": "pages/classes__class_inputeventmousebutton__9e74391a.md",
+    "source_url": "https://docs.godotengine.org/en/stable/classes/class_inputeventmousebutton.html",
+    "source_host": "docs.godotengine.org",
+    "declared_sha256": "c151f41fc3b43a29074717dd47edf34fa1d96bbf7166751e5b8037b5b17d8212",
+    "archive_sha256": "c151f41fc3b43a29074717dd47edf34fa1d96bbf7166751e5b8037b5b17d8212",
+    "verification_status": "verified"
+  },
+  "raw_json": {
+    "_source_file": "pages/classes__class_inputeventmousebutton__9e74391a.md",
+    "_source_sha256": "c151f41fc3b43a29074717dd47edf34fa1d96bbf7166751e5b8037b5b17d8212",
+    "change_type": "rename_or_replacement",
+    "confidence": "verified_from_docs",
+    "evidence_chunk_ids": [
+      "9e74391a"
+    ],
+    "godot_from": "3.x",
+    "godot_to": "4.x",
+    "mapping_id": "godot3-to-4:inputeventmousebutton-to-inputeventmousebutton",
+    "match_terms": [
+      "InputEventMouseButton",
+      "button_index",
+      "canceled",
+      "double_click",
+      "factor",
+      "pressed"
+    ],
+    "negative_patterns": [
+      "InputEventMouseMotion",
+      "InputEventScreenTouch"
+    ],
+    "notes": "Class remains largely unchanged in Godot 4. Properties include button_index, canceled, double_click, factor, and pressed. Android rotary input mapping can be adjusted via ProjectSettings.",
+    "source_api": "InputEventMouseButton",
+    "source_file": "pages/classes__class_inputeventmousebutton__9e74391a.md",
+    "source_sha256": "c151f41fc3b43a29074717dd47edf34fa1d96bbf7166751e5b8037b5b17d8212",
+    "target_api": "InputEventMouseButton"
+  }
+}
+```
+
+### R005: api_mapping:godot3-to-4:meshinstance3d
+
+- 영향을 받은 청크: 53, 56, 59, 62, 65, 68, 77, 80, 83, 86, 89
+
+```json
+{
+  "provenance": {
+    "source_file": "pages/classes__class_meshinstance3d__c09f8218.md",
+    "source_url": "https://docs.godotengine.org/en/stable/classes/class_meshinstance3d.html",
+    "source_host": "docs.godotengine.org",
+    "declared_sha256": "f0c7883dd2a127e1519ee52eca55a100edcafa533d913b5434faea6261097383",
+    "archive_sha256": "f0c7883dd2a127e1519ee52eca55a100edcafa533d913b5434faea6261097383",
+    "verification_status": "verified"
+  },
+  "raw_json": {
+    "_source_file": "pages/classes__class_meshinstance3d__c09f8218.md",
+    "_source_sha256": "f0c7883dd2a127e1519ee52eca55a100edcafa533d913b5434faea6261097383",
+    "change_type": "behavior_change",
+    "confidence": "verified_from_docs",
+    "evidence_chunk_ids": [
+      "c09f8218"
+    ],
+    "godot_from": "3.x",
+    "godot_to": "4.x",
+    "mapping_id": "godot3-to-4:meshinstance3d",
+    "match_terms": [
       "MeshInstance3D",
-      "ArrayMesh",
-      "_ready",
-      "Mesh.ARRAY_MAX",
-      "Mesh.ArrayType",
+      "skeleton",
+      "default_parent_skeleton_in_mesh_instance_3d"
+    ],
+    "negative_patterns": [
+      "MeshInstance",
+      "MeshInstance2D"
+    ],
+    "notes": "Class remains unchanged between Godot 3.x and 4.x. The default value of the 'skeleton' property changed in Godot 4.6. Enable ProjectSettings.animation/compatibility/default_parent_skeleton_in_mesh_instance_3d if the old behavior is needed for compatibility.",
+    "source_api": "MeshInstance3D",
+    "source_file": "pages/classes__class_meshinstance3d__c09f8218.md",
+    "source_sha256": "f0c7883dd2a127e1519ee52eca55a100edcafa533d913b5434faea6261097383",
+    "target_api": "MeshInstance3D"
+  }
+}
+```
+
+### R006: api_mapping:godot3-to-4:sky-to-sky
+
+- 영향을 받은 청크: 43
+
+```json
+{
+  "provenance": {
+    "source_file": "pages/classes__class_sky__967a64e8.md",
+    "source_url": "https://docs.godotengine.org/en/stable/classes/class_sky.html",
+    "source_host": "docs.godotengine.org",
+    "declared_sha256": "10ef1aada0647ddc66b958348cca30fd00f0cad09197c840be4e98cc45a99586",
+    "archive_sha256": "10ef1aada0647ddc66b958348cca30fd00f0cad09197c840be4e98cc45a99586",
+    "verification_status": "verified"
+  },
+  "raw_json": {
+    "_source_file": "pages/classes__class_sky__967a64e8.md",
+    "_source_sha256": "10ef1aada0647ddc66b958348cca30fd00f0cad09197c840be4e98cc45a99586",
+    "change_type": "rename_or_replacement",
+    "confidence": "verified_from_docs",
+    "evidence_chunk_ids": [
+      "967a64e8"
+    ],
+    "godot_from": "3.x",
+    "godot_to": "4.x",
+    "mapping_id": "godot3-to-4:sky-to-sky",
+    "match_terms": [
+      "Sky",
+      "process_mode",
+      "radiance_size",
+      "sky_material"
+    ],
+    "negative_patterns": [
+      "KinematicBody",
+      "Spatial",
+      "WorldEnvironment",
+      "Light"
+    ],
+    "notes": "Sky class documentation for Godot 4.6 shows properties and enums remain consistent with Godot 3.x. No major API changes detected in this release.",
+    "source_api": "Sky",
+    "source_file": "pages/classes__class_sky__967a64e8.md",
+    "source_sha256": "10ef1aada0647ddc66b958348cca30fd00f0cad09197c840be4e98cc45a99586",
+    "target_api": "Sky"
+  }
+}
+```
+
+### R007: api_mapping:godot3-to-4:spatial-to-node3d
+
+- 영향을 받은 청크: 45, 47, 107
+
+```json
+{
+  "provenance": {
+    "source_file": "pages/classes__class_node3d__9fb54b37.md",
+    "source_url": "https://docs.godotengine.org/en/stable/classes/class_node3d.html",
+    "source_host": "docs.godotengine.org",
+    "declared_sha256": "564a376acd02ff3999c06b96bad34f30136783ecfa0121a992500c0963a0dec5",
+    "archive_sha256": "564a376acd02ff3999c06b96bad34f30136783ecfa0121a992500c0963a0dec5",
+    "verification_status": "verified"
+  },
+  "raw_json": {
+    "_source_file": "pages/classes__class_node3d__9fb54b37.md",
+    "_source_sha256": "564a376acd02ff3999c06b96bad34f30136783ecfa0121a992500c0963a0dec5",
+    "change_type": "rename_or_replacement",
+    "confidence": "verified_from_docs",
+    "evidence_chunk_ids": [
+      "chunk_node3d_001"
+    ],
+    "godot_from": "3.x",
+    "godot_to": "4.x",
+    "mapping_id": "godot3-to-4:spatial-to-node3d",
+    "match_terms": [
+      "Spatial",
+      "Node3D"
+    ],
+    "negative_patterns": [],
+    "notes": "In Godot 3 and older, Node3D was named Spatial.",
+    "source_api": "Spatial",
+    "source_file": "pages/classes__class_node3d__9fb54b37.md",
+    "source_sha256": "564a376acd02ff3999c06b96bad34f30136783ecfa0121a992500c0963a0dec5",
+    "target_api": "Node3D"
+  }
+}
+```
+
+### R008: docs_chunks:godot-stable:pages/classes__class_mesh__1849454a.md#section-0004
+
+- 영향을 받은 청크: 12, 71
+
+```json
+{
+  "provenance": {
+    "source_file": "pages/classes__class_mesh__1849454a.md",
+    "source_url": "https://docs.godotengine.org/en/stable/classes/class_mesh.html",
+    "source_host": "docs.godotengine.org",
+    "declared_sha256": "2eed3d4766fd473ba5dbbcec4f55080d49bef6e2e07f2a947ad5528d90cedf86",
+    "archive_sha256": "2eed3d4766fd473ba5dbbcec4f55080d49bef6e2e07f2a947ad5528d90cedf86",
+    "verification_status": "verified"
+  },
+  "raw_json": {
+    "_source_file": "pages/classes__class_mesh__1849454a.md",
+    "_source_sha256": "2eed3d4766fd473ba5dbbcec4f55080d49bef6e2e07f2a947ad5528d90cedf86",
+    "api_symbols": [
+      "AABB",
+      "StringName",
+      "Array",
+      "Dictionary",
+      "Material",
+      "ConvexPolygonShape3D",
+      "Mesh",
+      "Resource",
+      "ConcavePolygonShape3D",
+      "TriangleMesh",
       "PackedVector3Array",
-      "PackedVector2Array",
-      "PackedInt32Array",
-      "Mesh.ARRAY_VERTEX",
-      "Mesh.ARRAY_TEX_UV",
-      "Mesh.ARRAY_NORMAL",
-      "Mesh.ARRAY_INDEX",
-      "add_surface_from_arrays",
-      "Mesh.PRIMITIVE_TRIANGLES",
-      "ToArray",
-      "Godot.Collections.Array"
+      "MeshInstance3D",
+      "ArrayMesh"
     ],
-    "chunk_id": "godot-stable:pages/tutorials__3d__procedural_geometry__arraymesh__1a9cb39a.md#section-0002",
-    "code_blocks": [
-      "var surface_array = []\nsurface_array.resize(Mesh.ARRAY_MAX)",
-      "surfaceArray = [];\nsurfaceArray.Resize((int)Mesh.ArrayType.Max);",
-      "var verts = PackedVector3Array()\nvar uvs = PackedVector2Array()\nvar normals = PackedVector3Array()\nvar indices = PackedInt32Array()",
-      "List<Vector3> verts = [];\nList<Vector2> uvs = [];\nList<Vector3> normals = [];\nList<int> indices = [];",
-      "surface_array[Mesh.ARRAY_VERTEX] = verts\nsurface_array[Mesh.ARRAY_TEX_UV] = uvs\nsurface_array[Mesh.ARRAY_NORMAL] = normals\nsurface_array[Mesh.ARRAY_INDEX] = indices\n# No blendshapes, lods, or compression used.\nmesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface_array)",
-      "surfaceArray[(int)Mesh.ArrayType.Vertex] = verts.ToArray();\nsurfaceArray[(int)Mesh.ArrayType.TexUV] = uvs.ToArray();\nsurfaceArray[(int)Mesh.ArrayType.Normal] = normals.ToArray();\nsurfaceArray[(int)Mesh.ArrayType.Index] = indices.ToArray();\nvar arrMesh = Mesh as ArrayMesh;\nif (arrMesh != null) {\n    // No blendshapes, lods, or compression used.\n    arrMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, surfaceArray);\n}",
-      "extends MeshInstance3D\nfunc _ready():\n    var surface_array = []\n    surface_array.resize(Mesh.ARRAY_MAX)\n    # PackedVector**Arrays for mesh construction.\n    var verts = PackedVector3Array()\n    var uvs = PackedVector2Array()\n    var normals = PackedVector3Array()\n    var indices = PackedInt32Array()\n    #######################################\n    ## Insert code here to generate mesh ##\n    #######################################\n    # Assign arrays to surface array.\n    surface_array[Mesh.ARRAY_VERTEX] = verts\n    surface_array[Mesh.ARRAY_TEX_UV] = uvs\n    surface_array[Mesh.ARRAY_NORMAL] = normals\n    surface_array[Mesh.ARRAY_INDEX] = indices\n    # Create mesh surface from mesh array.\n    # No blendshapes, lods, or compression used.\n    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface_array)",
-      "public partial class MyMeshInstance3D : MeshInstance3D {\n    public override void _Ready() {\n        Godot.Collections.Array surfaceArray = [];\n        surfaceArray.Resize((int)Mesh.ArrayType.Max);\n        // C# arrays cannot be resized or expanded, so use Lists to create geometry.\n        List<Vector3> verts = [];\n        List<Vector2> uvs = [];\n        List<Vector3> normals = [];\n        List<int> indices = [];\n        /***********************************\n        * Insert code here to generate mesh.\n        * *********************************/\n        // Convert Lists to arrays and assign to surface array\n        surfaceArray[(int)Mesh.ArrayType.Vertex] = verts.ToArray();\n        surfaceArray[(int)Mesh.ArrayType.TexUV] = uvs.ToArray();\n        surfaceArray[(int)Mesh.ArrayType.Normal] = normals.ToArray();\n        surfaceArray[(int)Mesh.ArrayType.Index] = indices.ToArray();\n        var arrMesh = Mesh as ArrayMesh;\n        if (arrMesh != null) {\n            // Create mesh surface from mesh array\n            // No blendshapes, lods, or compression used.\n            arrMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, surfaceArray);\n        }\n    }\n}"
-    ],
-    "content": "In the editor, create a MeshInstance3D and add an ArrayMesh to it in the Inspector. Normally, adding an ArrayMesh in the editor is not useful, but in this case it allows us to access the ArrayMesh from code without creating one. Next, add a script to the MeshInstance3D. Under _ready(), create a new Array. This will be the array that we keep our surface information in - it will hold all the arrays of data that the surface needs. Godot will expect it to be of size Mesh.ARRAY_MAX, so resize it accordingly. Next create the arrays for each data type you will use. Once you have filled your data arrays with your geometry you can create a mesh by adding each array to surface_array and then committing to the mesh. Note In this example, we used Mesh.PRIMITIVE_TRIANGLES, but you can use any primitive type available from mesh. Put together, the full code looks like:",
-    "doc_type": "tutorial",
+    "chunk_id": "godot-stable:pages/classes__class_mesh__1849454a.md#section-0004",
+    "code_blocks": [],
+    "content": "Property Descriptions\nVector2i lightmap_size_hint = Vector2i(0, 0)\nvoid set_lightmap_size_hint(value: Vector2i)\nVector2i get_lightmap_size_hint()\nSets a hint to be used for lightmap resolution.\nMethod Descriptions\nAABB _get_aabb() virtual required const\nVirtual method to override the AABB for a custom class extending Mesh.\nint _get_blend_shape_count() virtual required const\nVirtual method to override the number of blend shapes for a custom class extending Mesh.\nStringName _get_blend_shape_name(index: int) virtual required const\nVirtual method to override the retrieval of blend shape names for a custom class extending Mesh.\nint _get_surface_count() virtual required const\nVirtual method to override the surface count for a custom class extending Mesh.\nvoid _set_blend_shape_name(index: int, name: StringName) virtual required\nVirtual method to override the names of blend shapes for a custom class extending Mesh.\nint _surface_get_array_index_len(index: int) virtual required const\nVirtual method to override the surface array index length for a custom class extending Mesh.\nint _surface_get_array_len(index: int) virtual required const\nVirtual method to override the surface array length for a custom class extending Mesh.\nArray _surface_get_arrays(index: int) virtual required const\nVirtual method to override the surface arrays for a custom class extending Mesh.\nArray[Array] _surface_get_blend_shape_arrays(index: int) virtual required const\nVirtual method to override the blend shape arrays for a custom class extending Mesh.\nint _surface_get_format(index: int) virtual required const\nVirtual method to override the surface format for a custom class extending Mesh.\nDictionary _surface_get_lods(index: int) virtual required const\nVirtual method to override the surface LODs for a custom class extending Mesh.\nMaterial _surface_get_material(index: int) virtual required const\nVirtual method to override the surface material for a custom class extending Mesh.\nint _surface_get_primitive_type(index: int) virtual required const\nVirtual method to override the surface primitive type for a custom class extending Mesh.\nvoid _surface_set_material(index: int, material: Material) virtual required\nVirtual method to override the setting of a material at the given index for a custom class extending Mesh.\nConvexPolygonShape3D create_convex_shape(clean: bool = true, simplify: bool = false) const\nCalculate a ConvexPolygonShape3D from the mesh. If clean is true (default), duplicate and interior vertices are removed automatically. You can set it to false to make the process faster if not needed. If simplify is true, the geometry can be further simplified to reduce the number of vertices. Disabled by default.\nMesh create_outline(margin: float) const\nCalculate an outline mesh at a defined offset (margin) from the original mesh. Note: This method typically returns the vertices in reverse order (e.g. clockwise to counterclockwise).\nResource create_placeholder() const\nCreates a placeholder version of this resource (PlaceholderMesh).\nConcavePolygonShape3D create_trimesh_shape() const\nCalculate a ConcavePolygonShape3D from the mesh.\nTriangleMesh generate_triangle_mesh() const\nGenerate a TriangleMesh from the mesh. Considers only surfaces using one of these primitive types: PRIMITIVE_TRIANGLES, PRIMITIVE_TRIANGLE_STRIP.\nAABB get_aabb() const\nReturns the smallest AABB enclosing this mesh in local space. Not affected by custom_aabb. Note: This is only implemented for ArrayMesh and PrimitiveMesh.\nPackedVector3Array get_faces() const\nReturns all the vertices that make up the faces of the mesh. Each three vertices represent one triangle.\nint get_surface_count() const\nReturns the number of surfaces that the Mesh holds. This is equivalent to MeshInstance3D.get_surface_override_material_count().\nArray surface_get_arrays(surf_idx: int) const\nReturns the arrays for the vertices, normals, UVs, etc. that make up the requested surface (see ArrayMesh.add_surface_from_arrays()).\nArray[Array] surface_get_blend_shape_arrays(surf_idx: int) const\nReturns the blend shape arrays for the requested surface.\nMaterial surface_get_material(surf_idx: int) const\nReturns a Material in a given surface. Surface is rendered using this material. Note: This returns the material within the Mesh resource, not the Material associated to the MeshInstance3D's Surface Material Override properties. To get the Material associated to the MeshInstance3D's Surface Material Override properties, use MeshInstance3D.get_surface_override_material() instead.\nvoid surface_set_material(surf_idx: int, material: Material)\nSets a Material for a given surface. Surface will be rendered using this material. Note: This assigns the material within the Mesh resource, not the Material associated to the MeshInstance3D's Surface Material Override properties. To set the Material associated to the MeshInstance3D's Surface Material Override properties, use MeshInstance3D.set_surface_override_material() instead.",
+    "doc_type": "class_reference",
     "doc_version": "4.6",
-    "godot_version_tags": ["4.6"],
-    "heading": "Setting up the ArrayMesh",
-    "language_tags": ["gdscript", "csharp"],
+    "godot_version_tags": [
+      "4.6"
+    ],
+    "heading": "Property and Method Descriptions",
+    "language_tags": [],
     "metadata": {},
     "section_path": [
-      "3D",
-      "Procedural geometry",
-      "Using the ArrayMesh",
-      "Setting up the ArrayMesh"
+      "Mesh",
+      "Property Descriptions",
+      "Method Descriptions"
     ],
-    "source_file": "pages/tutorials__3d__procedural_geometry__arraymesh__1a9cb39a.md",
-    "source_sha256": "b5b7e1569a5648f921fa06e0e16c2dd205796cd4bc7b9c117d43f09baa2a2e6b",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/3d/procedural_geometry/arraymesh.html",
-    "symbol": "ArrayMesh",
+    "source_file": "pages/classes__class_mesh__1849454a.md",
+    "source_sha256": "2eed3d4766fd473ba5dbbcec4f55080d49bef6e2e07f2a947ad5528d90cedf86",
+    "source_url": "https://docs.godotengine.org/en/stable/classes/class_mesh.html",
+    "symbol": "Mesh",
     "token_count": 460
   }
 }
 ```
 
-</details>
+### R009: docs_chunks:godot-stable:pages/classes__class_packedscene__e04a0ad9.md#section-0004
 
-<details>
-<summary>query_2_row_3: godot-stable:pages/tutorials__best_practices__godot_notifications__8ce5e686.md#section-0003</summary>
+- 영향을 받은 청크: 23
 
 ```json
 {
-  "metadata": {
-    "record_id": "godot-stable:pages/tutorials__best_practices__godot_notifications__8ce5e686.md#section-0003",
-    "source_file": "pages/tutorials__best_practices__godot_notifications__8ce5e686.md",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/best_practices/godot_notifications.html",
+  "provenance": {
+    "source_file": "pages/classes__class_packedscene__e04a0ad9.md",
+    "source_url": "https://docs.godotengine.org/en/stable/classes/class_packedscene.html",
     "source_host": "docs.godotengine.org",
-    "declared_sha256": "950533355669bc1defc3b2763ae795b0e67bc0aa673499b742b593a4775d99c5",
-    "archive_sha256": "950533355669bc1defc3b2763ae795b0e67bc0aa673499b742b593a4775d99c5",
-    "verification_status": "verified",
-    "embedding_model": "nvidia/nemotron-3-embed-1b",
-    "dimensions": 2048,
-    "content_sha256": "7792b35d44520211937d2c4474695da42c2969e56fd2e701226ca00e4e1b3e13",
-    "vector_bytes": 8192,
-    "table_name": "docs_chunks"
+    "declared_sha256": "9ea17eb8cb2e29b2e25cbcd221779af1b714a405dec64feac9d61bb6c80d8fcc",
+    "archive_sha256": "9ea17eb8cb2e29b2e25cbcd221779af1b714a405dec64feac9d61bb6c80d8fcc",
+    "verification_status": "verified"
   },
   "raw_json": {
-    "_source_file": "pages/tutorials__best_practices__godot_notifications__8ce5e686.md",
-    "_source_sha256": "950533355669bc1defc3b2763ae795b0e67bc0aa673499b742b593a4775d99c5",
+    "_source_file": "pages/classes__class_packedscene__e04a0ad9.md",
+    "_source_sha256": "9ea17eb8cb2e29b2e25cbcd221779af1b714a405dec64feac9d61bb6c80d8fcc",
     "api_symbols": [
-      "_init",
-      "_enter_tree",
-      "_ready",
-      "Export",
-      "PropertyInfo",
-      "ClassDB",
-      "Variant"
-    ],
-    "chunk_id": "godot-stable:pages/tutorials__best_practices__godot_notifications__8ce5e686.md#section-0003",
-    "code_blocks": [
-      "# test is initialized to \"one\", without triggering the setter.\n@export var test: String = \"one\":\n    set(value):\n        test = value + \"!\"\nfunc _init():\n    # Triggers the setter, changing test's value from \"one\" to \"two!\".\n    test = \"two\"\n    # If someone sets test to \"three\" from the Inspector, it would trigger\n    # the setter, changing test's value from \"two!\" to \"three!\".",
-      "using Godot;\npublic partial class MyNode : Node\n{\n    private string _test = \"one\";\n    [Export]\n    public string Test\n    {\n        get { return _test; }\n        set { _test = $\"{value}!\"; }\n    }\n    public MyNode()\n    {\n        // Triggers the setter, changing _test's value from \"one\" to \"two!\".\n        Test = \"two\";\n    }\n    // If someone sets Test to \"three\" in the Inspector, it would trigger\n    // the setter, changing _test's value from \"two!\" to \"three!\".\n}",
-      "using namespace godot;\nclass MyNode : public Node\n{\n    GDCLASS(MyNode, Node)\n    String test = \"one\";\nprotected:\n    static void _bind_methods()\n    {\n        ClassDB::bind_method(D_METHOD(\"get_test\"), &MyNode::get_test);\n        ClassDB::bind_method(D_METHOD(\"set_test\", \"test\"), &MyNode::set_test);\n        ADD_PROPERTY(PropertyInfo(Variant::STRING, \"test\"), \"set_test\", \"get_test\");\n    }\npublic:\n    String get_test() { return test; }\n    void set_test(String p_test) { test = p_test + \"!\"; }\n    MyNode()\n    {\n        // Triggers the setter, changing _test's value from \"one\" to \"two!\".\n        set_test(\"two\");\n    }\n    // If someone sets test to \"three\" in the Inspector, it would trigger\n    // the setter, changing test's value from \"two!\" to \"three!\".\n};"
-    ],
-    "content": "If the script initializes its own node subtree, without a scene, that code should execute in _init(). Other property or SceneTree-independent initializations should also run here.\nNote: The C# equivalent to GDScript's _init() method is the constructor. _init() triggers before _enter_tree() or _ready(), but after a script creates and initializes its properties. When instantiating a scene, property values will set up according to the following sequence:\nInitial value assignment: the property is assigned its initialization value, or its default value if one is not specified. If a setter exists, it is not used.\n_init() assignment: the property's value is replaced by any assignments made in _init(), triggering the setter.\nExported value assignment: an exported property's value is again replaced by any value set in the Inspector, triggering the setter.\nAs a result, instantiating a script versus a scene may affect both the initialization and the number of times the engine calls the setter.",
-    "doc_type": "tutorial",
-    "doc_version": "stable",
-    "godot_version_tags": ["4.6"],
-    "heading": "_init vs. initialization vs. export",
-    "language_tags": ["gdscript", "csharp", "cpp"],
-    "metadata": {
-      "section_index": 3
-    },
-    "section_path": [
-      "Best practices",
-      "Godot notifications",
-      "_init vs. initialization vs. export"
-    ],
-    "source_file": "pages/tutorials__best_practices__godot_notifications__8ce5e686.md",
-    "source_sha256": "950533355669bc1defc3b2763ae795b0e67bc0aa673499b742b593a4775d99c5",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/best_practices/godot_notifications.html",
-    "symbol": "",
-    "token_count": 320
-  }
-}
-```
-
-</details>
-
-<details>
-<summary>query_2_row_4: godot-stable:pages/tutorials__best_practices__godot_notifications__8ce5e686.md#section-0004</summary>
-
-```json
-{
-  "metadata": {
-    "record_id": "godot-stable:pages/tutorials__best_practices__godot_notifications__8ce5e686.md#section-0004",
-    "source_file": "pages/tutorials__best_practices__godot_notifications__8ce5e686.md",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/best_practices/godot_notifications.html",
-    "source_host": "docs.godotengine.org",
-    "declared_sha256": "950533355669bc1defc3b2763ae795b0e67bc0aa673499b742b593a4775d99c5",
-    "archive_sha256": "950533355669bc1defc3b2763ae795b0e67bc0aa673499b742b593a4775d99c5",
-    "verification_status": "verified",
-    "embedding_model": "nvidia/nemotron-3-embed-1b",
-    "dimensions": 2048,
-    "content_sha256": "c91c5fa1b5e310905be192f40a3ce964642b600ff40e6ef9fd1d359aed8c9cb7",
-    "vector_bytes": 8192,
-    "table_name": "docs_chunks"
-  },
-  "raw_json": {
-    "_source_file": "pages/tutorials__best_practices__godot_notifications__8ce5e686.md",
-    "_source_sha256": "950533355669bc1defc3b2763ae795b0e67bc0aa673499b742b593a4775d99c5",
-    "api_symbols": [
-      "_ready",
-      "_enter_tree",
-      "NOTIFICATION_PARENTED",
-      "NOTIFICATION_UNPARENTED",
-      "get_parent",
-      "connect",
-      "disconnect",
-      "SceneTree"
-    ],
-    "chunk_id": "godot-stable:pages/tutorials__best_practices__godot_notifications__8ce5e686.md#section-0004",
-    "code_blocks": [
-      "extends Node\nvar parent_cache\nfunc connection_check():\n    return parent_cache.has_user_signal(\"interacted_with\")\nfunc _notification(what):\n    match what:\n        NOTIFICATION_PARENTED:\n            parent_cache = get_parent()\n            if connection_check():\n                parent_cache.interacted_with.connect(_on_parent_interacted_with)\n        NOTIFICATION_UNPARENTED:\n            if connection_check():\n                parent_cache.interacted_with.disconnect(_on_parent_interacted_with)\nfunc _on_parent_interacted_with():\n    print(\"I'm reacting to my parent's interaction!\")",
-      "using Godot;\npublic partial class MyNode : Node\n{\n    private Node _parentCache;\n    public bool ConnectionCheck()\n    {\n        return _parentCache.HasUserSignal(\"InteractedWith\");\n    }\n    public override void _Notification(int what)\n    {\n        switch ((long)what)\n        {\n            case NotificationParented:\n                _parentCache = GetParent();\n                if (ConnectionCheck())\n                {\n                    _parentCache.Connect(\"InteractedWith\", Callable.From(OnParentInteractedWith));\n                }\n                break;\n            case NotificationUnparented:\n                if (ConnectionCheck())\n                {\n                    _parentCache.Disconnect(\"InteractedWith\", Callable.From(OnParentInteractedWith));\n                }\n                break;\n        }\n    }\n    private void OnParentInteractedWith()\n    {\n        GD.Print(\"I'm reacting to my parent's interaction!\");\n    }\n}",
-      "using namespace godot;\nclass MyNode : public Node\n{\n    GDCLASS(MyNode, Node)\n    Node *parent_cache = nullptr;\n    void on_parent_interacted_with()\n    {\n        UtilityFunctions::print(\"I'm reacting to my parent's interaction!\");\n    }\npublic:\n    void connection_check()\n    {\n        return parent_cache->has_user_signal(\"interacted_with\");\n    }\n    void _notification(int p_what)\n    {\n        switch (p_what)\n        {\n            case NOTIFICATION_PARENTED:\n                parent_cache = get_parent();\n                if (connection_check())\n                {\n                    parent_cache->connect(\"interacted_with\", callable_mp(this, &MyNode::on_parent_interacted_with));\n                }\n                break;\n            case NOTIFICATION_UNPARENTED:\n                if (connection_check())\n                {\n                    parent_cache->disconnect(\"interacted_with\", callable_mp(this, &MyNode::on_parent_interacted_with));\n                }\n                break;\n        }\n    }\n};"
-    ],
-    "content": "When instantiating a scene connected to the first executed scene, Godot will instantiate nodes down the tree (making _init() calls) and build the tree going downwards from the root. This causes _enter_tree() calls to cascade down the tree. Once the tree is complete, leaf nodes call _ready. A node will call this method once all child nodes have finished calling theirs. This then causes a reverse cascade going up back to the tree's root.\nWhen instantiating a script or a standalone scene, nodes are not added to the SceneTree upon creation, so no _enter_tree() callbacks trigger. Instead, only the _init() call occurs. When the scene is added to the SceneTree, the _enter_tree() and _ready() calls occur.\nIf one needs to trigger behavior that occurs as nodes parent to another, regardless of whether it occurs as part of the main/active scene or not, one can use the PARENTED notification.\nFor example, here is a snippet that connects a node's method to a custom signal on the parent node without failing. Useful on data-centric nodes that one might create at runtime.",
-    "doc_type": "tutorial",
-    "doc_version": "stable",
-    "godot_version_tags": ["4.6"],
-    "heading": "_ready vs. _enter_tree vs. NOTIFICATION_PARENTED",
-    "language_tags": ["gdscript", "csharp", "cpp"],
-    "metadata": {
-      "section_index": 4
-    },
-    "section_path": [
-      "Best practices",
-      "Godot notifications",
-      "_ready vs. _enter_tree vs. NOTIFICATION_PARENTED"
-    ],
-    "source_file": "pages/tutorials__best_practices__godot_notifications__8ce5e686.md",
-    "source_sha256": "950533355669bc1defc3b2763ae795b0e67bc0aa673499b742b593a4775d99c5",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/best_practices/godot_notifications.html",
-    "symbol": "",
-    "token_count": 360
-  }
-}
-```
-
-</details>
-
-<details>
-<summary>query_2_row_5: godot-stable:pages/tutorials__networking__http_request_class__e6178048.md#section-0005</summary>
-
-```json
-{
-  "metadata": {
-    "record_id": "godot-stable:pages/tutorials__networking__http_request_class__e6178048.md#section-0005",
-    "source_file": "pages/tutorials__networking__http_request_class__e6178048.md",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/networking/http_request_class.html",
-    "source_host": "docs.godotengine.org",
-    "declared_sha256": "de48194bfae62913ec1bead6abeade4723577f92258ecdf203e387d1f8a91d89",
-    "archive_sha256": "de48194bfae62913ec1bead6abeade4723577f92258ecdf203e387d1f8a91d89",
-    "verification_status": "verified",
-    "embedding_model": "nvidia/nemotron-3-embed-1b",
-    "dimensions": 2048,
-    "content_sha256": "a60574a1033f9129eacfb9ac0d60b227eaef42af641e96ab55ecbe8b76ea6a9a",
-    "vector_bytes": 8192,
-    "table_name": "docs_chunks"
-  },
-  "raw_json": {
-    "_source_file": "pages/tutorials__networking__http_request_class__e6178048.md",
-    "_source_sha256": "de48194bfae62913ec1bead6abeade4723577f92258ecdf203e387d1f8a91d89",
-    "api_symbols": [
-      "_ready",
-      "HTTPRequest",
-      "request_completed",
-      "connect",
-      "request",
-      "JSON",
-      "parse_string",
-      "get_string_from_utf8",
-      "print",
-      "name",
-      "RESULT_SUCCESS",
-      "RequestCompleted",
-      "Request",
-      "GetNode",
-      "Json",
-      "ParseString",
-      "AsGodotDictionary",
-      "GD",
-      "Print"
-    ],
-    "chunk_id": "godot-stable:pages/tutorials__networking__http_request_class__e6178048.md#section-0005",
-    "code_blocks": [
-      "extends\nNode\nfunc\n_ready\n():\n$HTTPRequest\n.\nrequest_completed\n.\nconnect\n(\n_on_request_completed\n)\n$HTTPRequest\n.\nrequest\n(\n\"https://api.github.com/repos/godotengine/godot/releases/latest\"\n)\nfunc\n_on_request_completed\n(\nresult\n,\nresponse_code\n,\nheaders\n,\nbody\n):\nvar\njson\n=\nJSON\n.\nparse_string\n(\nbody\n.\nget_string_from_utf8\n())\nprint\n(\njson\n[\n\"name\"\n])",
-      "using\nGodot\n;\nusing\nSystem.Text\n;\npublic\npartial\nclass\nMyNode\n:\nNode\n{\npublic\noverride\nvoid\n_Ready\n()\n{\nHttpRequest\nhttpRequest\n=\nGetNode\n<\nHttpRequest\n>\n(\n\"HTTPRequest\"\n);\nhttpRequest\n.\nRequestCompleted\n+=\nOnRequestCompleted\n;\nhttpRequest\n.\nRequest\n(\n\"https://api.github.com/repos/godotengine/godot/releases/latest\"\n);\n}\nprivate\nvoid\nOnRequestCompleted\n(\nlong\nresult\n,\nlong\nresponseCode\n,\nstring\n[]\nheaders\n,\nbyte\n[]\nbody\n)\n{\nGodot\n.\nCollections\n.\nDictionary\njson\n=\nJson\n.\nParseString\n(\nEncoding\n.\nUTF8\n.\nGetString\n(\nbody\n)).\nAsGodotDictionary\n();\nGD\n.\nPrint\n(\njson\n[\n\"name\"\n]);\n}\n}"
-    ],
-    "content": "When the project is started (so in\n_ready()\n), we're going to send an HTTP request\nto Github using our\nHTTPRequest\nnode,\nand once the request completes, we're going to parse the returned JSON data,\nlook for the\nname\nfield and print that to console.\nSave the script and the scene, and run the project.\nThe name of the most recent Godot release on Github should be printed to the output log.\nFor more information on parsing JSON, see the class references for\nJSON\n.\nNote that you may want to check whether the\nresult\nequals\nRESULT_SUCCESS\nand whether a JSON parsing error occurred, see the JSON class reference and\nHTTPRequest\nfor more.\nYou have to wait for a request to finish before sending another one.\nMaking multiple request at once requires you to have one node per request.\nA common strategy is to create and delete HTTPRequest nodes at runtime as necessary.",
-    "doc_type": "tutorial",
-    "doc_version": "stable",
-    "godot_version_tags": [],
-    "heading": "Scripting the request",
-    "language_tags": ["gdscript", "csharp"],
-    "metadata": {},
-    "section_path": ["Making HTTP requests", "Scripting the request"],
-    "source_file": "pages/tutorials__networking__http_request_class__e6178048.md",
-    "source_sha256": "de48194bfae62913ec1bead6abeade4723577f92258ecdf203e387d1f8a91d89",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/networking/http_request_class.html",
-    "symbol": "",
-    "token_count": 248
-  }
-}
-```
-
-</details>
-
-<details>
-<summary>query_2_row_6: godot-stable:pages/tutorials__scripting__c_sharp__c_sharp_basics__c3627d22.md#section-0005</summary>
-
-```json
-{
-  "metadata": {
-    "record_id": "godot-stable:pages/tutorials__scripting__c_sharp__c_sharp_basics__c3627d22.md#section-0005",
-    "source_file": "pages/tutorials__scripting__c_sharp__c_sharp_basics__c3627d22.md",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_basics.html",
-    "source_host": "docs.godotengine.org",
-    "declared_sha256": "98cbf3efaf7a83f892df56ac610a2b5dda314068be94d5d3df6e3b1f22998912",
-    "archive_sha256": "98cbf3efaf7a83f892df56ac610a2b5dda314068be94d5d3df6e3b1f22998912",
-    "verification_status": "verified",
-    "embedding_model": "nvidia/nemotron-3-embed-1b",
-    "dimensions": 2048,
-    "content_sha256": "232758f950ee9f9a236827666c8b75fa815c3d94b72e504739204d59eaa86422",
-    "vector_bytes": 8192,
-    "table_name": "docs_chunks"
-  },
-  "raw_json": {
-    "_source_file": "pages/tutorials__scripting__c_sharp__c_sharp_basics__c3627d22.md",
-    "_source_sha256": "98cbf3efaf7a83f892df56ac610a2b5dda314068be94d5d3df6e3b1f22998912",
-    "api_symbols": ["Godot", "Node", "GD", "Print", "_Ready", "_Process"],
-    "chunk_id": "godot-stable:pages/tutorials__scripting__c_sharp__c_sharp_basics__c3627d22.md#section-0005",
-    "code_blocks": [
-      "using Godot;\npublic partial class YourCustomClass : Node\n{\n    // Member variables here, example:\n    private int _a = 2;\n    private string _b = \"textvar\";\n    public override void _Ready()\n    {\n        // Called every time the node is added to the scene.\n        // Initialization here.\n        GD.Print(\"Hello from C# to Godot :)\");\n    }\n    public override void _Process(double delta)\n    {\n        // Called every frame. Delta is time since the last frame.\n        // Update game logic here.\n    }\n}"
-    ],
-    "content": "Here's a blank C# script with some comments to demonstrate how it works.\n\nAs you can see, functions normally in global scope in GDScript like Godot's print function are available in the GD static class which is part of the Godot namespace. For a full list of methods in the GD class, see the class reference pages for @GDScript and @GlobalScope.\n\nNote: Keep in mind that the class you wish to attach to your node should have the same name as the .cs file. Otherwise, you will get the following error: \"Cannot find class XXX for script res://XXX.cs\"",
-    "doc_type": "tutorial",
-    "doc_version": "stable",
-    "godot_version_tags": [],
-    "heading": "Example",
-    "language_tags": ["csharp"],
-    "metadata": {},
-    "section_path": ["C# basics", "Example"],
-    "source_file": "pages/tutorials__scripting__c_sharp__c_sharp_basics__c3627d22.md",
-    "source_sha256": "98cbf3efaf7a83f892df56ac610a2b5dda314068be94d5d3df6e3b1f22998912",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_basics.html",
-    "symbol": "",
-    "token_count": 175
-  }
-}
-```
-
-</details>
-
-<details>
-<summary>query_2_row_7: godot-stable:pages/tutorials__scripting__c_sharp__c_sharp_basics__c3627d22.md#section-0006</summary>
-
-```json
-{
-  "metadata": {
-    "record_id": "godot-stable:pages/tutorials__scripting__c_sharp__c_sharp_basics__c3627d22.md#section-0006",
-    "source_file": "pages/tutorials__scripting__c_sharp__c_sharp_basics__c3627d22.md",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_basics.html",
-    "source_host": "docs.godotengine.org",
-    "declared_sha256": "98cbf3efaf7a83f892df56ac610a2b5dda314068be94d5d3df6e3b1f22998912",
-    "archive_sha256": "98cbf3efaf7a83f892df56ac610a2b5dda314068be94d5d3df6e3b1f22998912",
-    "verification_status": "verified",
-    "embedding_model": "nvidia/nemotron-3-embed-1b",
-    "dimensions": 2048,
-    "content_sha256": "921b6a2ac395edaa8abc02803f2438f2415968702818c3bd41421ff451f47236",
-    "vector_bytes": 8192,
-    "table_name": "docs_chunks"
-  },
-  "raw_json": {
-    "_source_file": "pages/tutorials__scripting__c_sharp__c_sharp_basics__c3627d22.md",
-    "_source_sha256": "98cbf3efaf7a83f892df56ac610a2b5dda314068be94d5d3df6e3b1f22998912",
-    "api_symbols": ["Node2D", "Position", "Vector2", "_Ready"],
-    "chunk_id": "godot-stable:pages/tutorials__scripting__c_sharp__c_sharp_basics__c3627d22.md#section-0006",
-    "code_blocks": [
-      "public partial class MyNode2D : Node2D\n{\n    public override void _Ready()\n    {\n        Position.X = 100.0f; // CS1612: Cannot modify the return value of 'Node2D.Position' because it is not a variable.\n    }\n}",
-      "var newPosition = Position;\nnewPosition.X = 100.0f;\nPosition = newPosition;",
-      "Position = Position with { X = 100.0f };"
-    ],
-    "content": "You might encounter the following error when trying to modify some values in Godot objects, e.g. when trying to change the X coordinate of a Node2D:\n\nThis is perfectly normal. Structs (in this example, a Vector2) in C# are copied on assignment, meaning that when you retrieve such an object from a property or an indexer, you get a copy of it, not the object itself. Modifying said copy without reassigning it afterwards won't achieve anything.\n\nThe workaround is simple: retrieve the entire struct, modify the value you want to modify, and reassign the property.\n\nSince C# 10, it is also possible to use with expressions on structs, allowing you to do the same thing in a single line.\n\nYou can read more about this error on the C# language reference.",
-    "doc_type": "tutorial",
-    "doc_version": "stable",
-    "godot_version_tags": [],
-    "heading": "Common pitfalls",
-    "language_tags": ["csharp"],
-    "metadata": {},
-    "section_path": ["C# basics", "Common pitfalls"],
-    "source_file": "pages/tutorials__scripting__c_sharp__c_sharp_basics__c3627d22.md",
-    "source_sha256": "98cbf3efaf7a83f892df56ac610a2b5dda314068be94d5d3df6e3b1f22998912",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_basics.html",
-    "symbol": "",
-    "token_count": 210
-  }
-}
-```
-
-</details>
-
-<details>
-<summary>query_2_row_8: godot-stable:pages/tutorials__scripting__c_sharp__c_sharp_features__d52de6cb.md#section-0003</summary>
-
-````json
-{
-  "metadata": {
-    "record_id": "godot-stable:pages/tutorials__scripting__c_sharp__c_sharp_features__d52de6cb.md#section-0003",
-    "source_file": "pages/tutorials__scripting__c_sharp__c_sharp_features__d52de6cb.md",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_features.html",
-    "source_host": "docs.godotengine.org",
-    "declared_sha256": "bc52cd3990b9ce0a6362b7d876208c41f5981ff0bddb356f412828c7448f2fd4",
-    "archive_sha256": "bc52cd3990b9ce0a6362b7d876208c41f5981ff0bddb356f412828c7448f2fd4",
-    "verification_status": "verified",
-    "embedding_model": "nvidia/nemotron-3-embed-1b",
-    "dimensions": 2048,
-    "content_sha256": "73d554dea41cbe573f683462f7518f848a6534f471f6416f3df4fb24d5032f7f",
-    "vector_bytes": 8192,
-    "table_name": "docs_chunks"
-  },
-  "raw_json": {
-    "_source_file": "pages/tutorials__scripting__c_sharp__c_sharp_features__d52de6cb.md",
-    "_source_sha256": "bc52cd3990b9ce0a6362b7d876208c41f5981ff0bddb356f412828c7448f2fd4",
-    "api_symbols": [
-      "_Ready",
-      "SpawnSimpleObjects",
-      "SpawnComplexObjects",
-      "MyPlatformPrinter",
-      "GD",
-      "Print",
-      "NotSupportedException",
-      "GodotFloat64",
-      "OS",
-      "get_name"
-    ],
-    "chunk_id": "godot-stable:pages/tutorials__scripting__c_sharp__c_sharp_features__d52de6cb.md#section-0003",
-    "code_blocks": [
-      "public override void _Ready() {\n#if (GODOT_MOBILE || GODOT_WEB)\n    // Use simple objects when running on less powerful systems.\n    SpawnSimpleObjects();\n#else\n    SpawnComplexObjects();\n#endif\n}",
-      "public void MyPlatformPrinter() {\n#if GODOT\n    GD.Print(\"This is Godot.\");\n#elif UNITY_5_3_OR_NEWER\n    print(\"This is Unity.\");\n#else\n    throw new NotSupportedException(\"Only Godot and Unity are supported.\");\n#endif\n}",
-      "public void UseCoolFeature() {\n#if GODOT4_3_OR_GREATER || GODOT4_2_2_OR_GREATER\n    // Use CoolFeature, that was added to Godot in 4.3 and cherry-picked into 4.2.2, here.\n#else\n    // Use a workaround for the absence of CoolFeature here.\n#endif\n}"
-    ],
-    "content": "Preprocessor defines\n\nGodot has a set of defines that allow you to change your C# code depending on the environment you are compiling to.\n\nExamples\n\nFor example, you can change code based on the platform:\n\n```csharp\npublic override void _Ready() {\n#if (GODOT_MOBILE || GODOT_WEB)\n    // Use simple objects when running on less powerful systems.\n    SpawnSimpleObjects();\n#else\n    SpawnComplexObjects();\n#endif\n}\n```\n\nOr you can detect which engine your code is in, useful for making cross-engine libraries:\n\n```csharp\npublic void MyPlatformPrinter() {\n#if GODOT\n    GD.Print(\"This is Godot.\");\n#elif UNITY_5_3_OR_NEWER\n    print(\"This is Unity.\");\n#else\n    throw new NotSupportedException(\"Only Godot and Unity are supported.\");\n#endif\n}\n```\n\nOr you can write scripts that target multiple Godot versions and take advantage of features that are only available on some of those versions:\n\n```csharp\npublic void UseCoolFeature() {\n#if GODOT4_3_OR_GREATER || GODOT4_2_2_OR_GREATER\n    // Use CoolFeature, that was added to Godot in 4.3 and cherry-picked into 4.2.2, here.\n#else\n    // Use a workaround for the absence of CoolFeature here.\n#endif\n}\n```\n\nFull list of defines\n\nGODOT is always defined for Godot projects.\nTOOLS is defined when building with the Debug configuration (editor and editor player).\nGODOT_REAL_T_IS_DOUBLE is defined when the GodotFloat64 property is set to true.\nOne of GODOT_LINUXBSD, GODOT_WINDOWS, GODOT_OSX, GODOT_ANDROID, GODOT_IOS, GODOT_WEB depending on the OS. These names may change in the future.\nThese are created from the get_name() method of the OS singleton, but not every possible OS the method returns is an OS that Godot with .NET runs on.\nGODOTX, GODOTX_Y, GODOTX_Y_Z, GODOTx_OR_GREATER, GODOTX_y_OR_GREATER, and GODOTX_Y_z_OR_GREATER, where X, Y, and Z are replaced by the current major, minor and patch version of Godot. x, y, and z are replaced by all values from 0 to the current version number for that component.\nNote: These defines were first added in Godot 4.0.4 and 4.1. Version defines for prior versions do not exist, regardless of the current Godot version.\nFor example: Godot 4.0.5 defines GODOT4, GODOT4_OR_GREATER, GODOT4_0, GODOT4_0_OR_GREATER, GODOT4_0_5, GODOT4_0_4_OR_GREATER, and GODOT4_0_5_OR_GREATER. Godot 4.3.2 defines GODOT4, GODOT4_OR_GREATER, GODOT4_3, GODOT4_0_OR_GREATER, GODOT4_1_OR_GREATER, GODOT4_2_OR_GREATER, GODOT4_3_OR_GREATER, GODOT4_3_2, GODOT4_3_0_OR_GREATER, GODOT4_3_1_OR_GREATER, and GODOT4_3_2_OR_GREATER.\nWhen exporting, the following may also be defined depending on the export features:\nOne of GODOT_PC, GODOT_MOBILE, or GODOT_WEB depending on the platform type.\nOne of GODOT_WINDOWS, GODOT_LINUXBSD, GODOT_MACOS, GODOT_ANDROID, GODOT_IOS, or GODOT_WEB depending on the platform.\nTo see an example project, see the OS testing demo: https://github.com/godotengine/godot-demo-projects/tree/master/misc/os_test",
-    "doc_type": "tutorial",
-    "doc_version": "stable",
-    "godot_version_tags": ["4.6", "4.0.4", "4.1", "4.0.5", "4.3.2"],
-    "heading": "Preprocessor defines",
-    "language_tags": ["csharp"],
-    "metadata": {},
-    "section_path": ["Scripting", "C#/.NET", "C# language features"],
-    "source_file": "pages/tutorials__scripting__c_sharp__c_sharp_features__d52de6cb.md",
-    "source_sha256": "bc52cd3990b9ce0a6362b7d876208c41f5981ff0bddb356f412828c7448f2fd4",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_features.html",
-    "symbol": "",
-    "token_count": 280
-  }
-}
-````
-
-</details>
-
-<details>
-<summary>query_2_row_9: godot-stable:pages/tutorials__scripting__creating_script_templates__d0be046d#section-0003</summary>
-
-```json
-{
-  "metadata": {
-    "record_id": "godot-stable:pages/tutorials__scripting__creating_script_templates__d0be046d#section-0003",
-    "source_file": "pages/tutorials__scripting__creating_script_templates__d0be046d.md",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/creating_script_templates.html",
-    "source_host": "docs.godotengine.org",
-    "declared_sha256": "d107814274aff089fe6387b6cdb6e3a20e3c8d42ee07d8652401e13bdb7475f9",
-    "archive_sha256": "d107814274aff089fe6387b6cdb6e3a20e3c8d42ee07d8652401e13bdb7475f9",
-    "verification_status": "verified",
-    "embedding_model": "nvidia/nemotron-3-embed-1b",
-    "dimensions": 2048,
-    "content_sha256": "e1f2704a92dc9bce21fd2cc3eaabb39f95dd510bf05a498f6faf309d3078162a",
-    "vector_bytes": 8192,
-    "table_name": "docs_chunks"
-  },
-  "raw_json": {
-    "_source_file": "pages/tutorials__scripting__creating_script_templates__d0be046d.md",
-    "_source_sha256": "d107814274aff089fe6387b6cdb6e3a20e3c8d42ee07d8652401e13bdb7475f9",
-    "api_symbols": [
+      "can_instantiate",
+      "get_state",
+      "instantiate",
+      "pack",
+      "SceneState",
+      "GenEditState",
       "Node",
-      "CharacterBody2D",
-      "CharacterBody3D",
-      "EditorPlugin",
-      "_BINDINGS_NAMESPACE_",
-      "_CLASS_",
-      "_CLASS_SNAKE_CASE_",
-      "_BASE_",
-      "_TS_",
-      "_Ready",
-      "_Process"
+      "PackedScene",
+      "NOTIFICATION_SCENE_INSTANTIATED"
     ],
-    "chunk_id": "godot-stable:pages/tutorials__scripting__creating_script_templates__d0be046d#section-0003",
-    "code_blocks": [
-      "# meta-description: Base template for Node with default Godot cycle methods\nextends _BASE_\n# Called when the node enters the scene tree for the first time.\nfunc _ready() -> void:\n    pass\n# Replace with function body.\n# Called every frame. 'delta' is the elapsed time since the previous frame.\nfunc _process(delta: float) -> void:\n    pass",
-      "// meta-description: Base template for Node with default Godot cycle methods\nusing _BINDINGS_NAMESPACE_;\nusing System;\npublic partial class _CLASS_ : _BASE_\n{\n    // Called when the node enters the scene tree for the first time.\n    public override void _Ready()\n    {\n    }\n    // Called every frame. 'delta' is the elapsed time since the previous frame.\n    public override void _Process(double delta)\n    {\n    }\n}"
-    ],
-    "content": "To override the default template, create a custom template at editor or project level inside a Node directory (or a more specific type, if only a subtype wants to be overridden) and start the file with the meta-default: true header. Only one template can be set as default at the same time for the same node type. The Default templates for basic Nodes, for both GDScript and C#, are shown here so you can use these as the base for creating other templates. The Godot editor provides a set of useful built-in node-specific templates, such as basic_movement for both CharacterBody2D and CharacterBody3D and plugin for EditorPlugin. List of template placeholders. The following describes the complete list of built-in template placeholders which are currently implemented. Base placeholders. Placeholder Description _BINDINGS_NAMESPACE_ The name of the Godot namespace (used in C# only). _CLASS_ The name of the new class. _CLASS_SNAKE_CASE_ The name of the new class as snake_case (used in GDScript only). _BASE_ The base type a new script inherits from. _TS_ Indentation placeholder. The exact type and number of whitespace characters used for indentation is determined by the text_editor/indent/type and text_editor/indent/size settings in the EditorSettings respectively. Can be overridden by the meta-space-indent header on the template. Type placeholders. There used to be, in Godot 3.x, placeholders for GDScript type hints that would get replaced whenever a template was used to create a new script, such as: %INT_TYPE%, %STRING_TYPE%, %FLOAT_TYPE% or %VOID_RETURN%. The placeholders no longer work for Godot 4.x, but if the setting text_editor/completion/add_type_hints from EditorSettings is disabled, type hints for parameters and return types will be automatically removed for a few base types: int String Array[String] float void := will be transformed into = Previous Next User-contributed notes Please read the User-contributed notes policy before submitting a comment.",
-    "doc_type": "tutorial",
+    "chunk_id": "godot-stable:pages/classes__class_packedscene__e04a0ad9.md#section-0004",
+    "code_blocks": [],
+    "content": "bool can_instantiate() const\nReturns true if the scene file has nodes.\nSceneState get_state() const\nReturns the SceneState representing the scene file contents.\nNode instantiate(edit_state: GenEditState = 0) const\nInstantiates the scene's node hierarchy. Triggers child scene instantiation(s). Triggers a Node.NOTIFICATION_SCENE_INSTANTIATED notification on the root node.\nError pack(path: Node)\nPacks the path node, and all owned sub-nodes, into this PackedScene. Any existing data will be cleared. See Node.owner.",
+    "doc_type": "class_reference",
     "doc_version": "4.6",
-    "godot_version_tags": ["4.6"],
-    "heading": "Default template",
-    "language_tags": ["gdscript", "csharp"],
+    "godot_version_tags": [
+      "4.6"
+    ],
+    "heading": "Method Descriptions",
+    "language_tags": [],
     "metadata": {},
-    "section_path": ["Default template"],
-    "source_file": "pages/tutorials__scripting__creating_script_templates__d0be046d.md",
-    "source_sha256": "d107814274aff089fe6387b6cdb6e3a20e3c8d42ee07d8652401e13bdb7475f9",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/creating_script_templates.html",
-    "symbol": "",
-    "token_count": 315
+    "section_path": [
+      "PackedScene",
+      "Method Descriptions"
+    ],
+    "source_file": "pages/classes__class_packedscene__e04a0ad9.md",
+    "source_sha256": "9ea17eb8cb2e29b2e25cbcd221779af1b714a405dec64feac9d61bb6c80d8fcc",
+    "source_url": "https://docs.godotengine.org/en/stable/classes/class_packedscene.html",
+    "symbol": "PackedScene",
+    "token_count": 115
   }
 }
 ```
 
-</details>
+### R010: docs_chunks:godot-stable:pages/classes__class_script__3ee77a29.md#section-0001
 
-<details>
-<summary>query_2_row_10: godot-stable:pages/tutorials__scripting__overridable_functions__7640d322.md#section-0001</summary>
+- 영향을 받은 청크: 21, 117
 
 ```json
 {
-  "metadata": {
-    "record_id": "godot-stable:pages/tutorials__scripting__overridable_functions__7640d322.md#section-0001",
-    "source_file": "pages/tutorials__scripting__overridable_functions__7640d322.md",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/overridable_functions.html",
+  "provenance": {
+    "source_file": "pages/classes__class_script__3ee77a29.md",
+    "source_url": "https://docs.godotengine.org/en/stable/classes/class_script.html",
     "source_host": "docs.godotengine.org",
-    "declared_sha256": "a9330b849a10af53860f8f95e3590407b11cf3d3e003ef21e17b2c3a9eef23c7",
-    "archive_sha256": "a9330b849a10af53860f8f95e3590407b11cf3d3e003ef21e17b2c3a9eef23c7",
-    "verification_status": "verified",
-    "embedding_model": "nvidia/nemotron-3-embed-1b",
-    "dimensions": 2048,
-    "content_sha256": "aebd6e752969b08d033edf890b05a0bb478aea118a18aa5b430bb9b541efe32d",
-    "vector_bytes": 8192,
-    "table_name": "docs_chunks"
+    "declared_sha256": "581074958fe28ca202365395d48655d2ff487c017518bec5635785329293dab6",
+    "archive_sha256": "581074958fe28ca202365395d48655d2ff487c017518bec5635785329293dab6",
+    "verification_status": "verified"
   },
   "raw_json": {
-    "_source_file": "pages/tutorials__scripting__overridable_functions__7640d322.md",
-    "_source_sha256": "a9330b849a10af53860f8f95e3590407b11cf3d3e003ef21e17b2c3a9eef23c7",
+    "_source_file": "pages/classes__class_script__3ee77a29.md",
+    "_source_sha256": "581074958fe28ca202365395d48655d2ff487c017518bec5635785329293dab6",
     "api_symbols": [
-      "_enter_tree",
-      "_ready",
-      "_exit_tree",
-      "_process",
-      "_physics_process",
-      "_unhandled_input",
-      "_input",
-      "_get_configuration_warnings",
-      "_draw",
-      "_gui_input"
+      "Resource",
+      "RefCounted",
+      "Object",
+      "CSharpScript",
+      "GDScript",
+      "ScriptExtension",
+      "Object.set_script()"
     ],
-    "chunk_id": "godot-stable:pages/tutorials__scripting__overridable_functions__7640d322.md#section-0001",
-    "code_blocks": [
-      "# Called every time the node enters the scene tree.\nfunc _enter_tree():\n    pass\n# Called when both the node and its children have entered the scene tree.\nfunc _ready():\n    pass\n# Called when the node is about to leave the scene tree, after all its\n# children received the _exit_tree() callback.\nfunc _exit_tree():\n    pass",
-      "// Called every time the node enters the scene tree.\npublic override void _EnterTree()\n{\n    base._EnterTree();\n}\n// Called when both the node and its children have entered the scene tree.\npublic override void _Ready()\n{\n    base._Ready();\n}\n// Called when the node is about to leave the scene tree, after all its\n// children.\npublic override void _ExitTree()\n{\n    base._ExitTree();\n}",
-      "# Called every frame.\nfunc _process(delta):\n    pass\n# Called every physics frame.\nfunc _physics_process(delta):\n    pass",
-      "public override void _Process(double delta)\n{\n    // Called every frame.\n    base._Process(delta);\n}\npublic override void _PhysicsProcess(double delta)\n{\n    // Called every physics frame.\n    base._PhysicsProcess(delta);\n}",
-      "# Called once for every event.\nfunc _unhandled_input(event):\n    pass\n# Called once for every event before _unhandled_input(), allowing you to\n# consume some events.\nfunc _input(event):\n    pass",
-      "// Called once for every event.\npublic override void _UnhandledInput(InputEvent @event)\n{\n    base._UnhandledInput(@event);\n}\n// Called once for every event before _UnhandledInput(), allowing you to\n// consume some events.\npublic override void _Input(InputEvent @event)\n{\n    base._Input(@event);\n}"
-    ],
-    "content": "Godot Engine 4.6 documentation in English\nScripting\nOverridable functions\nEdit on GitHub\nLearn how to contribute!\nOverridable functions\nGodot's Node class provides virtual functions you can override to update nodes every frame or on specific events, like when they enter the scene tree. This document presents the ones you'll use most often.\nSee also\nUnder the hood, these functions rely on Godot's low-level notifications system. To learn more about it, see Godot notifications.\nTwo functions allow you to initialize and get nodes besides the class's constructor: _enter_tree() and _ready().\nWhen the node enters the Scene Tree, it becomes active and the engine calls its _enter_tree() method. That node's children may not be part of the active scene yet. As you can remove and re-add nodes to the scene tree, this function may be called multiple times throughout a node's lifetime.\nMost of the time, you'll use _ready() instead. This function is called only once in a node's lifetime, after _enter_tree(). _ready() ensures that all children have entered the scene tree first, so you can safely call get_node() on them.\nSee also\nTo learn more about getting node references, read Nodes and scene instances.\nAnother related callback is _exit_tree(), which the engine calls every time a node is about to exit the scene tree. This can be when you call Node.remove_child() or when you free a node.\nThe two virtual methods _process() and _physics_process() allow you to update the node, every frame and every physics frame respectively. For more information, read the dedicated documentation: Idle and Physics Processing.\nTwo more essential built-in node callback functions are Node._unhandled_input() and Node._input(), which you use to both receive and process individual input events. The _unhandled_input() method receives every key press, mouse click, etc. that have not been handled already in an _input() callback or in a user interface component. You want to use it for gameplay input in general. The _input() callback allows you to intercept and process input events before _unhandled_input() gets them.\nTo learn more about inputs in Godot, see the Input section.\nThere are some more overridable functions like Node._get_configuration_warnings(). Specialized node types provide more callbacks like CanvasItem._draw() to draw programmatically or Control._gui_input() to handle clicks and input on UI elements.",
-    "doc_type": "tutorial",
+    "chunk_id": "godot-stable:pages/classes__class_script__3ee77a29.md#section-0001",
+    "code_blocks": [],
+    "content": "Godot Engine 4.6 documentation in English\nAll classes\nScript\nScript\nInherits:\nResource\n<\nRefCounted\n<\nObject\nInherited By:\nCSharpScript,\nGDScript,\nScriptExtension\nA class stored as a resource.\nDescription\nA class stored as a resource. A script extends the functionality of all objects that instantiate it.\nThis is the base class for all scripts and should not be used directly. Trying to create a new script with this class will result in an error.\nThe new method of a script subclass creates a new instance.\nObject.set_script() extends an existing object, if that object's class matches one of the script's base classes.",
+    "doc_type": "class_reference",
     "doc_version": "stable",
-    "godot_version_tags": ["4.6"],
-    "heading": "Overridable functions",
-    "language_tags": ["gdscript", "csharp"],
+    "godot_version_tags": [
+      "4.6"
+    ],
+    "heading": "Script",
+    "language_tags": [],
     "metadata": {},
-    "section_path": ["Scripting", "Overridable functions"],
-    "source_file": "pages/tutorials__scripting__overridable_functions__7640d322.md",
-    "source_sha256": "a9330b849a10af53860f8f95e3590407b11cf3d3e003ef21e17b2c3a9eef23c7",
-    "source_url": "https://docs.godotengine.org/en/stable/tutorials/scripting/overridable_functions.html",
-    "symbol": "Node",
-    "token_count": 465
+    "section_path": [
+      "Script"
+    ],
+    "source_file": "pages/classes__class_script__3ee77a29.md",
+    "source_sha256": "581074958fe28ca202365395d48655d2ff487c017518bec5635785329293dab6",
+    "source_url": "https://docs.godotengine.org/en/stable/classes/class_script.html",
+    "symbol": "Script",
+    "token_count": 145
   }
 }
 ```
 
-</details>
+### R011: docs_chunks:godot-stable:pages/tutorials__3d__standard_material_3d__f5b95e26.md#section-0003
 
-## raw_artifacts
+- 영향을 받은 청크: 95
 
-- [repository exception retrieval JSON](../../../outputs/source-flow-reports/2026-08-03-repository-exception-retrieval.json)
-- [full repository retrieval JSON](../../../outputs/source-flow-reports/2026-08-03-first-person-starter-full-retrieval.json)
+```json
+{
+  "provenance": {
+    "source_file": "pages/tutorials__3d__standard_material_3d__f5b95e26.md",
+    "source_url": "https://docs.godotengine.org/en/stable/tutorials/3d/standard_material_3d.html",
+    "source_host": "docs.godotengine.org",
+    "declared_sha256": "ac249494468b19b054b6604ff8b013d916f09654a7be8c35ce4886378b9d6066",
+    "archive_sha256": "ac249494468b19b054b6604ff8b013d916f09654a7be8c35ce4886378b9d6066",
+    "verification_status": "verified"
+  },
+  "raw_json": {
+    "_source_file": "pages/tutorials__3d__standard_material_3d__f5b95e26.md",
+    "_source_sha256": "ac249494468b19b054b6604ff8b013d916f09654a7be8c35ce4886378b9d6066",
+    "api_symbols": [
+      "StandardMaterial3D"
+    ],
+    "chunk_id": "godot-stable:pages/tutorials__3d__standard_material_3d__f5b95e26.md#section-0003",
+    "code_blocks": [],
+    "content": "Materials support three shading modes: Per-Pixel, Per-Vertex, and Unshaded. The Per-Pixel shading mode calculates lighting for each pixel, and is a good fit for most use cases. However, in some cases you may want to increase performance by using another shading mode. The Per-Vertex shading mode, often called vertex shading or vertex lighting, instead calculates lighting once for each vertex, and interpolates the result between each pixel. On low-end or mobile devices, using per-vertex lighting can considerably increase rendering performance. When rendering several layers of transparency, such as when using particle systems, using per-vertex shading can improve performance, especially when the camera is close to particles. You can also use per-vertex lighting to achieve a retro look. The Unshaded shading mode does not calculate lighting at all. Instead, the Albedo color is output directly. Lights will not affect the material at all, and unshaded materials will tend to appear considerably brighter than shaded materials. Rendering unshaded is useful for some specific visual effects. If maximum performance is needed, it can also be used for particles, or low-end or mobile devices. Diffuse Mode specifies the algorithm used by diffuse scattering of light when hitting the object. The default is Burley. Other modes are also available: Burley: Default mode, the original Disney Principled PBS diffuse algorithm. Lambert: Is not affected by roughness. Lambert Wrap: Extends Lambert to cover more than 90 degrees when roughness increases. Works great for hair and simulating cheap subsurface scattering. This implementation is energy conserving. Toon: Provides a hard cut for lighting, with smoothing affected by roughness. It is recommended you disable sky contribution from your environment's ambient light settings or disable ambient light in the StandardMaterial3D to achieve a better effect. Specular Mode specifies how the specular blob will be rendered. The specular blob represents the shape of a light source reflected in the object. SchlickGGX: The most common blob used by PBR 3D engines nowadays. Toon: Creates a toon blob, which changes size depending on roughness. Disabled: Sometimes the blob gets in the way. Begone!",
+    "doc_type": "tutorial",
+    "doc_version": "stable",
+    "godot_version_tags": [
+      "4.6"
+    ],
+    "heading": "Shading",
+    "language_tags": [],
+    "metadata": {},
+    "section_path": [
+      "3D",
+      "Standard Material 3D and ORM Material 3D",
+      "Shading"
+    ],
+    "source_file": "pages/tutorials__3d__standard_material_3d__f5b95e26.md",
+    "source_sha256": "ac249494468b19b054b6604ff8b013d916f09654a7be8c35ce4886378b9d6066",
+    "source_url": "https://docs.godotengine.org/en/stable/tutorials/3d/standard_material_3d.html",
+    "symbol": "StandardMaterial3D",
+    "token_count": 348
+  }
+}
+```
+
+## 원시 산출물
+
+- [154개 청크 F 전략 원시 결과](../../../outputs/source-flow-reports/2026-08-03-first-person-starter-full-retrieval.json)
+- [154회 SQLite 전수 재조회와 공동 순위 원시 결과](../../../outputs/source-flow-reports/2026-08-03-first-person-starter-full-sqlite-audit.json)
+
+두 번째 파일에는 청크별 SQLite 전체 조회 수, 전수 BM25·embedding 후보, 공동
+reranker 후보, 확정하지 않은 후보의 제외 사유와 실제 SQLite 레코드가 함께
+보존돼 있다.

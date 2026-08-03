@@ -61,7 +61,7 @@
 - 원격 저장 대상은 공개 저장소의 MIT 소스 코드로 제한하고, 별도 라이선스가 적용된 로고·이미지·음원·폰트·3D 모델과 Godot 생성 파일은 제외함
 - Godot 저장소 5개를 고정 커밋별 디렉터리로 다시 선별해 Storage Bucket에 소스·설정·문서·라이선스 1,170개 파일을 적재하고, 저장소마다 출처·선별 기준·파일 SHA-256을 기록한 매니페스트를 추가함
 - 디버거에서 버킷 디렉터리를 단계별로 선택하고 `시작 전`, `미완료`, `완료` 상태를 별도 로컬 SQLite에 저장해 재실행 후에도 작업 위치와 진행 상태가 유지되도록 구성함
-- `FirstPersonStarter` 저장소의 Godot 소스 12개 전체를 154개 청크로 나눠 BM25, NVIDIA embedding, 후보 결합, reranker와 SQLite `raw_json` 대조를 완료함. 나머지 네 저장소는 대표 파일만 검사한 미완료 상태로 구분하고, 검색 결과와 DB 원문을 해석문이 아닌 raw 데이터 중심의 저장소별 보고서로 기록함: [FirstPersonStarter](docs/ko/observations/2026-08-03-first-person-starter-retrieval-audit.md), [Steering AI Framework](docs/ko/observations/2026-08-03-steering-ai-framework-retrieval-audit.md), [Game Template](docs/ko/observations/2026-08-03-game-template-retrieval-audit.md), [Open RTS](docs/ko/observations/2026-08-03-open-rts-retrieval-audit.md), [Open RPG](docs/ko/observations/2026-08-03-open-rpg-retrieval-audit.md)
+- `FirstPersonStarter` 저장소의 Godot 소스 12개 전체를 154개 청크로 나누고, 청크마다 F 전략 실행 직후 SQLite 원문 3,400개와 임베딩 3,399개를 다시 전수 조회함. SQLite에는 있었지만 F 전략 상위 5개에서 밀린 레코드 중 주 식별자가 청크와 직접 일치한 38건을 확정하고, 고유 레코드 11개의 실제 `raw_json`을 보고서에 기록함. 나머지 네 저장소 보고서는 전수 비교가 끝나지 않은 상태에서 검색 품질을 주장하지 않도록 미완료 기록으로 정정함: [FirstPersonStarter](docs/ko/observations/2026-08-03-first-person-starter-retrieval-audit.md), [Steering AI Framework](docs/ko/observations/2026-08-03-steering-ai-framework-retrieval-audit.md), [Game Template](docs/ko/observations/2026-08-03-game-template-retrieval-audit.md), [Open RTS](docs/ko/observations/2026-08-03-open-rts-retrieval-audit.md), [Open RPG](docs/ko/observations/2026-08-03-open-rpg-retrieval-audit.md)
 - 현재 SQLite와 임베딩을 바로 원격으로 이전하는 변경은 아니며, 향후 저장소 데이터의 수집 규모와 접근 방식을 확인한 뒤 원격 산출물의 범위를 결정하기로 함
 
 ### 2026 년 8 월 1 일
