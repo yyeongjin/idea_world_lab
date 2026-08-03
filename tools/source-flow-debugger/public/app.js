@@ -28,12 +28,31 @@ const analyzeButton = document.querySelector('#analyzeButton');
 const summary = document.querySelector('#summary');
 const debugOutput = document.querySelector('#debugOutput');
 const uploadFeedback = document.querySelector('#uploadFeedback');
+const sourceBucketIdInput = document.querySelector('#sourceBucketIdInput');
+const sourceBucketPrefixInput = document.querySelector('#sourceBucketPrefixInput');
+const sourceBucketTokenInput = document.querySelector('#sourceBucketTokenInput');
+const sourceBucketConnectButton = document.querySelector('#sourceBucketConnectButton');
+const sourceBucketSelectDirectoryButton = document.querySelector(
+  '#sourceBucketSelectDirectoryButton',
+);
+const sourceBucketListFilesButton = document.querySelector('#sourceBucketListFilesButton');
+const sourceBucketSelectAllButton = document.querySelector('#sourceBucketSelectAllButton');
+const sourceBucketLoadButton = document.querySelector('#sourceBucketLoadButton');
+const sourceBucketStatus = document.querySelector('#sourceBucketStatus');
+const sourceBucketBreadcrumbs = document.querySelector('#sourceBucketBreadcrumbs');
+const sourceBucketSelectedDirectory = document.querySelector('#sourceBucketSelectedDirectory');
+const sourceBucketDirectories = document.querySelector('#sourceBucketDirectories');
+const sourceBucketFiles = document.querySelector('#sourceBucketFiles');
 const metricTemplate = document.querySelector('#metricTemplate');
 const fileTemplate = document.querySelector('#fileTemplate');
 const chunkTemplate = document.querySelector('#chunkTemplate');
 const MAX_UPLOAD_FILE_SIZE = 2_000_000;
 const RETRIEVAL_AUDIT_TIMEOUT_MS = 31 * 60_000;
 let retrievalAuditController = null;
+let sourceBucketSelectionLimit = 200;
+let selectedBucketDirectory = '';
+let selectedBucketDirectoryStatus = null;
+let currentBucketDirectory = null;
 
 loadConfiguration();
 
@@ -52,6 +71,11 @@ questionSearchButton.addEventListener('click', searchQuestion);
 embeddingIndexButton.addEventListener('click', buildEmbeddingIndex);
 retrievalAuditButton.addEventListener('click', runSourceRetrievalAudit);
 godotE2EButton.addEventListener('click', runSourceE2E);
+sourceBucketConnectButton.addEventListener('click', connectSourceBucket);
+sourceBucketSelectDirectoryButton.addEventListener('click', selectCurrentBucketDirectory);
+sourceBucketListFilesButton.addEventListener('click', listSelectedBucketDirectoryFiles);
+sourceBucketSelectAllButton.addEventListener('click', toggleAllBucketFiles);
+sourceBucketLoadButton.addEventListener('click', loadSelectedBucketSource);
 questionInput.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
     searchQuestion();
@@ -103,6 +127,332 @@ async function analyze() {
   } catch (error) {
     renderError(error.message);
   }
+}
+
+async function connectSourceBucket() {
+  sourceBucketConnectButton.disabled = true;
+  sourceBucketSelectDirectoryButton.disabled = true;
+  sourceBucketListFilesButton.disabled = true;
+  sourceBucketSelectAllButton.disabled = true;
+  sourceBucketLoadButton.disabled = true;
+  sourceBucketDirectories.replaceChildren();
+  sourceBucketFiles.replaceChildren();
+  sourceBucketStatus.textContent = 'Reading bucket directory...';
+  try {
+    const payload = await fetchJson('/api/source-bucket/browse', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(bucketRequest()),
+    });
+    renderBucketDirectory(payload);
+    const directoryLabel = payload.directoryCount === 1 ? 'directory' : 'directories';
+    sourceBucketStatus.textContent = `${payload.directoryCount} ${directoryLabel} · ${payload.fileCount} file(s) in this directory`;
+  } catch (error) {
+    sourceBucketStatus.textContent = error.message;
+  } finally {
+    sourceBucketConnectButton.disabled = false;
+  }
+}
+
+function renderBucketDirectory(payload) {
+  currentBucketDirectory = payload.currentDirectory ?? null;
+  selectedBucketDirectory = payload.selectedDirectory ?? '';
+  selectedBucketDirectoryStatus = payload.selectedDirectoryStatus ?? null;
+  sourceBucketPrefixInput.value = payload.prefix ?? '';
+  renderBucketBreadcrumbs(payload.prefix ?? '');
+  renderSelectedBucketDirectory();
+  sourceBucketSelectDirectoryButton.disabled = !(payload.prefix ?? '');
+  sourceBucketListFilesButton.disabled = !selectedBucketDirectory;
+
+  const directories = payload.directories ?? [];
+  if (directories.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'source-bucket-empty';
+    empty.textContent = 'This directory has no child directories.';
+    sourceBucketDirectories.replaceChildren(empty);
+    return;
+  }
+
+  sourceBucketDirectories.replaceChildren(
+    ...directories.map((directory) => createBucketDirectoryRow(directory)),
+  );
+}
+
+function createBucketDirectoryRow(directory) {
+  const row = document.createElement('div');
+  row.className = 'source-bucket-directory';
+  const radio = document.createElement('input');
+  radio.type = 'radio';
+  radio.name = 'source-bucket-directory';
+  radio.checked = directory.selected === true;
+  radio.setAttribute('aria-label', `Select ${directory.path}`);
+  radio.addEventListener('change', async () => {
+    if (radio.checked) {
+      try {
+        await saveBucketDirectory(directory.path, directory.status, true);
+      } catch (error) {
+        sourceBucketStatus.textContent = error.message;
+      }
+    }
+  });
+  const openButton = document.createElement('button');
+  openButton.type = 'button';
+  openButton.className = 'source-bucket-directory-link';
+  openButton.textContent = directory.name;
+  openButton.title = directory.path;
+  openButton.addEventListener('click', () => browseBucketDirectory(directory.path));
+  const status = createDirectoryStatusSelect(directory.status, async (value) => {
+    await saveBucketDirectory(directory.path, value, radio.checked);
+  });
+  row.append(radio, openButton, status);
+  return row;
+}
+
+function createDirectoryStatusSelect(value, onChange) {
+  const select = document.createElement('select');
+  select.className = 'source-bucket-directory-status';
+  select.setAttribute('aria-label', 'Directory status');
+  const statuses = [
+    ['not_started', 'Not started'],
+    ['incomplete', 'Incomplete'],
+    ['completed', 'Completed'],
+  ];
+  statuses.forEach(([statusValue, label]) => {
+    const option = document.createElement('option');
+    option.value = statusValue;
+    option.textContent = label;
+    option.selected = statusValue === value;
+    select.append(option);
+  });
+  select.addEventListener('change', async () => {
+    select.disabled = true;
+    try {
+      await onChange(select.value);
+    } catch (error) {
+      sourceBucketStatus.textContent = error.message;
+    } finally {
+      select.disabled = false;
+    }
+  });
+  return select;
+}
+
+function renderBucketBreadcrumbs(prefix) {
+  const segments = prefix ? prefix.split('/') : [];
+  const entries = [{ label: 'Root', path: '' }];
+  segments.forEach((segment, index) => {
+    entries.push({ label: segment, path: segments.slice(0, index + 1).join('/') });
+  });
+  sourceBucketBreadcrumbs.replaceChildren(
+    ...entries.flatMap((entry, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = entry.label;
+      button.disabled = entry.path === prefix;
+      button.addEventListener('click', () => browseBucketDirectory(entry.path));
+      if (index === 0) {
+        return [button];
+      }
+      const separator = document.createElement('span');
+      separator.textContent = '/';
+      return [separator, button];
+    }),
+  );
+}
+
+function renderSelectedBucketDirectory() {
+  if (!selectedBucketDirectory) {
+    sourceBucketSelectedDirectory.textContent = 'No directory selected.';
+    return;
+  }
+  const status = selectedBucketDirectoryStatus
+    ? ` · ${directoryStatusLabel(selectedBucketDirectoryStatus)}`
+    : '';
+  sourceBucketSelectedDirectory.textContent = `Selected directory: ${selectedBucketDirectory}${status}`;
+}
+
+async function browseBucketDirectory(prefix) {
+  sourceBucketPrefixInput.value = prefix;
+  await connectSourceBucket();
+}
+
+async function selectCurrentBucketDirectory() {
+  const directoryPath = sourceBucketPrefixInput.value.trim();
+  if (!directoryPath) {
+    return;
+  }
+  const status = currentBucketDirectory?.status ?? 'not_started';
+  await saveBucketDirectory(directoryPath, status, true);
+  await connectSourceBucket();
+}
+
+async function saveBucketDirectory(directoryPath, status, selected) {
+  const payload = await fetchJson('/api/source-bucket/directory-state', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      bucketId: sourceBucketIdInput.value,
+      directoryPath,
+      status,
+      selected,
+    }),
+  });
+  selectedBucketDirectory = payload.selectedDirectory ?? '';
+  selectedBucketDirectoryStatus =
+    payload.directories?.find((directory) => directory.selected)?.status ?? null;
+  renderSelectedBucketDirectory();
+  sourceBucketListFilesButton.disabled = !selectedBucketDirectory;
+  sourceBucketStatus.textContent = selected
+    ? `Selected ${directoryPath} · ${directoryStatusLabel(status)}`
+    : `Saved ${directoryPath} · ${directoryStatusLabel(status)}`;
+}
+
+function directoryStatusLabel(status) {
+  return {
+    not_started: 'Not started',
+    incomplete: 'Incomplete',
+    completed: 'Completed',
+  }[status];
+}
+
+async function listSelectedBucketDirectoryFiles() {
+  if (!selectedBucketDirectory) {
+    return;
+  }
+  sourceBucketListFilesButton.disabled = true;
+  sourceBucketSelectAllButton.disabled = true;
+  sourceBucketLoadButton.disabled = true;
+  sourceBucketFiles.replaceChildren();
+  sourceBucketStatus.textContent = `Listing files in ${selectedBucketDirectory}...`;
+  try {
+    const payload = await fetchJson('/api/source-bucket/files', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...bucketRequest(), prefix: selectedBucketDirectory }),
+    });
+    renderBucketFiles(payload);
+    sourceBucketStatus.textContent = payload.truncated
+      ? `${payload.fileCount} file(s) shown · listing limit reached`
+      : `${payload.fileCount} file(s) available in the selected directory`;
+  } catch (error) {
+    sourceBucketStatus.textContent = error.message;
+  } finally {
+    sourceBucketListFilesButton.disabled = false;
+  }
+}
+
+function renderBucketFiles(payload) {
+  const files = payload.files ?? [];
+  sourceBucketSelectionLimit = Number(payload.limits?.selectedFiles) || 200;
+  if (files.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'source-bucket-empty';
+    empty.textContent = 'The bucket or selected prefix contains no files.';
+    sourceBucketFiles.replaceChildren(empty);
+    return;
+  }
+
+  sourceBucketFiles.replaceChildren(
+    ...files.map((file) => {
+      const label = document.createElement('label');
+      label.className = 'source-bucket-file';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.value = file.path;
+      checkbox.disabled = !file.loadable;
+      checkbox.addEventListener('change', () => updateBucketSelectionControls(checkbox));
+      const path = document.createElement('span');
+      path.className = 'source-bucket-path';
+      path.textContent = file.path;
+      const size = document.createElement('span');
+      size.className = 'source-bucket-size';
+      size.textContent = file.loadable
+        ? formatBytes(file.size)
+        : `${formatBytes(file.size)} · too large`;
+      label.append(checkbox, path, size);
+      return label;
+    }),
+  );
+  sourceBucketSelectAllButton.disabled = false;
+  updateBucketSelectionControls();
+}
+
+function toggleAllBucketFiles() {
+  const checkboxes = bucketFileCheckboxes();
+  const selectableCount = Math.min(checkboxes.length, sourceBucketSelectionLimit);
+  const shouldSelect = checkboxes.slice(0, selectableCount).some((checkbox) => !checkbox.checked);
+  checkboxes.forEach((checkbox, index) => {
+    checkbox.checked = shouldSelect && index < selectableCount;
+  });
+  updateBucketSelectionControls();
+}
+
+function updateBucketSelectionControls(changedCheckbox) {
+  const checkboxes = bucketFileCheckboxes();
+  let selectedCount = checkboxes.filter((checkbox) => checkbox.checked).length;
+  if (selectedCount > sourceBucketSelectionLimit && changedCheckbox) {
+    changedCheckbox.checked = false;
+    selectedCount -= 1;
+    sourceBucketStatus.textContent = `Select at most ${sourceBucketSelectionLimit} files per load.`;
+  }
+  sourceBucketLoadButton.disabled = selectedCount === 0;
+  const selectableCount = Math.min(checkboxes.length, sourceBucketSelectionLimit);
+  if (selectableCount > 0 && selectedCount === selectableCount) {
+    sourceBucketSelectAllButton.textContent = 'Clear selection';
+  } else if (checkboxes.length > sourceBucketSelectionLimit) {
+    sourceBucketSelectAllButton.textContent = `Select first ${sourceBucketSelectionLimit}`;
+  } else {
+    sourceBucketSelectAllButton.textContent = 'Select all';
+  }
+}
+
+async function loadSelectedBucketSource() {
+  const paths = bucketFileCheckboxes()
+    .filter((checkbox) => checkbox.checked)
+    .map((checkbox) => checkbox.value);
+  sourceBucketLoadButton.disabled = true;
+  sourceBucketStatus.textContent = `Loading ${paths.length} selected file(s)...`;
+  try {
+    const payload = await fetchJson('/api/source-bucket/source', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...bucketRequest(), paths }),
+    });
+    sourceInput.value = payload.sourceText ?? '';
+    sourceBucketStatus.textContent = [
+      `${payload.included?.length ?? 0} file(s) loaded`,
+      `${formatBytes(payload.totalBytes ?? 0)}`,
+      `${payload.skipped?.length ?? 0} skipped`,
+    ].join(' · ');
+    await analyze();
+  } catch (error) {
+    sourceBucketStatus.textContent = error.message;
+  } finally {
+    updateBucketSelectionControls();
+  }
+}
+
+function bucketRequest() {
+  return {
+    bucketId: sourceBucketIdInput.value,
+    prefix: sourceBucketPrefixInput.value,
+    token: sourceBucketTokenInput.value,
+  };
+}
+
+function bucketFileCheckboxes() {
+  return [...sourceBucketFiles.querySelectorAll('input[type="checkbox"]:not(:disabled)')];
+}
+
+function formatBytes(value) {
+  const bytes = Number(value) || 0;
+  if (bytes < 1_000) {
+    return `${bytes} B`;
+  }
+  if (bytes < 1_000_000) {
+    return `${(bytes / 1_000).toFixed(1)} KB`;
+  }
+  return `${(bytes / 1_000_000).toFixed(1)} MB`;
 }
 
 async function fetchJson(url, options) {
@@ -628,12 +978,19 @@ async function loadConfiguration() {
     const config = await fetchJson('/api/config');
     const strategy = config.fStrategy ?? {};
     const dataset = config.dataset ?? {};
+    const bucket = config.sourceBucket ?? {};
     embeddingEndpointInput.value = strategy.embeddingEndpoint ?? '';
     embeddingModelInput.value = strategy.embeddingModel ?? '';
     rerankEndpointInput.value = strategy.rerankEndpoint ?? '';
     rerankModelInput.value = strategy.rerankModel ?? '';
     qwenEndpointInput.value ||= strategy.validatorEndpoint ?? '';
     qwenModelInput.value ||= strategy.validatorModel ?? '';
+    sourceBucketIdInput.value ||= bucket.bucketId ?? '';
+    selectedBucketDirectory = bucket.selectedDirectory ?? '';
+    selectedBucketDirectoryStatus = bucket.selectedDirectoryStatus ?? null;
+    sourceBucketPrefixInput.value ||= selectedBucketDirectory;
+    renderSelectedBucketDirectory();
+    sourceBucketListFilesButton.disabled = !selectedBucketDirectory;
     datasetStatus.textContent =
       dataset.available === false
         ? `${dataset.file ?? 'godot-rag.sqlite3'} · snapshot unavailable`
@@ -653,6 +1010,9 @@ async function loadConfiguration() {
         strategy.validatorApiKeyConfigured ? 'server configured' : 'local input or keyless endpoint'
       }`,
     ].join(' · ');
+    sourceBucketStatus.textContent = bucket.tokenConfigured
+      ? 'Server token configured · browse the bucket'
+      : 'Enter a public bucket ID or provide a token for a private bucket';
     const indexStatus = await fetchJson('/api/embedding-index');
     if (indexStatus.status === 'running') {
       embeddingIndexButton.disabled = true;

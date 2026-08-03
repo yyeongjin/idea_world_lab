@@ -21,3 +21,10 @@
 ## 실행 기록
 
 - [2026-07-28 hexagonal_map 검색 결과](2026-07-28-hexagonal-map-retrieval.json)
+- [2026-08-03 FirstPersonStarter 전체 저장소 검색 raw 결과](2026-08-03-first-person-starter-full-retrieval.json):
+  Godot 소스 12개에서 생성된 154개 청크의 F 전략 결과 770건과 SQLite
+  `raw_json` 대조 결과를 그대로 보존한다.
+- [2026-08-03 저장소별 예외 검색 원시 데이터](2026-08-03-repository-exception-retrieval.json):
+  다섯 저장소의 예외 청크, 최종 후보 전체 레코드, 단계별 순위와 점수,
+  provenance, SQLite 직접 검색의 모든 반환 행을 보존한다. embedding 벡터
+  본문은 제외하고 차원과 바이트 길이만 기록한다.

@@ -127,7 +127,8 @@ textarea {
 
 input[type='text'],
 input[type='password'],
-input[type='number'] {
+input[type='number'],
+select {
   border: 1px solid #d5dbe7;
   border-radius: 6px;
   background: #ffffff;
@@ -252,7 +253,12 @@ input[type='number'] {
   display: block;
 }
 
-.qwen-panel summary {
+.source-bucket-panel {
+  display: block;
+}
+
+.qwen-panel summary,
+.source-bucket-panel summary {
   padding: 0;
 }
 
@@ -268,6 +274,129 @@ input[type='number'] {
   grid-template-columns: repeat(2, minmax(260px, 1fr));
   gap: 14px;
   margin-top: 12px;
+}
+
+.source-bucket-settings {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(280px, 1.2fr) minmax(220px, 0.8fr);
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.source-bucket-files {
+  border: 1px solid #d9dfeb;
+  border-radius: 6px;
+  margin-top: 12px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.source-bucket-browser {
+  margin-top: 12px;
+}
+
+.source-bucket-breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.source-bucket-breadcrumbs button {
+  border: 0;
+  background: transparent;
+  color: #315083;
+  padding: 0.3rem 0.4rem;
+}
+
+.source-bucket-breadcrumbs button:disabled {
+  color: #21242d;
+  cursor: default;
+  font-weight: 700;
+}
+
+.source-bucket-selected {
+  color: #4b5565;
+  font-size: 0.84rem;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.source-bucket-directories {
+  border: 1px solid #d9dfeb;
+  border-radius: 6px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.source-bucket-directories:empty {
+  display: none;
+}
+
+.source-bucket-directory {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(132px, auto);
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid #e7eaf0;
+  padding: 8px 10px;
+}
+
+.source-bucket-directory:last-child {
+  border-bottom: 0;
+}
+
+.source-bucket-directory-link {
+  border: 0;
+  background: transparent;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 0.35rem 0;
+  text-align: left;
+}
+
+.source-bucket-directory-status {
+  width: 100%;
+}
+
+.source-bucket-files:empty {
+  display: none;
+}
+
+.source-bucket-file {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid #e7eaf0;
+  cursor: pointer;
+  padding: 8px 10px;
+}
+
+.source-bucket-file:last-child {
+  border-bottom: 0;
+}
+
+.source-bucket-file:has(input:disabled) {
+  color: #8a93a3;
+  cursor: not-allowed;
+}
+
+.source-bucket-path {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.source-bucket-size {
+  color: #657084;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.source-bucket-empty {
+  color: #657084;
+  margin: 0;
+  padding: 12px;
 }
 
 .provider-status {
@@ -482,6 +611,7 @@ summary {
   .question-search-controls,
   .qwen-settings,
   .provider-settings,
+  .source-bucket-settings,
   .chunk-columns {
     grid-template-columns: 1fr;
   }
@@ -489,5 +619,13 @@ summary {
   .toolbar {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .source-bucket-directory {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .source-bucket-directory-status {
+    grid-column: 2;
   }
 }

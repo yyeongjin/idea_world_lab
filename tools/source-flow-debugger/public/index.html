@@ -30,6 +30,58 @@
           </label>
         </section>
 
+        <details class="settings-panel source-bucket-panel" open>
+          <summary>Hugging Face Source Bucket</summary>
+          <div class="source-bucket-settings">
+            <label class="field">
+              <span>Bucket ID</span>
+              <input
+                id="sourceBucketIdInput"
+                type="text"
+                autocomplete="off"
+                placeholder="namespace/bucket-name"
+              />
+            </label>
+            <label class="field">
+              <span>Prefix</span>
+              <input
+                id="sourceBucketPrefixInput"
+                type="text"
+                autocomplete="off"
+                placeholder="optional/repository/version"
+              />
+            </label>
+            <label class="field">
+              <span>HF Token</span>
+              <input id="sourceBucketTokenInput" type="password" autocomplete="off" />
+            </label>
+          </div>
+          <div class="provider-actions">
+            <button id="sourceBucketConnectButton" type="button">Browse</button>
+            <button id="sourceBucketSelectDirectoryButton" type="button" disabled>
+              Select current directory
+            </button>
+            <button id="sourceBucketListFilesButton" type="button" disabled>
+              List selected directory files
+            </button>
+            <button id="sourceBucketSelectAllButton" type="button" disabled>Select all</button>
+            <button id="sourceBucketLoadButton" class="primary-action" type="button" disabled>
+              Load selected source
+            </button>
+          </div>
+          <p id="sourceBucketStatus" class="provider-status"></p>
+          <div class="source-bucket-browser">
+            <nav
+              id="sourceBucketBreadcrumbs"
+              class="source-bucket-breadcrumbs"
+              aria-label="Bucket directory"
+            ></nav>
+            <p id="sourceBucketSelectedDirectory" class="source-bucket-selected"></p>
+            <div id="sourceBucketDirectories" class="source-bucket-directories"></div>
+          </div>
+          <div id="sourceBucketFiles" class="source-bucket-files"></div>
+        </details>
+
         <details class="settings-panel qwen-panel">
           <summary>Qwen Validation</summary>
           <div class="qwen-settings">

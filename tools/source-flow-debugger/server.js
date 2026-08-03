@@ -9,6 +9,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { analyzeSourceFlow, SAMPLE_INPUT } from './flow.js';
+import { browseBucketDirectory, listBucketFiles, loadBucketSource } from './hf-bucket-source.js';
 import {
   applyRerankResponse,
   buildEvidenceMatchHints,
@@ -35,6 +36,12 @@ import {
   readEmbeddingIndexStatus,
   withSqliteDatabase,
 } from './sqlite-store.js';
+import {
+  readBucketDirectoryState,
+  readLastBucket,
+  rememberBucket,
+  saveBucketDirectoryState,
+} from './source-directory-state.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, 'public');
@@ -113,6 +120,67 @@ const server = createServer(async (request, response) => {
       const result = analyzeSourceFlow({
         sourceText: body.sourceText ?? '',
         userPrompt: body.userPrompt ?? '',
+      });
+      sendJson(response, result);
+      return;
+    }
+
+    if (request.method === 'POST' && request.url === '/api/source-bucket/files') {
+      const body = await readJsonBody(request);
+      const result = await listBucketFiles({
+        bucketId: firstNonEmpty(body.bucketId, process.env.SOURCE_FLOW_HF_BUCKET_ID),
+        prefix: body.prefix,
+        token: body.token,
+      });
+      sendJson(response, result);
+      return;
+    }
+
+    if (request.method === 'POST' && request.url === '/api/source-bucket/browse') {
+      const body = await readJsonBody(request);
+      const bucketId = firstNonEmpty(body.bucketId, process.env.SOURCE_FLOW_HF_BUCKET_ID);
+      const result = await browseBucketDirectory({
+        bucketId,
+        prefix: body.prefix,
+        token: body.token,
+      });
+      rememberBucket(result.bucketId);
+      const bucketState = readBucketDirectoryState(result.bucketId);
+      const stateByPath = new Map(
+        bucketState.directories.map((directory) => [directory.directoryPath, directory]),
+      );
+      sendJson(response, {
+        ...result,
+        currentDirectory: directoryStateForPath(result.prefix, stateByPath),
+        directories: result.directories.map((directory) => ({
+          ...directory,
+          ...directoryStateForPath(directory.path, stateByPath),
+        })),
+        selectedDirectory: bucketState.selectedDirectory,
+        selectedDirectoryStatus:
+          bucketState.directories.find((directory) => directory.selected)?.status ?? null,
+      });
+      return;
+    }
+
+    if (request.method === 'POST' && request.url === '/api/source-bucket/directory-state') {
+      const body = await readJsonBody(request);
+      const result = saveBucketDirectoryState({
+        bucketId: firstNonEmpty(body.bucketId, process.env.SOURCE_FLOW_HF_BUCKET_ID),
+        directoryPath: body.directoryPath,
+        status: body.status,
+        selected: body.selected,
+      });
+      sendJson(response, result);
+      return;
+    }
+
+    if (request.method === 'POST' && request.url === '/api/source-bucket/source') {
+      const body = await readJsonBody(request);
+      const result = await loadBucketSource({
+        bucketId: firstNonEmpty(body.bucketId, process.env.SOURCE_FLOW_HF_BUCKET_ID),
+        paths: body.paths,
+        token: body.token,
       });
       sendJson(response, result);
       return;
@@ -1539,6 +1607,16 @@ function normalizeTables(tables) {
   return uniqueTables;
 }
 
+function directoryStateForPath(directoryPath, stateByPath) {
+  const saved = stateByPath.get(directoryPath);
+  return {
+    directoryPath,
+    status: saved?.status ?? 'not_started',
+    selected: saved?.selected ?? false,
+    updatedAt: saved?.updatedAt ?? null,
+  };
+}
+
 function resolveDatabasePath() {
   return path.resolve(firstNonEmpty(process.env.F_STRATEGY_SQLITE_PATH, DEFAULT_DATABASE_PATH));
 }
@@ -1617,6 +1695,14 @@ async function getPublicConfig() {
   } catch (error) {
     console.error(`SQLite dataset summary unavailable: ${error.message}`);
   }
+  const lastBucketId = readLastBucket();
+  const configuredBucketId = firstNonEmpty(process.env.SOURCE_FLOW_HF_BUCKET_ID, lastBucketId);
+  const configuredBucketState = configuredBucketId
+    ? readBucketDirectoryState(configuredBucketId)
+    : null;
+  const selectedDirectory = configuredBucketState?.selectedDirectory ?? '';
+  const selectedDirectoryStatus =
+    configuredBucketState?.directories.find((directory) => directory.selected)?.status ?? null;
   return {
     dataset: {
       file: path.basename(databasePath),
@@ -1644,6 +1730,12 @@ async function getPublicConfig() {
       validatorApiKeyConfigured: Boolean(
         firstNonEmpty(process.env.F_STRATEGY_VALIDATOR_API_KEY, process.env.QWEN_API_KEY),
       ),
+    },
+    sourceBucket: {
+      bucketId: configuredBucketId,
+      selectedDirectory,
+      selectedDirectoryStatus,
+      tokenConfigured: Boolean(firstNonEmpty(process.env.HF_TOKEN)),
     },
   };
 }

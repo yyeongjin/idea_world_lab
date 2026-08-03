@@ -52,6 +52,18 @@
 <details open>
 <summary>2026년 8월</summary>
 
+### 2026 년 8 월 3 일
+
+- 7월 21일에 구성한 공식문서 JSONL의 기준 저장소는 현재와 같이 커밋된 SQLite를 사용하고, 임베딩도 `record_embeddings`에 저장하는 흐름을 유지함
+- 이번 검토는 앞으로 수집할 실제 Godot 저장소 파일이 늘어나면서 로컬 작업 공간과 Git 저장소가 지나치게 커질 수 있다는 문제를 대상으로 함
+- 수집한 저장소 원본 파일을 Hugging Face Storage Bucket에 보관하는 방향을 검토하고, `Source Flow Debugger`에 `huggingface_hub` SDK 기반 원격 소스 연결을 구현함
+- 디버거에서 버킷 경로와 파일을 선택하면 필요한 텍스트 파일만 읽어 기존 청킹·검색·검증 흐름으로 전달하며, 전체 저장소를 로컬에 계속 보관하지 않도록 구성함
+- 원격 저장 대상은 공개 저장소의 MIT 소스 코드로 제한하고, 별도 라이선스가 적용된 로고·이미지·음원·폰트·3D 모델과 Godot 생성 파일은 제외함
+- Godot 저장소 5개를 고정 커밋별 디렉터리로 다시 선별해 Storage Bucket에 소스·설정·문서·라이선스 1,170개 파일을 적재하고, 저장소마다 출처·선별 기준·파일 SHA-256을 기록한 매니페스트를 추가함
+- 디버거에서 버킷 디렉터리를 단계별로 선택하고 `시작 전`, `미완료`, `완료` 상태를 별도 로컬 SQLite에 저장해 재실행 후에도 작업 위치와 진행 상태가 유지되도록 구성함
+- `FirstPersonStarter` 저장소의 Godot 소스 12개 전체를 154개 청크로 나눠 BM25, NVIDIA embedding, 후보 결합, reranker와 SQLite `raw_json` 대조를 완료함. 나머지 네 저장소는 대표 파일만 검사한 미완료 상태로 구분하고, 검색 결과와 DB 원문을 해석문이 아닌 raw 데이터 중심의 저장소별 보고서로 기록함: [FirstPersonStarter](docs/ko/observations/2026-08-03-first-person-starter-retrieval-audit.md), [Steering AI Framework](docs/ko/observations/2026-08-03-steering-ai-framework-retrieval-audit.md), [Game Template](docs/ko/observations/2026-08-03-game-template-retrieval-audit.md), [Open RTS](docs/ko/observations/2026-08-03-open-rts-retrieval-audit.md), [Open RPG](docs/ko/observations/2026-08-03-open-rpg-retrieval-audit.md)
+- 현재 SQLite와 임베딩을 바로 원격으로 이전하는 변경은 아니며, 향후 저장소 데이터의 수집 규모와 접근 방식을 확인한 뒤 원격 산출물의 범위를 결정하기로 함
+
 ### 2026 년 8 월 1 일
 
 - 검색 엔진용 태그 자동 생성 계획을 폐기하고, 파일명과 카테고리에서 임의로 만들던 태그 표시를 제거함

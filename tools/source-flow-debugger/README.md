@@ -77,6 +77,72 @@ npm run source-flow:debug
 수가 표시된다. API 키를 서버 환경변수로 설정하지 않았다면 로컬 화면에
 입력할 수 있으며, 입력한 키는 API 응답이나 단계 로그에 포함하지 않는다.
 
+## Hugging Face Source Bucket
+
+저장소 원본은 커밋된 SQLite와 분리해 Hugging Face Storage Bucket에 둘 수
+있다. Python SDK 브리지가 버킷을 읽고, 화면에서 선택한 텍스트 파일만 기존
+`Expanded Source` 형식으로 전달한다. 파일은 이 과정에서 로컬 저장소에
+복제하지 않으며, 기존 청킹·검색·검증 흐름은 그대로 사용한다.
+
+SDK 의존성을 설치한다.
+
+```bash
+python3 -m pip install -r tools/source-flow-debugger/requirements.txt
+```
+
+8510 화면의 `Hugging Face Source Bucket`에서 다음 순서로 사용한다.
+
+1. `namespace/bucket-name` 형식의 Bucket ID와 필요한 경우 Prefix를 입력한다.
+2. private bucket이면 읽기 권한이 있는 토큰을 `HF Token` 입력란에 넣는다.
+3. `Browse`로 디렉토리를 한 단계씩 탐색한다.
+4. 작업할 디렉토리를 선택하고 `Not started`, `Incomplete`, `Completed` 중 하나로
+   상태를 기록한다.
+5. `List selected directory files`로 선택 디렉토리의 파일을 읽고, 분석할 파일만
+   선택한다.
+6. `Load selected source`를 누르면 선택 파일이 기존 소스 분석기로 전달된다.
+
+마지막으로 사용한 버킷, 선택 디렉토리와 세 가지 작업 상태는
+`~/.local/share/idea-world-lab/source-flow-debugger-state.sqlite3`에 저장한다.
+이 실행 상태 DB는 커밋된 RAG SQLite와 분리되어 저장소 변경을 만들지 않으며,
+HF 토큰은 저장하지 않는다. 한 버킷에서는 하나의 디렉토리만 현재 작업 대상으로
+선택할 수 있고 다른 디렉토리의 상태 기록은 그대로 유지된다.
+
+입력한 토큰은 브라우저 저장소, API 응답, 로그에 기록하지 않는다. 서버는
+토큰을 Python SDK 프로세스의 표준 입력으로만 전달하며 명령 인자에 넣지
+않는다. 파일 하나는 2MB, 한 번에 200개, 전체 3.5MB까지 읽는다. UTF-8
+텍스트가 아니거나 제한을 넘은 파일은 소스에 포함하지 않는다.
+
+버킷 경로는 다음처럼 저장소, 저장소 이름, 고정 커밋을 분리한다.
+
+```text
+repositories/<owner>/<repository>/<commit-sha>/...
+```
+
+원격 적재 대상은 공개 저장소에서 MIT로 배포되는 소스 코드로 제한한다.
+장면, 스크립트, 설정, 문서와 라이선스 문서는 유지하고, 별도 라이선스가
+적용될 수 있는 이미지, 로고, 음원, 폰트, 3D 모델과 Godot import/cache 파일,
+`.git` 이력 및 인증정보는 적재하지 않는다. 각 고정 커밋 디렉터리의
+`_SOURCE_MANIFEST.json`에는 출처, 선별 기준, 제외 사유별 수량과 포함 파일의
+SHA-256을 기록한다.
+
+2026년 8월 3일에는 다음 저장소의 MIT 소스를 고정 커밋 단위로 적재했다.
+
+- [`Whimfoome/godot-FirstPersonStarter`](https://github.com/Whimfoome/godot-FirstPersonStarter): `893db99a10eedadbd8189c040fb4d41fdf6ca46a`
+- [`GDQuest/godot-steering-ai-framework`](https://github.com/GDQuest/godot-steering-ai-framework): `9d7cf0deff805d8f2a5316c33f3c85cffa3376a7`
+- [`Maaack/Godot-Game-Template`](https://github.com/Maaack/Godot-Game-Template): `f1c814420ff38266348262b1e68d4662793b39d1`
+- [`lampe-games/godot-open-rts`](https://github.com/lampe-games/godot-open-rts): `a628ad3bb6a9a903587a181a7ee3300dbf735e81`
+- [`gdquest-demos/godot-open-rpg`](https://github.com/gdquest-demos/godot-open-rpg): `19bd328fae9e4b534d3bb6db380a3d871d6ea58f`
+
+기존 전체 스냅샷 3,114개 파일은 삭제하고 라이선스 검토 결과에 따라 다시
+선별했다. 원격에는 매니페스트를 포함해 총 1,170개 파일,
+3,843,517바이트가 확인됐다. 저장소별 파일 수는
+`godot-FirstPersonStarter` 15개, `godot-steering-ai-framework` 97개,
+`Godot-Game-Template` 291개, `godot-open-rts` 230개,
+`godot-open-rpg` 537개다. 금지한 자산 확장자가 원격에 없는지 확인한 뒤
+업로드에 사용한 로컬 임시 사본을 삭제했다. 이 중
+`godot-FirstPersonStarter`의 `project.godot`를 버킷에서 다시 읽어 기존
+분석기에 전달했을 때 21개 청크가 생성되는 것도 확인했다.
+
 ## 단계 로그
 
 F 전략 실행 결과에는 다음 값이 분리되어 나온다.
