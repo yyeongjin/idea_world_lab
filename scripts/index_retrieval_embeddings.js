@@ -28,25 +28,29 @@ const DEFAULT_MANIFEST_PATH = path.resolve(
   'outputs/godot-rag-sqlite/manifest.json',
 );
 const databasePath = path.resolve(
-  String(process.env.F_STRATEGY_SQLITE_PATH ?? DEFAULT_DATABASE_PATH).trim(),
+  String(process.env.HYBRID_RETRIEVAL_SQLITE_PATH ?? DEFAULT_DATABASE_PATH).trim(),
 );
 const manifestPath = path.resolve(
-  String(process.env.F_STRATEGY_SQLITE_MANIFEST_PATH ?? DEFAULT_MANIFEST_PATH).trim(),
+  String(process.env.HYBRID_RETRIEVAL_SQLITE_MANIFEST_PATH ?? DEFAULT_MANIFEST_PATH).trim(),
 );
-const apiKey = String(process.env.F_STRATEGY_API_KEY ?? process.env.NVIDIA_API_KEY ?? '').trim();
-const endpoint = String(process.env.F_STRATEGY_EMBEDDING_ENDPOINT ?? DEFAULT_ENDPOINT).trim();
-const model = String(process.env.F_STRATEGY_EMBEDDING_MODEL ?? DEFAULT_MODEL).trim();
-const batchSize = normalizeBatchSize(process.env.F_STRATEGY_EMBEDDING_BATCH_SIZE);
-const indexPageSize = normalizeIndexPageSize(process.env.F_STRATEGY_INDEX_PAGE_SIZE);
-const requestAttempts = normalizeRequestAttempts(process.env.F_STRATEGY_EMBEDDING_REQUEST_ATTEMPTS);
+const apiKey = String(
+  process.env.HYBRID_RETRIEVAL_API_KEY ?? process.env.NVIDIA_API_KEY ?? '',
+).trim();
+const endpoint = String(process.env.HYBRID_RETRIEVAL_EMBEDDING_ENDPOINT ?? DEFAULT_ENDPOINT).trim();
+const model = String(process.env.HYBRID_RETRIEVAL_EMBEDDING_MODEL ?? DEFAULT_MODEL).trim();
+const batchSize = normalizeBatchSize(process.env.HYBRID_RETRIEVAL_EMBEDDING_BATCH_SIZE);
+const indexPageSize = normalizeIndexPageSize(process.env.HYBRID_RETRIEVAL_INDEX_PAGE_SIZE);
+const requestAttempts = normalizeRequestAttempts(
+  process.env.HYBRID_RETRIEVAL_EMBEDDING_REQUEST_ATTEMPTS,
+);
 const configuredDimensions = normalizeEmbeddingDimensions(
-  process.env.F_STRATEGY_EMBEDDING_DIMENSIONS,
+  process.env.HYBRID_RETRIEVAL_EMBEDDING_DIMENSIONS,
 );
 let indexDimensions = configuredDimensions;
 const RETRYABLE_STATUSES = new Set([429, 502, 503, 504]);
 
 if (!apiKey) {
-  throw new Error('F_STRATEGY_API_KEY or NVIDIA_API_KEY is required');
+  throw new Error('HYBRID_RETRIEVAL_API_KEY or NVIDIA_API_KEY is required');
 }
 
 const database = new DatabaseSync(databasePath);
@@ -319,7 +323,7 @@ function normalizeEmbeddingDimensions(value) {
   }
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) {
-    throw new Error('F_STRATEGY_EMBEDDING_DIMENSIONS must be a finite number');
+    throw new Error('HYBRID_RETRIEVAL_EMBEDDING_DIMENSIONS must be a finite number');
   }
   return Math.min(16_384, Math.max(1, Math.trunc(parsed)));
 }

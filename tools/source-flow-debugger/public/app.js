@@ -5,7 +5,7 @@ const searchLimitInput = document.querySelector('#searchLimitInput');
 const qwenEndpointInput = document.querySelector('#qwenEndpointInput');
 const qwenModelInput = document.querySelector('#qwenModelInput');
 const qwenApiKeyInput = document.querySelector('#qwenApiKeyInput');
-const fStrategyApiKeyInput = document.querySelector('#fStrategyApiKeyInput');
+const hybridRetrievalApiKeyInput = document.querySelector('#hybridRetrievalApiKeyInput');
 const embeddingEndpointInput = document.querySelector('#embeddingEndpointInput');
 const embeddingModelInput = document.querySelector('#embeddingModelInput');
 const rerankEndpointInput = document.querySelector('#rerankEndpointInput');
@@ -554,16 +554,16 @@ function renderChunk(chunk) {
     button.addEventListener('click', () => retrieveForChunk(chunk, node, button.dataset.table));
   });
   node
-    .querySelector('.f-strategy-button')
-    .addEventListener('click', () => runFStrategyForChunk(chunk, node));
+    .querySelector('.hybrid-retrieval-button')
+    .addEventListener('click', () => runHybridRetrievalForChunk(chunk, node));
   node
     .querySelector('.validate-button')
     .addEventListener('click', () => validateRetrievedJsonl(chunk, node));
   return node;
 }
 
-async function runFStrategyForChunk(chunk, node) {
-  const output = node.querySelector('.f-strategy-output');
+async function runHybridRetrievalForChunk(chunk, node) {
+  const output = node.querySelector('.hybrid-retrieval-output');
   const retrievalOutput = node.querySelector('.retrieval-output');
   const validationOutput = node.querySelector('.validation-output');
   output.textContent = 'Running BM25 → embedding → union → reranker...';
@@ -571,7 +571,7 @@ async function runFStrategyForChunk(chunk, node) {
   validationOutput.textContent = '';
 
   try {
-    const payload = await fetchJson('/api/retrieve-f', {
+    const payload = await fetchJson('/api/retrieve-hybrid', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -583,8 +583,8 @@ async function runFStrategyForChunk(chunk, node) {
         chunkKind: chunk.chunkKind,
         lineRange: chunk.lineRange,
         skipValidation: true,
-        fStrategy: {
-          apiKey: fStrategyApiKeyInput.value,
+        hybridRetrieval: {
+          apiKey: hybridRetrievalApiKeyInput.value,
           embeddingEndpoint: embeddingEndpointInput.value,
           embeddingModel: embeddingModelInput.value,
           rerankEndpoint: rerankEndpointInput.value,
@@ -593,7 +593,7 @@ async function runFStrategyForChunk(chunk, node) {
       }),
     });
     node.retrievedJsonl = payload.retrievalJsonl;
-    output.textContent = formatFStrategyLog(payload);
+    output.textContent = formatHybridRetrievalLog(payload);
     retrievalOutput.textContent = payload.retrievalJsonl || '(검색된 JSONL 없음)';
     validationOutput.textContent = 'Qwen validation was not run.';
   } catch (error) {
@@ -628,8 +628,8 @@ async function runSourceRetrievalAudit() {
       body: JSON.stringify({
         sourceText: sourceInput.value,
         limit: searchLimitInput.value,
-        fStrategy: {
-          apiKey: fStrategyApiKeyInput.value,
+        hybridRetrieval: {
+          apiKey: hybridRetrievalApiKeyInput.value,
           embeddingEndpoint: embeddingEndpointInput.value,
           embeddingModel: embeddingModelInput.value,
           rerankEndpoint: rerankEndpointInput.value,
@@ -733,8 +733,8 @@ async function searchQuestion() {
         qwenEndpoint: qwenEndpointInput.value,
         qwenModel: qwenModelInput.value,
         qwenApiKey: qwenApiKeyInput.value,
-        fStrategy: {
-          apiKey: fStrategyApiKeyInput.value,
+        hybridRetrieval: {
+          apiKey: hybridRetrievalApiKeyInput.value,
           embeddingEndpoint: embeddingEndpointInput.value,
           embeddingModel: embeddingModelInput.value,
           rerankEndpoint: rerankEndpointInput.value,
@@ -744,15 +744,15 @@ async function searchQuestion() {
     });
     questionSearchStatus.textContent = payload.complete
       ? `${payload.resultCount} verified document(s)`
-      : `F strategy incomplete · ${describeIncompleteStages(payload.stages)}`;
-    questionStageOutput.textContent = formatFStrategyLog(payload);
+      : `Hybrid retrieval incomplete · ${describeIncompleteStages(payload.stages)}`;
+    questionStageOutput.textContent = formatHybridRetrievalLog(payload);
     questionSearchResults.replaceChildren(...payload.results.map(renderQuestionResult));
     if (payload.results.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'question-empty';
       empty.textContent = payload.complete
         ? 'No verified related documents.'
-        : 'No result is exposed until every F strategy stage completes.';
+        : 'No result is exposed until every hybrid retrieval stage completes.';
       questionSearchResults.append(empty);
     }
   } catch (error) {
@@ -770,8 +770,8 @@ async function buildEmbeddingIndex() {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        fStrategy: {
-          apiKey: fStrategyApiKeyInput.value,
+        hybridRetrieval: {
+          apiKey: hybridRetrievalApiKeyInput.value,
           embeddingEndpoint: embeddingEndpointInput.value,
           embeddingModel: embeddingModelInput.value,
         },
@@ -814,8 +814,8 @@ async function runSourceE2E() {
         qwenEndpoint: qwenEndpointInput.value,
         qwenModel: qwenModelInput.value,
         qwenApiKey: qwenApiKeyInput.value,
-        fStrategy: {
-          apiKey: fStrategyApiKeyInput.value,
+        hybridRetrieval: {
+          apiKey: hybridRetrievalApiKeyInput.value,
           embeddingEndpoint: embeddingEndpointInput.value,
           embeddingModel: embeddingModelInput.value,
           rerankEndpoint: rerankEndpointInput.value,
@@ -976,7 +976,7 @@ function shouldSkipUpload(path) {
 async function loadConfiguration() {
   try {
     const config = await fetchJson('/api/config');
-    const strategy = config.fStrategy ?? {};
+    const strategy = config.hybridRetrieval ?? {};
     const dataset = config.dataset ?? {};
     const bucket = config.sourceBucket ?? {};
     embeddingEndpointInput.value = strategy.embeddingEndpoint ?? '';
@@ -1024,7 +1024,7 @@ async function loadConfiguration() {
   }
 }
 
-function formatFStrategyLog(payload) {
+function formatHybridRetrievalLog(payload) {
   const stageOrder = ['bm25', 'embedding', 'union', 'reranker', 'validator'];
   const validationSkipped =
     payload.validationSkipped === true || payload.stages.validator.status === 'skipped';

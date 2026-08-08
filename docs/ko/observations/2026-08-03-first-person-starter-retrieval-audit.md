@@ -1,10 +1,11 @@
-# 2026-08-03 FirstPersonStarter F 전략 랭킹 누락 보고서
+# 2026-08-03 FirstPersonStarter 하이브리드 검색 랭킹 누락 보고서
 
 ## 목적
 
-반환 레코드와 SQLite 원문이 같은지만 확인하지 않고, 실제 소스 청크마다 F
-전략을 실행한 직후 SQLite 전체를 다시 읽었다. 이 보고서는 SQLite에 관련
-문서가 있었지만 F 전략 상위 5개 랭킹에는 들지 못한 사례만 기록한다.
+반환 레코드와 SQLite 원문이 같은지만 확인하지 않고, 실제 소스 청크마다
+하이브리드 검색을 실행한 직후 SQLite 전체를 다시 읽었다. 이 보고서는
+SQLite에 관련 문서가 있었지만 하이브리드 검색 상위 5개 랭킹에는 들지 못한
+사례만 기록한다.
 
 누락을 주장한 모든 레코드는 이 문서의 `SQLite raw_json 원문` 부록에 실제
 저장값 전체를 함께 남겼다. Qwen은 실행하지 않았으며 검색 랭킹만 다룬다.
@@ -19,7 +20,7 @@
 
 ## 반복 검증 방법
 
-154개 청크마다 `F 전략 실행 → SQLite 연결 새로 열기 → 원문 3,400개 전부
+154개 청크마다 `하이브리드 검색 실행 → SQLite 연결 새로 열기 → 원문 3,400개 전부
 읽기 → 검증된 원문 3,399개 full BM25 점수화 → 임베딩 3,399개 전수
 유사도 계산 → 기존 상위 5개와 공동 reranker 비교`를 각각 다시 수행했다.
 
@@ -33,8 +34,8 @@
 
 | 항목 | 결과 |
 | --- | ---: |
-| F 전략 실행 | 154회 |
-| F 전략 직후 SQLite 전체 재조회 | 154회 |
+| 하이브리드 검색 실행 | 154회 |
+| 하이브리드 검색 직후 SQLite 전체 재조회 | 154회 |
 | SQLite 원문 읽기 | 523,600건 |
 | 검증 원문 full BM25 점수화 | 523,446건 |
 | SQLite 임베딩 행 읽기·점수화 | 523,446건 |
@@ -51,7 +52,7 @@ provenance가 `sha256_mismatch`라 검색 대상과 임베딩에서 제외됐지
 
 ## 랭킹 누락 요약
 
-| 청크 | 소스·라인 | SQLite에는 있었지만 F 상위 5개에는 없던 레코드 | 주 식별자 | 공동 순위·점수 |
+| 청크 | 소스·라인 | SQLite에는 있었지만 하이브리드 검색 상위 5개에는 없던 레코드 | 주 식별자 | 공동 순위·점수 |
 | -: | --- | --- | --- | --- |
 | 3 | `Levels/Main/Geometry/Floor.tscn` · `L006-L007` | R001 `api_mapping:godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1위 · -8.53125 |
 | 10 | `Levels/Main/Geometry/Wall.tscn` · `L027-L028` | R001 `api_mapping:godot3-to-4:boxmesh` | `source_api`: BoxMesh | 1위 · -3.697265625 |
@@ -96,7 +97,7 @@ provenance가 `sha256_mismatch`라 검색 대상과 임베딩에서 제외됐지
 
 ### 청크 3: Levels/Main/Geometry/Floor.tscn · L006-L007
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -105,7 +106,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위
 size = Vector3(40, 0.5, 40)
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -123,7 +124,7 @@ size = Vector3(40, 0.5, 40)
 
 ### 청크 10: Levels/Main/Geometry/Wall.tscn · L027-L028
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -132,7 +133,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위
 size = Vector3(40, 12, 1)
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -150,7 +151,7 @@ size = Vector3(40, 12, 1)
 
 ### 청크 12: Levels/Main/Geometry/Wall.tscn · L033-L035
 
-SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__class_mesh__1849454a.md#section-0004(공동 5위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__class_mesh__1849454a.md#section-0004(공동 5위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -160,7 +161,7 @@ mesh = SubResource( "BoxMesh_7y6gq" )
 surface_material_override/0 = ExtResource( "1_h7iyj" )
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -178,7 +179,7 @@ surface_material_override/0 = ExtResource( "1_h7iyj" )
 
 ### 청크 18: Levels/Main/L_Main.gd · L067-L076
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:input(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:input(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -195,7 +196,7 @@ func _input(event: InputEvent) -> void:
 				Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -213,7 +214,7 @@ func _input(event: InputEvent) -> void:
 
 ### 청크 19: Levels/Main/L_Main.gd · L081-L084
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:inputeventmousebutton-to-inputeventmousebutton(공동 2위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:inputeventmousebutton-to-inputeventmousebutton(공동 2위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -224,7 +225,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -242,7 +243,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ### 청크 21: Levels/Main/L_Main.tscn · L090
 
-SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__class_script__3ee77a29.md#section-0001(공동 5위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__class_script__3ee77a29.md#section-0001(공동 5위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -250,7 +251,7 @@ SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__cla
 [ext_resource type="Script" path="res://Levels/Main/L_Main.gd" id="1_km1jj"]
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -268,7 +269,7 @@ SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__cla
 
 ### 청크 23: Levels/Main/L_Main.tscn · L092
 
-SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__class_packedscene__e04a0ad9.md#section-0004(공동 5위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__class_packedscene__e04a0ad9.md#section-0004(공동 5위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -276,7 +277,7 @@ SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__cla
 [ext_resource type="PackedScene" uid="uid://ctkc7yqdqdtao" path="res://Levels/Main/Geometry/Floor.tscn" id="1_yb0tt"]
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -294,7 +295,7 @@ SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__cla
 
 ### 청크 26: Levels/Main/L_Main.tscn · L096-L097
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -303,7 +304,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위
 size = Vector3(8, 4, 4)
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -321,7 +322,7 @@ size = Vector3(8, 4, 4)
 
 ### 청크 28: Levels/Main/L_Main.tscn · L102-L103
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -330,7 +331,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위
 size = Vector3(7, 4, 7.5)
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -348,7 +349,7 @@ size = Vector3(7, 4, 7.5)
 
 ### 청크 30: Levels/Main/L_Main.tscn · L108-L109
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -357,7 +358,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위
 size = Vector3(12.5, 0.5, 4)
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -375,7 +376,7 @@ size = Vector3(12.5, 0.5, 4)
 
 ### 청크 32: Levels/Main/L_Main.tscn · L114-L115
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -384,7 +385,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위
 size = Vector3(12.5, 0.5, 4)
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -402,7 +403,7 @@ size = Vector3(12.5, 0.5, 4)
 
 ### 청크 34: Levels/Main/L_Main.tscn · L120-L121
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -411,7 +412,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위
 size = Vector3(40, 0.5, 4)
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -429,7 +430,7 @@ size = Vector3(40, 0.5, 4)
 
 ### 청크 36: Levels/Main/L_Main.tscn · L126-L127
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -438,7 +439,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위
 size = Vector3(4, 0.5, 4)
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -456,7 +457,7 @@ size = Vector3(4, 0.5, 4)
 
 ### 청크 38: Levels/Main/L_Main.tscn · L132-L133
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -465,7 +466,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위
 size = Vector3(7.5, 0.5, 4)
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -483,7 +484,7 @@ size = Vector3(7.5, 0.5, 4)
 
 ### 청크 40: Levels/Main/L_Main.tscn · L138-L139
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -492,7 +493,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:boxmesh(공동 1위
 size = Vector3(14, 0.5, 4)
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -510,7 +511,7 @@ size = Vector3(14, 0.5, 4)
 
 ### 청크 43: Levels/Main/L_Main.tscn · L148-L149
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:sky-to-sky(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:sky-to-sky(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -519,7 +520,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:sky-to-sky(공동 1
 sky_material = SubResource("ProceduralSkyMaterial_ggqlx")
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -537,7 +538,7 @@ sky_material = SubResource("ProceduralSkyMaterial_ggqlx")
 
 ### 청크 45: Levels/Main/L_Main.tscn · L159-L160
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:spatial-to-node3d(공동 4위)는 실제 레코드의 `target_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:spatial-to-node3d(공동 4위)는 실제 레코드의 `target_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -546,7 +547,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:spatial-to-node3d(�
 script = ExtResource("1_km1jj")
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -564,7 +565,7 @@ script = ExtResource("1_km1jj")
 
 ### 청크 47: Levels/Main/L_Main.tscn · L165
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:spatial-to-node3d(공동 1위)는 실제 레코드의 `target_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:spatial-to-node3d(공동 1위)는 실제 레코드의 `target_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -572,7 +573,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:spatial-to-node3d(�
 [node name="ArenaGeometry" type="Node3D" parent="."]
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -590,7 +591,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:spatial-to-node3d(�
 
 ### 청크 53: Levels/Main/L_Main.tscn · L181-L184
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -601,7 +602,7 @@ mesh = SubResource("BoxMesh_egctf")
 surface_material_override/0 = ExtResource("4_m7xar")
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -619,7 +620,7 @@ surface_material_override/0 = ExtResource("4_m7xar")
 
 ### 청크 56: Levels/Main/L_Main.tscn · L191-L194
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 3위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 3위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -630,7 +631,7 @@ mesh = SubResource("BoxMesh_23v81")
 surface_material_override/0 = ExtResource("4_m7xar")
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -648,7 +649,7 @@ surface_material_override/0 = ExtResource("4_m7xar")
 
 ### 청크 59: Levels/Main/L_Main.tscn · L201-L204
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 5위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 5위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -659,7 +660,7 @@ mesh = SubResource("BoxMesh_hf657")
 surface_material_override/0 = ExtResource("4_m7xar")
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -677,7 +678,7 @@ surface_material_override/0 = ExtResource("4_m7xar")
 
 ### 청크 62: Levels/Main/L_Main.tscn · L211-L214
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 3위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 3위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -688,7 +689,7 @@ mesh = SubResource("BoxMesh_hf657")
 surface_material_override/0 = ExtResource("4_m7xar")
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -706,7 +707,7 @@ surface_material_override/0 = ExtResource("4_m7xar")
 
 ### 청크 65: Levels/Main/L_Main.tscn · L221-L224
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -717,7 +718,7 @@ mesh = SubResource("BoxMesh_ook3l")
 surface_material_override/0 = ExtResource("4_m7xar")
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -735,7 +736,7 @@ surface_material_override/0 = ExtResource("4_m7xar")
 
 ### 청크 68: Levels/Main/L_Main.tscn · L231-L234
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 2위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 2위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -746,7 +747,7 @@ mesh = SubResource("BoxMesh_ook3l")
 surface_material_override/0 = ExtResource("4_m7xar")
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -764,7 +765,7 @@ surface_material_override/0 = ExtResource("4_m7xar")
 
 ### 청크 71: Levels/Main/L_Main.tscn · L241-L244
 
-SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__class_mesh__1849454a.md#section-0004(공동 4위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__class_mesh__1849454a.md#section-0004(공동 4위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -775,7 +776,7 @@ mesh = SubResource("BoxMesh_qmaip")
 surface_material_override/0 = ExtResource("4_m7xar")
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -793,7 +794,7 @@ surface_material_override/0 = ExtResource("4_m7xar")
 
 ### 청크 77: Levels/Main/L_Main.tscn · L261-L264
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -804,7 +805,7 @@ mesh = SubResource("BoxMesh_wgm2j")
 surface_material_override/0 = ExtResource("4_m7xar")
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -822,7 +823,7 @@ surface_material_override/0 = ExtResource("4_m7xar")
 
 ### 청크 80: Levels/Main/L_Main.tscn · L271-L274
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -833,7 +834,7 @@ mesh = SubResource("BoxMesh_1xrj7")
 surface_material_override/0 = ExtResource("4_m7xar")
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -851,7 +852,7 @@ surface_material_override/0 = ExtResource("4_m7xar")
 
 ### 청크 83: Levels/Main/L_Main.tscn · L281-L284
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 1위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -862,7 +863,7 @@ mesh = SubResource("BoxMesh_1xrj7")
 surface_material_override/0 = ExtResource("4_m7xar")
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -880,7 +881,7 @@ surface_material_override/0 = ExtResource("4_m7xar")
 
 ### 청크 86: Levels/Main/L_Main.tscn · L291-L294
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 2위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 2위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -891,7 +892,7 @@ mesh = SubResource("BoxMesh_006tu")
 surface_material_override/0 = ExtResource("4_m7xar")
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -909,7 +910,7 @@ surface_material_override/0 = ExtResource("4_m7xar")
 
 ### 청크 89: Levels/Main/L_Main.tscn · L301-L304
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:meshinstance3d(공동 4위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -920,7 +921,7 @@ mesh = SubResource("BoxMesh_006tu")
 surface_material_override/0 = ExtResource("4_m7xar")
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -938,7 +939,7 @@ surface_material_override/0 = ExtResource("4_m7xar")
 
 ### 청크 95: Levels/Main/Materials/M_Dark.tres · L323
 
-SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/tutorials__3d__standard_material_3d__f5b95e26.md#section-0003(공동 4위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/tutorials__3d__standard_material_3d__f5b95e26.md#section-0003(공동 4위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -946,7 +947,7 @@ SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/tutorials__3
 [gd_resource type="StandardMaterial3D" load_steps=2 format=3 uid="uid://sofvlrq3jmka"]
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -964,7 +965,7 @@ SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/tutorials__3
 
 ### 청크 99: Player/Head.gd · L340-L341
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:camera-to-camera3d(공동 5위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:camera-to-camera3d(공동 5위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -973,7 +974,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:camera-to-camera3d(
 @onready var cam: Camera3D = get_node(cam_path)
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -991,7 +992,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:camera-to-camera3d(
 
 ### 청크 107: Player/Head.tscn · L388-L390
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:spatial-to-node3d(공동 3위)는 실제 레코드의 `target_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:spatial-to-node3d(공동 3위)는 실제 레코드의 `target_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -1001,7 +1002,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 0)
 script = ExtResource( "1_enjfg" )
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -1019,7 +1020,7 @@ script = ExtResource( "1_enjfg" )
 
 ### 청크 108: Player/Head.tscn · L392-L393
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:camera-to-camera3d(공동 2위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:camera-to-camera3d(공동 2위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -1028,7 +1029,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:camera-to-camera3d(
 current = true
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -1046,7 +1047,7 @@ current = true
 
 ### 청크 117: Player/MovementController.tscn · L464
 
-SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__class_script__3ee77a29.md#section-0001(공동 4위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__class_script__3ee77a29.md#section-0001(공동 4위)는 실제 레코드의 `symbol` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -1054,7 +1055,7 @@ SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__cla
 [ext_resource type="Script" path="res://Player/MovementController.gd" id="1_ktghv"]
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -1072,7 +1073,7 @@ SQLite 전체 재조회에서 찾은 docs_chunks:godot-stable:pages/classes__cla
 
 ### 청크 130: Player/Sprint.gd · L501-L502
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:camera-to-camera3d(공동 1위)는 실제 레코드의 `target_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:camera-to-camera3d(공동 1위)는 실제 레코드의 `target_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -1081,7 +1082,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:camera-to-camera3d(
 @onready var cam: Camera3D = get_node(head_path).cam
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -1099,7 +1100,7 @@ SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:camera-to-camera3d(
 
 ### 청크 133: Player/Sprint.gd · L520-L522
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:input(공동 2위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:input(공동 2위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -1109,7 +1110,7 @@ func can_sprint() -> bool:
 			and controller.input_axis.x >= 0.5)
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -1127,7 +1128,7 @@ func can_sprint() -> bool:
 
 ### 청크 140: project.godot · L543-L551
 
-SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:input(공동 3위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 F 전략 상위 5개에는 들지 못했다.
+SQLite 전체 재조회에서 찾은 api_mapping:godot3-to-4:input(공동 3위)는 실제 레코드의 `source_api` 값이 청크 식별자와 직접 일치하고 negative_patterns와 충돌하지 않았다. 이 레코드는 SQLite에는 있었지만 기존 하이브리드 검색 상위 5개에는 들지 못했다.
 
 #### 실제 소스 청크
 
@@ -1143,7 +1144,7 @@ move_forward={
 }
 ```
 
-#### 당시 F 전략 상위 5개
+#### 당시 하이브리드 검색 상위 5개
 
 | 순위 | 테이블 | 레코드 ID | BM25 | embedding | reranker |
 | -: | --- | --- | ---: | ---: | ---: |
@@ -1675,7 +1676,7 @@ move_forward={
 
 ## 원시 산출물
 
-- [154개 청크 F 전략 원시 결과](../../../outputs/source-flow-reports/2026-08-03-first-person-starter-full-retrieval.json)
+- [154개 청크 하이브리드 검색 원시 결과](../../../outputs/source-flow-reports/2026-08-03-first-person-starter-full-retrieval.json)
 - [154회 SQLite 전수 재조회와 공동 순위 원시 결과](../../../outputs/source-flow-reports/2026-08-03-first-person-starter-full-sqlite-audit.json)
 
 두 번째 파일에는 청크별 SQLite 전체 조회 수, 전수 BM25·embedding 후보, 공동

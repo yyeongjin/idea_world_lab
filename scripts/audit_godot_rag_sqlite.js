@@ -74,14 +74,14 @@ try {
     tables: tableAudits,
     embeddings: {
       rows: embeddingRows,
-      fullFStrategyReady: embeddingRows > 0,
+      fullHybridRetrievalReady: embeddingRows > 0,
     },
   };
 
   console.log(JSON.stringify(report, null, 2));
   if (embeddingRows === 0) {
     console.warn(
-      'SQLite lexical retrieval is verified, but the full F strategy still needs a real embedding index.',
+      'SQLite lexical retrieval is verified, but hybrid retrieval still needs a real embedding index.',
     );
   }
 } finally {

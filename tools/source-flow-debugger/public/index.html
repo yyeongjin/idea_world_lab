@@ -106,11 +106,11 @@
         </details>
 
         <details class="settings-panel qwen-panel" open>
-          <summary>F Strategy Providers</summary>
+          <summary>Hybrid Retrieval Providers</summary>
           <div class="provider-settings">
             <label class="field">
               <span>NVIDIA API Key</span>
-              <input id="fStrategyApiKeyInput" type="password" autocomplete="off" />
+              <input id="hybridRetrievalApiKeyInput" type="password" autocomplete="off" />
             </label>
             <label class="field">
               <span>Embedding Endpoint</span>
@@ -159,7 +159,7 @@
           <p id="questionSearchStatus" class="provider-status"></p>
           <div id="questionSearchResults" class="question-results"></div>
           <details class="question-stage-details">
-            <summary>F Strategy Stage Log</summary>
+            <summary>Hybrid Retrieval Stage Log</summary>
             <pre id="questionStageOutput"></pre>
           </details>
         </section>
@@ -219,7 +219,9 @@
             <h3>Retriever Input</h3>
             <pre class="retriever-input"></pre>
             <div class="chunk-actions">
-              <button class="f-strategy-button primary-action" type="button">F 전략 실행</button>
+              <button class="hybrid-retrieval-button primary-action" type="button">
+                하이브리드 검색 실행
+              </button>
               <button class="table-search-button" type="button" data-table="docs_chunks">
                 docs_chunks BM25
               </button>
@@ -231,8 +233,8 @@
               </button>
               <button class="validate-button" type="button">Validate JSONL</button>
             </div>
-            <h3>F Strategy Stage Log</h3>
-            <pre class="f-strategy-output"></pre>
+            <h3>Hybrid Retrieval Stage Log</h3>
+            <pre class="hybrid-retrieval-output"></pre>
             <h3>Hybrid Retrieval Result JSONL</h3>
             <pre class="retrieval-output"></pre>
             <details>

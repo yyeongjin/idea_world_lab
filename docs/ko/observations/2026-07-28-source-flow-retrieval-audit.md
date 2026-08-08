@@ -46,7 +46,7 @@ Qwen의 Godot 버전 분류와 후보 승인·거절 결과는 기록하지 않�
 | reranker                 | 미실행 | provider API 키를 설정하지 않음       |
 | Qwen validator           | 미실행 | Qwen 엔드포인트가 중단됨              |
 
-따라서 아래 순위는 전체 F 전략의 최종 순위가 아니라 lexical/BM25 단계의
+따라서 아래 순위는 전체 하이브리드 검색의 최종 순위가 아니라 lexical/BM25 단계의
 결과다.
 
 ## 전체 대조 결과
@@ -162,7 +162,7 @@ Qwen 엔드포인트가 다시 준비되면 같은 커밋과 같은 134개 청�
 4. 관련 없는 negative control JSONL의 거절 여부
 5. embedding과 reranker 적용 전후의 직접 문서 순위 변화
 
-## 2026-08-01 F 전략과 Qwen 재검증
+## 2026-08-01 하이브리드 검색과 Qwen 재검증
 
 같은 외부 저장소 커밋과 `2d/hexagonal_map` 원본 6개 파일을
 Source Flow Debugger GUI에 다시 넣었다. 최신 청킹 기준으로는 전체

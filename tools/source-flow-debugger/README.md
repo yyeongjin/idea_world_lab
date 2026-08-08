@@ -3,7 +3,7 @@
 `Source Flow Debugger`는 확장된 Godot 소스에서 raw `chunkText`를 만들고 검색
 단계별 결과를 확인하는 로컬 도구다.
 
-## F 전략
+## 하이브리드 검색
 
 ```text
 raw chunkText
@@ -42,7 +42,7 @@ raw chunkText
 
 `http://127.0.0.1:8520/`의 `Qwen Validation Debugger`는 50개 합성 E2E 항목,
 공통문법/Godot 3/Godot 4 분리, 관련/무관 JSONL 생성과 교차 검증을 담당한다.
-이 도구는 그 테스트 하네스를 복제하지 않고 실제 Retriever의 F 전략 실행
+이 도구는 그 테스트 하네스를 복제하지 않고 실제 Retriever의 하이브리드 검색
 단계만 담당한다.
 
 ## 초기 설정
@@ -51,19 +51,19 @@ raw chunkText
 
 ```bash
 export NVIDIA_API_KEY='...'
-export F_STRATEGY_VALIDATOR_ENDPOINT='https://.../v1/chat/completions'
-export F_STRATEGY_VALIDATOR_MODEL='...'
-export F_STRATEGY_VALIDATOR_API_KEY='...'
+export HYBRID_RETRIEVAL_VALIDATOR_ENDPOINT='https://.../v1/chat/completions'
+export HYBRID_RETRIEVAL_VALIDATOR_MODEL='...'
+export HYBRID_RETRIEVAL_VALIDATOR_API_KEY='...'
 ```
 
 세 테이블의 검색 문서를 커밋된 SQLite에 임베딩한다.
 
 ```bash
-npm run source-flow:f-strategy:index
+npm run source-flow:hybrid-index
 ```
 
 인덱서는 기본 512개 레코드씩 SQLite를 읽고, 변경된 레코드만 API 배치로
-전송한다. 메모리 사용량을 조절해야 하면 `F_STRATEGY_INDEX_PAGE_SIZE`로
+전송한다. 메모리 사용량을 조절해야 하면 `HYBRID_RETRIEVAL_INDEX_PAGE_SIZE`로
 페이지 크기를 바꿀 수 있다.
 
 도구를 실행한다.
@@ -145,7 +145,7 @@ SHA-256을 기록한다.
 
 ## 단계 로그
 
-F 전략 실행 결과에는 다음 값이 분리되어 나온다.
+하이브리드 검색 실행 결과에는 다음 값이 분리되어 나온다.
 
 ```text
 BM25: score, rank, matched terms
@@ -192,7 +192,8 @@ GUI에서 `project.godot`, `map.tscn`, `tileset.tres`,
 - 직접 맞는 `label_prototypes`가 없는 이동 함수 청크는 0건을 반환했다.
 
 이 실행에서는 Qwen 엔드포인트가 임시 중단되어 lexical/BM25 검색까지만
-검사했다. 4분류 validator와 전체 F 전략은 엔드포인트와 embedding 인덱스를
+검사했다. 4분류 validator를 포함한 전체 하이브리드 검색은 엔드포인트와
+embedding 인덱스를
 준비한 뒤 같은 프로젝트로 다시 실행한다.
 
 134개 전체 청크의 상위 후보, SQLite 원문 대조와 순위 문제는

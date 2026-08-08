@@ -57,7 +57,7 @@ const EMBEDDING_INDEX_SCRIPT = path.resolve(
 const port = Number(process.env.PORT ?? 8510);
 const host = process.env.HOST ?? '127.0.0.1';
 const MAX_DB_RESULTS = 20;
-const F_STRATEGY_CANDIDATE_LIMIT = 80;
+const HYBRID_RETRIEVAL_CANDIDATE_LIMIT = 80;
 const MAX_LEXICAL_PREFILTER_RESULTS = 500;
 const DEFAULT_EMBEDDING_ENDPOINT = 'https://integrate.api.nvidia.com/v1/embeddings';
 const DEFAULT_EMBEDDING_MODEL = 'nvidia/nemotron-3-embed-1b';
@@ -193,9 +193,9 @@ const server = createServer(async (request, response) => {
       return;
     }
 
-    if (request.method === 'POST' && request.url === '/api/retrieve-f') {
+    if (request.method === 'POST' && request.url === '/api/retrieve-hybrid') {
       const body = await readJsonBody(request);
-      const result = await retrieveWithFStrategy(body);
+      const result = await retrieveWithHybridRetrieval(body);
       sendJson(response, result);
       return;
     }
@@ -262,10 +262,10 @@ function startEmbeddingIndex(body) {
   if (embeddingIndexJob.status === 'running') {
     throw new HttpError('embedding index job is already running', 409);
   }
-  const settings = body.fStrategy && typeof body.fStrategy === 'object' ? body.fStrategy : {};
+  const settings = resolveHybridRetrievalSettings(body);
   const apiKey = firstNonEmpty(
     settings.apiKey,
-    process.env.F_STRATEGY_API_KEY,
+    process.env.HYBRID_RETRIEVAL_API_KEY,
     process.env.NVIDIA_API_KEY,
   );
   if (!apiKey) {
@@ -273,12 +273,12 @@ function startEmbeddingIndex(body) {
   }
   const embeddingEndpoint = firstNonEmpty(
     settings.embeddingEndpoint,
-    process.env.F_STRATEGY_EMBEDDING_ENDPOINT,
+    process.env.HYBRID_RETRIEVAL_EMBEDDING_ENDPOINT,
     DEFAULT_EMBEDDING_ENDPOINT,
   );
   const embeddingModel = firstNonEmpty(
     settings.embeddingModel,
-    process.env.F_STRATEGY_EMBEDDING_MODEL,
+    process.env.HYBRID_RETRIEVAL_EMBEDDING_MODEL,
     DEFAULT_EMBEDDING_MODEL,
   );
   embeddingIndexJob = {
@@ -292,10 +292,10 @@ function startEmbeddingIndex(body) {
     cwd: path.resolve(__dirname, '../..'),
     env: {
       ...process.env,
-      F_STRATEGY_API_KEY: apiKey,
-      F_STRATEGY_EMBEDDING_ENDPOINT: embeddingEndpoint,
-      F_STRATEGY_EMBEDDING_MODEL: embeddingModel,
-      F_STRATEGY_SQLITE_PATH: resolveDatabasePath(),
+      HYBRID_RETRIEVAL_API_KEY: apiKey,
+      HYBRID_RETRIEVAL_EMBEDDING_ENDPOINT: embeddingEndpoint,
+      HYBRID_RETRIEVAL_EMBEDDING_MODEL: embeddingModel,
+      HYBRID_RETRIEVAL_SQLITE_PATH: resolveDatabasePath(),
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -454,7 +454,7 @@ async function retrieveJsonl(body) {
         table,
         error: loaded.error,
         rows: rankBm25(retrievalQuery, loaded.documents, {
-          limit: F_STRATEGY_CANDIDATE_LIMIT,
+          limit: HYBRID_RETRIEVAL_CANDIDATE_LIMIT,
           boostText: sourceFile,
         })
           .filter((candidate) => hasDirectStructuredEvidence(retrievalQuery, candidate))
@@ -500,7 +500,7 @@ async function searchQuestion(body) {
   if (!question) {
     throw new HttpError('question is required', 400);
   }
-  return retrieveWithFStrategy(
+  return retrieveWithHybridRetrieval(
     {
       ...body,
       chunkText: question,
@@ -522,12 +522,12 @@ async function runSourceE2E(body) {
   if (analysis.chunks.length === 0) {
     throw new HttpError('expanded Godot source produced no chunks', 400);
   }
-  const config = resolveFStrategyConfig(body);
+  const config = resolveHybridRetrievalConfig(body);
   const chunkReports = [];
 
   for (const chunk of analysis.chunks) {
     const chunkText = chunk.retrieverInput.chunkText;
-    const retrieval = await retrieveWithFStrategy(
+    const retrieval = await retrieveWithHybridRetrieval(
       {
         ...body,
         tables: ['docs_chunks', 'api_mapping', 'label_prototypes'],
@@ -629,7 +629,7 @@ async function runSourceRetrievalAudit(body, { signal } = {}) {
     }
     // Keep provider calls sequential so a source audit does not create a request burst.
     // eslint-disable-next-line no-await-in-loop
-    const retrieval = await retrieveWithFStrategy(
+    const retrieval = await retrieveWithHybridRetrieval(
       {
         ...body,
         tables: ['docs_chunks', 'api_mapping', 'label_prototypes'],
@@ -841,7 +841,7 @@ function tokenOverlap(queryTokens, candidateText) {
   return overlap / Math.max(1, Math.min(queryTokens.size, candidateTokens.size));
 }
 
-async function retrieveWithFStrategy(body, { mode = 'code', signal } = {}) {
+async function retrieveWithHybridRetrieval(body, { mode = 'code', signal } = {}) {
   const databasePath = resolveDatabasePath();
   const chunkText = String(body.chunkText ?? '');
   const sourceFile = String(body.sourceFile ?? '').trim();
@@ -849,7 +849,7 @@ async function retrieveWithFStrategy(body, { mode = 'code', signal } = {}) {
   const lineRange = String(body.lineRange ?? '').trim();
   const tables = normalizeTables(body.tables);
   const finalLimit = normalizeLimit(body.limit);
-  const config = resolveFStrategyConfig(body);
+  const config = resolveHybridRetrievalConfig(body);
   const skipValidation = body.skipValidation === true;
 
   if (!chunkText.trim()) {
@@ -869,10 +869,10 @@ async function retrieveWithFStrategy(body, { mode = 'code', signal } = {}) {
       .filter((result) => result.error)
       .map((result) => ({ table: result.table, error: result.error }));
     const bm25Candidates = rankBm25(retrievalQuery, documents, {
-      limit: F_STRATEGY_CANDIDATE_LIMIT * 2,
+      limit: HYBRID_RETRIEVAL_CANDIDATE_LIMIT * 2,
     })
       .filter((candidate) => hasDirectStructuredEvidence(retrievalQuery, candidate))
-      .slice(0, F_STRATEGY_CANDIDATE_LIMIT)
+      .slice(0, HYBRID_RETRIEVAL_CANDIDATE_LIMIT)
       .map((candidate, index) => ({
         ...candidate,
         bm25Rank: index + 1,
@@ -889,7 +889,7 @@ async function retrieveWithFStrategy(body, { mode = 'code', signal } = {}) {
       hasDirectStructuredEvidence(retrievalQuery, candidate),
     );
     const unionCandidates = mergeCandidateLists(bm25Candidates, embeddingCandidates, {
-      limit: F_STRATEGY_CANDIDATE_LIMIT * 2,
+      limit: HYBRID_RETRIEVAL_CANDIDATE_LIMIT * 2,
     });
     const rerankerStage = await runRerankerStage({
       chunkText: retrievalQuery,
@@ -946,7 +946,7 @@ async function retrieveWithFStrategy(body, { mode = 'code', signal } = {}) {
     const validationSkipped = skipValidation;
 
     return {
-      strategy: 'F',
+      strategy: 'hybrid-retrieval',
       complete: retrievalComplete && (validationComplete || validationSkipped),
       retrievalComplete,
       retrievalStage,
@@ -965,7 +965,7 @@ async function retrieveWithFStrategy(body, { mode = 'code', signal } = {}) {
         sourceFile,
         chunkKind,
         lineRange,
-        candidateLimit: F_STRATEGY_CANDIDATE_LIMIT,
+        candidateLimit: HYBRID_RETRIEVAL_CANDIDATE_LIMIT,
         finalLimit,
       },
       stages: {
@@ -1012,7 +1012,7 @@ async function runEmbeddingStage({ database, tables, chunkText, config, signal }
   if (indexStatus.count === 0) {
     return emptyStage(
       'skipped',
-      `no SQLite embeddings indexed with model ${config.embeddingModel}; run npm run source-flow:f-strategy:index`,
+      `no SQLite embeddings indexed with model ${config.embeddingModel}; run npm run source-flow:hybrid-index`,
       config.embeddingModel,
     );
   }
@@ -1050,7 +1050,7 @@ async function runEmbeddingStage({ database, tables, chunkText, config, signal }
       tables,
       config.embeddingModel,
       vector,
-      F_STRATEGY_CANDIDATE_LIMIT,
+      HYBRID_RETRIEVAL_CANDIDATE_LIMIT,
     );
 
     if (rankedCandidates.length === 0) {
@@ -1344,11 +1344,16 @@ function authorizationHeaders(apiKey) {
 
 async function validateRetrievalWithQwen(body) {
   const qwenEndpoint = String(
-    body.qwenEndpoint ?? process.env.F_STRATEGY_VALIDATOR_ENDPOINT ?? '',
+    body.qwenEndpoint ?? process.env.HYBRID_RETRIEVAL_VALIDATOR_ENDPOINT ?? '',
   ).trim();
-  const qwenModel = String(body.qwenModel ?? process.env.F_STRATEGY_VALIDATOR_MODEL ?? '').trim();
+  const qwenModel = String(
+    body.qwenModel ?? process.env.HYBRID_RETRIEVAL_VALIDATOR_MODEL ?? '',
+  ).trim();
   const qwenApiKey = String(
-    body.qwenApiKey ?? process.env.F_STRATEGY_VALIDATOR_API_KEY ?? process.env.QWEN_API_KEY ?? '',
+    body.qwenApiKey ??
+      process.env.HYBRID_RETRIEVAL_VALIDATOR_API_KEY ??
+      process.env.QWEN_API_KEY ??
+      '',
   ).trim();
   const userPrompt = String(body.userPrompt ?? '');
   const chunkText = String(body.chunkText ?? '');
@@ -1618,7 +1623,9 @@ function directoryStateForPath(directoryPath, stateByPath) {
 }
 
 function resolveDatabasePath() {
-  return path.resolve(firstNonEmpty(process.env.F_STRATEGY_SQLITE_PATH, DEFAULT_DATABASE_PATH));
+  return path.resolve(
+    firstNonEmpty(process.env.HYBRID_RETRIEVAL_SQLITE_PATH, DEFAULT_DATABASE_PATH),
+  );
 }
 
 function normalizeLimit(value) {
@@ -1637,48 +1644,54 @@ function normalizeBoundedInteger(value, fallback, maximum) {
   return Math.min(maximum, Math.max(1, Math.trunc(number)));
 }
 
-function resolveFStrategyConfig(body) {
-  const settings = body.fStrategy && typeof body.fStrategy === 'object' ? body.fStrategy : {};
+function resolveHybridRetrievalSettings(body) {
+  return body.hybridRetrieval && typeof body.hybridRetrieval === 'object'
+    ? body.hybridRetrieval
+    : {};
+}
+
+function resolveHybridRetrievalConfig(body) {
+  const settings = resolveHybridRetrievalSettings(body);
   return {
     apiKey: firstNonEmpty(
       settings.apiKey,
-      process.env.F_STRATEGY_API_KEY,
+      process.env.HYBRID_RETRIEVAL_API_KEY,
       process.env.NVIDIA_API_KEY,
     ),
     embeddingEndpoint: firstNonEmpty(
       settings.embeddingEndpoint,
-      process.env.F_STRATEGY_EMBEDDING_ENDPOINT,
+      process.env.HYBRID_RETRIEVAL_EMBEDDING_ENDPOINT,
       DEFAULT_EMBEDDING_ENDPOINT,
     ),
     embeddingModel: firstNonEmpty(
       settings.embeddingModel,
-      process.env.F_STRATEGY_EMBEDDING_MODEL,
+      process.env.HYBRID_RETRIEVAL_EMBEDDING_MODEL,
       DEFAULT_EMBEDDING_MODEL,
     ),
     rerankEndpoint: firstNonEmpty(
       settings.rerankEndpoint,
-      process.env.F_STRATEGY_RERANK_ENDPOINT,
+      process.env.HYBRID_RETRIEVAL_RERANK_ENDPOINT,
       DEFAULT_RERANK_ENDPOINT,
     ),
     rerankModel: firstNonEmpty(
       settings.rerankModel,
-      process.env.F_STRATEGY_RERANK_MODEL,
+      process.env.HYBRID_RETRIEVAL_RERANK_MODEL,
       DEFAULT_RERANK_MODEL,
     ),
     validatorEndpoint: firstNonEmpty(
       body.qwenEndpoint,
       settings.validatorEndpoint,
-      process.env.F_STRATEGY_VALIDATOR_ENDPOINT,
+      process.env.HYBRID_RETRIEVAL_VALIDATOR_ENDPOINT,
     ),
     validatorModel: firstNonEmpty(
       body.qwenModel,
       settings.validatorModel,
-      process.env.F_STRATEGY_VALIDATOR_MODEL,
+      process.env.HYBRID_RETRIEVAL_VALIDATOR_MODEL,
     ),
     validatorApiKey: firstNonEmpty(
       body.qwenApiKey,
       settings.validatorApiKey,
-      process.env.F_STRATEGY_VALIDATOR_API_KEY,
+      process.env.HYBRID_RETRIEVAL_VALIDATOR_API_KEY,
       process.env.QWEN_API_KEY,
     ),
   };
@@ -1708,27 +1721,27 @@ async function getPublicConfig() {
       file: path.basename(databasePath),
       ...dataset,
     },
-    fStrategy: {
+    hybridRetrieval: {
       embeddingEndpoint: firstNonEmpty(
-        process.env.F_STRATEGY_EMBEDDING_ENDPOINT,
+        process.env.HYBRID_RETRIEVAL_EMBEDDING_ENDPOINT,
         DEFAULT_EMBEDDING_ENDPOINT,
       ),
       embeddingModel: firstNonEmpty(
-        process.env.F_STRATEGY_EMBEDDING_MODEL,
+        process.env.HYBRID_RETRIEVAL_EMBEDDING_MODEL,
         DEFAULT_EMBEDDING_MODEL,
       ),
       rerankEndpoint: firstNonEmpty(
-        process.env.F_STRATEGY_RERANK_ENDPOINT,
+        process.env.HYBRID_RETRIEVAL_RERANK_ENDPOINT,
         DEFAULT_RERANK_ENDPOINT,
       ),
-      rerankModel: firstNonEmpty(process.env.F_STRATEGY_RERANK_MODEL, DEFAULT_RERANK_MODEL),
+      rerankModel: firstNonEmpty(process.env.HYBRID_RETRIEVAL_RERANK_MODEL, DEFAULT_RERANK_MODEL),
       apiKeyConfigured: Boolean(
-        firstNonEmpty(process.env.F_STRATEGY_API_KEY, process.env.NVIDIA_API_KEY),
+        firstNonEmpty(process.env.HYBRID_RETRIEVAL_API_KEY, process.env.NVIDIA_API_KEY),
       ),
-      validatorEndpoint: firstNonEmpty(process.env.F_STRATEGY_VALIDATOR_ENDPOINT),
-      validatorModel: firstNonEmpty(process.env.F_STRATEGY_VALIDATOR_MODEL),
+      validatorEndpoint: firstNonEmpty(process.env.HYBRID_RETRIEVAL_VALIDATOR_ENDPOINT),
+      validatorModel: firstNonEmpty(process.env.HYBRID_RETRIEVAL_VALIDATOR_MODEL),
       validatorApiKeyConfigured: Boolean(
-        firstNonEmpty(process.env.F_STRATEGY_VALIDATOR_API_KEY, process.env.QWEN_API_KEY),
+        firstNonEmpty(process.env.HYBRID_RETRIEVAL_VALIDATOR_API_KEY, process.env.QWEN_API_KEY),
       ),
     },
     sourceBucket: {

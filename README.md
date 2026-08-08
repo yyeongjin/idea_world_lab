@@ -68,7 +68,7 @@
 - 원격 저장 대상은 공개 저장소의 MIT 소스 코드로 제한하고, 별도 라이선스가 적용된 로고·이미지·음원·폰트·3D 모델과 Godot 생성 파일은 제외함
 - Godot 저장소 5개를 고정 커밋별 디렉터리로 다시 선별해 Storage Bucket에 소스·설정·문서·라이선스 1,170개 파일을 적재하고, 저장소마다 출처·선별 기준·파일 SHA-256을 기록한 매니페스트를 추가함
 - 디버거에서 버킷 디렉터리를 단계별로 선택하고 `시작 전`, `미완료`, `완료` 상태를 별도 로컬 SQLite에 저장해 재실행 후에도 작업 위치와 진행 상태가 유지되도록 구성함
-- `FirstPersonStarter` 저장소의 Godot 소스 12개 전체를 154개 청크로 나누고, 청크마다 F 전략 실행 직후 SQLite 원문 3,400개와 임베딩 3,399개를 다시 전수 조회함. SQLite에는 있었지만 F 전략 상위 5개에서 밀린 레코드 중 주 식별자가 청크와 직접 일치한 38건을 확정하고, 고유 레코드 11개의 실제 `raw_json`을 보고서에 기록함. 나머지 네 저장소 보고서는 전수 비교가 끝나지 않은 상태에서 검색 품질을 주장하지 않도록 미완료 기록으로 정정함: [FirstPersonStarter](docs/ko/observations/2026-08-03-first-person-starter-retrieval-audit.md), [Steering AI Framework](docs/ko/observations/2026-08-03-steering-ai-framework-retrieval-audit.md), [Game Template](docs/ko/observations/2026-08-03-game-template-retrieval-audit.md), [Open RTS](docs/ko/observations/2026-08-03-open-rts-retrieval-audit.md), [Open RPG](docs/ko/observations/2026-08-03-open-rpg-retrieval-audit.md)
+- `FirstPersonStarter` 저장소의 Godot 소스 12개 전체를 154개 청크로 나누고, 청크마다 하이브리드 검색 실행 직후 SQLite 원문 3,400개와 임베딩 3,399개를 다시 전수 조회함. SQLite에는 있었지만 하이브리드 검색 상위 5개에서 밀린 레코드 중 주 식별자가 청크와 직접 일치한 38건을 확정하고, 고유 레코드 11개의 실제 `raw_json`을 보고서에 기록함. 나머지 네 저장소 보고서는 전수 비교가 끝나지 않은 상태에서 검색 품질을 주장하지 않도록 미완료 기록으로 정정함: [FirstPersonStarter](docs/ko/observations/2026-08-03-first-person-starter-retrieval-audit.md), [Steering AI Framework](docs/ko/observations/2026-08-03-steering-ai-framework-retrieval-audit.md), [Game Template](docs/ko/observations/2026-08-03-game-template-retrieval-audit.md), [Open RTS](docs/ko/observations/2026-08-03-open-rts-retrieval-audit.md), [Open RPG](docs/ko/observations/2026-08-03-open-rpg-retrieval-audit.md)
 - 현재 SQLite와 임베딩을 바로 원격으로 이전하는 변경은 아니며, 향후 저장소 데이터의 수집 규모와 접근 방식을 확인한 뒤 원격 산출물의 범위를 결정하기로 함
 
 ### 2026 년 8 월 1 일
@@ -106,7 +106,7 @@
 - 프로젝트 설정 청크에서 `Manually editing project.godot`, 이동 청크에서 2D 이동과 `CharacterBody2D`, 씬 청크에서 `TileMapLayer` 근거가 상위 결과에 포함되는지 확인함
 - 구조 테이블은 부정 패턴이나 분해된 일반 단어만 겹친 레코드를 제외하고, 원본 청크와 직접 맞는 `source_api`, `target_api` 또는 프로토타입 근거가 있을 때만 반환하도록 개선함
 - Qwen 엔드포인트는 임시 중단된 상태여서 이번 실행에서는 SQLite 검색 결과만 검사했고, Qwen 버전 판정 재시험은 엔드포인트 재개 뒤 이어서 진행해야 함
-- 현재 `record_embeddings`는 0건이므로 SQLite lexical/BM25 검색까지 검증했으며, embedding, reranker와 Qwen validator를 연결한 전체 F 전략 E2E는 실제 인덱스 생성 뒤 이어서 확인해야 함
+- 현재 `record_embeddings`는 0건이므로 SQLite lexical/BM25 검색까지 검증했으며, embedding, reciprocal-rank-fusion union, reranker와 Qwen validator를 연결한 전체 하이브리드 검색 E2E는 실제 인덱스 생성 뒤 이어서 확인해야 함
 - 회고: [docs/retrospectives/2026-07-23.md](docs/ko/retrospectives/2026-07-23.md)
 
 ### 2026 년 7 월 21 일
@@ -118,8 +118,8 @@
 - 8501 수집기의 현재 JSONL을 `outputs/godot-rag-sqlite/godot-rag.sqlite3`로 적재하고, `pages.zip`의 1,570개 원문 URL·도메인·SHA-256과 레코드 출처를 대조함
 - SQLite에 `docs_chunks`, `api_mapping`, `label_prototypes`, 원문 provenance와 FTS5 검색 인덱스를 구성하고, 전체 수집이 끝나기 전에도 같은 빌더로 스냅샷을 다시 만들 수 있게 함
 - 수집된 JSONL을 Git에 올릴 형식으로 SQLite와 벡터 DB 덤프를 비교한 뒤, 원본 레코드와 provenance를 그대로 보존하고 별도 서버 없이 재생성·공유할 수 있는 SQLite를 선택함
-- 처음에는 SQLite를 Git에 올리는 기준 산출물로만 추가하고 Source Flow Debugger의 F 전략은 PostgreSQL을 계속 보게 두어, 같은 JSONL을 SQLite와 PostgreSQL에 따로 반영해야 하는 정합성 문제가 생김
-- 이중 관리를 없애기 위해 F 전략의 기준 데이터와 실행 저장소를 커밋된 SQLite 하나로 통합하고, PostgreSQL 접속 설정과 마이그레이션 경로를 제거함
+- 처음에는 SQLite를 Git에 올리는 기준 산출물로만 추가하고 Source Flow Debugger의 하이브리드 검색은 PostgreSQL을 계속 보게 두어, 같은 JSONL을 SQLite와 PostgreSQL에 따로 반영해야 하는 정합성 문제가 생김
+- 이중 관리를 없애기 위해 하이브리드 검색의 기준 데이터와 실행 저장소를 커밋된 SQLite 하나로 통합하고, PostgreSQL 접속 설정과 마이그레이션 경로를 제거함
 - BM25 후보는 SQLite FTS5에서 읽은 뒤 Node에서 Okapi BM25로 계산하고, embedding은 같은 SQLite의 `record_embeddings`에 모델·차원·레코드 내용 SHA-256과 Float32 벡터를 함께 저장해 변경된 레코드만 다시 인덱싱하도록 바꿈
 - Source Flow Debugger가 별도 DB URL 없이 커밋된 SQLite의 리비전, 레코드 수와 임베딩 수를 직접 확인하고, 저장된 벡터는 Node에서 cosine similarity로 검색하도록 연결함
 - 벡터 DB 덤프는 embedding 모델, 차원과 인덱스 구현에 종속되므로 별도 기준 데이터로 두지 않고, 필요하면 같은 SQLite에서 다시 생성하는 파생 인덱스로 구분함
@@ -127,7 +127,7 @@
 ### 2026 년 7 월 18 일
 
 - Markdown -> JSONL Converter로 공식문서 JSONL 변환 수집량을 1,550개 중 1,383개까지 진행함
-- `BM25 + embedding + reranker + Qwen direct-evidence validator`를 연결하는 F 전략을 Source Flow Debugger에 구성함
+- `BM25 + embedding + reciprocal-rank-fusion union + reranker + Qwen direct-evidence validator`를 연결하는 하이브리드 검색을 Source Flow Debugger에 구성함
 - PostgreSQL 검색 스키마 마이그레이션과 embedding 인덱싱 스크립트를 추가하고, 검색 후보와 reranker 결과를 디버거에서 확인할 수 있게 함
 - `Qwen Validation Debugger`의 36번부터 45번까지 합성 데이터 E2E 테스트를 진행함
 - 공통 코드 후보도 실제 Godot 3/4 엔진 검사를 모두 통과해야 공통으로 유지하고, 그렇지 않으면 버전별 코드로 분리되도록 확인함
@@ -415,8 +415,8 @@ NVIDIA API 사용 기준:
 - 오늘은 여러 가지 검색/검증 대안 중 어떤 흐름을 선택할지 정하는 것을 목표로 둠
   - `chunkText`를 그대로 입력으로 유지한 상태에서, BM25, PostgreSQL full-text search, embedding, reranker, Qwen direct-evidence validator를 어떻게 조합할지 판단해야 함
   - 처음에는 확정 설계가 아니라, ChatGPT를 통해 얻은 검색 방식별 장단점과 `예`/`아니오` 응답 흐름을 판단 재료로 모아둔 상태였음
-  - 이후 대안별 시뮬레이션과 종합 비교표를 기준으로 F 전략을 우선 채택하기로 함
-  - F 전략은 `BM25 + embedding + reranker + Qwen direct-evidence validator`를 연결하는 방식임
+  - 이후 대안별 시뮬레이션과 종합 비교표를 기준으로 하이브리드 검색을 우선 채택하기로 함
+  - 하이브리드 검색은 `BM25 + embedding + reciprocal-rank-fusion union + reranker + Qwen direct-evidence validator`를 연결하는 방식임
   - 즉, `chunkText`를 그대로 검색 입력으로 두고, BM25와 embedding으로 후보를 넓게 모은 뒤, reranker로 재정렬하고, 마지막에는 Qwen이 검색된 JSONL이 현재 코드 chunk와 직접 맞는 근거인지 검증하는 흐름으로 본다
   - 다음 검증은 Qwen으로 `docs_chunks`, `api_mapping`, `label_prototypes`를 각 테이블마다 50개씩 테스트하는 방식으로 잡음
   - 각 테이블에서 총 50개 수준의 샘플을 관련 있는 케이스와 관련 없는 케이스로 나눠 넣어보고, `예`가 나와야 하는 케이스와 `아니오`가 나와야 하는 케이스의 응답이 어떻게 갈리는지 확인할 예정임
