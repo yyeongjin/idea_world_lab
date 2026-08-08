@@ -131,13 +131,24 @@
           </div>
           <div class="provider-actions">
             <button id="embeddingIndexButton" type="button">Build embedding index</button>
+            <label class="file-button">
+              <span>Load qrels</span>
+              <input id="qrelsFileInput" type="file" accept="application/json,.json" />
+            </label>
             <button id="retrievalAuditButton" type="button">
               Run current source retrieval audit
+            </button>
+            <button id="retrievalAuditDownloadButton" type="button" disabled>
+              Download audit JSON
+            </button>
+            <button id="judgmentPoolDownloadButton" type="button" disabled>
+              Download judgment pool
             </button>
             <button id="godotE2EButton" class="primary-action" type="button">
               Run current source E2E
             </button>
           </div>
+          <p id="qrelsStatus" class="provider-status">No qrels loaded.</p>
           <p id="providerStatus" class="provider-status"></p>
           <pre id="embeddingIndexOutput" class="provider-output"></pre>
           <div id="retrievalAuditOutput" class="provider-output retrieval-audit-output"></div>

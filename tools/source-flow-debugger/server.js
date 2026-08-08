@@ -37,6 +37,12 @@ import {
   withSqliteDatabase,
 } from './sqlite-store.js';
 import {
+  buildEvaluationChunkId,
+  buildJudgmentPool,
+  evaluateRetrievalRun,
+  normalizeQrels,
+} from './retrieval-evaluation.js';
+import {
   readBucketDirectoryState,
   readLastBucket,
   rememberBucket,
@@ -600,6 +606,12 @@ async function runSourceRetrievalAudit(body, { signal } = {}) {
   if (analysis.chunks.length === 0) {
     throw new HttpError('expanded Godot source produced no chunks', 400);
   }
+  let qrels = null;
+  try {
+    qrels = normalizeQrels(body.qrels);
+  } catch (error) {
+    throw new HttpError(`invalid qrels: ${error.message}`, 400);
+  }
 
   const maxChunks = normalizeBoundedInteger(
     body.maxChunks,
@@ -642,6 +654,11 @@ async function runSourceRetrievalAudit(body, { signal } = {}) {
       { mode: 'code', signal },
     );
     chunkReports.push({
+      chunkId: buildEvaluationChunkId({
+        sourceFile: chunk.sourceFile,
+        chunkKind: chunk.chunkKind,
+        chunkText: chunk.retrieverInput.chunkText,
+      }),
       sourceFile: chunk.sourceFile,
       lineRange: chunk.lineRange,
       chunkKind: chunk.chunkKind,
@@ -683,6 +700,8 @@ async function runSourceRetrievalAudit(body, { signal } = {}) {
       sqliteAudit: sqliteAudits.byKey[result.key],
     }));
   }
+  const evaluation = evaluateRetrievalRun(chunkReports, qrels);
+  const judgmentPool = buildJudgmentPool(chunkReports, qrels);
 
   return {
     complete:
@@ -709,6 +728,8 @@ async function runSourceRetrievalAudit(body, { signal } = {}) {
     },
     stages: stageSummary,
     sqliteAudit: sqliteAudits.summary,
+    evaluation,
+    judgmentPool,
     chunks: chunkReports,
   };
 }
@@ -789,6 +810,14 @@ function summarizeRetrievalStage(stage) {
     count: stage.count ?? stage.candidates?.length ?? 0,
     reason: stage.reason ?? null,
     model: stage.model ?? null,
+    candidates: (stage.candidates ?? []).map((candidate) => ({
+      key: candidate.key,
+      table: candidate.table,
+      id: candidate.id,
+      ranks: candidate.ranks ?? {},
+      scores: candidate.scores ?? {},
+      document: candidate.document ?? null,
+    })),
   };
 }
 

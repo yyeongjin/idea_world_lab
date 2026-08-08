@@ -168,9 +168,52 @@ BM25 또는 union fallback 자체가 정상 실행됐으면 retrieval은 완료�
 `Run current source retrieval audit`는 현재 소스의 모든 청크를 Qwen 없이
 BM25, embedding, union, reranker까지 실행한다. 반환 후보는 SQLite에서 다시
 조회해 레코드 존재 여부, `verified` provenance와 원문 JSON 일치 여부를
-청크별 결과에 함께 기록한다. 한 요청은 최대 200개 청크와 기본 30분 실행
-시간으로 제한하며, 화면에서 진행 중인 감사를 취소할 수 있다. 전체 결과는
-요약을 먼저 표시하고 청크별 후보는 필요한 항목만 펼쳐 확인한다.
+청크별 결과에 함께 기록한다. 이 검사는 저장 정합성을 확인할 뿐, 반환되지
+않은 관련 문서까지 찾았다는 검색 품질 증명은 아니다. 한 요청은 최대 200개
+청크와 기본 30분 실행 시간으로 제한하며, 화면에서 진행 중인 감사를 취소할
+수 있다. 전체 결과는 요약을 먼저 표시하고 청크별 후보는 필요한 항목만 펼쳐
+확인한다.
+
+### qrels 검색 품질 평가
+
+검색 품질은 SQLite 3,400개를 청크마다 사람이 다시 읽었다고 가정하지 않고,
+고정 정답표인 qrels로 평가한다. GUI에서 소스 검색 감사를 실행하면 다음 두
+파일을 내려받을 수 있다.
+
+- `source-flow-retrieval-audit.json`: BM25, embedding, union, reranker의 실제
+  순위와 점수를 포함한 원시 실행 결과
+- `source-flow-retrieval-qrels.json`: 모든 단계의 상위 후보를 합친 판정 풀
+
+판정 풀의 각 쿼리는 원본 라인 이동에 영향받지 않도록 소스 경로, 청크 종류,
+청크 본문으로 만든 `chunkId`를 사용한다. 각 후보의 `relevance`는 다음처럼
+사람이 판정한다.
+
+```text
+0: 관련 없거나 오해를 유발하는 문서
+1: 배경 설명
+2: 직접 근거
+3: 버전을 결정할 수 있는 직접 근거
+```
+
+모든 후보를 판정하기 전에는 `judgmentStatus`를 `partial`로 둔다. 판정을 마친
+쿼리만 `complete`로 바꾸며, 근거가 전혀 없는 청크는 후보를 모두 0으로
+판정한다. `partial` 쿼리는 집계에서 제외된다. 완성한 qrels를 GUI의
+`Load qrels`로 불러오고 같은 소스를 다시 실행하면 단계별 `Recall@5/10/80`,
+`Precision@5`, `MRR@10`, `nDCG@10`, 근거 없음 오탐률을 표시한다.
+새 검색 실행이 기존 qrels에 없는 후보를 반환한 쿼리도 지표 집계에서 제외하며,
+새 판정 풀을 내려받아 해당 후보를 판정한 뒤 다시 평가해야 한다.
+
+저장한 감사 결과는 CLI에서도 같은 방식으로 다시 계산할 수 있다.
+
+```bash
+npm run source-flow:retrieval:evaluate -- \
+  --run outputs/source-flow-reports/run.json \
+  --qrels outputs/source-flow-reports/qrels.json \
+  --out outputs/source-flow-reports/evaluation.json
+```
+
+빈 형식은 [qrels.example.json](qrels.example.json)에 있다. 검색 알고리즘을
+비교할 때는 동일한 소스 커밋, SQLite 스냅샷과 qrels를 유지해야 한다.
 
 ## 실제 프로젝트 검색 검사
 

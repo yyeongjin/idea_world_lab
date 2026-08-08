@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "dataset": {
+    "id": "repository-name-and-commit",
+    "repository": "owner/repository",
+    "commit": "full-commit-sha",
+    "sqliteSnapshot": "outputs/godot-rag-sqlite/godot-rag.sqlite3"
+  },
+  "queries": []
+}

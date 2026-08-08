@@ -20,7 +20,11 @@ const questionStageOutput = document.querySelector('#questionStageOutput');
 const embeddingIndexButton = document.querySelector('#embeddingIndexButton');
 const embeddingIndexOutput = document.querySelector('#embeddingIndexOutput');
 const retrievalAuditButton = document.querySelector('#retrievalAuditButton');
+const retrievalAuditDownloadButton = document.querySelector('#retrievalAuditDownloadButton');
+const judgmentPoolDownloadButton = document.querySelector('#judgmentPoolDownloadButton');
 const retrievalAuditOutput = document.querySelector('#retrievalAuditOutput');
+const qrelsFileInput = document.querySelector('#qrelsFileInput');
+const qrelsStatus = document.querySelector('#qrelsStatus');
 const godotE2EButton = document.querySelector('#godotE2EButton');
 const godotE2EOutput = document.querySelector('#godotE2EOutput');
 const sampleButton = document.querySelector('#sampleButton');
@@ -49,6 +53,8 @@ const chunkTemplate = document.querySelector('#chunkTemplate');
 const MAX_UPLOAD_FILE_SIZE = 2_000_000;
 const RETRIEVAL_AUDIT_TIMEOUT_MS = 31 * 60_000;
 let retrievalAuditController = null;
+let loadedQrels = null;
+let latestRetrievalAudit = null;
 let sourceBucketSelectionLimit = 200;
 let selectedBucketDirectory = '';
 let selectedBucketDirectoryStatus = null;
@@ -70,6 +76,9 @@ analyzeButton.addEventListener('click', analyze);
 questionSearchButton.addEventListener('click', searchQuestion);
 embeddingIndexButton.addEventListener('click', buildEmbeddingIndex);
 retrievalAuditButton.addEventListener('click', runSourceRetrievalAudit);
+retrievalAuditDownloadButton.addEventListener('click', downloadRetrievalAudit);
+judgmentPoolDownloadButton.addEventListener('click', downloadJudgmentPool);
+qrelsFileInput.addEventListener('change', loadQrelsFile);
 godotE2EButton.addEventListener('click', runSourceE2E);
 sourceBucketConnectButton.addEventListener('click', connectSourceBucket);
 sourceBucketSelectDirectoryButton.addEventListener('click', selectCurrentBucketDirectory);
@@ -615,6 +624,9 @@ async function runSourceRetrievalAudit() {
     controller.abort();
   }, RETRIEVAL_AUDIT_TIMEOUT_MS);
   retrievalAuditController = controller;
+  latestRetrievalAudit = null;
+  retrievalAuditDownloadButton.disabled = true;
+  judgmentPoolDownloadButton.disabled = true;
   retrievalAuditButton.textContent = 'Cancel retrieval audit';
   retrievalAuditOutput.textContent =
     'Running source chunks through BM25 → embedding → union → reranker...';
@@ -635,9 +647,13 @@ async function runSourceRetrievalAudit() {
           rerankEndpoint: rerankEndpointInput.value,
           rerankModel: rerankModelInput.value,
         },
+        qrels: loadedQrels,
       }),
       signal: controller.signal,
     });
+    latestRetrievalAudit = payload;
+    retrievalAuditDownloadButton.disabled = false;
+    judgmentPoolDownloadButton.disabled = !payload.judgmentPool;
     renderRetrievalAudit(payload);
   } catch (error) {
     retrievalAuditOutput.textContent =
@@ -660,6 +676,7 @@ function renderRetrievalAudit(payload) {
   const summary = document.createElement('pre');
   const audit = payload.audit ?? {};
   const sqliteAudit = payload.sqliteAudit ?? {};
+  const evaluation = payload.evaluation ?? {};
   summary.textContent = [
     `complete=${payload.complete} degraded=${payload.degraded}`,
     `chunks=${audit.processedChunks ?? payload.chunks?.length ?? 0}/${audit.totalChunks ?? '?'}`,
@@ -672,8 +689,17 @@ function renderRetrievalAudit(payload) {
     `sqlite_missing=${sqliteAudit.missingCandidates ?? 0}`,
     `sqlite_unverified=${sqliteAudit.unverifiedCandidates ?? 0}`,
     `sqlite_mismatched=${sqliteAudit.rawJsonMismatches ?? 0}`,
+    `evaluation=${evaluation.status ?? 'not_run'} evaluated_queries=${
+      evaluation.evaluatedQueries ?? 0
+    }`,
   ].join('\n');
   retrievalAuditOutput.append(summary);
+
+  if (evaluation.status === 'completed') {
+    const evaluationSummary = document.createElement('pre');
+    evaluationSummary.textContent = formatRetrievalEvaluation(evaluation);
+    retrievalAuditOutput.append(evaluationSummary);
+  }
 
   for (const chunk of payload.chunks ?? []) {
     const details = document.createElement('details');
@@ -708,6 +734,84 @@ function renderRetrievalAudit(payload) {
     });
     retrievalAuditOutput.append(details);
   }
+}
+
+async function loadQrelsFile(event) {
+  const file = event.target.files?.[0];
+  if (!file) {
+    return;
+  }
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (Number(parsed.schemaVersion) !== 1 || !Array.isArray(parsed.queries)) {
+      throw new Error('Expected schemaVersion 1 with a queries array.');
+    }
+    loadedQrels = parsed;
+    const completeCount = parsed.queries.filter(
+      (query) => query.judgmentStatus === 'complete',
+    ).length;
+    qrelsStatus.textContent = `${file.name} · ${parsed.queries.length} query(s) · ${completeCount} complete`;
+  } catch (error) {
+    loadedQrels = null;
+    qrelsStatus.textContent = `Qrels rejected: ${error.message}`;
+  }
+}
+
+function downloadRetrievalAudit() {
+  if (latestRetrievalAudit) {
+    downloadJson('source-flow-retrieval-audit.json', latestRetrievalAudit);
+  }
+}
+
+function downloadJudgmentPool() {
+  if (latestRetrievalAudit?.judgmentPool) {
+    downloadJson('source-flow-retrieval-qrels.json', latestRetrievalAudit.judgmentPool);
+  }
+}
+
+function downloadJson(filename, value) {
+  const blob = new Blob([`${JSON.stringify(value, null, 2)}\n`], {
+    type: 'application/json',
+  });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 0);
+}
+
+function formatRetrievalEvaluation(evaluation) {
+  const lines = [
+    `qrels_complete=${evaluation.completeQueries} partial_excluded=${evaluation.partialQueriesExcluded}`,
+    `qrels_unmatched=${evaluation.unmatchedQrelChunkIds?.length ?? 0} run_unjudged=${
+      evaluation.unjudgedRunChunkIds?.length ?? 0
+    }`,
+  ];
+  for (const [stageName, stage] of Object.entries(evaluation.stages ?? {})) {
+    const at5 = stage.metrics?.[5] ?? {};
+    const at10 = stage.metrics?.[10] ?? {};
+    const at80 = stage.metrics?.[80] ?? {};
+    lines.push(
+      [
+        stageName,
+        `recall@5=${formatMetric(at5.recall)}`,
+        `precision@5=${formatMetric(at5.precision)}`,
+        `mrr@10=${formatMetric(at10.mrr)}`,
+        `ndcg@10=${formatMetric(at10.ndcg)}`,
+        `recall@80=${formatMetric(at80.recall)}`,
+        `no_evidence_fpr=${formatMetric(stage.noEvidenceFalsePositiveRate)}`,
+        `fully_judged=${stage.fullyJudgedQueries}/${stage.evaluatedQueries}`,
+        `unjudged_returned=${stage.unjudgedCandidateOccurrences}`,
+      ].join(' '),
+    );
+  }
+  return lines.join('\n');
+}
+
+function formatMetric(value) {
+  return Number.isFinite(value) ? value.toFixed(4) : 'n/a';
 }
 
 async function searchQuestion() {
