@@ -52,6 +52,13 @@
 <details open>
 <summary>2026년 8월</summary>
 
+### 2026 년 8 월 8 일
+
+- RunPod에서 청크별 검증을 순차 실행하면서 느린 응답과 GPU 대기 시간이 반복된 점을 바탕으로, 모델 서버를 `llama.cpp + GGUF`에서 `vLLM + native compressed-tensors NVFP4 + FP8 KV cache`로 전환하는 방향을 검토함
+- 한 저장소의 모든 내용을 하나의 프롬프트에 합치지 않고, `소스 청크 + 검색된 검증 JSONL`을 독립된 검증 단위로 유지한 채 저장소별 대기 작업을 동시에 전송해 vLLM의 continuous batching을 활용하기로 함
+- 처리 결과는 기존처럼 저장소·파일·청크별로 분리해 기록하며, 검색 근거가 검증된 JSONL만 모델 입력에 포함하는 기준을 유지함
+- 전환 여부는 같은 입력을 사용한 처리량, 응답 지연, GPU 메모리 사용량과 판정 일치율을 비교한 뒤 확정하기로 함: [RunPod vLLM 저장소 단위 병렬 검증 전환 메모](docs/ko/research-notes/2026-08-08-vllm-runpod-batch-validation.md)
+
 ### 2026 년 8 월 3 일
 
 - 7월 21일에 구성한 공식문서 JSONL의 기준 저장소는 현재와 같이 커밋된 SQLite를 사용하고, 임베딩도 `record_embeddings`에 저장하는 흐름을 유지함
