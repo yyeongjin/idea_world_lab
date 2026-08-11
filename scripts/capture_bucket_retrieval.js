@@ -96,12 +96,15 @@ async function main() {
 async function captureRepository({ bucketId, repository, config, manifest, manifestPath }) {
   const outputStem = repository.split('/').slice(1, 3).join('__');
   const outputPath = path.join(OUTPUT_DIRECTORY, `${outputStem}.retrieval.jsonl`);
+  const inventoryPath = path.join(OUTPUT_DIRECTORY, `${outputStem}.chunks.jsonl`);
   const errorPath = path.join(OUTPUT_DIRECTORY, `${outputStem}.errors.jsonl`);
   const completedChunkIds = await readCompletedChunkIds(outputPath);
+  const inventoryChunkIds = await readCompletedChunkIds(inventoryPath);
   const expectedChunkIds = new Set();
   const repositoryState = (manifest.repositories[repository] ??= {
     repository,
     outputFile: path.basename(outputPath),
+    inventoryFile: path.basename(inventoryPath),
     errorFile: path.basename(errorPath),
     status: 'not_started',
     listedFiles: 0,
@@ -113,6 +116,7 @@ async function captureRepository({ bucketId, repository, config, manifest, manif
     searchedChunks: completedChunkIds.size,
     failedChunks: 0,
   });
+  repositoryState.inventoryFile = path.basename(inventoryPath);
   repositoryState.status = 'incomplete';
   delete repositoryState.error;
   repositoryState.startedAt ??= new Date().toISOString();
@@ -151,7 +155,15 @@ async function captureRepository({ bucketId, repository, config, manifest, manif
 
     const analysis = await postJson('/api/analyze', { sourceText: loaded.sourceText });
     for (const chunk of analysis.chunks) {
-      expectedChunkIds.add(buildChunkId(chunk));
+      const chunkId = buildChunkId(chunk);
+      expectedChunkIds.add(chunkId);
+      if (!inventoryChunkIds.has(chunkId)) {
+        // Persist the untouched card state before retrieval so an interrupted run can be
+        // reconstructed with searched and not-yet-searched chunks in their original order.
+        // eslint-disable-next-line no-await-in-loop
+        await appendJsonLine(inventoryPath, buildInventoryRecord({ repository, chunk, chunkId }));
+        inventoryChunkIds.add(chunkId);
+      }
     }
     repositoryState.discoveredChunks += analysis.chunks.length;
     repositoryState.excludedFiles.push(
@@ -232,6 +244,7 @@ async function captureRepository({ bucketId, repository, config, manifest, manif
   }
 
   const retainedChunkIds = await retainExpectedCaptures(outputPath, expectedChunkIds);
+  await retainExpectedCaptures(inventoryPath, expectedChunkIds);
   repositoryState.searchedChunks = retainedChunkIds.size;
   repositoryState.staleCapturesRemoved = completedChunkIds.size - retainedChunkIds.size;
   delete repositoryState.currentGroup;
@@ -245,6 +258,21 @@ async function captureRepository({ bucketId, repository, config, manifest, manif
   repositoryState.captureRevision = CAPTURE_REVISION;
   await saveDirectoryStatus(bucketId, repository, repositoryState.status);
   await writeJsonAtomic(manifestPath, manifest);
+}
+
+function buildInventoryRecord({ repository, chunk, chunkId }) {
+  return {
+    schemaVersion: 1,
+    repository,
+    chunkId,
+    sourceFile: chunk.sourceFile,
+    lineRange: chunk.lineRange,
+    chunkKind: chunk.chunkKind,
+    chunkSource: chunk.chunkSource,
+    chunkText: chunk.retrieverInput.chunkText,
+    retrieverInput: chunk.retrieverInput,
+    llmPromptPreview: chunk.llmPromptPreview,
+  };
 }
 
 async function retrieveChunk({ chunk, config }) {

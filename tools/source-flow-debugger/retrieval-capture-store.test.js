@@ -10,6 +10,7 @@ import {
   readRetrievalCaptureSummary,
   retrievalStateForBucketPath,
   RetrievalCaptureError,
+  saveRetrievalCaptureRecord,
 } from './retrieval-capture-store.js';
 
 async function withCapture(callback) {
@@ -47,6 +48,74 @@ async function withCapture(callback) {
   );
   try {
     return await callback({ captureDirectory, repository, records });
+  } finally {
+    rmSync(captureDirectory, { recursive: true, force: true });
+  }
+}
+
+async function withMixedCapture(callback) {
+  const captureDirectory = mkdtempSync(path.join(tmpdir(), 'source-flow-mixed-capture-'));
+  const repository = 'repositories/owner/project/revision';
+  const outputFile = 'owner__project.retrieval.jsonl.gz';
+  const inventoryFile = 'owner__project.chunks.jsonl';
+  const inventory = [
+    {
+      chunkId: 'a'.repeat(64),
+      sourceFile: `${repository}/first.gd`,
+      lineRange: 'L1',
+      chunkKind: 'function',
+      chunkSource: 'ast',
+      chunkText: 'first chunk',
+      retrieverInput: { chunkText: 'first chunk' },
+    },
+    {
+      chunkId: 'b'.repeat(64),
+      sourceFile: `${repository}/second.gd`,
+      lineRange: 'L2',
+      chunkKind: 'function',
+      chunkSource: 'ast',
+      chunkText: 'second chunk',
+      retrieverInput: { chunkText: 'second chunk' },
+    },
+    {
+      chunkId: 'c'.repeat(64),
+      sourceFile: `${repository}/third.gd`,
+      lineRange: 'L3',
+      chunkKind: 'function',
+      chunkSource: 'ast',
+      chunkText: 'third chunk',
+      retrieverInput: { chunkText: 'third chunk' },
+    },
+  ];
+  const saved = {
+    ...inventory[0],
+    retrieval: { retrievalJsonl: '{"saved":true}' },
+  };
+  writeFileSync(
+    path.join(captureDirectory, 'manifest.json'),
+    `${JSON.stringify({
+      schemaVersion: 1,
+      status: 'incomplete',
+      repositories: {
+        [repository]: {
+          repository,
+          outputFile,
+          inventoryFile,
+          status: 'incomplete',
+          discoveredChunks: inventory.length,
+          searchedChunks: 1,
+          failedChunks: 0,
+        },
+      },
+    })}\n`,
+  );
+  writeFileSync(
+    path.join(captureDirectory, inventoryFile),
+    `${inventory.map((record) => JSON.stringify(record)).join('\n')}\n`,
+  );
+  writeFileSync(path.join(captureDirectory, outputFile), gzipSync(`${JSON.stringify(saved)}\n`));
+  try {
+    return await callback({ captureDirectory, repository, inventory });
   } finally {
     rmSync(captureDirectory, { recursive: true, force: true });
   }
@@ -98,14 +167,65 @@ test('pages through saved chunk search state without rerunning retrieval', async
     );
     assert.equal(firstPage.nextOffset, 1);
     assert.equal(firstPage.complete, false);
-    assert.deepEqual(firstPage.records, [records[0]]);
+    assert.deepEqual(firstPage.records, [{ ...records[0], state: 'searched' }]);
 
     const secondPage = await readRetrievalCapturePage(
       { repository, offset: firstPage.nextOffset, limit: 1 },
       { captureDirectory },
     );
     assert.equal(secondPage.complete, true);
-    assert.deepEqual(secondPage.records, [records[1]]);
+    assert.deepEqual(secondPage.records, [{ ...records[1], state: 'searched' }]);
+  }));
+
+test('restores searched and untouched chunks in one ordered page', async () =>
+  withMixedCapture(async ({ captureDirectory, repository }) => {
+    const page = await readRetrievalCapturePage(
+      { repository, offset: 0, limit: 3 },
+      { captureDirectory },
+    );
+    assert.equal(page.chunkCount, 3);
+    assert.equal(page.searchedChunkCount, 1);
+    assert.equal(page.pendingChunkCount, 2);
+    assert.deepEqual(
+      page.records.map((record) => ({ chunkId: record.chunkId, state: record.state })),
+      [
+        { chunkId: 'a'.repeat(64), state: 'searched' },
+        { chunkId: 'b'.repeat(64), state: 'not_started' },
+        { chunkId: 'c'.repeat(64), state: 'not_started' },
+      ],
+    );
+    assert.equal(page.records[0].retrieval.retrievalJsonl, '{"saved":true}');
+    assert.equal(page.records[1].retrieval, null);
+  }));
+
+test('persists a newly searched chunk and its Qwen response as a local override', async () =>
+  withMixedCapture(async ({ captureDirectory, repository, inventory }) => {
+    const validation = {
+      content: '판정과 근거',
+      requestPreview: { model: 'test-model', messages: [] },
+    };
+    await saveRetrievalCaptureRecord(
+      {
+        repository,
+        record: {
+          ...inventory[1],
+          retrieval: { retrievalJsonl: '{"new":true}' },
+          validation,
+        },
+      },
+      { captureDirectory },
+    );
+    const page = await readRetrievalCapturePage(
+      { repository, offset: 0, limit: 3 },
+      { captureDirectory },
+    );
+    assert.equal(page.searchedChunkCount, 2);
+    assert.equal(page.pendingChunkCount, 1);
+    assert.equal(page.records[1].state, 'searched');
+    assert.equal(page.records[1].retrieval.retrievalJsonl, '{"new":true}');
+    assert.deepEqual(page.records[1].validation, validation);
+    const summary = await readRetrievalCaptureSummary({ captureDirectory });
+    assert.equal(summary.repositories[0].chunkCount, 2);
   }));
 
 test('rejects an out-of-range saved record index', async () =>

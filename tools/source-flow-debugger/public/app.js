@@ -84,7 +84,7 @@ retrievalAuditDownloadButton.addEventListener('click', downloadRetrievalAudit);
 judgmentPoolDownloadButton.addEventListener('click', downloadJudgmentPool);
 qrelsFileInput.addEventListener('change', loadQrelsFile);
 godotE2EButton.addEventListener('click', runSourceE2E);
-sourceBucketConnectButton.addEventListener('click', connectSourceBucket);
+sourceBucketConnectButton.addEventListener('click', () => connectSourceBucket());
 sourceBucketSelectDirectoryButton.addEventListener('click', selectCurrentBucketDirectory);
 sourceBucketListFilesButton.addEventListener('click', listSelectedBucketDirectoryFiles);
 sourceBucketSelectAllButton.addEventListener('click', toggleAllBucketFiles);
@@ -142,7 +142,7 @@ async function analyze() {
   }
 }
 
-async function connectSourceBucket() {
+async function connectSourceBucket(prefixOverride = null) {
   sourceBucketConnectButton.disabled = true;
   sourceBucketSelectDirectoryButton.disabled = true;
   sourceBucketListFilesButton.disabled = true;
@@ -152,10 +152,15 @@ async function connectSourceBucket() {
   sourceBucketFiles.replaceChildren();
   sourceBucketStatus.textContent = 'Reading bucket directory...';
   try {
+    const request = bucketRequest();
+    if (typeof prefixOverride === 'string') {
+      request.prefix = prefixOverride;
+    }
+    request.rememberLocation = typeof prefixOverride !== 'string';
     const payload = await fetchJson('/api/source-bucket/browse', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(bucketRequest()),
+      body: JSON.stringify(request),
     });
     renderBucketDirectory(payload);
     const directoryLabel = payload.directoryCount === 1 ? 'directory' : 'directories';
@@ -640,14 +645,17 @@ function restoredRecordsToFiles(records) {
       file.lineRange = `${file.chunks[0].lineRange} to ${record.lineRange}`;
     }
     file.chunks.push({
+      chunkId: record.chunkId,
       sourceFile: record.sourceFile,
       lineRange: record.lineRange,
       chunkKind: record.chunkKind,
-      chunkSource: 'saved',
+      chunkSource: record.retrieval ? 'saved' : record.chunkSource || 'not searched',
       text: record.chunkText,
       retrieverInput: record.retrieverInput ?? { chunkText: record.chunkText },
-      llmPromptPreview: 'Qwen validation was not run for this saved search state.',
-      savedRetrieval: record.retrieval,
+      llmPromptPreview:
+        record.llmPromptPreview ?? 'Qwen validation was not run for this saved search state.',
+      savedRetrieval: record.retrieval ?? null,
+      savedValidation: record.validation ?? null,
     });
   });
   return [...files.values()];
@@ -727,17 +735,21 @@ function renderChunk(chunk) {
   node
     .querySelector('.hybrid-retrieval-button')
     .addEventListener('click', () => runHybridRetrievalForChunk(chunk, node));
-  node
-    .querySelector('.validate-button')
-    .addEventListener('click', () => validateRetrievedJsonl(chunk, node));
+  const validateButton = node.querySelector('.validate-button');
+  validateButton.disabled = true;
+  validateButton.addEventListener('click', () => validateRetrievedJsonl(chunk, node));
   if (chunk.savedRetrieval) {
+    node.retrievalPayload = chunk.savedRetrieval;
     node.retrievedJsonl = chunk.savedRetrieval.retrievalJsonl ?? '';
     node.querySelector('.hybrid-retrieval-output').textContent = formatHybridRetrievalLog(
       chunk.savedRetrieval,
     );
     node.querySelector('.retrieval-output').textContent =
       chunk.savedRetrieval.retrievalJsonl || '(검색된 JSONL 없음)';
-    node.querySelector('.validation-output').textContent = 'Qwen validation was not run.';
+    node.querySelector('.validation-output').textContent = chunk.savedValidation
+      ? formatQwenValidation(chunk.savedValidation)
+      : 'Qwen validation was not run.';
+    validateButton.disabled = !node.retrievedJsonl;
   }
   return node;
 }
@@ -772,13 +784,20 @@ async function runHybridRetrievalForChunk(chunk, node) {
         },
       }),
     });
+    node.retrievalPayload = payload;
     node.retrievedJsonl = payload.retrievalJsonl;
     output.textContent = formatHybridRetrievalLog(payload);
     retrievalOutput.textContent = payload.retrievalJsonl || '(검색된 JSONL 없음)';
     validationOutput.textContent = 'Qwen validation was not run.';
+    node.querySelector('.validate-button').disabled = !node.retrievedJsonl;
+    await persistChunkState(chunk, node);
   } catch (error) {
-    node.retrievedJsonl = '';
-    output.textContent = error.message;
+    if (!node.retrievedJsonl) {
+      node.retrievedJsonl = '';
+      output.textContent = error.message;
+    } else {
+      validationOutput.textContent = `검색 결과 로컬 저장 실패: ${error.message}`;
+    }
   }
 }
 
@@ -1182,6 +1201,21 @@ async function retrieveForChunk(chunk, node, table) {
         lineRange: chunk.lineRange,
       }),
     });
+    node.retrievalPayload = {
+      strategy: 'bm25',
+      complete: true,
+      retrievalComplete: true,
+      retrievalStage: 'bm25',
+      retrievalResultCount: payload.resultCount,
+      retrievalJsonl: payload.jsonl,
+      tables: [table],
+      stages: {
+        bm25: {
+          status: 'completed',
+          count: payload.resultCount,
+        },
+      },
+    };
     node.retrievedJsonl = payload.jsonl;
     output.textContent =
       payload.jsonl ||
@@ -1197,11 +1231,19 @@ async function retrieveForChunk(chunk, node, table) {
         null,
         2,
       );
+    node.querySelector('.validate-button').disabled = !node.retrievedJsonl;
+    if (node.retrievedJsonl) {
+      await persistChunkState(chunk, node);
+    }
     return payload;
   } catch (error) {
-    node.retrievedJsonl = '';
-    output.textContent = error.message;
-    throw error;
+    if (!node.retrievedJsonl) {
+      node.retrievedJsonl = '';
+      output.textContent = error.message;
+      throw error;
+    }
+    validationOutput.textContent = `검색 결과 로컬 저장 실패: ${error.message}`;
+    return null;
   }
 }
 
@@ -1227,16 +1269,44 @@ async function validateRetrievedJsonl(chunk, node) {
       }),
     });
 
-    output.textContent = [
-      'Qwen content:',
-      payload.content,
-      '',
-      'Qwen request preview:',
-      JSON.stringify(payload.requestPreview, null, 2),
-    ].join('\n');
+    output.textContent = formatQwenValidation(payload);
+    await persistChunkState(chunk, node, payload);
   } catch (error) {
     output.textContent = error.message;
   }
+}
+
+function formatQwenValidation(payload) {
+  return [
+    'Qwen content:',
+    payload.content,
+    '',
+    'Qwen request preview:',
+    JSON.stringify(payload.requestPreview, null, 2),
+  ].join('\n');
+}
+
+async function persistChunkState(chunk, node, validation = null) {
+  if (!restoredRetrievalRepository || !chunk.chunkId || !node.retrievalPayload) {
+    return;
+  }
+  await fetchJson('/api/retrieval-capture/record', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      repository: restoredRetrievalRepository,
+      record: {
+        chunkId: chunk.chunkId,
+        sourceFile: chunk.sourceFile,
+        lineRange: chunk.lineRange,
+        chunkKind: chunk.chunkKind,
+        chunkSource: chunk.chunkSource,
+        chunkText: chunk.retrieverInput.chunkText,
+        retrieval: node.retrievalPayload,
+        ...(validation ? { validation } : {}),
+      },
+    }),
+  });
 }
 
 function shouldSkipUpload(path) {
@@ -1260,10 +1330,11 @@ async function loadConfiguration() {
     rerankModelInput.value = strategy.rerankModel ?? '';
     qwenEndpointInput.value ||= strategy.validatorEndpoint ?? '';
     qwenModelInput.value ||= strategy.validatorModel ?? '';
-    sourceBucketIdInput.value ||= bucket.bucketId ?? '';
+    sourceBucketIdInput.value = bucket.bucketId ?? '';
     selectedBucketDirectory = bucket.selectedDirectory ?? '';
     selectedBucketDirectoryStatus = bucket.selectedDirectoryStatus ?? null;
-    sourceBucketPrefixInput.value ||= selectedBucketDirectory;
+    const initialBucketPrefix = bucket.lastPrefix || selectedBucketDirectory || '';
+    sourceBucketPrefixInput.value = initialBucketPrefix;
     renderSelectedBucketDirectory();
     sourceBucketListFilesButton.disabled = !selectedBucketDirectory;
     datasetStatus.textContent =
@@ -1294,7 +1365,7 @@ async function loadConfiguration() {
       pollEmbeddingIndex();
     }
     if (sourceBucketIdInput.value) {
-      await connectSourceBucket();
+      await connectSourceBucket(initialBucketPrefix);
     }
   } catch (error) {
     datasetStatus.textContent = `SQLite snapshot unavailable: ${error.message}`;

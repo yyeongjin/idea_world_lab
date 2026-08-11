@@ -7,7 +7,9 @@ import {
   DirectoryStateError,
   readBucketDirectoryState,
   readLastBucket,
+  readLastBucketLocation,
   rememberBucket,
+  rememberBucketLocation,
   saveBucketDirectoryState,
 } from './source-directory-state.js';
 
@@ -26,6 +28,17 @@ test('persists the last browsed bucket', () =>
     assert.equal(readLastBucket(options), '');
     rememberBucket('owner/godot-bucket', options);
     assert.equal(readLastBucket(options), 'owner/godot-bucket');
+  }));
+
+test('persists the exact last browsed bucket path', () =>
+  withTemporaryDatabase((options) => {
+    rememberBucketLocation('owner/godot-bucket', 'repositories/owner/project/revision', options);
+    assert.deepEqual(readLastBucketLocation(options), {
+      bucketId: 'owner/godot-bucket',
+      prefix: 'repositories/owner/project/revision',
+    });
+    rememberBucket('owner/godot-bucket', options);
+    assert.equal(readLastBucketLocation(options).prefix, 'repositories/owner/project/revision');
   }));
 
 test('stores exactly one selected directory and keeps progress statuses', () =>

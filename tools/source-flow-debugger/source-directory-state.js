@@ -47,6 +47,37 @@ export function readLastBucket(options = {}) {
   });
 }
 
+export function readLastBucketLocation(options = {}) {
+  return withStateDatabase(options.databasePath, (database) => {
+    const row = database
+      .prepare('SELECT last_bucket_id, last_prefix FROM source_bucket_preference WHERE id = 1')
+      .get();
+    return {
+      bucketId: String(row?.last_bucket_id ?? ''),
+      prefix: String(row?.last_prefix ?? ''),
+    };
+  });
+}
+
+export function rememberBucketLocation(bucketId, prefix, options = {}) {
+  const normalizedBucketId = validateBucketId(bucketId);
+  const normalizedPrefix = normalizeBucketPrefix(prefix);
+  return withStateDatabase(options.databasePath, (database) => {
+    database
+      .prepare(
+        `INSERT INTO source_bucket_preference
+           (id, last_bucket_id, last_prefix, updated_at)
+         VALUES (1, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           last_bucket_id = excluded.last_bucket_id,
+           last_prefix = excluded.last_prefix,
+           updated_at = excluded.updated_at`,
+      )
+      .run(normalizedBucketId, normalizedPrefix, new Date().toISOString());
+    return { bucketId: normalizedBucketId, prefix: normalizedPrefix };
+  });
+}
+
 export function readBucketDirectoryState(bucketId, options = {}) {
   const normalizedBucketId = validateBucketId(bucketId);
   return withStateDatabase(options.databasePath, (database) =>
@@ -166,7 +197,17 @@ function initializeStateDatabase(database) {
     CREATE TABLE IF NOT EXISTS source_bucket_preference (
       id INTEGER PRIMARY KEY CHECK(id = 1),
       last_bucket_id TEXT NOT NULL,
+      last_prefix TEXT NOT NULL DEFAULT '',
       updated_at TEXT NOT NULL
     );
   `);
+  const preferenceColumns = database
+    .prepare('PRAGMA table_info(source_bucket_preference)')
+    .all()
+    .map((column) => String(column.name));
+  if (!preferenceColumns.includes('last_prefix')) {
+    database.exec(
+      "ALTER TABLE source_bucket_preference ADD COLUMN last_prefix TEXT NOT NULL DEFAULT ''",
+    );
+  }
 }

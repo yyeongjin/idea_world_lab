@@ -46,14 +46,15 @@ import {
 } from './retrieval-evaluation.js';
 import {
   readBucketDirectoryState,
-  readLastBucket,
-  rememberBucket,
+  readLastBucketLocation,
+  rememberBucketLocation,
   saveBucketDirectoryState,
 } from './source-directory-state.js';
 import {
   readRetrievalCapturePage,
   readRetrievalCaptureSummary,
   retrievalStateForBucketPath,
+  saveRetrievalCaptureRecord,
 } from './retrieval-capture-store.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -133,6 +134,12 @@ const server = createServer(async (request, response) => {
       return;
     }
 
+    if (request.method === 'POST' && request.url === '/api/retrieval-capture/record') {
+      const body = await readJsonBody(request);
+      sendJson(response, await saveRetrievalCaptureRecord(body));
+      return;
+    }
+
     if (request.method === 'POST' && request.url === '/api/embedding-index') {
       const body = await readJsonBody(request);
       sendJson(response, startEmbeddingIndex(body), 202);
@@ -168,7 +175,9 @@ const server = createServer(async (request, response) => {
         prefix: body.prefix,
         token: body.token,
       });
-      rememberBucket(result.bucketId);
+      if (body.rememberLocation !== false) {
+        rememberBucketLocation(result.bucketId, result.prefix);
+      }
       const bucketState = readBucketDirectoryState(result.bucketId);
       const localRetrievalSummary = await readLocalRetrievalSummary(result.bucketId);
       const stateByPath = new Map(
@@ -1801,8 +1810,11 @@ async function getPublicConfig() {
   } catch (error) {
     console.error(`SQLite dataset summary unavailable: ${error.message}`);
   }
-  const lastBucketId = readLastBucket();
-  const configuredBucketId = firstNonEmpty(process.env.SOURCE_FLOW_HF_BUCKET_ID, lastBucketId);
+  const lastBucketLocation = readLastBucketLocation();
+  const configuredBucketId = firstNonEmpty(
+    process.env.SOURCE_FLOW_HF_BUCKET_ID,
+    lastBucketLocation.bucketId,
+  );
   const configuredBucketState = configuredBucketId
     ? readBucketDirectoryState(configuredBucketId)
     : null;
@@ -1839,6 +1851,8 @@ async function getPublicConfig() {
     },
     sourceBucket: {
       bucketId: configuredBucketId,
+      lastPrefix:
+        configuredBucketId === lastBucketLocation.bucketId ? lastBucketLocation.prefix : '',
       selectedDirectory,
       selectedDirectoryStatus,
       tokenConfigured: Boolean(firstNonEmpty(process.env.HF_TOKEN)),

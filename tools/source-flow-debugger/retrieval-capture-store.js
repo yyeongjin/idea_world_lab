@@ -1,5 +1,5 @@
 import { createReadStream } from 'node:fs';
-import { access, readFile } from 'node:fs/promises';
+import { access, appendFile, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +12,7 @@ const DEFAULT_CAPTURE_DIRECTORY = path.resolve(
   'outputs/source-flow-reports/2026-08-11-bucket-retrieval',
 );
 const MAX_PAGE_RECORDS = 50;
+let captureRecordCache = null;
 
 export class RetrievalCaptureError extends Error {
   constructor(message, statusCode = 400) {
@@ -31,11 +32,14 @@ export async function readRetrievalCaptureSummary(options = {}) {
     Object.values(manifest.repositories ?? {}).map(async (repository) => {
       const outputFile = String(repository.outputFile);
       const outputPath = resolveOutputPath(captureDirectory, outputFile);
+      const manualAdditions = await countManualSearchAdditions(
+        manualOutputPathFor(captureDirectory, outputFile),
+      );
       return {
         repository: String(repository.repository),
         outputFile,
         status: String(repository.status ?? 'unknown'),
-        chunkCount: Number(repository.searchedChunks ?? 0),
+        chunkCount: Number(repository.searchedChunks ?? 0) + manualAdditions,
         discoveredChunks: Number(repository.discoveredChunks ?? 0),
         failedChunks: Number(repository.failedChunks ?? 0),
         available: await isReadable(outputPath),
@@ -144,26 +148,50 @@ export async function readRetrievalCapturePage(
   }
   const normalizedOffset = normalizePageInteger(offset, 'offset', 0, Number.MAX_SAFE_INTEGER);
   const normalizedLimit = normalizePageInteger(limit, 'limit', 1, MAX_PAGE_RECORDS);
-  const chunkCount = Number(repositoryState.searchedChunks ?? 0);
+  const searchedChunkCount =
+    Number(repositoryState.searchedChunks ?? 0) +
+    (await countManualSearchAdditions(
+      manualOutputPathFor(captureDirectory, repositoryState.outputFile),
+    ));
+  const discoveredChunkCount = Math.max(
+    searchedChunkCount,
+    Number(repositoryState.discoveredChunks ?? 0),
+  );
+  const inventoryPath = await resolveOptionalOutputPath(
+    captureDirectory,
+    repositoryState.inventoryFile,
+  );
+  const chunkCount = inventoryPath ? discoveredChunkCount : searchedChunkCount;
   if (normalizedOffset > chunkCount) {
     throw new RetrievalCaptureError(`offset must be between 0 and ${chunkCount}`);
   }
   const outputPath = resolveOutputPath(captureDirectory, repositoryState.outputFile);
   await ensureReadable(outputPath);
-  const records = [];
-  for await (const line of readJsonLines(outputPath)) {
+  const pagePath = inventoryPath ?? outputPath;
+  const pageRecords = [];
+  for await (const line of readJsonLines(pagePath)) {
     if (line.index < normalizedOffset) {
       continue;
     }
-    if (records.length >= normalizedLimit) {
+    if (pageRecords.length >= normalizedLimit) {
       break;
     }
     try {
-      records.push(JSON.parse(line.text));
+      pageRecords.push(JSON.parse(line.text));
     } catch {
       throw new RetrievalCaptureError(`saved retrieval record ${line.index} is invalid`, 500);
     }
   }
+  const manualOutputPath = manualOutputPathFor(captureDirectory, repositoryState.outputFile);
+  const records = inventoryPath
+    ? mergeInventoryWithSavedRecords(
+        pageRecords,
+        await readCaptureRecordMap(outputPath, manualOutputPath),
+      )
+    : mergeSavedRecordsWithManualOverrides(
+        pageRecords,
+        await readCaptureRecordMap(null, manualOutputPath),
+      );
   const nextOffset = normalizedOffset + records.length;
   return {
     repository,
@@ -171,6 +199,12 @@ export async function readRetrievalCapturePage(
     nextOffset,
     complete: nextOffset >= chunkCount,
     chunkCount,
+    searchedChunkCount,
+    pendingChunkCount: Math.max(
+      0,
+      discoveredChunkCount - searchedChunkCount - Number(repositoryState.failedChunks ?? 0),
+    ),
+    failedChunkCount: Number(repositoryState.failedChunks ?? 0),
     summary: {
       fileCount: Number(repositoryState.listedFiles ?? repositoryState.includedFiles ?? 0),
       includedFileCount: Number(repositoryState.includedFiles ?? 0),
@@ -184,6 +218,155 @@ export async function readRetrievalCapturePage(
     },
     records,
   };
+}
+
+export async function saveRetrievalCaptureRecord({ repository, record }, options = {}) {
+  const captureDirectory = resolveCaptureDirectory(options.captureDirectory);
+  const manifest = await readManifest(captureDirectory);
+  const repositoryState = manifest.repositories?.[repository];
+  if (!repositoryState) {
+    throw new RetrievalCaptureError('unknown saved retrieval repository', 404);
+  }
+  const outputPath = resolveOutputPath(captureDirectory, repositoryState.outputFile);
+  const manualOutputPath = manualOutputPathFor(captureDirectory, repositoryState.outputFile);
+  const existingRecord = (await readCaptureRecordMap(outputPath, manualOutputPath)).get(
+    String(record?.chunkId ?? '').trim(),
+  );
+  const normalizedRecord = normalizeSavedRecord(repository, record, {
+    manualSearchAdded: existingRecord?.manualSearchAdded === true || !existingRecord,
+  });
+  await appendFile(manualOutputPath, `${JSON.stringify(normalizedRecord)}\n`, 'utf8');
+  captureRecordCache = null;
+  return {
+    repository,
+    chunkId: normalizedRecord.chunkId,
+    retrievalSaved: true,
+    validationSaved: Boolean(normalizedRecord.validation),
+  };
+}
+
+function normalizeSavedRecord(repository, record, { manualSearchAdded }) {
+  const chunkId = String(record?.chunkId ?? '').trim();
+  const chunkText = String(record?.chunkText ?? '');
+  const retrieval = record?.retrieval;
+  if (!/^[a-f0-9]{64}$/u.test(chunkId)) {
+    throw new RetrievalCaptureError('chunkId must be a SHA-256 hex digest');
+  }
+  if (!chunkText.trim()) {
+    throw new RetrievalCaptureError('chunkText is required');
+  }
+  if (!retrieval || typeof retrieval !== 'object') {
+    throw new RetrievalCaptureError('retrieval state is required');
+  }
+  if (!String(retrieval.retrievalJsonl ?? '').trim()) {
+    throw new RetrievalCaptureError('retrieval JSONL is required');
+  }
+  return {
+    schemaVersion: 1,
+    capturedAt: new Date().toISOString(),
+    repository,
+    chunkId,
+    sourceFile: String(record.sourceFile ?? ''),
+    lineRange: String(record.lineRange ?? ''),
+    chunkKind: String(record.chunkKind ?? ''),
+    chunkSource: String(record.chunkSource ?? ''),
+    chunkText,
+    retrieverInput: { chunkText },
+    retrieval,
+    manualSearchAdded,
+    ...(record.validation && typeof record.validation === 'object'
+      ? { validation: record.validation }
+      : {}),
+  };
+}
+
+async function countManualSearchAdditions(manualOutputPath) {
+  const records = await readCaptureRecordMap(null, manualOutputPath);
+  return [...records.values()].filter((record) => record.manualSearchAdded === true).length;
+}
+
+function mergeInventoryWithSavedRecords(inventoryRecords, savedRecords) {
+  return inventoryRecords.map((inventoryRecord) => {
+    const savedRecord = savedRecords.get(String(inventoryRecord.chunkId ?? ''));
+    return {
+      ...inventoryRecord,
+      ...(savedRecord
+        ? {
+            retrieval: savedRecord.retrieval,
+            ...(savedRecord.validation ? { validation: savedRecord.validation } : {}),
+          }
+        : { retrieval: null }),
+      state: savedRecord?.retrieval ? 'searched' : 'not_started',
+    };
+  });
+}
+
+function mergeSavedRecordsWithManualOverrides(records, manualRecords) {
+  return records.map((record) => {
+    const override = manualRecords.get(String(record.chunkId ?? ''));
+    return {
+      ...(override ?? record),
+      state: 'searched',
+    };
+  });
+}
+
+async function readCaptureRecordMap(outputPath, manualOutputPath) {
+  const paths = [outputPath, manualOutputPath].filter(Boolean);
+  const signature = (
+    await Promise.all(
+      paths.map(async (filePath) => {
+        try {
+          const metadata = await stat(filePath);
+          return `${filePath}:${metadata.size}:${metadata.mtimeMs}`;
+        } catch (error) {
+          if (error.code === 'ENOENT') {
+            return `${filePath}:missing`;
+          }
+          throw error;
+        }
+      }),
+    )
+  ).join('|');
+  if (captureRecordCache?.signature === signature) {
+    return captureRecordCache.records;
+  }
+  const records = new Map();
+  for (const filePath of paths) {
+    // Capture files are ordered append-only streams and must be merged in sequence.
+    // eslint-disable-next-line no-await-in-loop
+    if (!(await isReadable(filePath))) {
+      continue;
+    }
+    // eslint-disable-next-line no-await-in-loop
+    for await (const line of readJsonLines(filePath)) {
+      try {
+        const record = JSON.parse(line.text);
+        if (record.chunkId) {
+          records.set(String(record.chunkId), record);
+        }
+      } catch {
+        throw new RetrievalCaptureError(`saved retrieval record ${line.index} is invalid`, 500);
+      }
+    }
+  }
+  captureRecordCache = { signature, records };
+  return records;
+}
+
+async function resolveOptionalOutputPath(captureDirectory, outputFile) {
+  if (!outputFile) {
+    return null;
+  }
+  const outputPath = resolveOutputPath(captureDirectory, outputFile);
+  return (await isReadable(outputPath)) ? outputPath : null;
+}
+
+function manualOutputPathFor(captureDirectory, outputFile) {
+  const fileName = String(outputFile ?? '')
+    .replace(/\.gz$/u, '')
+    .replace(/\.retrieval\.jsonl$/u, '.manual.jsonl');
+  return resolveOutputPath(captureDirectory, fileName);
 }
 
 function resolveCaptureDirectory(captureDirectory) {
