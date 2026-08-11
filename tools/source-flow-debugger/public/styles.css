@@ -257,13 +257,8 @@ select {
   display: block;
 }
 
-.saved-retrieval-panel {
-  display: block;
-}
-
 .qwen-panel summary,
-.source-bucket-panel summary,
-.saved-retrieval-panel summary {
+.source-bucket-panel summary {
   padding: 0;
 }
 
@@ -286,33 +281,6 @@ select {
   grid-template-columns: minmax(220px, 0.8fr) minmax(280px, 1.2fr) minmax(220px, 0.8fr);
   gap: 14px;
   margin-top: 12px;
-}
-
-.saved-retrieval-controls {
-  display: grid;
-  grid-template-columns: minmax(280px, 1fr) 120px 44px 44px auto;
-  gap: 8px;
-  align-items: end;
-  margin-top: 12px;
-}
-
-.saved-retrieval-controls button {
-  min-height: 42px;
-}
-
-.saved-retrieval-output {
-  margin-top: 14px;
-}
-
-.saved-retrieval-output h3 {
-  font-size: 0.92rem;
-  margin: 14px 0 6px;
-  overflow-wrap: anywhere;
-}
-
-.saved-retrieval-output pre {
-  max-height: 360px;
-  overflow: auto;
 }
 
 .source-bucket-files {
@@ -547,6 +515,10 @@ select {
   gap: 12px;
 }
 
+.restored-retrieval-more {
+  justify-self: start;
+}
+
 .file-row {
   overflow: hidden;
 }
@@ -663,7 +635,6 @@ summary {
   .qwen-settings,
   .provider-settings,
   .source-bucket-settings,
-  .saved-retrieval-controls,
   .chunk-columns {
     grid-template-columns: 1fr;
   }

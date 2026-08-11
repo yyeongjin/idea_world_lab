@@ -47,49 +47,6 @@ export function readLastBucket(options = {}) {
   });
 }
 
-export function readRetrievalCaptureView(options = {}) {
-  return withStateDatabase(options.databasePath, (database) => {
-    const row = database
-      .prepare(
-        `SELECT repository, chunk_index, updated_at
-         FROM retrieval_capture_preference
-         WHERE id = 1`,
-      )
-      .get();
-    return {
-      repository: String(row?.repository ?? ''),
-      index: Number(row?.chunk_index ?? 0),
-      updatedAt: row?.updated_at ? String(row.updated_at) : null,
-    };
-  });
-}
-
-export function saveRetrievalCaptureView({ repository, index }, options = {}) {
-  const normalizedRepository = String(repository ?? '').trim();
-  const normalizedIndex = Number(index);
-  if (!normalizedRepository) {
-    throw new DirectoryStateError('repository is required');
-  }
-  if (!Number.isInteger(normalizedIndex) || normalizedIndex < 0) {
-    throw new DirectoryStateError('index must be a non-negative integer');
-  }
-  return withStateDatabase(options.databasePath, (database) => {
-    const updatedAt = new Date().toISOString();
-    database
-      .prepare(
-        `INSERT INTO retrieval_capture_preference
-           (id, repository, chunk_index, updated_at)
-         VALUES (1, ?, ?, ?)
-         ON CONFLICT(id) DO UPDATE SET
-           repository = excluded.repository,
-           chunk_index = excluded.chunk_index,
-           updated_at = excluded.updated_at`,
-      )
-      .run(normalizedRepository, normalizedIndex, updatedAt);
-    return { repository: normalizedRepository, index: normalizedIndex, updatedAt };
-  });
-}
-
 export function readBucketDirectoryState(bucketId, options = {}) {
   const normalizedBucketId = validateBucketId(bucketId);
   return withStateDatabase(options.databasePath, (database) =>
@@ -209,12 +166,6 @@ function initializeStateDatabase(database) {
     CREATE TABLE IF NOT EXISTS source_bucket_preference (
       id INTEGER PRIMARY KEY CHECK(id = 1),
       last_bucket_id TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS retrieval_capture_preference (
-      id INTEGER PRIMARY KEY CHECK(id = 1),
-      repository TEXT NOT NULL,
-      chunk_index INTEGER NOT NULL CHECK(chunk_index >= 0),
       updated_at TEXT NOT NULL
     );
   `);

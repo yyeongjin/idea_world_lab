@@ -47,13 +47,11 @@ import {
 import {
   readBucketDirectoryState,
   readLastBucket,
-  readRetrievalCaptureView,
   rememberBucket,
   saveBucketDirectoryState,
-  saveRetrievalCaptureView,
 } from './source-directory-state.js';
 import {
-  readRetrievalCaptureRecord,
+  readRetrievalCapturePage,
   readRetrievalCaptureSummary,
   retrievalStateForBucketPath,
 } from './retrieval-capture-store.js';
@@ -124,21 +122,13 @@ const server = createServer(async (request, response) => {
       return;
     }
 
-    if (request.method === 'GET' && request.url === '/api/retrieval-capture') {
-      sendJson(response, {
-        ...(await readRetrievalCaptureSummary()),
-        selected: readRetrievalCaptureView(),
-      });
-      return;
-    }
-
-    if (request.method === 'POST' && request.url === '/api/retrieval-capture/record') {
+    if (request.method === 'POST' && request.url === '/api/retrieval-capture/repository') {
       const body = await readJsonBody(request);
-      const result = await readRetrievalCaptureRecord({
+      const result = await readRetrievalCapturePage({
         repository: body.repository,
-        index: body.index,
+        offset: body.offset,
+        limit: body.limit,
       });
-      saveRetrievalCaptureView({ repository: result.repository, index: result.index });
       sendJson(response, result);
       return;
     }

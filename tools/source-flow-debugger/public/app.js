@@ -47,22 +47,12 @@ const sourceBucketBreadcrumbs = document.querySelector('#sourceBucketBreadcrumbs
 const sourceBucketSelectedDirectory = document.querySelector('#sourceBucketSelectedDirectory');
 const sourceBucketDirectories = document.querySelector('#sourceBucketDirectories');
 const sourceBucketFiles = document.querySelector('#sourceBucketFiles');
-const savedRetrievalRepository = document.querySelector('#savedRetrievalRepository');
-const savedRetrievalIndex = document.querySelector('#savedRetrievalIndex');
-const savedRetrievalPrevious = document.querySelector('#savedRetrievalPrevious');
-const savedRetrievalNext = document.querySelector('#savedRetrievalNext');
-const savedRetrievalLoad = document.querySelector('#savedRetrievalLoad');
-const savedRetrievalStatus = document.querySelector('#savedRetrievalStatus');
-const savedRetrievalOutput = document.querySelector('#savedRetrievalOutput');
-const savedRetrievalChunkHeading = document.querySelector('#savedRetrievalChunkHeading');
-const savedRetrievalChunkText = document.querySelector('#savedRetrievalChunkText');
-const savedRetrievalStageLog = document.querySelector('#savedRetrievalStageLog');
-const savedRetrievalJsonl = document.querySelector('#savedRetrievalJsonl');
 const metricTemplate = document.querySelector('#metricTemplate');
 const fileTemplate = document.querySelector('#fileTemplate');
 const chunkTemplate = document.querySelector('#chunkTemplate');
 const MAX_UPLOAD_FILE_SIZE = 2_000_000;
 const RETRIEVAL_AUDIT_TIMEOUT_MS = 31 * 60_000;
+const RESTORED_RETRIEVAL_PAGE_SIZE = 20;
 let retrievalAuditController = null;
 let loadedQrels = null;
 let latestRetrievalAudit = null;
@@ -70,7 +60,9 @@ let sourceBucketSelectionLimit = 200;
 let selectedBucketDirectory = '';
 let selectedBucketDirectoryStatus = null;
 let currentBucketDirectory = null;
-let savedRetrievalRepositories = new Map();
+let restoredRetrievalRepository = '';
+let restoredRetrievalNextOffset = 0;
+let restoredRetrievalRequestId = 0;
 
 loadConfiguration();
 
@@ -97,15 +89,6 @@ sourceBucketSelectDirectoryButton.addEventListener('click', selectCurrentBucketD
 sourceBucketListFilesButton.addEventListener('click', listSelectedBucketDirectoryFiles);
 sourceBucketSelectAllButton.addEventListener('click', toggleAllBucketFiles);
 sourceBucketLoadButton.addEventListener('click', loadSelectedBucketSource);
-savedRetrievalLoad.addEventListener('click', loadSavedRetrievalRecord);
-savedRetrievalPrevious.addEventListener('click', () => moveSavedRetrievalRecord(-1));
-savedRetrievalNext.addEventListener('click', () => moveSavedRetrievalRecord(1));
-savedRetrievalRepository.addEventListener('change', () => {
-  savedRetrievalIndex.value = '1';
-  updateSavedRetrievalControls();
-  loadSavedRetrievalRecord();
-});
-savedRetrievalIndex.addEventListener('change', loadSavedRetrievalRecord);
 questionInput.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
     searchQuestion();
@@ -189,122 +172,20 @@ async function connectSourceBucket() {
     ]
       .filter(Boolean)
       .join(' · ');
+    if (currentLocalState?.match === 'exact') {
+      await restoreRetrievalState(payload.prefix);
+    } else if (restoredRetrievalRepository) {
+      restoredRetrievalRequestId += 1;
+      restoredRetrievalRepository = '';
+      restoredRetrievalNextOffset = 0;
+      summary.replaceChildren();
+      debugOutput.replaceChildren();
+    }
   } catch (error) {
     sourceBucketStatus.textContent = error.message;
   } finally {
     sourceBucketConnectButton.disabled = false;
   }
-}
-
-async function loadSavedRetrievalCapture() {
-  try {
-    const payload = await fetchJson('/api/retrieval-capture');
-    const repositories = payload.repositories ?? [];
-    savedRetrievalRepositories = new Map(
-      repositories.map((repository) => [repository.repository, repository]),
-    );
-    savedRetrievalRepository.replaceChildren(
-      ...repositories.map((repository) => {
-        const option = document.createElement('option');
-        option.value = repository.repository;
-        option.textContent = `${repository.repository.split('/').slice(1, 3).join('/')} (${repository.chunkCount})`;
-        return option;
-      }),
-    );
-    if (repositories.length === 0) {
-      savedRetrievalStatus.textContent = 'No saved retrieval repositories found.';
-      updateSavedRetrievalControls();
-      return;
-    }
-    const selectedRepository = savedRetrievalRepositories.has(payload.selected?.repository)
-      ? payload.selected.repository
-      : repositories[0].repository;
-    savedRetrievalRepository.value = selectedRepository;
-    const repository = savedRetrievalRepositories.get(selectedRepository);
-    const selectedIndex = Math.min(
-      Math.max(0, Number(payload.selected?.index) || 0),
-      Math.max(0, repository.chunkCount - 1),
-    );
-    savedRetrievalIndex.value = String(selectedIndex + 1);
-    savedRetrievalStatus.textContent = [
-      `${payload.bucketId || 'unmapped bucket'}`,
-      `${payload.stateStorage || 'local'} state`,
-      `${payload.captureDate || 'saved capture'}`,
-      `${payload.status}`,
-      `${repositories.length} repositories`,
-      `${payload.chunkCount} searched chunks`,
-      `validation ${payload.validation?.status ?? 'not_run'}`,
-    ].join(' · ');
-    updateSavedRetrievalControls();
-    await loadSavedRetrievalRecord();
-  } catch (error) {
-    savedRetrievalStatus.textContent = `Local retrieval state unavailable: ${error.message}`;
-    updateSavedRetrievalControls();
-  }
-}
-
-async function loadSavedRetrievalRecord() {
-  const repositoryName = savedRetrievalRepository.value;
-  const repository = savedRetrievalRepositories.get(repositoryName);
-  if (!repository?.chunkCount) {
-    return;
-  }
-  const index = Math.min(
-    Math.max(0, Number(savedRetrievalIndex.value || 1) - 1),
-    repository.chunkCount - 1,
-  );
-  savedRetrievalIndex.value = String(index + 1);
-  savedRetrievalLoad.disabled = true;
-  savedRetrievalStatus.textContent = `Loading local result ${index + 1}/${repository.chunkCount}...`;
-  try {
-    const payload = await fetchJson('/api/retrieval-capture/record', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ repository: repositoryName, index }),
-    });
-    renderSavedRetrievalRecord(payload);
-  } catch (error) {
-    savedRetrievalStatus.textContent = `Local result unavailable: ${error.message}`;
-  } finally {
-    updateSavedRetrievalControls();
-  }
-}
-
-function renderSavedRetrievalRecord(payload) {
-  const record = payload.record;
-  savedRetrievalStatus.textContent = [
-    record.repository.split('/').slice(1, 3).join('/'),
-    `chunk ${payload.index + 1}/${payload.chunkCount}`,
-    `stored locally ${record.capturedAt}`,
-    'Qwen not run',
-  ].join(' · ');
-  savedRetrievalChunkHeading.textContent = [
-    record.sourceFile,
-    record.lineRange,
-    record.chunkKind,
-  ].join(' · ');
-  savedRetrievalChunkText.textContent = record.chunkText;
-  savedRetrievalStageLog.textContent = formatHybridRetrievalLog(record.retrieval);
-  savedRetrievalJsonl.textContent = record.retrieval?.retrievalJsonl || '(no saved JSONL)';
-  savedRetrievalOutput.hidden = false;
-}
-
-function moveSavedRetrievalRecord(offset) {
-  savedRetrievalIndex.value = String(Number(savedRetrievalIndex.value || 1) + offset);
-  loadSavedRetrievalRecord();
-}
-
-function updateSavedRetrievalControls() {
-  const repository = savedRetrievalRepositories.get(savedRetrievalRepository.value);
-  const chunkCount = repository?.chunkCount ?? 0;
-  const index = Math.min(Math.max(1, Number(savedRetrievalIndex.value || 1)), chunkCount || 1);
-  savedRetrievalIndex.min = '1';
-  savedRetrievalIndex.max = String(Math.max(1, chunkCount));
-  savedRetrievalIndex.disabled = chunkCount === 0;
-  savedRetrievalRepository.disabled = savedRetrievalRepositories.size === 0;
-  savedRetrievalLoad.disabled = chunkCount === 0;
-  savedRetrievalPrevious.disabled = chunkCount === 0 || index <= 1;
-  savedRetrievalNext.disabled = chunkCount === 0 || index >= chunkCount;
 }
 
 function renderBucketDirectory(payload) {
@@ -380,7 +261,7 @@ function localRetrievalStatusText(state) {
     return `Processed locally · ${state.searchedChunks}/${state.discoveredChunks} chunks · ${state.failedChunks} failed`;
   }
   const repositoryLabel = state.repositoryCount === 1 ? 'repository' : 'repositories';
-  return `${state.repositoryCount} local ${repositoryLabel} · ${state.searchedChunks} chunks`;
+  return `Processed locally · ${state.repositoryCount} ${repositoryLabel} · ${state.searchedChunks}/${state.discoveredChunks} chunks · ${state.failedChunks} failed`;
 }
 
 function createDirectoryStatusSelect(value, onChange) {
@@ -664,6 +545,114 @@ function renderResult(result) {
   debugOutput.replaceChildren(...result.files.map(renderFile));
 }
 
+async function restoreRetrievalState(repository) {
+  const requestId = ++restoredRetrievalRequestId;
+  restoredRetrievalRepository = repository;
+  restoredRetrievalNextOffset = 0;
+  const loading = document.createElement('article');
+  loading.className = 'empty-state';
+  loading.textContent = 'Restoring saved chunk search state...';
+  summary.replaceChildren();
+  debugOutput.replaceChildren(loading);
+  try {
+    const payload = await fetchRestoredRetrievalPage(repository, 0);
+    if (requestId !== restoredRetrievalRequestId) {
+      return;
+    }
+    renderRestoredRetrievalPage(payload, false);
+  } catch (error) {
+    if (requestId === restoredRetrievalRequestId) {
+      renderError(error.message);
+    }
+  }
+}
+
+async function loadMoreRestoredRetrievalState() {
+  const repository = restoredRetrievalRepository;
+  const offset = restoredRetrievalNextOffset;
+  if (!repository) {
+    return;
+  }
+  const button = debugOutput.querySelector('.restored-retrieval-more');
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Loading saved chunks...';
+  }
+  try {
+    const payload = await fetchRestoredRetrievalPage(repository, offset);
+    if (repository === restoredRetrievalRepository) {
+      renderRestoredRetrievalPage(payload, true);
+    }
+  } catch (error) {
+    if (button) {
+      button.disabled = false;
+      button.textContent = error.message;
+    }
+  }
+}
+
+function fetchRestoredRetrievalPage(repository, offset) {
+  return fetchJson('/api/retrieval-capture/repository', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      repository,
+      offset,
+      limit: RESTORED_RETRIEVAL_PAGE_SIZE,
+    }),
+  });
+}
+
+function renderRestoredRetrievalPage(payload, append) {
+  const files = restoredRecordsToFiles(payload.records ?? []);
+  restoredRetrievalNextOffset = payload.nextOffset;
+  if (!append) {
+    renderSummary(payload.summary);
+    debugOutput.replaceChildren(...files.map(renderFile));
+  } else {
+    debugOutput.querySelector('.restored-retrieval-more')?.remove();
+    debugOutput.append(...files.map(renderFile));
+  }
+  if (!payload.complete) {
+    const loadMore = document.createElement('button');
+    loadMore.type = 'button';
+    loadMore.className = 'restored-retrieval-more primary-action';
+    loadMore.textContent = `Load next saved chunks · ${payload.nextOffset}/${payload.chunkCount}`;
+    loadMore.addEventListener('click', loadMoreRestoredRetrievalState);
+    debugOutput.append(loadMore);
+  }
+}
+
+function restoredRecordsToFiles(records) {
+  const files = new Map();
+  records.forEach((record) => {
+    if (!files.has(record.sourceFile)) {
+      files.set(record.sourceFile, {
+        sourceFile: record.sourceFile,
+        sourceKind: 'saved search',
+        lineRange: record.lineRange,
+        excluded: false,
+        chunks: [],
+      });
+    }
+    const file = files.get(record.sourceFile);
+    if (file.chunks.length > 0) {
+      file.lineRange = `${file.chunks[0].lineRange} to ${record.lineRange}`;
+    }
+    file.chunks.push({
+      sourceFile: record.sourceFile,
+      lineRange: record.lineRange,
+      chunkKind: record.chunkKind,
+      chunkSource: 'saved',
+      text: record.chunkText,
+      retrieverInput: record.retrieverInput ?? { chunkText: record.chunkText },
+      llmPromptPreview: 'Qwen validation was not run for this saved search state.',
+      savedRetrieval: record.retrieval,
+    });
+  });
+  return [...files.values()];
+}
+
 function renderUploadFeedback({ oversizedFiles, skippedPathFiles, includedFiles }) {
   const messages = [];
   if (oversizedFiles.length) {
@@ -693,7 +682,8 @@ function renderSummary(metrics) {
     ...metricItems.map(([label, value]) => {
       const node = metricTemplate.content.firstElementChild.cloneNode(true);
       node.querySelector('.metric-label').textContent = label;
-      node.querySelector('.metric-value').textContent = String(value);
+      node.querySelector('.metric-value').textContent =
+        value === null || value === undefined ? '-' : String(value);
       return node;
     }),
   );
@@ -740,6 +730,15 @@ function renderChunk(chunk) {
   node
     .querySelector('.validate-button')
     .addEventListener('click', () => validateRetrievedJsonl(chunk, node));
+  if (chunk.savedRetrieval) {
+    node.retrievedJsonl = chunk.savedRetrieval.retrievalJsonl ?? '';
+    node.querySelector('.hybrid-retrieval-output').textContent = formatHybridRetrievalLog(
+      chunk.savedRetrieval,
+    );
+    node.querySelector('.retrieval-output').textContent =
+      chunk.savedRetrieval.retrievalJsonl || '(검색된 JSONL 없음)';
+    node.querySelector('.validation-output').textContent = 'Qwen validation was not run.';
+  }
   return node;
 }
 
@@ -1294,7 +1293,6 @@ async function loadConfiguration() {
       embeddingIndexButton.disabled = true;
       pollEmbeddingIndex();
     }
-    await loadSavedRetrievalCapture();
     if (sourceBucketIdInput.value) {
       await connectSourceBucket();
     }

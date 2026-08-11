@@ -11,6 +11,7 @@ const DEFAULT_CAPTURE_DIRECTORY = path.resolve(
   '../..',
   'outputs/source-flow-reports/2026-08-11-bucket-retrieval',
 );
+const MAX_PAGE_RECORDS = 50;
 
 export class RetrievalCaptureError extends Error {
   constructor(message, statusCode = 400) {
@@ -109,12 +110,11 @@ export async function readRetrievalCaptureRecord({ repository, index }, options 
 
   const outputPath = resolveOutputPath(captureDirectory, repositoryState.outputFile);
   await ensureReadable(outputPath);
-  let currentIndex = 0;
   for await (const line of readJsonLines(outputPath)) {
-    if (currentIndex === normalizedIndex) {
+    if (line.index === normalizedIndex) {
       let record;
       try {
-        record = JSON.parse(line);
+        record = JSON.parse(line.text);
       } catch {
         throw new RetrievalCaptureError(
           `saved retrieval record ${normalizedIndex} is invalid`,
@@ -128,9 +128,62 @@ export async function readRetrievalCaptureRecord({ repository, index }, options 
         record,
       };
     }
-    currentIndex += 1;
   }
   throw new RetrievalCaptureError(`saved retrieval record ${normalizedIndex} is missing`, 500);
+}
+
+export async function readRetrievalCapturePage(
+  { repository, offset = 0, limit = 20 },
+  options = {},
+) {
+  const captureDirectory = resolveCaptureDirectory(options.captureDirectory);
+  const manifest = await readManifest(captureDirectory);
+  const repositoryState = manifest.repositories?.[repository];
+  if (!repositoryState) {
+    throw new RetrievalCaptureError('unknown saved retrieval repository', 404);
+  }
+  const normalizedOffset = normalizePageInteger(offset, 'offset', 0, Number.MAX_SAFE_INTEGER);
+  const normalizedLimit = normalizePageInteger(limit, 'limit', 1, MAX_PAGE_RECORDS);
+  const chunkCount = Number(repositoryState.searchedChunks ?? 0);
+  if (normalizedOffset > chunkCount) {
+    throw new RetrievalCaptureError(`offset must be between 0 and ${chunkCount}`);
+  }
+  const outputPath = resolveOutputPath(captureDirectory, repositoryState.outputFile);
+  await ensureReadable(outputPath);
+  const records = [];
+  for await (const line of readJsonLines(outputPath)) {
+    if (line.index < normalizedOffset) {
+      continue;
+    }
+    if (records.length >= normalizedLimit) {
+      break;
+    }
+    try {
+      records.push(JSON.parse(line.text));
+    } catch {
+      throw new RetrievalCaptureError(`saved retrieval record ${line.index} is invalid`, 500);
+    }
+  }
+  const nextOffset = normalizedOffset + records.length;
+  return {
+    repository,
+    offset: normalizedOffset,
+    nextOffset,
+    complete: nextOffset >= chunkCount,
+    chunkCount,
+    summary: {
+      fileCount: Number(repositoryState.listedFiles ?? repositoryState.includedFiles ?? 0),
+      includedFileCount: Number(repositoryState.includedFiles ?? 0),
+      excludedFileCount: Array.isArray(repositoryState.excludedFiles)
+        ? repositoryState.excludedFiles.length
+        : 0,
+      chunkCount,
+      astChunkCount: null,
+      directChunkCount: null,
+      retrieverInputCount: chunkCount,
+    },
+    records,
+  };
 }
 
 function resolveCaptureDirectory(captureDirectory) {
@@ -192,13 +245,23 @@ async function isReadable(filePath) {
   }
 }
 
+function normalizePageInteger(value, name, minimum, maximum) {
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < minimum || number > maximum) {
+    throw new RetrievalCaptureError(`${name} must be between ${minimum} and ${maximum}`);
+  }
+  return number;
+}
+
 async function* readJsonLines(filePath) {
   const fileStream = createReadStream(filePath);
   const input = filePath.endsWith('.gz') ? fileStream.pipe(createGunzip()) : fileStream;
   const lines = createInterface({ input, crlfDelay: Infinity });
+  let index = 0;
   for await (const line of lines) {
     if (line) {
-      yield line;
+      yield { index, text: line };
+      index += 1;
     }
   }
 }

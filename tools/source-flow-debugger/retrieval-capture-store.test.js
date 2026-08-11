@@ -6,6 +6,7 @@ import test from 'node:test';
 import { gzipSync } from 'node:zlib';
 import {
   readRetrievalCaptureRecord,
+  readRetrievalCapturePage,
   readRetrievalCaptureSummary,
   retrievalStateForBucketPath,
   RetrievalCaptureError,
@@ -87,6 +88,24 @@ test('maps local retrieval results onto exact and parent bucket paths', async ()
       validationStatus: 'not_run',
     });
     assert.equal(retrievalStateForBucketPath(summary, 'repositories/unprocessed'), null);
+  }));
+
+test('pages through saved chunk search state without rerunning retrieval', async () =>
+  withCapture(async ({ captureDirectory, repository, records }) => {
+    const firstPage = await readRetrievalCapturePage(
+      { repository, offset: 0, limit: 1 },
+      { captureDirectory },
+    );
+    assert.equal(firstPage.nextOffset, 1);
+    assert.equal(firstPage.complete, false);
+    assert.deepEqual(firstPage.records, [records[0]]);
+
+    const secondPage = await readRetrievalCapturePage(
+      { repository, offset: firstPage.nextOffset, limit: 1 },
+      { captureDirectory },
+    );
+    assert.equal(secondPage.complete, true);
+    assert.deepEqual(secondPage.records, [records[1]]);
   }));
 
 test('rejects an out-of-range saved record index', async () =>
