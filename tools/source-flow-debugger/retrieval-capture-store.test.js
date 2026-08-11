@@ -61,7 +61,7 @@ async function withMixedCapture(callback) {
   const inventory = [
     {
       chunkId: 'a'.repeat(64),
-      sourceFile: `${repository}/first.gd`,
+      sourceFile: `${repository}/godot/addons/first.gd`,
       lineRange: 'L1',
       chunkKind: 'function',
       chunkSource: 'ast',
@@ -70,7 +70,7 @@ async function withMixedCapture(callback) {
     },
     {
       chunkId: 'b'.repeat(64),
-      sourceFile: `${repository}/second.gd`,
+      sourceFile: `${repository}/godot/addons/second.gd`,
       lineRange: 'L2',
       chunkKind: 'function',
       chunkSource: 'ast',
@@ -79,7 +79,7 @@ async function withMixedCapture(callback) {
     },
     {
       chunkId: 'c'.repeat(64),
-      sourceFile: `${repository}/third.gd`,
+      sourceFile: `${repository}/assets/third.gd`,
       lineRange: 'L3',
       chunkKind: 'function',
       chunkSource: 'ast',
@@ -140,6 +140,8 @@ test('maps local retrieval results onto exact and parent bucket paths', async ()
     const summary = await readRetrievalCaptureSummary({ captureDirectory });
     assert.deepEqual(retrievalStateForBucketPath(summary, repository), {
       match: 'exact',
+      repository,
+      sourcePrefix: null,
       status: 'completed',
       repositoryCount: 1,
       searchedChunks: 2,
@@ -149,6 +151,19 @@ test('maps local retrieval results onto exact and parent bucket paths', async ()
     });
     assert.deepEqual(retrievalStateForBucketPath(summary, 'repositories/owner/project'), {
       match: 'descendant',
+      repository: null,
+      sourcePrefix: null,
+      status: 'completed',
+      repositoryCount: 1,
+      searchedChunks: 2,
+      discoveredChunks: 0,
+      failedChunks: 0,
+      validationStatus: 'not_run',
+    });
+    assert.deepEqual(retrievalStateForBucketPath(summary, `${repository}/godot/addons`), {
+      match: 'subtree',
+      repository,
+      sourcePrefix: `${repository}/godot/addons`,
       status: 'completed',
       repositoryCount: 1,
       searchedChunks: 2,
@@ -196,6 +211,23 @@ test('restores searched and untouched chunks in one ordered page', async () =>
     );
     assert.equal(page.records[0].retrieval.retrievalJsonl, '{"saved":true}');
     assert.equal(page.records[1].retrieval, null);
+  }));
+
+test('filters restored cards to a browsed repository subdirectory', async () =>
+  withMixedCapture(async ({ captureDirectory, repository }) => {
+    const sourcePrefix = `${repository}/godot/addons`;
+    const page = await readRetrievalCapturePage(
+      { repository, sourcePrefix, offset: 0, limit: 20 },
+      { captureDirectory },
+    );
+    assert.equal(page.sourcePrefix, sourcePrefix);
+    assert.equal(page.chunkCount, 2);
+    assert.equal(page.searchedChunkCount, 1);
+    assert.equal(page.pendingChunkCount, 1);
+    assert.deepEqual(
+      page.records.map((record) => record.sourceFile),
+      [`${sourcePrefix}/first.gd`, `${sourcePrefix}/second.gd`],
+    );
   }));
 
 test('persists a newly searched chunk and its Qwen response as a local override', async () =>

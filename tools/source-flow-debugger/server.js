@@ -127,6 +127,7 @@ const server = createServer(async (request, response) => {
       const body = await readJsonBody(request);
       const result = await readRetrievalCapturePage({
         repository: body.repository,
+        sourcePrefix: body.sourcePrefix,
         offset: body.offset,
         limit: body.limit,
       });

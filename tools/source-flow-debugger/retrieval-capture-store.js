@@ -12,7 +12,8 @@ const DEFAULT_CAPTURE_DIRECTORY = path.resolve(
   'outputs/source-flow-reports/2026-08-11-bucket-retrieval',
 );
 const MAX_PAGE_RECORDS = 50;
-let captureRecordCache = null;
+const MAX_CAPTURE_RECORD_CACHES = 16;
+const captureRecordCaches = new Map();
 
 export class RetrievalCaptureError extends Error {
   constructor(message, statusCode = 400) {
@@ -70,9 +71,18 @@ export function retrievalStateForBucketPath(summary, directoryPath) {
   const exactRepository = repositories.find(
     (repository) => repository.repository === normalizedPath,
   );
+  const containingRepository = exactRepository
+    ? null
+    : repositories.find((repository) =>
+        normalizedPath.startsWith(`${repository.repository}/`),
+      );
   const matchedRepositories = exactRepository
     ? [exactRepository]
-    : repositories.filter((repository) => repository.repository.startsWith(`${normalizedPath}/`));
+    : containingRepository
+      ? [containingRepository]
+      : repositories.filter((repository) =>
+          repository.repository.startsWith(`${normalizedPath}/`),
+        );
   if (matchedRepositories.length === 0) {
     return null;
   }
@@ -80,7 +90,9 @@ export function retrievalStateForBucketPath(summary, directoryPath) {
     (repository) => repository.status === 'completed' && repository.available,
   );
   return {
-    match: exactRepository ? 'exact' : 'descendant',
+    match: exactRepository ? 'exact' : containingRepository ? 'subtree' : 'descendant',
+    repository: exactRepository?.repository ?? containingRepository?.repository ?? null,
+    sourcePrefix: containingRepository ? normalizedPath : null,
     status: completed ? 'completed' : 'incomplete',
     repositoryCount: matchedRepositories.length,
     searchedChunks: matchedRepositories.reduce(
@@ -137,7 +149,7 @@ export async function readRetrievalCaptureRecord({ repository, index }, options 
 }
 
 export async function readRetrievalCapturePage(
-  { repository, offset = 0, limit = 20 },
+  { repository, sourcePrefix = '', offset = 0, limit = 20 },
   options = {},
 ) {
   const captureDirectory = resolveCaptureDirectory(options.captureDirectory);
@@ -148,6 +160,7 @@ export async function readRetrievalCapturePage(
   }
   const normalizedOffset = normalizePageInteger(offset, 'offset', 0, Number.MAX_SAFE_INTEGER);
   const normalizedLimit = normalizePageInteger(limit, 'limit', 1, MAX_PAGE_RECORDS);
+  const normalizedSourcePrefix = normalizeCaptureSourcePrefix(repository, sourcePrefix);
   const searchedChunkCount =
     Number(repositoryState.searchedChunks ?? 0) +
     (await countManualSearchAdditions(
@@ -161,6 +174,17 @@ export async function readRetrievalCapturePage(
     captureDirectory,
     repositoryState.inventoryFile,
   );
+  if (normalizedSourcePrefix) {
+    return readFilteredRetrievalCapturePage({
+      repository,
+      sourcePrefix: normalizedSourcePrefix,
+      inventoryPath,
+      outputPath: resolveOutputPath(captureDirectory, repositoryState.outputFile),
+      manualOutputPath: manualOutputPathFor(captureDirectory, repositoryState.outputFile),
+      offset: normalizedOffset,
+      limit: normalizedLimit,
+    });
+  }
   const chunkCount = inventoryPath ? discoveredChunkCount : searchedChunkCount;
   if (normalizedOffset > chunkCount) {
     throw new RetrievalCaptureError(`offset must be between 0 and ${chunkCount}`);
@@ -236,7 +260,7 @@ export async function saveRetrievalCaptureRecord({ repository, record }, options
     manualSearchAdded: existingRecord?.manualSearchAdded === true || !existingRecord,
   });
   await appendFile(manualOutputPath, `${JSON.stringify(normalizedRecord)}\n`, 'utf8');
-  captureRecordCache = null;
+  captureRecordCaches.clear();
   return {
     repository,
     chunkId: normalizedRecord.chunkId,
@@ -285,6 +309,72 @@ async function countManualSearchAdditions(manualOutputPath) {
   return [...records.values()].filter((record) => record.manualSearchAdded === true).length;
 }
 
+async function readFilteredRetrievalCapturePage({
+  repository,
+  sourcePrefix,
+  inventoryPath,
+  outputPath,
+  manualOutputPath,
+  offset,
+  limit,
+}) {
+  await ensureReadable(outputPath);
+  const savedRecords = await readCaptureRecordMap(outputPath, manualOutputPath);
+  const orderedRecords = inventoryPath
+    ? mergeInventoryWithSavedRecords(
+        [...(await readCaptureRecordMap(inventoryPath, null)).values()],
+        savedRecords,
+      )
+    : [...savedRecords.values()].map((record) => ({ ...record, state: 'searched' }));
+  const filteredRecords = orderedRecords.filter((record) =>
+    captureRecordMatchesSourcePrefix(record, sourcePrefix),
+  );
+  if (offset > filteredRecords.length) {
+    throw new RetrievalCaptureError(`offset must be between 0 and ${filteredRecords.length}`);
+  }
+  const records = filteredRecords.slice(offset, offset + limit);
+  const nextOffset = offset + records.length;
+  const searchedChunkCount = filteredRecords.filter((record) => record.retrieval).length;
+  const sourceFiles = new Set(filteredRecords.map((record) => record.sourceFile).filter(Boolean));
+  return {
+    repository,
+    sourcePrefix,
+    offset,
+    nextOffset,
+    complete: nextOffset >= filteredRecords.length,
+    chunkCount: filteredRecords.length,
+    searchedChunkCount,
+    pendingChunkCount: filteredRecords.length - searchedChunkCount,
+    failedChunkCount: 0,
+    summary: {
+      fileCount: sourceFiles.size,
+      includedFileCount: sourceFiles.size,
+      excludedFileCount: 0,
+      chunkCount: filteredRecords.length,
+      astChunkCount: null,
+      directChunkCount: null,
+      retrieverInputCount: filteredRecords.length,
+    },
+    records,
+  };
+}
+
+function normalizeCaptureSourcePrefix(repository, sourcePrefix) {
+  const normalized = String(sourcePrefix ?? '').replace(/\/+$/u, '');
+  if (!normalized || normalized === repository) {
+    return '';
+  }
+  if (!normalized.startsWith(`${repository}/`)) {
+    throw new RetrievalCaptureError('sourcePrefix must be inside the saved repository');
+  }
+  return normalized;
+}
+
+function captureRecordMatchesSourcePrefix(record, sourcePrefix) {
+  const sourceFile = String(record.sourceFile ?? '').replace(/\/+$/u, '');
+  return sourceFile === sourcePrefix || sourceFile.startsWith(`${sourcePrefix}/`);
+}
+
 function mergeInventoryWithSavedRecords(inventoryRecords, savedRecords) {
   return inventoryRecords.map((inventoryRecord) => {
     const savedRecord = savedRecords.get(String(inventoryRecord.chunkId ?? ''));
@@ -328,8 +418,11 @@ async function readCaptureRecordMap(outputPath, manualOutputPath) {
       }),
     )
   ).join('|');
-  if (captureRecordCache?.signature === signature) {
-    return captureRecordCache.records;
+  if (captureRecordCaches.has(signature)) {
+    const records = captureRecordCaches.get(signature);
+    captureRecordCaches.delete(signature);
+    captureRecordCaches.set(signature, records);
+    return records;
   }
   const records = new Map();
   for (const filePath of paths) {
@@ -350,7 +443,10 @@ async function readCaptureRecordMap(outputPath, manualOutputPath) {
       }
     }
   }
-  captureRecordCache = { signature, records };
+  captureRecordCaches.set(signature, records);
+  while (captureRecordCaches.size > MAX_CAPTURE_RECORD_CACHES) {
+    captureRecordCaches.delete(captureRecordCaches.keys().next().value);
+  }
   return records;
 }
 
