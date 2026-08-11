@@ -169,7 +169,7 @@
           </div>
           <p id="questionSearchStatus" class="provider-status"></p>
           <div id="questionSearchResults" class="question-results"></div>
-          <details class="question-stage-details">
+          <details class="question-stage-details" hidden>
             <summary>Hybrid Retrieval Stage Log</summary>
             <pre id="questionStageOutput"></pre>
           </details>
@@ -244,8 +244,8 @@
               </button>
               <button class="validate-button" type="button">Validate JSONL</button>
             </div>
-            <h3>Hybrid Retrieval Stage Log</h3>
-            <pre class="hybrid-retrieval-output"></pre>
+            <h3 hidden>Hybrid Retrieval Stage Log</h3>
+            <pre class="hybrid-retrieval-output" hidden></pre>
             <h3>Hybrid Retrieval Result JSONL</h3>
             <pre class="retrieval-output"></pre>
             <details>
