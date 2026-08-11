@@ -196,7 +196,7 @@ def load_source(payload: dict[str, Any]) -> dict[str, Any]:
 
         total_bytes += len(content)
         included.append({"path": file_path, "size": len(content)})
-        expanded_files.append(f"# {file_path}\n{text}")
+        expanded_files.append(f"# source-flow-file: {file_path}\n{text}")
 
     if not included:
         raise RequestError("none of the selected bucket files could be loaded", 422)

@@ -1,4 +1,5 @@
 const HEADER_RE = /^#\s+(.+?)\s*$/;
+const EXPLICIT_HEADER_RE = /^# source-flow-file:\s*(.+?)\s*$/;
 const PATHISH_RE = /(^|\/)[^/\s]+\.[A-Za-z0-9_+-]+$/;
 const GD_DECLARATION_RE =
   /^(?:@[\w.]+(?:\(.*\))?\s*)?(?:func|static\s+func|var|const|signal|enum|class_name|extends)\b/;
@@ -376,6 +377,10 @@ export function buildLlmPromptPreview(chunk, userPrompt) {
 }
 
 function readHeaderPath(lineText) {
+  const explicitMatch = lineText.match(EXPLICIT_HEADER_RE);
+  if (explicitMatch) {
+    return explicitMatch[1].trim();
+  }
   const match = lineText.match(HEADER_RE);
   if (!match) {
     return null;
@@ -592,8 +597,12 @@ function chunkBracketBlocks(file, fallbackKind) {
 function chunkLineWindows(file, windowSize) {
   const chunks = [];
   for (let startIndex = 0; startIndex < file.lines.length; startIndex += windowSize) {
-    const endIndex = Math.min(startIndex + windowSize - 1, file.lines.length - 1);
-    chunks.push(buildChunk(file, file.lines, startIndex, endIndex, 'direct', 'line_window'));
+    const rawEndIndex = Math.min(startIndex + windowSize - 1, file.lines.length - 1);
+    const endIndex = trimTrailingBlankLines(file.lines, startIndex, rawEndIndex);
+    const chunk = buildChunk(file, file.lines, startIndex, endIndex, 'direct', 'line_window');
+    if (chunk.text.trim()) {
+      chunks.push(chunk);
+    }
   }
   return chunks.map(({ endIndex: _endIndex, ...chunk }) => chunk);
 }

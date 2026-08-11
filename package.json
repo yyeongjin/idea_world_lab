@@ -16,6 +16,8 @@
     "source-flow:analyze": "node tools/source-flow-debugger/cli.js",
     "source-flow:hybrid-index": "node scripts/index_retrieval_embeddings.js",
     "source-flow:sqlite:audit": "node scripts/audit_godot_rag_sqlite.js",
+    "source-flow:bucket:capture": "node scripts/capture_bucket_retrieval.js",
+    "source-flow:bucket:audit": "node scripts/audit_bucket_retrieval.js",
     "source-flow:retrieval:evaluate": "node scripts/evaluate_source_flow_retrieval.js",
     "test:source-flow": "node --test tools/source-flow-debugger/*.test.js",
     "validation-debug:debug": "node tools/qwen-validation-debugger/server.js",

@@ -11,6 +11,22 @@ test('parses expanded source headers without sending headers to file body', () =
   assert.equal(player.sourceText.includes('# player.gd'), false);
 });
 
+test('preserves explicit bucket file boundaries for extensionless files', () => {
+  const files = parseExpandedSource(`# source-flow-file: repositories/example/LICENSE
+MIT License
+
+# source-flow-file: repositories/example/player.gd
+extends Node
+`);
+
+  assert.deepEqual(
+    files.map((file) => file.sourceFile),
+    ['repositories/example/LICENSE', 'repositories/example/player.gd'],
+  );
+  assert.equal(files[0].sourceText, 'MIT License\n');
+  assert.equal(files[1].sourceText, 'extends Node\n');
+});
+
 test('creates line-tracked GDScript chunks and raw retriever input', () => {
   const result = analyzeSourceFlow({
     sourceText: SAMPLE_INPUT,
@@ -83,6 +99,19 @@ test('does not emit reversed line ranges for header-only files', () => {
 
   assert.equal(emptyFile.lineRange, null);
   assert.equal(emptyFile.excluded, true);
+});
+
+test('does not emit an empty trailing line-window chunk', () => {
+  const sourceText = [
+    '# source-flow-file: repositories/example/manifest.json',
+    ...Array.from({ length: 40 }, (_, index) => `{"index":${index}}`),
+    '',
+    '',
+  ].join('\n');
+  const result = analyzeSourceFlow({ sourceText });
+
+  assert.equal(result.chunks.length, 1);
+  assert.ok(result.chunks[0].retrieverInput.chunkText.trim());
 });
 
 test('does not inject a default Qwen prompt', () => {

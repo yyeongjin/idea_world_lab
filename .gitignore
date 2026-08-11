@@ -109,3 +109,6 @@ work/godot_rag/chunks/docs_chunks_v3.jsonl
 .translation-audit/
 scripts/__pycache__/
 .vercel
+
+# Source Flow retrieval captures can contain third-party source and large JSONL payloads.
+outputs/source-flow-reports/*-bucket-retrieval/
