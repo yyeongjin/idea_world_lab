@@ -3,10 +3,11 @@ import {
   buildLexicalAnchorQueries,
   buildLexicalWebsearchQuery,
   buildSearchDocument,
-  cosineSimilarity,
   TABLE_CONFIG,
   tokenizeCodeText,
 } from './retrieval.js';
+
+const sharedEmbeddingIndexes = new Map();
 
 export async function withSqliteDatabase(databasePath, callback, { readOnly = true } = {}) {
   const database = new DatabaseSync(databasePath, { readOnly });
@@ -117,65 +118,59 @@ function recordTitleMatchesAnchor(record, query) {
   return anchorTokens.every((token) => titleTokens.has(token));
 }
 
-export function loadEmbeddingCandidates(database, tables, model, queryVector, limit) {
+export function loadEmbeddingCandidates(
+  database,
+  tables,
+  model,
+  queryVector,
+  limit,
+  { cacheKey = null, cacheVersion = '' } = {},
+) {
   const candidates = [];
   const diagnostics = [];
+  const normalizedQuery = normalizeEmbeddingVector(queryVector);
+
+  if (cacheKey) {
+    pruneEmbeddingCandidateCache(cacheKey, cacheVersion);
+  }
 
   for (const table of tables) {
     const tableConfig = TABLE_CONFIG[table];
     if (!tableConfig) {
       throw new Error(`unsupported table: ${table}`);
     }
-    const counts = database
-      .prepare(
-        `SELECT COUNT(*) AS total_count,
-                SUM(CASE WHEN dimensions = ? THEN 1 ELSE 0 END) AS compatible_count
-         FROM record_embeddings AS embeddings
-         JOIN record_provenance AS provenance
-           ON provenance.table_name = embeddings.table_name
-          AND provenance.record_id = embeddings.record_id
-          AND provenance.verification_status = 'verified'
-         WHERE embeddings.table_name = ? AND embeddings.embedding_model = ?`,
-      )
-      .get(queryVector.length, table, model);
-    const rows = database
-      .prepare(
-        `SELECT embeddings.record_id, embeddings.vector, records.raw_json,
-                provenance.source_file, provenance.source_url, provenance.source_host,
-                provenance.declared_sha256, provenance.archive_sha256,
-                provenance.verification_status
-         FROM record_embeddings AS embeddings
-         JOIN ${tableConfig.tableName} AS records
-           ON records.${tableConfig.idColumn} = embeddings.record_id
-         JOIN record_provenance AS provenance
-           ON provenance.table_name = embeddings.table_name
-          AND provenance.record_id = embeddings.record_id
-          AND provenance.verification_status = 'verified'
-         WHERE embeddings.table_name = ? AND embeddings.embedding_model = ?
-           AND embeddings.dimensions = ?
-         ORDER BY embeddings.record_id`,
-      )
-      .iterate(table, model, queryVector.length);
-    let compatibleCount = 0;
-    for (const row of rows) {
-      compatibleCount += 1;
-      const document = buildSearchDocument(table, JSON.parse(row.raw_json));
+    const indexKey = cacheKey
+      ? [cacheKey, cacheVersion, table, model, queryVector.length].join('\0')
+      : null;
+    let embeddingIndex = indexKey ? sharedEmbeddingIndexes.get(indexKey) : null;
+    if (!embeddingIndex) {
+      embeddingIndex = loadEmbeddingTableIndex(
+        database,
+        table,
+        tableConfig,
+        model,
+        queryVector.length,
+      );
+      if (indexKey) {
+        sharedEmbeddingIndexes.set(indexKey, embeddingIndex);
+      }
+    }
+    for (const row of embeddingIndex.rows) {
       insertRankedCandidate(
         candidates,
         {
-          ...document,
-          provenance: provenanceFromRow(row),
-          embeddingScore: cosineSimilarity(queryVector, decodeFloat32Vector(row.vector)),
+          ...row.document,
+          provenance: row.provenance,
+          embeddingScore: dotNormalizedVectors(normalizedQuery, row.vector),
         },
         limit,
       );
     }
-    const totalCount = Number(counts.total_count);
     diagnostics.push({
       table,
-      status: compatibleCount === 0 ? 'skipped' : 'completed',
-      count: compatibleCount,
-      incompatibleCount: totalCount - compatibleCount,
+      status: embeddingIndex.rows.length === 0 ? 'skipped' : 'completed',
+      count: embeddingIndex.rows.length,
+      incompatibleCount: embeddingIndex.totalCount - embeddingIndex.rows.length,
     });
   }
 
@@ -185,6 +180,104 @@ export function loadEmbeddingCandidates(database, tables, model, queryVector, li
       .slice(0, limit)
       .map((candidate, index) => ({ ...candidate, embeddingRank: index + 1 })),
   };
+}
+
+export function clearEmbeddingCandidateCache(cacheKey = null) {
+  if (!cacheKey) {
+    sharedEmbeddingIndexes.clear();
+    return;
+  }
+  const prefix = `${cacheKey}\0`;
+  for (const key of sharedEmbeddingIndexes.keys()) {
+    if (key.startsWith(prefix)) {
+      sharedEmbeddingIndexes.delete(key);
+    }
+  }
+}
+
+function pruneEmbeddingCandidateCache(cacheKey, cacheVersion) {
+  const prefix = `${cacheKey}\0`;
+  const currentPrefix = `${cacheKey}\0${cacheVersion}\0`;
+  for (const key of sharedEmbeddingIndexes.keys()) {
+    if (key.startsWith(prefix) && !key.startsWith(currentPrefix)) {
+      sharedEmbeddingIndexes.delete(key);
+    }
+  }
+}
+
+function loadEmbeddingTableIndex(database, table, tableConfig, model, dimensions) {
+  const counts = database
+    .prepare(
+      `SELECT COUNT(*) AS total_count
+       FROM record_embeddings AS embeddings
+       JOIN record_provenance AS provenance
+         ON provenance.table_name = embeddings.table_name
+        AND provenance.record_id = embeddings.record_id
+        AND provenance.verification_status = 'verified'
+       WHERE embeddings.table_name = ? AND embeddings.embedding_model = ?`,
+    )
+    .get(table, model);
+  const rows = database
+    .prepare(
+      `SELECT embeddings.record_id, embeddings.vector, records.raw_json,
+              provenance.source_file, provenance.source_url, provenance.source_host,
+              provenance.declared_sha256, provenance.archive_sha256,
+              provenance.verification_status
+       FROM record_embeddings AS embeddings
+       JOIN ${tableConfig.tableName} AS records
+         ON records.${tableConfig.idColumn} = embeddings.record_id
+       JOIN record_provenance AS provenance
+         ON provenance.table_name = embeddings.table_name
+        AND provenance.record_id = embeddings.record_id
+        AND provenance.verification_status = 'verified'
+       WHERE embeddings.table_name = ? AND embeddings.embedding_model = ?
+         AND embeddings.dimensions = ?
+       ORDER BY embeddings.record_id`,
+    )
+    .iterate(table, model, dimensions);
+
+  const indexedRows = [];
+  for (const row of rows) {
+    indexedRows.push({
+      document: buildSearchDocument(table, JSON.parse(row.raw_json)),
+      provenance: provenanceFromRow(row),
+      vector: normalizeEmbeddingVector(decodeFloat32Vector(row.vector)),
+    });
+  }
+  return { totalCount: Number(counts.total_count), rows: indexedRows };
+}
+
+function normalizeEmbeddingVector(vector) {
+  if (!Array.isArray(vector) && !(vector instanceof Float32Array)) {
+    throw new Error('embedding vector must be an array');
+  }
+  let magnitudeSquared = 0;
+  for (const value of vector) {
+    if (!Number.isFinite(value)) {
+      throw new Error('embedding vectors must contain finite numbers');
+    }
+    magnitudeSquared += value * value;
+  }
+  const normalized = new Float32Array(vector.length);
+  if (magnitudeSquared === 0) {
+    return normalized;
+  }
+  const magnitude = Math.sqrt(magnitudeSquared);
+  for (let index = 0; index < vector.length; index += 1) {
+    normalized[index] = vector[index] / magnitude;
+  }
+  return normalized;
+}
+
+function dotNormalizedVectors(left, right) {
+  if (left.length !== right.length) {
+    throw new Error('embedding vectors must have the same dimensions');
+  }
+  let score = 0;
+  for (let index = 0; index < left.length; index += 1) {
+    score += left[index] * right[index];
+  }
+  return score;
 }
 
 function insertRankedCandidate(candidates, candidate, limit) {

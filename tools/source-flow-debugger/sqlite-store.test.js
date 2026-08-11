@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import {
+  clearEmbeddingCandidateCache,
   decodeFloat32Vector,
   encodeFloat32Vector,
   loadEmbeddingCandidates,
@@ -203,6 +204,81 @@ test('stores Float32 vectors and ranks SQLite embedding rows by cosine similarit
       },
     ]);
   } finally {
+    database.close();
+  }
+});
+
+test('reuses normalized embedding rows until the SQLite snapshot version changes', () => {
+  const database = createTestDatabase();
+  try {
+    const secondRecord = {
+      chunk_id: 'second',
+      heading: 'Second vector',
+      content: 'A second candidate.',
+      code_blocks: [],
+      language_tags: [],
+      godot_version_tags: [],
+      api_symbols: [],
+      metadata: {},
+    };
+    insertDocsChunk(database, secondRecord);
+    const insertEmbedding = database.prepare(
+      `INSERT INTO record_embeddings
+       (table_name, record_id, embedding_model, dimensions, content_sha256, vector)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    );
+    insertEmbedding.run(
+      'docs_chunks',
+      'direct',
+      'test-model',
+      2,
+      'direct-hash',
+      encodeFloat32Vector([1, 0]),
+    );
+    insertEmbedding.run(
+      'docs_chunks',
+      'second',
+      'test-model',
+      2,
+      'second-hash',
+      encodeFloat32Vector([0, 1]),
+    );
+
+    const options = { cacheKey: 'test-database', cacheVersion: 'v1' };
+    const first = loadEmbeddingCandidates(
+      database,
+      ['docs_chunks'],
+      'test-model',
+      [1, 0],
+      1,
+      options,
+    );
+    assert.equal(first.candidates[0].id, 'direct');
+
+    database
+      .prepare('UPDATE record_embeddings SET vector = ? WHERE record_id = ?')
+      .run(encodeFloat32Vector([0, 1]), 'direct');
+    database
+      .prepare('UPDATE record_embeddings SET vector = ? WHERE record_id = ?')
+      .run(encodeFloat32Vector([1, 0]), 'second');
+
+    const cached = loadEmbeddingCandidates(
+      database,
+      ['docs_chunks'],
+      'test-model',
+      [1, 0],
+      1,
+      options,
+    );
+    assert.equal(cached.candidates[0].id, 'direct');
+
+    const refreshed = loadEmbeddingCandidates(database, ['docs_chunks'], 'test-model', [1, 0], 1, {
+      ...options,
+      cacheVersion: 'v2',
+    });
+    assert.equal(refreshed.candidates[0].id, 'second');
+  } finally {
+    clearEmbeddingCandidateCache('test-database');
     database.close();
   }
 });

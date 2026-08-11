@@ -4,6 +4,7 @@
 
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
+import { statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
@@ -30,6 +31,7 @@ import {
   tokenizeCodeText,
 } from './retrieval.js';
 import {
+  clearEmbeddingCandidateCache,
   loadEmbeddingCandidates,
   loadTableDocuments,
   readDatasetSummary,
@@ -316,6 +318,9 @@ function startEmbeddingIndex(body) {
     };
   });
   child.on('exit', (exitCode) => {
+    if (exitCode === 0) {
+      clearEmbeddingCandidateCache(resolveDatabasePath());
+    }
     embeddingIndexJob = {
       ...embeddingIndexJob,
       status: exitCode === 0 ? 'completed' : 'failed',
@@ -909,6 +914,8 @@ async function retrieveWithHybridRetrieval(body, { mode = 'code', signal } = {})
 
     const embeddingStage = await runEmbeddingStage({
       database,
+      databaseCacheKey: databasePath,
+      databaseCacheVersion: databaseSnapshotVersion(databasePath),
       tables,
       chunkText: retrievalQuery,
       config,
@@ -1036,7 +1043,15 @@ async function retrieveWithHybridRetrieval(body, { mode = 'code', signal } = {})
   });
 }
 
-async function runEmbeddingStage({ database, tables, chunkText, config, signal }) {
+async function runEmbeddingStage({
+  database,
+  databaseCacheKey,
+  databaseCacheVersion,
+  tables,
+  chunkText,
+  config,
+  signal,
+}) {
   const indexStatus = readEmbeddingIndexStatus(database, tables, config.embeddingModel);
   if (indexStatus.count === 0) {
     return emptyStage(
@@ -1080,6 +1095,10 @@ async function runEmbeddingStage({ database, tables, chunkText, config, signal }
       config.embeddingModel,
       vector,
       HYBRID_RETRIEVAL_CANDIDATE_LIMIT,
+      {
+        cacheKey: databaseCacheKey,
+        cacheVersion: databaseCacheVersion,
+      },
     );
 
     if (rankedCandidates.length === 0) {
@@ -1107,6 +1126,11 @@ async function runEmbeddingStage({ database, tables, chunkText, config, signal }
       errorType: error.name,
     };
   }
+}
+
+function databaseSnapshotVersion(databasePath) {
+  const stats = statSync(databasePath);
+  return `${stats.size}:${stats.mtimeMs}`;
 }
 
 async function runRerankerStage({
