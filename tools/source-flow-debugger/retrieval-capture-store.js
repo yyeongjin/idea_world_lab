@@ -244,6 +244,175 @@ export async function readRetrievalCapturePage(
   };
 }
 
+export async function readRetrievalCapturePathPage(
+  { directoryPath, offset = 0, limit = 20 },
+  options = {},
+) {
+  const captureDirectory = resolveCaptureDirectory(options.captureDirectory);
+  const manifest = await readManifest(captureDirectory);
+  const normalizedDirectoryPath = String(directoryPath ?? '').replace(/\/+$/u, '');
+  if (!normalizedDirectoryPath) {
+    throw new RetrievalCaptureError('directoryPath is required');
+  }
+  const normalizedOffset = normalizePageInteger(offset, 'offset', 0, Number.MAX_SAFE_INTEGER);
+  const normalizedLimit = normalizePageInteger(limit, 'limit', 1, MAX_PAGE_RECORDS);
+  const repositoryStates = Object.values(manifest.repositories ?? {}).filter((repositoryState) => {
+    const repository = String(repositoryState.repository ?? '');
+    return (
+      repository === normalizedDirectoryPath ||
+      repository.startsWith(`${normalizedDirectoryPath}/`) ||
+      normalizedDirectoryPath.startsWith(`${repository}/`)
+    );
+  });
+  if (repositoryStates.length === 0) {
+    throw new RetrievalCaptureError('no saved retrieval state below this directory', 404);
+  }
+
+  const containingRepository = repositoryStates.find((repositoryState) =>
+    normalizedDirectoryPath.startsWith(`${repositoryState.repository}/`),
+  );
+  if (!containingRepository) {
+    return readParentRetrievalCapturePage({
+      captureDirectory,
+      directoryPath: normalizedDirectoryPath,
+      repositoryStates,
+      offset: normalizedOffset,
+      limit: normalizedLimit,
+    });
+  }
+
+  const allRecords = [];
+  for (const repositoryState of repositoryStates) {
+    const repository = String(repositoryState.repository);
+    const sourcePrefix = normalizedDirectoryPath.startsWith(`${repository}/`)
+      ? normalizedDirectoryPath
+      : '';
+    // Repository captures are independent append-only streams and retain manifest order.
+    // eslint-disable-next-line no-await-in-loop
+    const records = await readAllRepositoryDisplayRecords(captureDirectory, repositoryState);
+    allRecords.push(
+      ...records
+        .filter((record) => !sourcePrefix || captureRecordMatchesSourcePrefix(record, sourcePrefix))
+        .map((record) => ({ ...record, repository: record.repository || repository })),
+    );
+  }
+  if (normalizedOffset > allRecords.length) {
+    throw new RetrievalCaptureError(`offset must be between 0 and ${allRecords.length}`);
+  }
+  const records = allRecords.slice(normalizedOffset, normalizedOffset + normalizedLimit);
+  const nextOffset = normalizedOffset + records.length;
+  const searchedChunkCount = allRecords.filter((record) => record.retrieval).length;
+  const sourceFiles = new Set(allRecords.map((record) => record.sourceFile).filter(Boolean));
+  return {
+    directoryPath: normalizedDirectoryPath,
+    offset: normalizedOffset,
+    nextOffset,
+    complete: nextOffset >= allRecords.length,
+    chunkCount: allRecords.length,
+    searchedChunkCount,
+    pendingChunkCount: allRecords.length - searchedChunkCount,
+    failedChunkCount: repositoryStates.reduce(
+      (total, repositoryState) => total + Number(repositoryState.failedChunks ?? 0),
+      0,
+    ),
+    summary: {
+      fileCount: sourceFiles.size,
+      includedFileCount: sourceFiles.size,
+      excludedFileCount: 0,
+      chunkCount: allRecords.length,
+      astChunkCount: null,
+      directChunkCount: null,
+      retrieverInputCount: allRecords.length,
+    },
+    records,
+  };
+}
+
+async function readParentRetrievalCapturePage({
+  captureDirectory,
+  directoryPath,
+  repositoryStates,
+  offset,
+  limit,
+}) {
+  const metadataPages = await Promise.all(
+    repositoryStates.map((repositoryState) =>
+      readRetrievalCapturePage(
+        { repository: repositoryState.repository, offset: 0, limit: 1 },
+        { captureDirectory },
+      ),
+    ),
+  );
+  const chunkCount = metadataPages.reduce((total, page) => total + page.chunkCount, 0);
+  if (offset > chunkCount) {
+    throw new RetrievalCaptureError(`offset must be between 0 and ${chunkCount}`);
+  }
+
+  const records = [];
+  let remainingOffset = offset;
+  let remainingLimit = limit;
+  for (let index = 0; index < metadataPages.length && remainingLimit > 0; index += 1) {
+    const metadata = metadataPages[index];
+    if (remainingOffset >= metadata.chunkCount) {
+      remainingOffset -= metadata.chunkCount;
+      continue;
+    }
+    const repository = String(repositoryStates[index].repository);
+    // Each repository is paged independently so a parent directory can render immediately.
+    // eslint-disable-next-line no-await-in-loop
+    const page = await readRetrievalCapturePage(
+      {
+        repository,
+        offset: remainingOffset,
+        limit: Math.min(remainingLimit, MAX_PAGE_RECORDS),
+      },
+      { captureDirectory },
+    );
+    records.push(
+      ...page.records.map((record) => ({ ...record, repository: record.repository || repository })),
+    );
+    remainingLimit -= page.records.length;
+    remainingOffset = 0;
+  }
+
+  const nextOffset = offset + records.length;
+  return {
+    directoryPath,
+    offset,
+    nextOffset,
+    complete: nextOffset >= chunkCount,
+    chunkCount,
+    searchedChunkCount: metadataPages.reduce(
+      (total, page) => total + page.searchedChunkCount,
+      0,
+    ),
+    pendingChunkCount: metadataPages.reduce(
+      (total, page) => total + page.pendingChunkCount,
+      0,
+    ),
+    failedChunkCount: metadataPages.reduce(
+      (total, page) => total + page.failedChunkCount,
+      0,
+    ),
+    summary: {
+      fileCount: metadataPages.reduce((total, page) => total + page.summary.fileCount, 0),
+      includedFileCount: metadataPages.reduce(
+        (total, page) => total + page.summary.includedFileCount,
+        0,
+      ),
+      excludedFileCount: metadataPages.reduce(
+        (total, page) => total + page.summary.excludedFileCount,
+        0,
+      ),
+      chunkCount,
+      astChunkCount: null,
+      directChunkCount: null,
+      retrieverInputCount: chunkCount,
+    },
+    records,
+  };
+}
+
 export async function saveRetrievalCaptureRecord({ repository, record }, options = {}) {
   const captureDirectory = resolveCaptureDirectory(options.captureDirectory);
   const manifest = await readManifest(captureDirectory);
@@ -318,14 +487,11 @@ async function readFilteredRetrievalCapturePage({
   offset,
   limit,
 }) {
-  await ensureReadable(outputPath);
-  const savedRecords = await readCaptureRecordMap(outputPath, manualOutputPath);
-  const orderedRecords = inventoryPath
-    ? mergeInventoryWithSavedRecords(
-        [...(await readCaptureRecordMap(inventoryPath, null)).values()],
-        savedRecords,
-      )
-    : [...savedRecords.values()].map((record) => ({ ...record, state: 'searched' }));
+  const orderedRecords = await readDisplayRecords({
+    outputPath,
+    manualOutputPath,
+    inventoryPath,
+  });
   const filteredRecords = orderedRecords.filter((record) =>
     captureRecordMatchesSourcePrefix(record, sourcePrefix),
   );
@@ -357,6 +523,29 @@ async function readFilteredRetrievalCapturePage({
     },
     records,
   };
+}
+
+async function readAllRepositoryDisplayRecords(captureDirectory, repositoryState) {
+  const outputPath = resolveOutputPath(captureDirectory, repositoryState.outputFile);
+  return readDisplayRecords({
+    outputPath,
+    manualOutputPath: manualOutputPathFor(captureDirectory, repositoryState.outputFile),
+    inventoryPath: await resolveOptionalOutputPath(
+      captureDirectory,
+      repositoryState.inventoryFile,
+    ),
+  });
+}
+
+async function readDisplayRecords({ outputPath, manualOutputPath, inventoryPath }) {
+  await ensureReadable(outputPath);
+  const savedRecords = await readCaptureRecordMap(outputPath, manualOutputPath);
+  return inventoryPath
+    ? mergeInventoryWithSavedRecords(
+        [...(await readCaptureRecordMap(inventoryPath, null)).values()],
+        savedRecords,
+      )
+    : [...savedRecords.values()].map((record) => ({ ...record, state: 'searched' }));
 }
 
 function normalizeCaptureSourcePrefix(repository, sourcePrefix) {

@@ -7,6 +7,7 @@ import { gzipSync } from 'node:zlib';
 import {
   readRetrievalCaptureRecord,
   readRetrievalCapturePage,
+  readRetrievalCapturePathPage,
   readRetrievalCaptureSummary,
   retrievalStateForBucketPath,
   RetrievalCaptureError,
@@ -192,6 +193,21 @@ test('pages through saved chunk search state without rerunning retrieval', async
     assert.deepEqual(secondPage.records, [{ ...records[1], state: 'searched' }]);
   }));
 
+test('restores descendant repository cards while browsing a parent path', async () =>
+  withCapture(async ({ captureDirectory, records }) => {
+    const page = await readRetrievalCapturePathPage(
+      { directoryPath: 'repositories', offset: 0, limit: 20 },
+      { captureDirectory },
+    );
+    assert.equal(page.chunkCount, 2);
+    assert.equal(page.searchedChunkCount, 2);
+    assert.deepEqual(
+      page.records.map((record) => record.chunkText),
+      records.map((record) => record.chunkText),
+    );
+    assert.ok(page.records.every((record) => record.repository));
+  }));
+
 test('restores searched and untouched chunks in one ordered page', async () =>
   withMixedCapture(async ({ captureDirectory, repository }) => {
     const page = await readRetrievalCapturePage(
@@ -228,6 +244,18 @@ test('filters restored cards to a browsed repository subdirectory', async () =>
       page.records.map((record) => record.sourceFile),
       [`${sourcePrefix}/first.gd`, `${sourcePrefix}/second.gd`],
     );
+  }));
+
+test('filters path restoration to the browsed repository subdirectory', async () =>
+  withMixedCapture(async ({ captureDirectory, repository }) => {
+    const directoryPath = `${repository}/godot/addons`;
+    const page = await readRetrievalCapturePathPage(
+      { directoryPath, offset: 0, limit: 20 },
+      { captureDirectory },
+    );
+    assert.equal(page.chunkCount, 2);
+    assert.equal(page.searchedChunkCount, 1);
+    assert.ok(page.records.every((record) => record.sourceFile.startsWith(directoryPath)));
   }));
 
 test('persists a newly searched chunk and its Qwen response as a local override', async () =>

@@ -60,8 +60,7 @@ let sourceBucketSelectionLimit = 200;
 let selectedBucketDirectory = '';
 let selectedBucketDirectoryStatus = null;
 let currentBucketDirectory = null;
-let restoredRetrievalRepository = '';
-let restoredRetrievalSourcePrefix = '';
+let restoredRetrievalDirectoryPath = '';
 let restoredRetrievalNextOffset = 0;
 let restoredRetrievalRequestId = 0;
 
@@ -178,18 +177,11 @@ async function connectSourceBucket(prefixOverride = null) {
     ]
       .filter(Boolean)
       .join(' · ');
-    if (
-      currentLocalState?.repository &&
-      (currentLocalState.match === 'exact' || currentLocalState.match === 'subtree')
-    ) {
-      await restoreRetrievalState(
-        currentLocalState.repository,
-        currentLocalState.sourcePrefix ?? '',
-      );
-    } else if (restoredRetrievalRepository) {
+    if (currentLocalState) {
+      await restoreRetrievalState(payload.prefix);
+    } else if (restoredRetrievalDirectoryPath) {
       restoredRetrievalRequestId += 1;
-      restoredRetrievalRepository = '';
-      restoredRetrievalSourcePrefix = '';
+      restoredRetrievalDirectoryPath = '';
       restoredRetrievalNextOffset = 0;
       summary.replaceChildren();
       debugOutput.replaceChildren();
@@ -558,10 +550,9 @@ function renderResult(result) {
   debugOutput.replaceChildren(...result.files.map(renderFile));
 }
 
-async function restoreRetrievalState(repository, sourcePrefix = '') {
+async function restoreRetrievalState(directoryPath) {
   const requestId = ++restoredRetrievalRequestId;
-  restoredRetrievalRepository = repository;
-  restoredRetrievalSourcePrefix = sourcePrefix;
+  restoredRetrievalDirectoryPath = directoryPath;
   restoredRetrievalNextOffset = 0;
   const loading = document.createElement('article');
   loading.className = 'empty-state';
@@ -569,7 +560,7 @@ async function restoreRetrievalState(repository, sourcePrefix = '') {
   summary.replaceChildren();
   debugOutput.replaceChildren(loading);
   try {
-    const payload = await fetchRestoredRetrievalPage(repository, sourcePrefix, 0);
+    const payload = await fetchRestoredRetrievalPage(directoryPath, 0);
     if (requestId !== restoredRetrievalRequestId) {
       return;
     }
@@ -582,10 +573,9 @@ async function restoreRetrievalState(repository, sourcePrefix = '') {
 }
 
 async function loadMoreRestoredRetrievalState() {
-  const repository = restoredRetrievalRepository;
-  const sourcePrefix = restoredRetrievalSourcePrefix;
+  const directoryPath = restoredRetrievalDirectoryPath;
   const offset = restoredRetrievalNextOffset;
-  if (!repository) {
+  if (!directoryPath) {
     return;
   }
   const button = debugOutput.querySelector('.restored-retrieval-more');
@@ -594,11 +584,8 @@ async function loadMoreRestoredRetrievalState() {
     button.textContent = 'Loading saved chunks...';
   }
   try {
-    const payload = await fetchRestoredRetrievalPage(repository, sourcePrefix, offset);
-    if (
-      repository === restoredRetrievalRepository &&
-      sourcePrefix === restoredRetrievalSourcePrefix
-    ) {
+    const payload = await fetchRestoredRetrievalPage(directoryPath, offset);
+    if (directoryPath === restoredRetrievalDirectoryPath) {
       renderRestoredRetrievalPage(payload, true);
     }
   } catch (error) {
@@ -609,13 +596,12 @@ async function loadMoreRestoredRetrievalState() {
   }
 }
 
-function fetchRestoredRetrievalPage(repository, sourcePrefix, offset) {
-  return fetchJson('/api/retrieval-capture/repository', {
+function fetchRestoredRetrievalPage(directoryPath, offset) {
+  return fetchJson('/api/retrieval-capture/path', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
-      repository,
-      sourcePrefix,
+      directoryPath,
       offset,
       limit: RESTORED_RETRIEVAL_PAGE_SIZE,
     }),
@@ -659,6 +645,7 @@ function restoredRecordsToFiles(records) {
       file.lineRange = `${file.chunks[0].lineRange} to ${record.lineRange}`;
     }
     file.chunks.push({
+      repository: record.repository,
       chunkId: record.chunkId,
       sourceFile: record.sourceFile,
       lineRange: record.lineRange,
@@ -1301,14 +1288,15 @@ function formatQwenValidation(payload) {
 }
 
 async function persistChunkState(chunk, node, validation = null) {
-  if (!restoredRetrievalRepository || !chunk.chunkId || !node.retrievalPayload) {
+  const repository = chunk.repository;
+  if (!repository || !chunk.chunkId || !node.retrievalPayload) {
     return;
   }
   await fetchJson('/api/retrieval-capture/record', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
-      repository: restoredRetrievalRepository,
+      repository,
       record: {
         chunkId: chunk.chunkId,
         sourceFile: chunk.sourceFile,

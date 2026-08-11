@@ -52,6 +52,7 @@ import {
 } from './source-directory-state.js';
 import {
   readRetrievalCapturePage,
+  readRetrievalCapturePathPage,
   readRetrievalCaptureSummary,
   retrievalStateForBucketPath,
   saveRetrievalCaptureRecord,
@@ -128,6 +129,17 @@ const server = createServer(async (request, response) => {
       const result = await readRetrievalCapturePage({
         repository: body.repository,
         sourcePrefix: body.sourcePrefix,
+        offset: body.offset,
+        limit: body.limit,
+      });
+      sendJson(response, result);
+      return;
+    }
+
+    if (request.method === 'POST' && request.url === '/api/retrieval-capture/path') {
+      const body = await readJsonBody(request);
+      const result = await readRetrievalCapturePathPage({
+        directoryPath: body.directoryPath,
         offset: body.offset,
         limit: body.limit,
       });
