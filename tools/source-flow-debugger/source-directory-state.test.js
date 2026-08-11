@@ -7,8 +7,10 @@ import {
   DirectoryStateError,
   readBucketDirectoryState,
   readLastBucket,
+  readRetrievalCaptureView,
   rememberBucket,
   saveBucketDirectoryState,
+  saveRetrievalCaptureView,
 } from './source-directory-state.js';
 
 function withTemporaryDatabase(callback) {
@@ -101,4 +103,20 @@ test('rejects unknown status values and root selection', () =>
         ),
       DirectoryStateError,
     );
+  }));
+
+test('persists the selected retrieval capture record', () =>
+  withTemporaryDatabase((options) => {
+    assert.deepEqual(readRetrievalCaptureView(options), {
+      repository: '',
+      index: 0,
+      updatedAt: null,
+    });
+    const saved = saveRetrievalCaptureView(
+      { repository: 'repositories/owner/project/revision', index: 42 },
+      options,
+    );
+    assert.equal(saved.repository, 'repositories/owner/project/revision');
+    assert.equal(saved.index, 42);
+    assert.deepEqual(readRetrievalCaptureView(options), saved);
   }));

@@ -47,6 +47,17 @@ const sourceBucketBreadcrumbs = document.querySelector('#sourceBucketBreadcrumbs
 const sourceBucketSelectedDirectory = document.querySelector('#sourceBucketSelectedDirectory');
 const sourceBucketDirectories = document.querySelector('#sourceBucketDirectories');
 const sourceBucketFiles = document.querySelector('#sourceBucketFiles');
+const savedRetrievalRepository = document.querySelector('#savedRetrievalRepository');
+const savedRetrievalIndex = document.querySelector('#savedRetrievalIndex');
+const savedRetrievalPrevious = document.querySelector('#savedRetrievalPrevious');
+const savedRetrievalNext = document.querySelector('#savedRetrievalNext');
+const savedRetrievalLoad = document.querySelector('#savedRetrievalLoad');
+const savedRetrievalStatus = document.querySelector('#savedRetrievalStatus');
+const savedRetrievalOutput = document.querySelector('#savedRetrievalOutput');
+const savedRetrievalChunkHeading = document.querySelector('#savedRetrievalChunkHeading');
+const savedRetrievalChunkText = document.querySelector('#savedRetrievalChunkText');
+const savedRetrievalStageLog = document.querySelector('#savedRetrievalStageLog');
+const savedRetrievalJsonl = document.querySelector('#savedRetrievalJsonl');
 const metricTemplate = document.querySelector('#metricTemplate');
 const fileTemplate = document.querySelector('#fileTemplate');
 const chunkTemplate = document.querySelector('#chunkTemplate');
@@ -59,6 +70,7 @@ let sourceBucketSelectionLimit = 200;
 let selectedBucketDirectory = '';
 let selectedBucketDirectoryStatus = null;
 let currentBucketDirectory = null;
+let savedRetrievalRepositories = new Map();
 
 loadConfiguration();
 
@@ -85,6 +97,15 @@ sourceBucketSelectDirectoryButton.addEventListener('click', selectCurrentBucketD
 sourceBucketListFilesButton.addEventListener('click', listSelectedBucketDirectoryFiles);
 sourceBucketSelectAllButton.addEventListener('click', toggleAllBucketFiles);
 sourceBucketLoadButton.addEventListener('click', loadSelectedBucketSource);
+savedRetrievalLoad.addEventListener('click', loadSavedRetrievalRecord);
+savedRetrievalPrevious.addEventListener('click', () => moveSavedRetrievalRecord(-1));
+savedRetrievalNext.addEventListener('click', () => moveSavedRetrievalRecord(1));
+savedRetrievalRepository.addEventListener('change', () => {
+  savedRetrievalIndex.value = '1';
+  updateSavedRetrievalControls();
+  loadSavedRetrievalRecord();
+});
+savedRetrievalIndex.addEventListener('change', loadSavedRetrievalRecord);
 questionInput.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
     searchQuestion();
@@ -161,6 +182,115 @@ async function connectSourceBucket() {
   } finally {
     sourceBucketConnectButton.disabled = false;
   }
+}
+
+async function loadSavedRetrievalCapture() {
+  try {
+    const payload = await fetchJson('/api/retrieval-capture');
+    const repositories = payload.repositories ?? [];
+    savedRetrievalRepositories = new Map(
+      repositories.map((repository) => [repository.repository, repository]),
+    );
+    savedRetrievalRepository.replaceChildren(
+      ...repositories.map((repository) => {
+        const option = document.createElement('option');
+        option.value = repository.repository;
+        option.textContent = `${repository.repository.split('/').slice(1, 3).join('/')} (${repository.chunkCount})`;
+        return option;
+      }),
+    );
+    if (repositories.length === 0) {
+      savedRetrievalStatus.textContent = 'No saved retrieval repositories found.';
+      updateSavedRetrievalControls();
+      return;
+    }
+    const selectedRepository = savedRetrievalRepositories.has(payload.selected?.repository)
+      ? payload.selected.repository
+      : repositories[0].repository;
+    savedRetrievalRepository.value = selectedRepository;
+    const repository = savedRetrievalRepositories.get(selectedRepository);
+    const selectedIndex = Math.min(
+      Math.max(0, Number(payload.selected?.index) || 0),
+      Math.max(0, repository.chunkCount - 1),
+    );
+    savedRetrievalIndex.value = String(selectedIndex + 1);
+    savedRetrievalStatus.textContent = [
+      `${payload.captureDate || 'saved capture'}`,
+      `${payload.status}`,
+      `${repositories.length} repositories`,
+      `${payload.chunkCount} searched chunks`,
+      `validation ${payload.validation?.status ?? 'not_run'}`,
+    ].join(' · ');
+    updateSavedRetrievalControls();
+    await loadSavedRetrievalRecord();
+  } catch (error) {
+    savedRetrievalStatus.textContent = `Saved retrieval capture unavailable: ${error.message}`;
+    updateSavedRetrievalControls();
+  }
+}
+
+async function loadSavedRetrievalRecord() {
+  const repositoryName = savedRetrievalRepository.value;
+  const repository = savedRetrievalRepositories.get(repositoryName);
+  if (!repository?.chunkCount) {
+    return;
+  }
+  const index = Math.min(
+    Math.max(0, Number(savedRetrievalIndex.value || 1) - 1),
+    repository.chunkCount - 1,
+  );
+  savedRetrievalIndex.value = String(index + 1);
+  savedRetrievalLoad.disabled = true;
+  savedRetrievalStatus.textContent = `Loading saved search ${index + 1}/${repository.chunkCount}...`;
+  try {
+    const payload = await fetchJson('/api/retrieval-capture/record', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ repository: repositoryName, index }),
+    });
+    renderSavedRetrievalRecord(payload);
+  } catch (error) {
+    savedRetrievalStatus.textContent = `Saved search unavailable: ${error.message}`;
+  } finally {
+    updateSavedRetrievalControls();
+  }
+}
+
+function renderSavedRetrievalRecord(payload) {
+  const record = payload.record;
+  savedRetrievalStatus.textContent = [
+    record.repository.split('/').slice(1, 3).join('/'),
+    `chunk ${payload.index + 1}/${payload.chunkCount}`,
+    `captured ${record.capturedAt}`,
+    'Qwen not run',
+  ].join(' · ');
+  savedRetrievalChunkHeading.textContent = [
+    record.sourceFile,
+    record.lineRange,
+    record.chunkKind,
+  ].join(' · ');
+  savedRetrievalChunkText.textContent = record.chunkText;
+  savedRetrievalStageLog.textContent = formatHybridRetrievalLog(record.retrieval);
+  savedRetrievalJsonl.textContent = record.retrieval?.retrievalJsonl || '(no saved JSONL)';
+  savedRetrievalOutput.hidden = false;
+}
+
+function moveSavedRetrievalRecord(offset) {
+  savedRetrievalIndex.value = String(Number(savedRetrievalIndex.value || 1) + offset);
+  loadSavedRetrievalRecord();
+}
+
+function updateSavedRetrievalControls() {
+  const repository = savedRetrievalRepositories.get(savedRetrievalRepository.value);
+  const chunkCount = repository?.chunkCount ?? 0;
+  const index = Math.min(Math.max(1, Number(savedRetrievalIndex.value || 1)), chunkCount || 1);
+  savedRetrievalIndex.min = '1';
+  savedRetrievalIndex.max = String(Math.max(1, chunkCount));
+  savedRetrievalIndex.disabled = chunkCount === 0;
+  savedRetrievalRepository.disabled = savedRetrievalRepositories.size === 0;
+  savedRetrievalLoad.disabled = chunkCount === 0;
+  savedRetrievalPrevious.disabled = chunkCount === 0 || index <= 1;
+  savedRetrievalNext.disabled = chunkCount === 0 || index >= chunkCount;
 }
 
 function renderBucketDirectory(payload) {
@@ -1122,6 +1252,7 @@ async function loadConfiguration() {
       embeddingIndexButton.disabled = true;
       pollEmbeddingIndex();
     }
+    await loadSavedRetrievalCapture();
   } catch (error) {
     datasetStatus.textContent = `SQLite snapshot unavailable: ${error.message}`;
     providerStatus.textContent = `Provider defaults unavailable: ${error.message}`;
@@ -1131,7 +1262,7 @@ async function loadConfiguration() {
 function formatHybridRetrievalLog(payload) {
   const stageOrder = ['bm25', 'embedding', 'union', 'reranker', 'validator'];
   const validationSkipped =
-    payload.validationSkipped === true || payload.stages.validator.status === 'skipped';
+    payload.validationSkipped === true || payload.stages?.validator?.status === 'skipped';
   const summaryLines = [
     `strategy=${payload.strategy} complete=${payload.complete}`,
     `retrieval_complete=${payload.retrievalComplete}`,
@@ -1141,7 +1272,7 @@ function formatHybridRetrievalLog(payload) {
   ];
   if (validationSkipped) {
     summaryLines.push(
-      `validation=skipped reason=${payload.stages.validator.reason ?? 'retrieval-only request'}`,
+      `validation=skipped reason=${payload.stages?.validator?.reason ?? 'retrieval-only request'}`,
     );
   } else {
     summaryLines.push(
@@ -1151,7 +1282,10 @@ function formatHybridRetrievalLog(payload) {
     );
   }
   for (const stageName of stageOrder) {
-    const stage = payload.stages[stageName];
+    const stage = payload.stages?.[stageName];
+    if (!stage) {
+      continue;
+    }
     summaryLines.push(
       `${stageName}: status=${stage.status} count=${
         stage.count ?? stage.candidates?.length ?? 0

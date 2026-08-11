@@ -165,6 +165,19 @@ BM25 또는 union fallback 자체가 정상 실행됐으면 retrieval은 완료�
 `failedStages`로 따로 구분한다. retrieval-only 요청에서는 validator를 실패로
 표시하지 않고 명시적으로 생략했다고 기록한다.
 
+### 저장된 검색 실행 다시 보기
+
+`Saved Retrieval Capture`는
+`outputs/source-flow-reports/2026-08-11-bucket-retrieval`에 저장된 압축
+레코드를 직접 읽는다. 저장소와 청크 번호를 선택하면 당시의 `chunkText`,
+BM25, embedding, union, reranker 단계 데이터와 최종 `retrievalJsonl`을
+재검색 없이 복원한다. 마지막으로 연 저장소와 청크 번호는 로컬 상태 SQLite에
+저장되어 새로고침 뒤에도 유지된다.
+
+이 레코드는 이후 Qwen 일괄 검증에서 `chunkText + retrievalJsonl` 입력으로
+그대로 사용할 수 있다. 이 경우 임베딩 검색과 reranker를 다시 호출하지 않고,
+Qwen 판정만 별도 결과로 저장한다.
+
 `Run current source retrieval audit`는 현재 소스의 모든 청크를 Qwen 없이
 BM25, embedding, union, reranker까지 실행한다. 반환 후보는 SQLite에서 다시
 조회해 레코드 존재 여부, `verified` provenance와 원문 JSON 일치 여부를

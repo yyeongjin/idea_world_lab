@@ -47,9 +47,15 @@ import {
 import {
   readBucketDirectoryState,
   readLastBucket,
+  readRetrievalCaptureView,
   rememberBucket,
   saveBucketDirectoryState,
+  saveRetrievalCaptureView,
 } from './source-directory-state.js';
+import {
+  readRetrievalCaptureRecord,
+  readRetrievalCaptureSummary,
+} from './retrieval-capture-store.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, 'public');
@@ -114,6 +120,25 @@ const server = createServer(async (request, response) => {
 
     if (request.method === 'GET' && request.url === '/api/embedding-index') {
       sendJson(response, publicEmbeddingIndexJob());
+      return;
+    }
+
+    if (request.method === 'GET' && request.url === '/api/retrieval-capture') {
+      sendJson(response, {
+        ...(await readRetrievalCaptureSummary()),
+        selected: readRetrievalCaptureView(),
+      });
+      return;
+    }
+
+    if (request.method === 'POST' && request.url === '/api/retrieval-capture/record') {
+      const body = await readJsonBody(request);
+      const result = await readRetrievalCaptureRecord({
+        repository: body.repository,
+        index: body.index,
+      });
+      saveRetrievalCaptureView({ repository: result.repository, index: result.index });
+      sendJson(response, result);
       return;
     }
 

@@ -82,6 +82,40 @@
           <div id="sourceBucketFiles" class="source-bucket-files"></div>
         </details>
 
+        <details class="settings-panel saved-retrieval-panel" open>
+          <summary>Saved Retrieval Capture</summary>
+          <div class="saved-retrieval-controls">
+            <label class="field">
+              <span>Repository</span>
+              <select id="savedRetrievalRepository"></select>
+            </label>
+            <label class="field compact-field">
+              <span>Chunk</span>
+              <input id="savedRetrievalIndex" type="number" min="1" value="1" />
+            </label>
+            <button id="savedRetrievalPrevious" type="button" title="Previous chunk" disabled>
+              &larr;
+            </button>
+            <button id="savedRetrievalNext" type="button" title="Next chunk" disabled>
+              &rarr;
+            </button>
+            <button id="savedRetrievalLoad" class="primary-action" type="button" disabled>
+              Load saved search
+            </button>
+          </div>
+          <p id="savedRetrievalStatus" class="provider-status">
+            Loading saved retrieval capture...
+          </p>
+          <div id="savedRetrievalOutput" class="saved-retrieval-output" hidden>
+            <h3 id="savedRetrievalChunkHeading"></h3>
+            <pre id="savedRetrievalChunkText"></pre>
+            <h3>Hybrid Retrieval Stage Log</h3>
+            <pre id="savedRetrievalStageLog"></pre>
+            <h3>Hybrid Retrieval Result JSONL</h3>
+            <pre id="savedRetrievalJsonl"></pre>
+          </div>
+        </details>
+
         <details class="settings-panel qwen-panel">
           <summary>Qwen Validation</summary>
           <div class="qwen-settings">
