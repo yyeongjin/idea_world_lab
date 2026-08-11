@@ -391,6 +391,25 @@ select {
   width: 100%;
 }
 
+.source-bucket-local-status {
+  border: 1px solid #c8d1df;
+  border-radius: 4px;
+  color: #46546a;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  padding: 0.45rem 0.55rem;
+}
+
+.source-bucket-local-status.completed {
+  border-color: #8bb89b;
+  color: #285e3c;
+}
+
+.source-bucket-local-status.incomplete {
+  border-color: #d6a45d;
+  color: #80521b;
+}
+
 .source-bucket-files:empty {
   display: none;
 }

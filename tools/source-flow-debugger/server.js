@@ -55,6 +55,7 @@ import {
 import {
   readRetrievalCaptureRecord,
   readRetrievalCaptureSummary,
+  retrievalStateForBucketPath,
 } from './retrieval-capture-store.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -179,19 +180,31 @@ const server = createServer(async (request, response) => {
       });
       rememberBucket(result.bucketId);
       const bucketState = readBucketDirectoryState(result.bucketId);
+      const localRetrievalSummary = await readLocalRetrievalSummary(result.bucketId);
       const stateByPath = new Map(
         bucketState.directories.map((directory) => [directory.directoryPath, directory]),
       );
       sendJson(response, {
         ...result,
-        currentDirectory: directoryStateForPath(result.prefix, stateByPath),
+        currentDirectory: {
+          ...directoryStateForPath(result.prefix, stateByPath),
+          localRetrieval: retrievalStateForBucketPath(localRetrievalSummary, result.prefix),
+        },
         directories: result.directories.map((directory) => ({
           ...directory,
           ...directoryStateForPath(directory.path, stateByPath),
+          localRetrieval: retrievalStateForBucketPath(localRetrievalSummary, directory.path),
         })),
         selectedDirectory: bucketState.selectedDirectory,
         selectedDirectoryStatus:
           bucketState.directories.find((directory) => directory.selected)?.status ?? null,
+        localRetrievalSummary: localRetrievalSummary
+          ? {
+              repositoryCount: localRetrievalSummary.repositories.length,
+              searchedChunks: localRetrievalSummary.chunkCount,
+              validationStatus: String(localRetrievalSummary.validation?.status ?? 'not_run'),
+            }
+          : null,
       });
       return;
     }
@@ -1698,6 +1711,18 @@ function directoryStateForPath(directoryPath, stateByPath) {
     selected: saved?.selected ?? false,
     updatedAt: saved?.updatedAt ?? null,
   };
+}
+
+async function readLocalRetrievalSummary(bucketId) {
+  try {
+    const summary = await readRetrievalCaptureSummary();
+    return summary.bucketId === bucketId ? summary : null;
+  } catch (error) {
+    if (error.statusCode !== 404) {
+      console.error(`Local retrieval state unavailable: ${error.message}`);
+    }
+    return null;
+  }
 }
 
 function resolveDatabasePath() {

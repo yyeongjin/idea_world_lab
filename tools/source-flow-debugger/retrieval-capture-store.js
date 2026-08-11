@@ -26,15 +26,23 @@ export function resolveRetrievalCaptureDirectory() {
 export async function readRetrievalCaptureSummary(options = {}) {
   const captureDirectory = resolveCaptureDirectory(options.captureDirectory);
   const manifest = await readManifest(captureDirectory);
-  const repositories = Object.values(manifest.repositories ?? {}).map((repository) => ({
-    repository: String(repository.repository),
-    outputFile: String(repository.outputFile),
-    status: String(repository.status ?? 'unknown'),
-    chunkCount: Number(repository.searchedChunks ?? 0),
-    failedChunks: Number(repository.failedChunks ?? 0),
-  }));
+  const repositories = await Promise.all(
+    Object.values(manifest.repositories ?? {}).map(async (repository) => {
+      const outputFile = String(repository.outputFile);
+      const outputPath = resolveOutputPath(captureDirectory, outputFile);
+      return {
+        repository: String(repository.repository),
+        outputFile,
+        status: String(repository.status ?? 'unknown'),
+        chunkCount: Number(repository.searchedChunks ?? 0),
+        discoveredChunks: Number(repository.discoveredChunks ?? 0),
+        failedChunks: Number(repository.failedChunks ?? 0),
+        available: await isReadable(outputPath),
+      };
+    }),
+  );
   return {
-    captureDirectory,
+    stateStorage: 'local',
     schemaVersion: Number(manifest.schemaVersion ?? 1),
     captureDate: String(manifest.captureDate ?? ''),
     status: String(manifest.status ?? 'unknown'),
@@ -45,6 +53,44 @@ export async function readRetrievalCaptureSummary(options = {}) {
     dataset: manifest.dataset ?? null,
     repositories,
     chunkCount: repositories.reduce((total, repository) => total + repository.chunkCount, 0),
+  };
+}
+
+export function retrievalStateForBucketPath(summary, directoryPath) {
+  const normalizedPath = String(directoryPath ?? '').replace(/\/+$/u, '');
+  if (!normalizedPath || summary?.stateStorage !== 'local') {
+    return null;
+  }
+  const repositories = Array.isArray(summary.repositories) ? summary.repositories : [];
+  const exactRepository = repositories.find(
+    (repository) => repository.repository === normalizedPath,
+  );
+  const matchedRepositories = exactRepository
+    ? [exactRepository]
+    : repositories.filter((repository) => repository.repository.startsWith(`${normalizedPath}/`));
+  if (matchedRepositories.length === 0) {
+    return null;
+  }
+  const completed = matchedRepositories.every(
+    (repository) => repository.status === 'completed' && repository.available,
+  );
+  return {
+    match: exactRepository ? 'exact' : 'descendant',
+    status: completed ? 'completed' : 'incomplete',
+    repositoryCount: matchedRepositories.length,
+    searchedChunks: matchedRepositories.reduce(
+      (total, repository) => total + repository.chunkCount,
+      0,
+    ),
+    discoveredChunks: matchedRepositories.reduce(
+      (total, repository) => total + repository.discoveredChunks,
+      0,
+    ),
+    failedChunks: matchedRepositories.reduce(
+      (total, repository) => total + repository.failedChunks,
+      0,
+    ),
+    validationStatus: String(summary.validation?.status ?? 'not_run'),
   };
 }
 
@@ -129,6 +175,18 @@ async function ensureReadable(filePath) {
   } catch (error) {
     if (error.code === 'ENOENT') {
       throw new RetrievalCaptureError('saved retrieval output is unavailable', 404);
+    }
+    throw error;
+  }
+}
+
+async function isReadable(filePath) {
+  try {
+    await access(filePath);
+    return true;
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      return false;
     }
     throw error;
   }

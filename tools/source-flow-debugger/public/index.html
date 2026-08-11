@@ -83,7 +83,7 @@
         </details>
 
         <details class="settings-panel saved-retrieval-panel" open>
-          <summary>Saved Retrieval Capture</summary>
+          <summary>Local Retrieval State</summary>
           <div class="saved-retrieval-controls">
             <label class="field">
               <span>Repository</span>
@@ -100,12 +100,10 @@
               &rarr;
             </button>
             <button id="savedRetrievalLoad" class="primary-action" type="button" disabled>
-              Load saved search
+              Load local result
             </button>
           </div>
-          <p id="savedRetrievalStatus" class="provider-status">
-            Loading saved retrieval capture...
-          </p>
+          <p id="savedRetrievalStatus" class="provider-status">Loading local retrieval state...</p>
           <div id="savedRetrievalOutput" class="saved-retrieval-output" hidden>
             <h3 id="savedRetrievalChunkHeading"></h3>
             <pre id="savedRetrievalChunkText"></pre>

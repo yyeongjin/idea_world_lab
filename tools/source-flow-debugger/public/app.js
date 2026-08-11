@@ -176,7 +176,19 @@ async function connectSourceBucket() {
     });
     renderBucketDirectory(payload);
     const directoryLabel = payload.directoryCount === 1 ? 'directory' : 'directories';
-    sourceBucketStatus.textContent = `${payload.directoryCount} ${directoryLabel} · ${payload.fileCount} file(s) in this directory`;
+    const localState = payload.localRetrievalSummary;
+    const currentLocalState = payload.currentDirectory?.localRetrieval;
+    sourceBucketStatus.textContent = [
+      `${payload.directoryCount} ${directoryLabel}`,
+      `${payload.fileCount} file(s) in this directory`,
+      currentLocalState
+        ? localRetrievalStatusText(currentLocalState)
+        : localState
+          ? `${localState.repositoryCount} repositories processed locally · ${localState.searchedChunks} chunks`
+          : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   } catch (error) {
     sourceBucketStatus.textContent = error.message;
   } finally {
@@ -215,6 +227,8 @@ async function loadSavedRetrievalCapture() {
     );
     savedRetrievalIndex.value = String(selectedIndex + 1);
     savedRetrievalStatus.textContent = [
+      `${payload.bucketId || 'unmapped bucket'}`,
+      `${payload.stateStorage || 'local'} state`,
       `${payload.captureDate || 'saved capture'}`,
       `${payload.status}`,
       `${repositories.length} repositories`,
@@ -224,7 +238,7 @@ async function loadSavedRetrievalCapture() {
     updateSavedRetrievalControls();
     await loadSavedRetrievalRecord();
   } catch (error) {
-    savedRetrievalStatus.textContent = `Saved retrieval capture unavailable: ${error.message}`;
+    savedRetrievalStatus.textContent = `Local retrieval state unavailable: ${error.message}`;
     updateSavedRetrievalControls();
   }
 }
@@ -241,7 +255,7 @@ async function loadSavedRetrievalRecord() {
   );
   savedRetrievalIndex.value = String(index + 1);
   savedRetrievalLoad.disabled = true;
-  savedRetrievalStatus.textContent = `Loading saved search ${index + 1}/${repository.chunkCount}...`;
+  savedRetrievalStatus.textContent = `Loading local result ${index + 1}/${repository.chunkCount}...`;
   try {
     const payload = await fetchJson('/api/retrieval-capture/record', {
       method: 'POST',
@@ -250,7 +264,7 @@ async function loadSavedRetrievalRecord() {
     });
     renderSavedRetrievalRecord(payload);
   } catch (error) {
-    savedRetrievalStatus.textContent = `Saved search unavailable: ${error.message}`;
+    savedRetrievalStatus.textContent = `Local result unavailable: ${error.message}`;
   } finally {
     updateSavedRetrievalControls();
   }
@@ -261,7 +275,7 @@ function renderSavedRetrievalRecord(payload) {
   savedRetrievalStatus.textContent = [
     record.repository.split('/').slice(1, 3).join('/'),
     `chunk ${payload.index + 1}/${payload.chunkCount}`,
-    `captured ${record.capturedAt}`,
+    `stored locally ${record.capturedAt}`,
     'Qwen not run',
   ].join(' · ');
   savedRetrievalChunkHeading.textContent = [
@@ -328,7 +342,11 @@ function createBucketDirectoryRow(directory) {
   radio.addEventListener('change', async () => {
     if (radio.checked) {
       try {
-        await saveBucketDirectory(directory.path, directory.status, true);
+        await saveBucketDirectory(
+          directory.path,
+          directory.localRetrieval?.status ?? directory.status,
+          true,
+        );
       } catch (error) {
         sourceBucketStatus.textContent = error.message;
       }
@@ -340,11 +358,29 @@ function createBucketDirectoryRow(directory) {
   openButton.textContent = directory.name;
   openButton.title = directory.path;
   openButton.addEventListener('click', () => browseBucketDirectory(directory.path));
-  const status = createDirectoryStatusSelect(directory.status, async (value) => {
-    await saveBucketDirectory(directory.path, value, radio.checked);
-  });
+  const status = directory.localRetrieval
+    ? createLocalRetrievalStatus(directory.localRetrieval)
+    : createDirectoryStatusSelect(directory.status, async (value) => {
+        await saveBucketDirectory(directory.path, value, radio.checked);
+      });
   row.append(radio, openButton, status);
   return row;
+}
+
+function createLocalRetrievalStatus(state) {
+  const status = document.createElement('span');
+  status.className = `source-bucket-local-status ${state.status}`;
+  status.textContent = localRetrievalStatusText(state);
+  status.title = `Validation: ${state.validationStatus}`;
+  return status;
+}
+
+function localRetrievalStatusText(state) {
+  if (state.match === 'exact') {
+    return `Processed locally · ${state.searchedChunks}/${state.discoveredChunks} chunks · ${state.failedChunks} failed`;
+  }
+  const repositoryLabel = state.repositoryCount === 1 ? 'repository' : 'repositories';
+  return `${state.repositoryCount} local ${repositoryLabel} · ${state.searchedChunks} chunks`;
 }
 
 function createDirectoryStatusSelect(value, onChange) {
@@ -404,9 +440,12 @@ function renderSelectedBucketDirectory() {
     sourceBucketSelectedDirectory.textContent = 'No directory selected.';
     return;
   }
-  const status = selectedBucketDirectoryStatus
-    ? ` · ${directoryStatusLabel(selectedBucketDirectoryStatus)}`
-    : '';
+  const currentLocalState =
+    currentBucketDirectory?.directoryPath === selectedBucketDirectory
+      ? currentBucketDirectory.localRetrieval
+      : null;
+  const statusValue = currentLocalState?.status ?? selectedBucketDirectoryStatus;
+  const status = statusValue ? ` · ${directoryStatusLabel(statusValue)}` : '';
   sourceBucketSelectedDirectory.textContent = `Selected directory: ${selectedBucketDirectory}${status}`;
 }
 
@@ -420,7 +459,10 @@ async function selectCurrentBucketDirectory() {
   if (!directoryPath) {
     return;
   }
-  const status = currentBucketDirectory?.status ?? 'not_started';
+  const status =
+    currentBucketDirectory?.localRetrieval?.status ??
+    currentBucketDirectory?.status ??
+    'not_started';
   await saveBucketDirectory(directoryPath, status, true);
   await connectSourceBucket();
 }
@@ -1253,6 +1295,9 @@ async function loadConfiguration() {
       pollEmbeddingIndex();
     }
     await loadSavedRetrievalCapture();
+    if (sourceBucketIdInput.value) {
+      await connectSourceBucket();
+    }
   } catch (error) {
     datasetStatus.textContent = `SQLite snapshot unavailable: ${error.message}`;
     providerStatus.textContent = `Provider defaults unavailable: ${error.message}`;

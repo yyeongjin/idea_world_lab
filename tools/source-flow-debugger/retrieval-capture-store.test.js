@@ -7,6 +7,7 @@ import { gzipSync } from 'node:zlib';
 import {
   readRetrievalCaptureRecord,
   readRetrievalCaptureSummary,
+  retrievalStateForBucketPath,
   RetrievalCaptureError,
 } from './retrieval-capture-store.js';
 
@@ -54,11 +55,38 @@ test('lists saved repositories and returns an exact compressed record', async ()
   withCapture(async ({ captureDirectory, repository, records }) => {
     const summary = await readRetrievalCaptureSummary({ captureDirectory });
     assert.equal(summary.chunkCount, 2);
+    assert.equal(summary.stateStorage, 'local');
+    assert.equal(summary.captureDirectory, undefined);
     assert.equal(summary.repositories[0].repository, repository);
+    assert.equal(summary.repositories[0].available, true);
 
     const result = await readRetrievalCaptureRecord({ repository, index: 1 }, { captureDirectory });
     assert.equal(result.index, 1);
     assert.deepEqual(result.record, records[1]);
+  }));
+
+test('maps local retrieval results onto exact and parent bucket paths', async () =>
+  withCapture(async ({ captureDirectory, repository }) => {
+    const summary = await readRetrievalCaptureSummary({ captureDirectory });
+    assert.deepEqual(retrievalStateForBucketPath(summary, repository), {
+      match: 'exact',
+      status: 'completed',
+      repositoryCount: 1,
+      searchedChunks: 2,
+      discoveredChunks: 0,
+      failedChunks: 0,
+      validationStatus: 'not_run',
+    });
+    assert.deepEqual(retrievalStateForBucketPath(summary, 'repositories/owner/project'), {
+      match: 'descendant',
+      status: 'completed',
+      repositoryCount: 1,
+      searchedChunks: 2,
+      discoveredChunks: 0,
+      failedChunks: 0,
+      validationStatus: 'not_run',
+    });
+    assert.equal(retrievalStateForBucketPath(summary, 'repositories/unprocessed'), null);
   }));
 
 test('rejects an out-of-range saved record index', async () =>
